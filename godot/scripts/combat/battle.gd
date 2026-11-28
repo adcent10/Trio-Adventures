@@ -32,6 +32,7 @@ var faded_ids := {}        # Faded fighters (Deloye library): heal a little each
 var lore_nerf := false     # told Deloye "Bad.": Xylo's Deloye Lore moves fizzle half the time
 var bags := {}                    # fighter id -> { beer, bowl }: everyone uses their own items
 var used67 := false
+var pullup_used := false          # Charis's Pull Up (once per fight, after his F80 questline: Ebain 11/28)
 var hype := 0
 var now := 0.0
 var chaos_used := false
@@ -543,6 +544,8 @@ func party_act(m: Dictionary, a: Dictionary, o: Dictionary = {}) -> Array:
 			return talk(m, a["talk"])
 		"help":
 			return help_up(m, a["target"])
+		"pullup":
+			return pull_up(m, o.get("timing", ""))
 
 	# Misfires: midtocy trip or beezy buzz
 	var buzzed: bool = m["st"].has("buzzed")
@@ -1121,6 +1124,24 @@ func roll_chaos() -> Array:
 		"rock":
 			var t: Dictionary = pick(alive(enemies))
 			ev += damage_enemy({}, t, 25, { "raw": true, "text": "It lands on %s." % t["name"], "sound": "sit", "shake": true })
+	return ev
+
+# Pull Up (Ebain 11/28): Charis drives his F80 through every enemy. Once per fight, any fight (indoors too: chaos).
+# Regular enemies lose 45% of their max HP, bosses 12%. The timed press on impact scales it.
+const PULLUP_MULT := { "perfect": 1.5, "good": 1.2, "mid": 1.0, "": 0.75 }
+func can_pullup() -> bool:
+	return not pullup_used and _any_flag(["f80Done"]) and not alive(enemies).is_empty()
+
+func pull_up(m: Dictionary, timing: String) -> Array:
+	pullup_used = true
+	var mult: float = PULLUP_MULT.get(timing, 0.75)
+	var ev := [{ "t": "pullup", "text": "%s calls Charis. The F80 comes out of NOWHERE." % m["name"] }] # DRAFT
+	if timing != "":
+		ev.append({ "t": "float", "u": m, "text": { "perfect": "PERFECT RAM!", "good": "GOOD RAM", "mid": "RAM" }.get(timing, ""), "color": "#ff9a3a", "sound": "crit" })
+	for e in alive(enemies):
+		var amt: float = e["max_hp"] * (0.12 if e["boss"] else 0.45) * mult
+		ev += damage_enemy({}, e, amt, { "raw": true, "text": "Charis pulled up.", "sound": "blast", "shake": true, "quick": true }) # DRAFT
+	ev += add_meter(m, 10)
 	return ev
 
 # "Y'all could hear me doe?" + a lightning strike on the whole enemy side. Regular enemies drop; bosses lose 40%.

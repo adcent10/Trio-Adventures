@@ -32,6 +32,11 @@ Ebain's 12 rat pictures are in: `characters/rat.png` (+ `_side`, `_back`), `rat_
 `rat_king.png` (+ `_side`, `_back`), `rat_trader.png`, portraits `rat_king.png`, `rat_trader.png`, `rat_trader_alt.png`
 (the thimble-helmet trader portrait, unused for now) and `rat.png` (cropped from the front picture, Ebain's call).
 
+## Charis's F80 questline sounds (2026-11-28, placeholders in)
+Synthesized stand-ins, same file names = drop-in: `f80_engine_start`, `f80_engine_loop` (loops, pitch follows speed), `f80_skrrt`,
+`f80_horn`, `f80_crash`, `f80_ratchet`, `f80_drill`, `f80_clank`, `f80_meow` (Morgana), `f80_keys` (jingle). All in `godot/assets/sounds/`.
+Charis's casino look (Ebain's photo) is in: `assets/characters/charis_casino.png`.
+
 ## Charis — DONE 2026-11-24
 Ebain's pictures: `characters/charis.png` (front), `charis_side.png`, `charis_back.png` (cut from his 3-view sheet) and
 `portraits/charis.png` (his photo on a warm dark backdrop).

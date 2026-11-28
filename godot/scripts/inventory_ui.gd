@@ -373,6 +373,8 @@ func _bag_items() -> Array:   # what the fighter on screen carries (everyone has
 		keys.append({ "id": "midtocy", "kind": "key", "name": "Midtocy", "desc": "The fake metocy. Skorn swears it's fine. It is not fine.", "count": 1 })
 	if Game.flag("luckySpoonFound") and Game.quest_state("lucky_spoon") == "active":
 		keys.append({ "id": "lucky_spoon", "kind": "key", "name": "Grubnik's Lucky Spoon", "desc": "Covered in patrol grease. Grubnik misses it.", "count": 1 })
+	for it in F80.bag_items():   # Charis's questline parts (Ebain 11/28)
+		keys.append({ "id": it["id"], "kind": "key", "name": it["name"], "desc": it["desc"], "count": 1 })
 	for k in keys:
 		if Game.owner_of_key(k["id"]) == fid:
 			out.append(k)

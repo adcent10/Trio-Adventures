@@ -62,6 +62,7 @@ var objective_at := Vector3.INF   # objective() star on the minimap / M map
 var _seen_t := 0.0
 var help_lbl: Label
 var hud: CanvasLayer
+var car_drive: CarDrive          # Charis's F80 (car_drive.gd), null until it's yours
 var shake := 0.0
 var auto_dir := Vector3.ZERO
 var cards: Array = []           # [material, position, dynamic]
@@ -97,6 +98,7 @@ func _ready() -> void:
 	_build_ui()
 	_after_build()
 	spawn_pet()
+	car_drive = CarDrive.attach(self)   # Charis's F80, once it's yours (null until then / in areas you can't drive)
 	LostPages.spawn(self)   # secret Deloye Lore library: this area's Lost Page, if not found yet
 	apply_graphics()
 	_show_forehead()
@@ -208,6 +210,13 @@ func do_action(n: String) -> void:
 	if n == "lost_page":   # lost_pages.gd (any area)
 		await LostPages.pickup(self)
 		return
+	if n == "car_enter" or n == "car_exit":   # Charis's F80 (car_drive.gd)
+		if car_drive:
+			if n == "car_enter":
+				car_drive.enter()
+			else:
+				car_drive.exit()
+		return
 	await _on_action(n)
 
 # ---------------------------------------------------------------- input
@@ -230,6 +239,7 @@ func _setup_input() -> void:
 	_key("cam_left", [KEY_LEFT])
 	_key("cam_right", [KEY_RIGHT])
 	_key("tts", [KEY_V])
+	_key("radio", [KEY_R])   # the F80's car stereo (car_drive.gd)
 	_key("party_menu", [KEY_TAB])
 	_key("map", [KEY_M])
 	_key("pause", [KEY_ESCAPE])
@@ -250,6 +260,7 @@ func _setup_input() -> void:
 	_pad_btn("switch", JOY_BUTTON_Y)
 	_pad_btn("party_menu", JOY_BUTTON_BACK)
 	_pad_btn("pause", JOY_BUTTON_START)
+	_pad_btn("radio", JOY_BUTTON_X)
 	_pad_btn("cam_left", JOY_BUTTON_LEFT_SHOULDER)
 	_pad_btn("cam_right", JOY_BUTTON_RIGHT_SHOULDER)
 
@@ -1210,7 +1221,11 @@ func _it_pos(it: Dictionary) -> Vector3:
 	return it["node"].global_position if it.has("node") else it["pos"]
 
 func current_interactables() -> Array:
+	if car_drive and car_drive.driving:   # in the F80: E only gets you out
+		return car_drive.driving_interactables()
 	var list: Array = _level_interactables().duplicate()
+	if car_drive:
+		list += car_drive.interactables()
 	var lp := LostPages.interactable(self)
 	if not lp.is_empty():
 		list.append(lp)
@@ -1403,6 +1418,8 @@ func _fight_tour(key: String) -> void:
 		var c := spawn_npc("chief", "Chief Bogdrinker", "goblin_chief", 1.45, leader.global_position + Vector3(1.5, 0, 1.5))
 		c.set_meta("follow", true)
 	Game.level = int(OS.get_environment("LEVEL")) if OS.get_environment("LEVEL") != "" else 1
+	if OS.get_environment("PULLUP") != "":   # Charis's F80 Pull Up (f80Done unlocks it)
+		Game.set_flag("f80Done")
 	for f in ["skorn", "lykor", "xylo"]:
 		Game.set_count(f, "beer", 1)
 	Game.set_count("lykor", "bowl", 1)
@@ -1477,6 +1494,8 @@ var _forehead_lbl: Label3D
 
 func fight(key: String, opts := {}) -> String:
 	var def: Dictionary = CombatD.FIGHTS[key]
+	if car_drive:   # (Ebain 11/28) everyone steps out of the F80, it idles where they stopped
+		car_drive.exit_for_fight()
 	if Game.dev_autowin:   # F1 test mode: skip the fight, count it as won
 		var ups := Game.add_xp(def["xp"])
 		var g := BattleView.fight_gold(def, "win")

@@ -289,10 +289,13 @@ PRONUNCIATIONS = {
     "Deloye": "Duh-loy", "Bogdrinker": "Bog-drinker",   # Deloye = da-loy (Ebain). No Metocin/Mattias respelling: Ebain found it silly
     "metocy": "meh-toe-see", "midtocy": "mid-toe-see", "beezy": "bee-zee",
     "aight": "ite", "looksmaxxin": "looks-maxin", "deadahh": "dead-ahh", "allat": "all-at", "OD": "oh-dee",
-    "ts": "this", "mf": "motherfucker", "ngl": "not gonna lie", "fw": "fuck with",
+    "ts": "tee-ess", "mf": "motherfucker", "ngl": "not gonna lie", "fw": "fuck with",
     "shi": "shee", "Im": "I'm", "Dulbmeethus": "Dulb-mee-thus",
     "bussy": "buh-see",   # troll line: say it like "pussy" with a b (Ebain 11/26)
    # Deloye's lines (Ebain 11/26)
+    # Charis's F80 questline (11/28)
+    "Bahgoots": "Bah-goots", "Sakhir": "Sah-keer", "F80": "F eighty", "M3": "M three", "$50K": "fifty K", "compy": "com-pee",
+    "Ight": "ite",
 }
 
 

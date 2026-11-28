@@ -26,6 +26,8 @@ static func build_outside(lv: Node3D) -> void:
 	for s in [-1.0, 1.0]:
 		Models.block(lv, mid + Vector3(s * (DRIVE_W / 2.0 + 0.08), 0.06, 0), Vector3(0.16, 0.12, len), curb)
 	# the car, parked nose-out toward the street
+	if Game.flag("f80Done"):   # (Ebain 11/28) the car's the party's now: car_drive.gd puts it wherever it was parked
+		return
 	var car := _model(lv, CAR, 4.6, CAR_POS, PI / 2.0)   # the GLB is long along X, nose at -X: turned so the nose points down the driveway (+Z)
 	if car:
 		Util.static_box(lv, CAR_POS + Vector3(0, 0.7, 0), Vector3(2.0, 1.4, 4.6))

@@ -307,6 +307,26 @@ func _run_steps(steps: Array, ctx: Node) -> void:
 			if opts[pick].has("outcome"):   # counts toward "Outcomes x/N" on the title screen (progress_data.gd)
 				ProgressData.pick_outcome(opts[pick]["outcome"])   # + per-run flag way_<scene> (summit lines use it)
 			await _run_steps(opts[pick]["steps"], ctx)
+		elif s.has("hub"):   # (Charis 11/28) a choice hub: every option can be picked, picked ones grey out ("expire") and you
+			# come back to the hub. Options with "leave"/"end" close it; "until": flag closes it once that flag is set.
+			var used := {}
+			while true:
+				var hopts: Array = s["hub"].filter(func(o): return (not o.has("if") or Game.flag(o["if"])) and (not o.has("if_not") or not Game.flag(o["if_not"])) and (not o.has("leader") or (ctx.get("leader") != null and ctx.leader.id == o["leader"])))
+				var shown: Array = []
+				for o in hopts:
+					var d: Dictionary = o.duplicate()
+					d["used"] = used.has(o["text"]) and not (o.get("leave", false) or o.get("end", false))
+					shown.append(d)
+				var hp: int = await ask(shown)
+				if hp < 0 or left:
+					return
+				if shown[hp]["used"]:
+					continue
+				var ho: Dictionary = hopts[hp]
+				used[ho["text"]] = true
+				await _run_steps(ho.get("steps", []), ctx)
+				if left or ho.get("leave", false) or ho.get("end", false) or (s.has("until") and Game.flag(s["until"])):
+					break
 		elif s.has("if"):
 			if Game.flag(s["if"]):
 				await _run_steps(s["steps"], ctx)
@@ -327,7 +347,7 @@ func _run_steps(steps: Array, ctx: Node) -> void:
 		i += 1
 
 func _is_line(s: Dictionary) -> bool:
-	return not (s.has("do") or s.has("choice") or s.has("if") or s.has("if_not"))
+	return not (s.has("do") or s.has("choice") or s.has("hub") or s.has("if") or s.has("if_not"))
 
 # Hide/show the box mid-dialogue (e.g. while the player sneaks during a scene)
 func hide_box() -> void:
@@ -402,6 +422,8 @@ func ask(opts: Array) -> int:
 				_picked.emit(idx)
 		)
 		choice_box.add_child(row)
+		if o.get("used", false):   # an expired hub option (already asked): greyed out
+			row.modulate = Color(1, 1, 1, 0.4)
 		_choices.append({ "label": l, "row": row, "text": o["text"] })
 	_sel = 0
 	_last_sel = -1

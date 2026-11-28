@@ -525,6 +525,7 @@ func _build_room() -> void:
 
 # ---------------------------------------------------------------- per frame
 func _level_process(_delta: float) -> void:
+	F80.process(self)   # Lykor's bubble when you walk up to the F80
 	if pill.visible:
 		pill.position.y = COUNTER.y + 1.4 + sin(t * 2.2) * 0.06
 	if tripping:
@@ -578,14 +579,13 @@ func _level_interactables() -> Array:
 	if in_house:   # Charis's house: open before the Mart scene and after it (Ebain 11/24)
 		return [
 			{ "id": "house_exit", "label": "outside", "verb": "Go", "pos": HOUSE + Vector3(0, 0, 3.6), "h": 2.2, "r": 1.8, "steps": [{ "do": "house_out" }] },
-			{ "id": "charis", "label": "Charis", "verb": "Talk to", "node": charis, "h": 2.1, "r": 2.2, "steps": [{ "do": "charis_talk" }] },
 			{ "id": "pc", "label": "Charis's gaming setup", "verb": "Look at", "pos": PC_SPOT, "h": 1.5, "r": 1.6, "steps": RS.CHARIS_PC },
-		]
-	var house_door := { "id": "house_door", "label": "Charis's house", "verb": "Knock on", "pos": HOUSE_DOOR + Vector3(0, 0, 0.9), "h": 2.4, "r": 1.8, "steps": [{ "do": "house_in" }] }
+		] + F80.interactables(self)   # (Charis's questline 11/28: he's outside by his car now, not in here)
+	var house_door := { "id": "house_door", "label": "Charis's house", "verb": "Go inside" if Game.flag("f80Started") else "Knock on", "pos": HOUSE_DOOR + Vector3(0, 0, 0.9), "h": 2.4, "r": 1.8, "steps": F80.door_steps() }   # locked until Charis's quest starts (Ebain 11/28)
 	if stage == "after":
 		if inside:
 			return [{ "id": "shop_exit", "label": "outside", "verb": "Go", "pos": DOOR_IN, "h": 2.2, "r": 1.8, "steps": [{ "do": "shop_out" }] }]
-		return [{ "id": "door", "label": "Metocy Mart", "verb": "Go inside", "pos": DOOR_OUT, "h": 2.4, "r": 2.6, "steps": [{ "do": "shop_in" }] }, house_door]
+		return [{ "id": "door", "label": "Metocy Mart", "verb": "Go inside", "pos": DOOR_OUT, "h": 2.4, "r": 2.6, "steps": [{ "do": "shop_in" }] }, house_door] + F80.interactables(self)
 	if stage == "arrived":   # Dulbers comes out when you try the door
 		return [
 			{ "id": "door", "label": "Metocy Mart", "verb": "Go inside", "pos": DOOR_OUT, "h": 2.4, "r": 3.0, "steps": MS.DULBERS_OUT + [{ "do": "enter_shop" }] + MS.SHOP },
@@ -719,6 +719,9 @@ func _on_action(n: String) -> void:
 				g.visible = false
 		"leave":
 			await _leave()
+		_:
+			if n.begins_with("f80_"):   # Charis's F80 questline (f80.gd)
+				await F80.action(self, n)
 
 func _member(id: String) -> Unit:
 	for u in party:
@@ -1117,6 +1120,7 @@ func _charis_house() -> void:
 	tag.modulate = Color("#ffcf9a")
 	tag.position = Vector3(0, 2.0, 0)
 	charis.add_child(tag)
+	F80.place_charis(self)   # by his car while it's broken, at Rat Hawk after (f80.gd)
 
 # Charis's gaming setup (Ebain 11/24): desk, two glowing monitors, RGB tower + keyboard, gaming chair. Built from
 # boxes so it costs nothing; the screens and RGB are emissive so they glow in the dark room.
@@ -1217,6 +1221,16 @@ func _house_out() -> void:
 
 # ---------------------------------------------------------------- automated screenshots (MART_CHOICE=0..4)
 func _shot_tour() -> void:
+	if OS.get_environment("MART_TOUR") == "f80":   # just the questline: skip straight to free roam after the Mart scene
+		fade.color.a = 0.0
+		busy = false
+		Game.set_flag("martDone")
+		if OS.get_environment("DULBERS_DEAD") != "":
+			Game.set_flag("dulbersDead")
+		await _resume({ "pos": Vector3(0, 0, 6), "from": "", "leader": "xylo" })
+		await _f80_tour()
+		get_tree().quit()
+		return
 	var choice := int(OS.get_environment("MART_CHOICE")) if OS.get_environment("MART_CHOICE") != "" else 0
 	if choice == 4:
 		Game.set_flag("goblinAllies")
@@ -1238,15 +1252,11 @@ func _shot_tour() -> void:
 	await wait(0.8)
 	var hd0: Array = current_interactables().filter(func(i): return i["id"] == "house_door")
 	print("MART TOUR house door before mart: ", not hd0.is_empty())
-	if not hd0.is_empty():
+	if not hd0.is_empty():   # (Charis's questline 11/28) locked: "Somebody's gooning in there."
 		start(hd0[0])
-		await wait(1.5)
-		place_party(PC_SPOT, Vector3(0, 0, -1))
-		await wait(0.8)
-		await shot("m_02a_charis_pc")
-		start(current_interactables().filter(func(i): return i["id"] == "house_exit")[0])
-		await wait(1.5)
-		print("MART TOUR before-mart house out: stage=", stage, " in_house=", in_house)
+		await advance(1, 0.6)
+		await wait(0.6)
+		print("MART TOUR before-mart door locked: in_house=", in_house)
 	place_party(DOOR_OUT + Vector3(0, 0, 1.5), Vector3(0, 0, -1))
 	await wait(1.0)
 	start(current_interactables().filter(func(i): return i["id"] == "door")[0])
@@ -1280,31 +1290,139 @@ func _shot_tour() -> void:
 	if stage != "after":   # the tour's own steps don't always reach free roam: finish the scene first
 		busy = false
 		await _leave()
-	place_party(HOUSE_DOOR + Vector3(-0.6, 0, 1.8), Vector3(0, 0, -1))
-	await wait(0.8)
-	var hd: Array = current_interactables().filter(func(i): return i["id"] == "house_door")
-	if hd.is_empty():
-		print("MART TOUR no house door (stage=", stage, ")")
-	else:
-		start(hd[0])
-		await wait(1.5)
-		await shot("m_10_charis_house")
-		place_party(HOUSE + Vector3(0, 0, 3.9), Vector3(0, 0, 1))   # walking back to the door: no gaps at the sides
-		await wait(1.2)
-		await shot("m_10b_house_by_door")
-		place_party(HOUSE + Vector3(0, 0, 2.6), Vector3(0, 0, -1))
-		await wait(0.6)
-		start(current_interactables().filter(func(i): return i["id"] == "charis")[0])
-		await advance(1, 0.6)
-		await wait(0.8)
-		start(current_interactables().filter(func(i): return i["id"] == "house_exit")[0])
-		await wait(1.5)
-		print("MART TOUR charis met=", Game.flag("charisMet"), " in_house=", in_house)
+	await _f80_tour()   # Charis's F80 questline, start to finish (f80.gd)
 	await _shop_in()   # the shop room by its door, facing out (the side walls used to stop short)
 	place_party(INT + Vector3(0, 0, 4.9), Vector3(0, 0, 1))
 	await wait(1.2)
 	await shot("m_11_shop_by_door")
 	get_tree().quit()
+
+# ---- Charis's F80 questline tour (MART_TOUR=f80, DULBERS_DEAD=1 for the other keys ending). Prints "F80 TOUR: ALL OK".
+func _tour_it(id: String) -> Dictionary:
+	var l: Array = current_interactables().filter(func(i): return i["id"] == id)
+	if l.is_empty():
+		print("F80 TOUR BUG: no interactable ", id, " (stage=", stage, " in_house=", in_house, ")")
+		return {}
+	return l[0]
+
+# Press E on `id`, then click through: each choice/hub takes the next index from `picks` (-1 = last option).
+func _tour_talk(id: String, picks: Array) -> void:
+	var it := _tour_it(id)
+	if it.is_empty():
+		return
+	start(it)
+	var guard := 0
+	await wait(0.3)
+	while (busy or dialogue.active) and guard < 400:
+		guard += 1
+		await wait(0.25)
+		if not dialogue._choices.is_empty():
+			var k: int = picks.pop_front() if not picks.is_empty() else 0
+			if k < 0:
+				k = dialogue._choices.size() - 1
+			dialogue._picked.emit(k)
+		elif dialogue.active:
+			dialogue._next.emit()
+	if guard >= 400:
+		print("F80 TOUR BUG: stuck talking to ", id)
+
+func _f80_tour() -> void:
+	var ok := true
+	if stage != "after":
+		busy = false
+		await _leave()
+	follow_enabled = true
+	# the door is locked before you meet Charis
+	place_party(HOUSE_DOOR + Vector3(-0.6, 0, 1.8), Vector3(0, 0, -1))
+	await wait(0.6)
+	await _tour_talk("house_door", [])
+	ok = ok and not in_house
+	# walk up: Lykor's bubble
+	place_party(F80.CAR_POS + Vector3(-3.0, 0, 3.0), Vector3(0, 0, -1))
+	await wait(1.0)
+	await shot("f80_01_walk_up")
+	# E on the car: Charis barges out → hub: Stage 2?, What's wrong → We got you
+	await _tour_talk("f80_car", [1, 3, 0])
+	print("F80 TOUR met=", Game.flag("f80Met"), " started=", Game.flag("f80Started"), " quest=", Game.quest_state(F80.QUEST))
+	ok = ok and Game.flag("f80Started") and charis.visible
+	await shot("f80_02_charis_out")
+	print("F80 TOUR tracker:\n     ", F80.tracker())
+	# the parts: product (Haggle's), tool (troll chest)
+	Game.add_gold(40)
+	F80.got_part(self, "f80Product", "Product that actually works")
+	await _tour_talk("f80_charis", [-1])   # only the product: "Great. Now it's just a shiny lawn ornament." → Leave
+	F80.got_part(self, "f80Tool", "Crank locking tool")
+	await _tour_talk("f80_charis", [])     # both: go grab the crank hub
+	# the house: shelf gag + the crank hub
+	place_party(HOUSE_DOOR + Vector3(-0.6, 0, 1.8), Vector3(0, 0, -1))
+	await wait(0.4)
+	await _tour_talk("house_door", [])
+	ok = ok and in_house
+	place_party(F80.SHELF + Vector3(0.3, 0, 0.9), Vector3(0, 0, -1))
+	await wait(0.5)
+	await _tour_talk("f80_shelf", [])
+	await shot("f80_03_dont_touch_that")
+	place_party(F80.TABLE + Vector3(0.6, 0, 1.0), Vector3(0, 0, -1))
+	await wait(0.5)
+	await _tour_talk("f80_hub", [])
+	ok = ok and Game.flag("f80Hub")
+	await _tour_talk("house_exit", [])
+	# hand it in: the fix → keys hunt
+	place_party(F80.CHARIS_SPOT + Vector3(-1.2, 0, 1.4), Vector3(0, 0, -1))
+	await wait(0.4)
+	await _tour_talk("f80_charis", [])
+	print("F80 TOUR fixed=", Game.flag("f80Fixed"), " hunt=", has_meta("f80_hunt"))
+	ok = ok and Game.flag("f80Fixed") and has_meta("f80_hunt")
+	await shot("f80_04_fixed")
+	# follow Morgana: stay close to him until he stops at the end
+	var hunt: Node = get_meta("f80_hunt") if has_meta("f80_hunt") else null
+	var guard := 0
+	while hunt and is_instance_valid(hunt) and not hunt.waiting_keys and guard < 240:
+		guard += 1
+		var cat: Node3D = get_meta("f80_cat")
+		leader.global_position = cat.global_position + Vector3(1.5, 0, 1.5)
+		await wait(0.25)
+	print("F80 TOUR hunt end: waiting=", hunt.waiting_keys if hunt else null, " dulbers=", hunt.dulbers_mode if hunt else null)
+	await shot("f80_05_keys")
+	if hunt and hunt.dulbers_mode:
+		place_party(F80.DULBERS_SPOT + Vector3(0, 0, 1.6), Vector3(0, 0, -1))
+		await wait(0.4)
+		await _tour_talk("f80_dulbers", [0])
+		ok = ok and not inside
+	else:
+		place_party(F80.CAT_PATH[-1] + Vector3(0.5, 0, 1.6), Vector3(0, 0, -1))
+		await wait(0.4)
+		await _tour_talk("f80_keys", [])
+	ok = ok and Game.flag("f80Keys")
+	# back to Charis: the ride (would travel to the ruins: just check the flags, don't leave the area)
+	place_party(F80.CHARIS_SPOT + Vector3(-1.2, 0, 1.4), Vector3(0, 0, -1))
+	await wait(0.4)
+	var it := _tour_it("f80_charis")
+	ok = ok and not it.is_empty() and it["steps"] == F80.FS.KEYS_BACK
+	Game.set_flag("f80Done")
+	print("F80 TOUR quest note=", Game.quests.get(F80.QUEST, {}).get("note", ""))
+	# driving: a car in the Mart, get in, drive, the stereo list, get out
+	Game.flags["car_area"] = "mart"
+	Game.flags["car_pos"] = Vector3(4, 0, -2)
+	car_drive = CarDrive.attach(self)
+	await wait(1.0)
+	ok = ok and car_drive != null and car_drive.car != null
+	if car_drive and car_drive.car:
+		place_party(Vector3(4, 0, 0.5), Vector3(0, 0, -1))
+		await wait(0.3)
+		await _tour_talk("car_drive", [])
+		ok = ok and car_drive.driving
+		auto_dir = Vector3(1, 0, 0)
+		await wait(1.2)
+		auto_dir = Vector3.ZERO
+		await shot("f80_06_driving")
+		print("F80 TOUR drove to ", leader.global_position.snapped(Vector3.ONE * 0.1), " car at ", car_drive.car.global_position.snapped(Vector3.ONE * 0.1))
+		car_drive._radio_play("prophecy_of_metocy")
+		ok = ok and car_drive.is_radio_on()
+		await _tour_talk("car_exit", [])
+		ok = ok and not car_drive.driving and not car_drive.is_radio_on() and party.all(func(u): return u.visible)
+		print("F80 TOUR parked at ", Game.flags.get("car_pos"), " area=", Game.flags.get("car_area"))
+	print("F80 TOUR: ", "ALL OK" if ok else "FAILED")
 
 const PLANK_SHADER := """
 shader_type spatial;

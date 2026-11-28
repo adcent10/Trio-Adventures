@@ -19,6 +19,7 @@ const ACTIONS := [
 	["cam_left", "Turn camera left", KEY_LEFT],
 	["cam_right", "Turn camera right", KEY_RIGHT],
 	["tts", "Voices on/off", KEY_V],
+	["radio", "Car stereo (in the F80)", KEY_R],
 ]
 const EXTRAS := { "interact": [KEY_SPACE, KEY_ENTER] }   # always kept on top of the main key
 const RESERVED := [KEY_ESCAPE, KEY_F1, KEY_F11]          # pause, dev menu, fullscreen

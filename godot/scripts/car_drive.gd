@@ -1,0 +1,248 @@
+# CarDrive: Charis's F80 is the party's after his questline (Ebain 11/28, CHARIS_QUEST_PLAN.md).
+# level.gd attaches one in every area (attach() returns null until the car is unlocked or in areas you can't drive).
+#  - E on the parked car: drive. The trio "get in" (hidden), the leader goes fast, the car model follows the leader.
+#  - E while driving: get out. R while driving: the car stereo (any song you've unlocked in the Library; no buff).
+#  - Drive off the edge into the next area and the car comes with you. Walk into an area you can't drive in
+#    (caves, the library, the summit) and it waits where you left it (Game.flags car_area / car_pos).
+#  - A fight starts: everyone steps out and the car idles where they stopped (level.gd fight()).
+# Arcade on purpose: no real car physics, the leader's own body does the moving + collisions.
+class_name CarDrive
+extends Node
+
+const DRIVE_AREAS := ["camp", "trail", "village", "mart", "ruins", "pass"]   # outdoors (Ebain: drivable everywhere)
+const DRIVE_SPEED := 11.0
+const BOOST_SPEED := 16.0      # holding Run
+const CAR_LEN := 4.6
+
+var lv: Node
+var car: Node3D                # root: rotates to face where you're going; the GLB sits inside it
+var body: StaticBody3D         # the parked car's collision (off while driving)
+var driving := false
+var radio: AudioStreamPlayer
+var radio_song := ""
+var engine: AudioStreamPlayer
+var _saved := {}               # leader speeds, zoom
+var _yaw := 0.0
+
+static func attach(level: Node) -> CarDrive:
+	if Game.title_mode or not F80.car_unlocked():
+		return null
+	var c := CarDrive.new()
+	c.lv = level
+	level.add_child(c)
+	level.set_meta("car_drive", c)
+	c._setup.call_deferred()
+	return c
+
+func allowed() -> bool:
+	return lv.area_key() in DRIVE_AREAS
+
+func _setup() -> void:
+	var here: String = lv.area_key()
+	if not allowed():
+		Game.set_flag("inCar", false)   # walked in from a drivable area: the car waits back there
+		return
+	var arrive := Game.flag("f80RideArrive")
+	if Game.flag("inCar") or (arrive and str(Game.flags.get("car_area", "")) == here):
+		Game.flags["car_area"] = here
+		Game.flags["car_pos"] = Vector3.INF
+	if str(Game.flags.get("car_area", "mart")) != here:
+		return
+	await _wait_free()
+	var p: Vector3 = Game.flags.get("car_pos", Vector3.INF)
+	if not p.is_finite():   # just arrived: park it right by the party
+		p = lv.leader.global_position + _side() * 2.8
+	_spawn(p, float(Game.flags.get("car_yaw", 0.0)))
+	if Game.flag("inCar"):
+		enter()
+	if arrive:
+		Game.set_flag("f80RideArrive", false)
+		await _wait_free()
+		await lv.wait(0.6)
+		await lv.run_dialogue(F80.FS.RIDE_ARRIVE)
+		lv.show_toast("The F80 is yours to drive. [E] at the car to get in, [R] in the car for the stereo.", 4.0)
+
+func _wait_free() -> void:
+	await lv.get_tree().process_frame
+	while lv.busy or lv.dialogue.active or lv.leader == null:
+		await lv.get_tree().create_timer(0.3).timeout
+
+func _side() -> Vector3:
+	var r: Vector3 = lv.cam.global_transform.basis.x
+	r.y = 0.0
+	return r.normalized() if r.length() > 0.01 else Vector3.RIGHT
+
+func _spawn(p: Vector3, yaw: float) -> void:
+	car = Node3D.new()
+	car.name = "CharisF80"
+	lv.add_child(car)
+	car.global_position = Vector3(p.x, 0, p.z)
+	_yaw = yaw
+	car.rotation.y = yaw
+	if CharisProps._model(car, CharisProps.CAR, CAR_LEN, Vector3.ZERO, PI / 2.0, false, true) == null:
+		var mi := MeshInstance3D.new()   # no GLB (tests): an orange box
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.9, 1.3, CAR_LEN)
+		mi.mesh = bm
+		mi.position.y = 0.65
+		mi.material_override = Util.mat(Color("#ff7a1a"))
+		car.add_child(mi)
+	body = StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(2.0, 1.4, CAR_LEN)
+	cs.shape = bs
+	cs.position.y = 0.7
+	body.add_child(cs)
+	car.add_child(body)
+
+# ---------------------------------------------------------------- E on the car / E to get out
+func interactables() -> Array:
+	if car == null or driving or lv.busy:
+		return []
+	return [{ "id": "car_drive", "label": "the F80", "verb": "Drive", "pos": car.global_position, "h": 1.7, "r": 3.0, "steps": [{ "do": "car_enter" }] }]
+
+func driving_interactables() -> Array:
+	return [{ "id": "car_exit", "label": "of the F80", "verb": "Get out", "pos": lv.leader.global_position, "h": 2.2, "r": 99.0, "steps": [{ "do": "car_exit" }] }]
+
+func enter() -> void:
+	if car == null or driving:
+		return
+	driving = true
+	Game.set_flag("inCar")
+	var L: Unit = lv.leader
+	L.global_position = Vector3(car.global_position.x, L.global_position.y, car.global_position.z)
+	_saved = { "walk": L.walk_speed, "run": L.run_speed, "zoom": lv.zoom }
+	L.walk_speed = DRIVE_SPEED
+	L.run_speed = BOOST_SPEED
+	lv.zoom = lv.zoom + 3.0
+	body.process_mode = Node.PROCESS_MODE_DISABLED
+	(body.get_child(0) as CollisionShape3D).disabled = true
+	for u in lv.party:
+		u.visible = false
+		if u != L:
+			u.set_meta("car_layers", [u.collision_layer, u.collision_mask])
+			u.collision_layer = 0
+			u.collision_mask = 0
+	if engine == null:
+		engine = lv.play_sound("f80_engine_loop", -14.0, 1.0, true)
+	lv.play_sound("f80_engine_start", -6.0)
+	if not Game.flag("f80Drove"):
+		Game.set_flag("f80Drove")
+		lv.show_toast(F80.FS.CAR_GET_IN + "  [E] get out · [R] stereo · hold Run to floor it", 3.5)
+
+func exit() -> void:
+	if not driving:
+		return
+	driving = false
+	Game.set_flag("inCar", false)
+	var L: Unit = lv.leader
+	L.walk_speed = _saved.get("walk", 4.2)
+	L.run_speed = _saved.get("run", 7.0)
+	lv.zoom = _saved.get("zoom", lv.zoom)
+	L.velocity = Vector3.ZERO
+	(body.get_child(0) as CollisionShape3D).disabled = false
+	body.process_mode = Node.PROCESS_MODE_INHERIT
+	var out: Vector3 = car.global_position + car.global_transform.basis.x.normalized() * 1.9   # out the driver's side
+	var k := 0
+	for u in lv.party:
+		u.visible = true
+		if u.has_meta("car_layers"):
+			var lm: Array = u.get_meta("car_layers")
+			u.collision_layer = lm[0]
+			u.collision_mask = lm[1]
+			u.remove_meta("car_layers")
+		u.global_position = Vector3(out.x, u.global_position.y, out.z) + car.global_transform.basis.z.normalized() * (k - 1) * 0.9
+		u.trail.clear()
+		k += 1
+	if is_instance_valid(engine):
+		engine.queue_free()
+	engine = null
+	_radio_stop()
+	_park_save()
+
+func exit_for_fight() -> void:   # level.gd fight(): step out, the car idles where you stopped
+	if driving:
+		exit()
+
+func _park_save() -> void:
+	Game.flags["car_area"] = lv.area_key()
+	Game.flags["car_pos"] = Vector3(car.global_position.x, 0, car.global_position.z)
+	Game.flags["car_yaw"] = _yaw
+
+# ---------------------------------------------------------------- per frame
+func _process(delta: float) -> void:
+	if not driving or car == null:
+		return
+	var L: Unit = lv.leader
+	if L == null:
+		return
+	for u in lv.party:   # the others ride along
+		if u != L:
+			u.global_position = L.global_position
+		u.visible = false
+	var v := Vector3(L.velocity.x, 0, L.velocity.z)
+	if v.length() > 0.6:
+		var want := atan2(v.x, v.z)
+		_yaw = lerp_angle(_yaw, want, clampf(delta * 7.0, 0.0, 1.0))
+	car.rotation.y = _yaw
+	car.global_position = Vector3(L.global_position.x, 0, L.global_position.z)
+	if is_instance_valid(engine):
+		engine.pitch_scale = 0.8 + clampf(v.length() / BOOST_SPEED, 0.0, 1.0) * 0.9
+	Game.flags["car_area"] = lv.area_key()   # leave the area while driving and the car comes with you
+	Game.flags["car_pos"] = car.global_position
+	Game.flags["car_yaw"] = _yaw
+	if not lv.busy and Input.is_action_just_pressed("radio"):
+		open_stereo()
+
+# ---------------------------------------------------------------- the stereo (Ebain: any song you've unlocked)
+func open_stereo() -> void:
+	lv.busy = true
+	lv.freeze_all(true)
+	var rows := []
+	for s in LibraryUI.SONGS:
+		if LibraryUI.is_heard(s["id"]):
+			var id: String = s["id"]
+			rows.append({ "text": ("▶  " if id == radio_song else "") + s["title"], "pick": func(): _radio_play(id); m_close() })
+	rows.append({ "text": "Turn it off", "pick": func(): _radio_stop(); m_close() })
+	rows.append({ "text": "Back", "pick": func(): m_close() })
+	_menu = MenuUI.open(lv.hud, "CAR STEREO", rows, { "w": 560 })
+	_menu.set_note("Songs you've heard somewhere in the game. Find more to fill it up.")
+	await _menu.closed
+	_menu = null
+	lv.freeze_all(false)
+	lv.busy = false
+	lv.interact_cooldown = 0.3
+
+var _menu: MenuUI
+func m_close() -> void:
+	if is_instance_valid(_menu):
+		_menu.close()
+
+func _radio_play(id: String) -> void:
+	_radio_stop()
+	var st = load(LibraryUI._song_path(id))
+	if st == null:
+		return
+	radio = AudioStreamPlayer.new()
+	radio.stream = st
+	radio.bus = &"Music"
+	radio.volume_db = -6.0
+	add_child(radio)
+	radio.play()
+	radio_song = id
+	_duck_area_music(true)
+
+func _radio_stop() -> void:
+	if is_instance_valid(radio):
+		radio.queue_free()
+	radio = null
+	radio_song = ""
+	_duck_area_music(false)
+
+func _duck_area_music(on: bool) -> void:
+	for n in lv.find_children("*", "AreaMusic", true, false):
+		n.set_meta("radio_duck", on)
+
+func is_radio_on() -> bool:
+	return is_instance_valid(radio)

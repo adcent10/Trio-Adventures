@@ -1073,6 +1073,8 @@ func _party_turn(u: Dictionary) -> void:
 			o["timing"] = await _timed(nodes[a["target"]["key"]], "attack")
 		"flee":
 			o["roll"] = randi_range(1, 6)
+		"pullup":
+			o["timing"] = await _pullup_run()
 	var evs := b.party_act(u, a, o)
 	await _play(evs)
 	_unlean()
@@ -1109,6 +1111,8 @@ func _choose(u: Dictionary) -> Dictionary:
 		var dn := b.downed()
 		if not dn.is_empty():   # 11/26: pick a Downed teammate back up (costs your turn)
 			opts.append({ "text": "Help Up", "desc": "Spend your turn pulling a Downed teammate back up (%d%% of their HP)." % int(D.BALANCE["help_up"] * 100), "v": "help", "hot": true })
+		if b.can_pullup():   # Charis's F80 (Ebain 11/28): once per fight
+			opts.append({ "text": "Pull Up (Charis)", "desc": "Charis drives his F80 through every enemy. Press on impact to hit harder. Once per fight.", "v": "pullup", "hot": true }) # DRAFT (desc)
 		opts.append({ "text": "Defend", "desc": "Half damage, enemies aim at you, cooldowns tick faster, +meter.", "v": "defend" })
 		if TALK_IN_FIGHTS and not b.talk_options(u).is_empty():
 			opts.append({ "text": "Talk", "desc": "Try talking your way through this.", "v": "talk" })
@@ -1151,6 +1155,8 @@ func _choose(u: Dictionary) -> Dictionary:
 				if t != null: act = { "type": "help", "target": t }
 			"defend":
 				act = { "type": "defend" }
+			"pullup":
+				act = { "type": "pullup" }
 			"talk":
 				var topts := []
 				for tk in b.talk_options(u):
@@ -1388,6 +1394,8 @@ func _livable() -> Array:
 	return b.party.filter(func(p): return not p.get("dead", false))
 
 func _auto_action(u: Dictionary) -> Dictionary:
+	if OS.get_environment("PULLUP") != "" and b.can_pullup():   # FIGHT tour test: Charis's Pull Up first
+		return { "type": "pullup" }
 	var foes := b.alive(b.enemies)
 	var t: Dictionary = foes[0]
 	for f in foes:
@@ -1792,6 +1800,9 @@ func _event(ev: Dictionary) -> void:
 			_float(_node(ev["target"]), D.ITEMS[ev["item"]]["name"], Color("#8ad8ff"), 0.8, 0.5)
 			sfx("gulp")
 			await lv.wait(0.4)
+		"pullup":   # (the car already drove through in _pullup_run)
+			_say(ev["text"])
+			await lv.wait(0.3)
 		"chaos":
 			var c: Dictionary = ev["c"]
 			flash(0.5, Color(0.8, 0.6, 1.0))
@@ -1942,6 +1953,44 @@ func _float(n: Unit, text: String, c: Color, size := 1.0, up := 0.0) -> void:
 	tw.tween_property(l, "global_position", l.global_position + Vector3(0, 0.9, 0), 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(l, "modulate:a", 0.0, 1.1).set_delay(0.4)
 	tw.chain().tween_callback(l.queue_free)
+
+# Pull Up: the F80 skids in from off-screen, rams through the enemy line (the timing ring is on impact) and keeps going.
+func _pullup_run() -> String:
+	var es: Array = b.alive(b.enemies)
+	var mid := Vector3.ZERO
+	for e in es:
+		mid += nodes[e["key"]].global_position
+	mid /= maxf(1.0, es.size())
+	mid.y = 0.0
+	var dir := -fwd.normalized() if fwd.length() > 0.1 else Vector3.BACK
+	var car := Node3D.new()
+	lv.add_child(car)
+	if CharisProps._model(car, CharisProps.CAR, 4.6, Vector3.ZERO, PI / 2.0, false, true) == null:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.9, 1.3, 4.6)
+		mi.mesh = bm
+		mi.position.y = 0.65
+		mi.material_override = Util.mat(Color("#ff7a1a"))
+		car.add_child(mi)
+	car.global_position = mid - dir * 16.0
+	car.rotation.y = atan2(dir.x, dir.z)
+	_say(F80.FS.PULL_UP_SHOUT)
+	await _banner("CHARIS PULLED UP", Color("#ff9a3a"), 0.9) # DRAFT
+	sfx("whoosh", 0.7)
+	if lv.play_sound("f80_skrrt", -2.0) == null:
+		sfx("whoosh", 0.6)
+	lv.play_sound("f80_horn", -4.0)
+	var tw := create_tween()
+	tw.tween_property(car, "global_position", mid, 0.85)
+	var grade: String = await _timed(nodes[es[es.size() / 2]["key"]], "attack")
+	lv.play_sound("f80_crash", 0.0)
+	lv.shake = 1.0
+	flash(0.3, Color(1, 0.8, 0.5))
+	var tw2 := create_tween()
+	tw2.tween_property(car, "global_position", mid + dir * 18.0, 0.9).set_ease(Tween.EASE_IN)
+	tw2.tween_callback(car.queue_free)
+	return grade
 
 func _banner(text: String, c: Color, secs: float) -> void:
 	banner.text = text

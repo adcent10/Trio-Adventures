@@ -339,6 +339,8 @@ func _on_action(n: String) -> void:
 				tw.tween_property(chest_node, "scale", chest_node.scale, 0.12)
 			ui_sfx.play()
 			show_toast("+55 gold (the troll's life savings)", 2.4)
+			await wait(1.2)
+			F80.got_part(self, "f80Tool", "Crank locking tool")   # Charis's questline (Ebain 11/28): it's always in the chest
 			objective("Follow the trail to the goblin village.", Vector3(0, 0, END_Z + 2))
 			await wait(0.4)
 

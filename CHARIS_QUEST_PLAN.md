@@ -1,6 +1,6 @@
 # Charis's F80 Questline: plan (11/28)
 
-Status: design + script (intro, house, fix, keys hunt). Not built yet: the car on the driveway is still a static prop (Asar's `charis_props.gd`). Ebain's lines verbatim (# Ebain), everything else # DRAFT. Copy into the repo (HANDOFF.md + a plan file) in the next coding chat.
+Status: **built 11/28** (all 5 steps). How it works: HANDOFF section 1 "Charis's F80 questline". Lines live in `godot/scripts/f80_script.gd` now (that file wins if it and this doc disagree). Ebain's lines verbatim (# Ebain), everything else # DRAFT. Copy into the repo (HANDOFF.md + a plan file) in the next coding chat.
 
 ## Story beats
 1. **The house is locked** until you talk to Charis. Walk up to the F80 on his driveway and Charis comes out of the house.

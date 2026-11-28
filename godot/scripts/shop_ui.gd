@@ -52,6 +52,8 @@ static func open_shop(level: Node, opts := {}) -> void:
 	var ui := ShopUI.new()
 	ui.lv = level
 	ui.stock = opts.get("stock", STOCK)
+	if not opts.has("stock") and F80.active() and not Game.flag("f80Product") and not Game.flag("f80Fixed"):
+		ui.stock = [["f80_product", "key", 30]] + STOCK   # Charis's questline (Ebain 11/28): Haggle sells the product, 30 gold
 	ui.shop_title = opts.get("title", ui.shop_title)
 	ui.broke_line = opts.get("broke", ui.broke_line)
 	ui.discount = opts.get("discount", 1.0)
@@ -219,16 +221,22 @@ func _item_def(id: String) -> Dictionary:
 
 func _name(i: int) -> String:
 	var id: String = stock[i][0]
+	if stock[i][1] == "key":
+		return F80.ITEMS[id][0]
 	return _item_def(id)["name"] if stock[i][1] == "item" else CombatD.GEAR[id]["name"]
 
 func _desc(i: int) -> String:
 	var id: String = stock[i][0]
+	if stock[i][1] == "key":
+		return F80.ITEMS[id][1] + "\n(Quest: " + F80.TITLE + ")"
 	if stock[i][1] == "item":
 		return _item_def(id)["desc"]
 	var G: Dictionary = CombatD.GEAR[id]
 	return G["desc"] + "\n(" + Game.SLOT_NAMES.get(G["slot"], G["slot"].capitalize()) + ")" if G["slot"] != "trinket" else G["desc"] + "\n(Trinket)"
 
 func _owned(i: int) -> bool:
+	if stock[i][1] == "key":
+		return Game.flag(F80.ITEMS[stock[i][0]][2])
 	return stock[i][1] == "gear" and Game.gear_owned.has(stock[i][0])
 
 func _icon(id: String) -> Texture2D:
@@ -288,7 +296,10 @@ func _buy() -> void:
 	Game.set_flag("bought_" + id)   # achievements: flag:bought_golden_ladle, flag:bought_jordan9s
 	var who: String = Game.active_fighter
 	var nm: String = CombatD.PARTY[who]["name"]
-	if stock[sel][1] == "item":
+	if stock[sel][1] == "key":   # a quest item (Charis's product)
+		F80.got_part(lv, F80.ITEMS[id][2], _name(sel))
+		note_lbl.text = "%s got: %s (for Charis)" % [nm, _name(sel)]
+	elif stock[sel][1] == "item":
 		Game.add_item(id, 1, who)
 		note_lbl.text = "%s got: %s" % [nm, _name(sel)]
 	else:

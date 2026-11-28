@@ -1,0 +1,455 @@
+# Charis's F80 questline "Stage 0: Shiny Lawn Ornament" (Ebain 11/28). Plan + script: CHARIS_QUEST_PLAN.md,
+# lines: f80_script.gd. Lives at the Metocy Mart (mart.gd calls interactables() / action() / process()).
+#
+# Flow (flags): walk up → Lykor's bubble every time · E on the car → Charis barges out (f80Met) → hub →
+# "What's wrong with it?" → "We got you." (f80Started, quest + tracker, house unlocked) · parts: product at Haggle's
+# (f80Product, 30 gold), crank locking tool in the troll's chest (f80Tool), crank hub on the table in his house
+# (f80Hub, only once you have the other two) · give it all to Charis → black screen + tool sounds + narrator
+# (f80Fixed) → "Y'all had said Rat Hawk?" → Morgana runs off with the keys (keys hunt) → keys (f80Keys): Dulbers dead =
+# they're next to Morgana; Dulbers alive = Morgana drops them at his feet and he pulls you into the Mart first →
+# back to Charis → he drives the trio to the Old Ruins (f80Done): the car is yours (car_drive.gd), Pull Up in fights,
+# Charis waits at the Rat Hawk slots (cave.gd).
+class_name F80
+extends RefCounted
+
+const FS = preload("res://scripts/f80_script.gd")
+const QUEST := "charis_f80"
+const TITLE := "Stage 0: Shiny Lawn Ornament"   # Ebain
+const CAR_POS := Vector3(11.8, 0, -10.6)          # CharisProps.CAR_POS (the driveway)
+const CHARIS_SPOT := Vector3(9.9, 0, -9.0)         # where Charis stands by his car while it's broken
+const TABLE := Vector3(338.0, 0, 0.4)              # the round table in his house (mart.gd HOUSE + (-2, 0, 0.4))
+const SHELF := Vector3(335.8, 0, -3.3)             # the collector shelf (HOUSE + (-4.2, 0, -4.1)), a step in front of it
+# Morgana's run (Ebain 11/28): hood → the trash by the crates → the lantern post → the keys
+const CAT_PATH := [Vector3(10.4, 0, -8.6), Vector3(6.2, 0, -7.6), Vector3(1.9, 0, -7.4), Vector3(-6.0, 0, -7.6)]
+const CAT_STOPS := { 1: "dumpster", 2: "lamp" }    # path index → bubble
+const DULBERS_SPOT := Vector3(-2.9, 0, -9.6)       # Mart door (mart.gd DOOR_OUT + a step out)
+
+# Key items (Tab → bag) while the quest is on
+const ITEMS := {
+	"f80_product": ["Product That Actually Works", "Haggle swears it gets watermarks off anything. Even a $50K hood.", "f80Product"],
+	"f80_tool": ["Crank Locking Tool", "Found in the troll's chest. Holds a crank still. The troll used it as a back scratcher.", "f80Tool"],
+	"f80_hub": ["Crank Hub", "Charis's new crank hub. Do not drop it. DO NOT drop it.", "f80Hub"],
+	"f80_keys": ["Charis's Keys", "Slightly chewed. Smells like cat.", "f80Keys"],
+}
+
+static func active() -> bool:
+	return Game.flag("f80Started") and not Game.flag("f80Done")
+
+static func car_unlocked() -> bool:
+	return Game.flag("f80Done")
+
+# ---------------------------------------------------------------- the tracker (Tab → Quests, and the toasts)
+static func tracker() -> String:
+	if Game.flag("f80Fixed"):
+		if Game.flag("f80Keys"):
+			return "Bring Charis his keys."
+		return "Follow Morgana (Bahgoots). He has Charis's keys."
+	var rows := [
+		["Product that actually works", Game.flag("f80Product"), "Haggle's Stall"],
+		["Crank locking tool", Game.flag("f80Tool"), "a big ugly guy's chest"],
+		["Crank hub", Game.flag("f80Hub"), "on Charis's table"],
+	]
+	var out := []
+	for r in rows:
+		out.append(("✓ " if r[1] else "✗ ") + r[0] + ("" if r[1] else "  (%s)" % r[2]))
+	return "\n     ".join(out)
+
+static func refresh_note() -> void:
+	if Game.quests.has(QUEST):
+		Game.quests[QUEST]["note"] = tracker()
+
+# A part landed in your bag: flag + toast that says which quest it's for.
+static func got_part(lv: Node, flag: String, name: String) -> void:
+	if Game.flag(flag):
+		return
+	Game.set_flag(flag)
+	refresh_note()
+	var n := int(Game.flag("f80Product")) + int(Game.flag("f80Tool")) + int(Game.flag("f80Hub"))
+	if lv.has_method("show_toast"):
+		lv.show_toast("%s: %s  (%d/3)" % [TITLE, name, n] if Game.flag("f80Started") else "Got: %s" % name, 2.6)
+	if lv.has_method("play_sound"):
+		lv.play_sound("sting_quest", -6.0)
+
+# Key items shown in the Tab bag (inventory_ui.gd): [{id, name, desc}]
+static func bag_items() -> Array:
+	var out := []
+	for id in ITEMS:
+		var I: Array = ITEMS[id]
+		if Game.flag(I[2]) and not Game.flag("f80Done") and not (id != "f80_keys" and Game.flag("f80Fixed")):
+			out.append({ "id": id, "name": I[0], "desc": I[1] })
+	return out
+
+# ---------------------------------------------------------------- the Mart: what you can press E on
+static func interactables(lv: Node) -> Array:
+	var list: Array = []
+	if lv.in_house:
+		if active() and not Game.flag("f80Hub") and not Game.flag("f80Fixed"):
+			var have := Game.flag("f80Product") and Game.flag("f80Tool")
+			list.append({ "id": "f80_hub", "label": "the crank hub", "verb": "Grab" if have else "Look at", "pos": TABLE, "h": 1.3, "r": 1.6,
+				"steps": [{ "do": "f80_grab_hub" }] if have else FS.HUB_TOO_EARLY })
+		if Game.flag("f80Met"):
+			list.append({ "id": "f80_shelf", "label": "the collector shelf", "verb": "Look at", "pos": SHELF, "h": 1.8, "r": 1.4, "steps": FS.SHELF_TOUCH })
+		return list
+	if lv.inside or lv.stage != "after":
+		return list
+	var hunt: Node = lv.get_meta("f80_hunt") if lv.has_meta("f80_hunt") else null
+	if not Game.flag("f80Met"):
+		list.append({ "id": "f80_car", "label": "the F80", "verb": "Look at", "pos": CAR_POS, "h": 1.8, "r": 2.8, "steps": FS.CAR_LOOK })
+	elif not Game.flag("f80Done") and lv.charis.visible and lv.charis.global_position.distance_to(CHARIS_SPOT) < 6.0:
+		var steps: Array
+		if not Game.flag("f80Started"):
+			steps = FS.AGAIN_NOT_STARTED
+		elif Game.flag("f80Keys"):
+			steps = FS.KEYS_BACK
+		elif Game.flag("f80Fixed"):
+			steps = [{ "who": "charis", "line": "Bro. Get my keys back from that cat." }] # DRAFT
+		else:
+			steps = FS.CHATTER
+		list.append({ "id": "f80_charis", "label": "Charis", "verb": "Talk to", "node": lv.charis, "h": 2.1, "r": 2.4, "major": true, "steps": steps })
+	if hunt and hunt.get("waiting_keys"):
+		if hunt.get("dulbers_mode"):
+			list.append({ "id": "f80_dulbers", "label": "Dulbers Frint", "verb": "Talk to", "node": lv.dulbers, "h": 1.8, "r": 2.4, "major": true, "steps": FS.DULBERS_KEYS })
+		else:
+			list.append({ "id": "f80_keys", "label": "Charis's keys", "verb": "Take", "pos": CAT_PATH[-1] + Vector3(0.5, 0, 0.3), "h": 0.8, "r": 1.8, "major": true, "steps": FS.KEYS_FOUND })
+	return list
+
+# The house door: locked (Ebain's line) until the quest has started.
+static func door_steps() -> Array:
+	return [{ "do": "house_in" }] if Game.flag("f80Started") else FS.DOOR_LOCKED
+
+# Where Charis is when the Mart loads: by his car from the moment you meet him until he drives you to the ruins.
+static func place_charis(lv: Node) -> void:
+	var c: Unit = lv.charis
+	if Game.flag("f80Met") and not Game.flag("f80Done"):
+		c.global_position = CHARIS_SPOT
+		c.visible = true
+	else:
+		c.visible = false   # (inside the house: you never see him there now, he's outside or at Rat Hawk)
+		c.global_position = Vector3(400, -50, 0)
+	if Game.flag("f80Fixed") and not Game.flag("f80Keys"):
+		_start_hunt(lv, false)
+	refresh_note()
+
+# ---------------------------------------------------------------- per frame (Lykor's bubble)
+static func process(lv: Node) -> void:
+	if lv.busy or lv.inside or lv.in_house or Game.flag("f80Done") or lv.leader == null:
+		return
+	var car: Node = lv.get_meta("car_drive") if lv.has_meta("car_drive") else null
+	if car and car.get("driving"):
+		return
+	var d: float = lv.leader.global_position.distance_to(CAR_POS)
+	var armed: bool = lv.get_meta("f80_bubble_armed", true)
+	if armed and d < 5.5:
+		lv.set_meta("f80_bubble_armed", false)
+		bubble(lv, FS.LYKOR_APPROACH["who"], FS.LYKOR_APPROACH["line"])
+	elif not armed and d > 10.0:
+		lv.set_meta("f80_bubble_armed", true)   # every time you walk up (Ebain)
+
+# A line over someone's head that doesn't stop the game (with their voice). Like deloye_library.gd _bubble().
+static func bubble(lv: Node, who: String, line: String) -> void:
+	var u: Unit = null
+	for p in lv.party:
+		if p.id == who:
+			u = p
+	if u == null:
+		return
+	var secs := clampf(line.length() * 0.06, 2.4, 8.0)
+	var col: Color = Dialogue.CHARS.get(who, {}).get("color", Color("#f3e3b0"))
+	var l: Label3D = lv.char_label(u, line, secs, u.height_m + 0.5, col.lightened(0.25))
+	l.width = 520
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.font_size = 34
+	lv.dialogue._speak(who, line, false, true)
+
+# ---------------------------------------------------------------- actions (steps with "do": "f80_…")
+static func action(lv: Node, n: String) -> void:
+	match n:
+		"f80_charis_out":   # he barges out of the house and up to the car
+			var c: Unit = lv.charis
+			c.global_position = Vector3(9.2, 0, -13.2)
+			c.visible = true
+			lv.play_sound("sfx_door", -4.0)
+			lv.focus_override = (CAR_POS + lv.leader.global_position) / 2.0
+			await lv.walk_to(c, CHARIS_SPOT, 1.6, 2.5)
+			lv.focus_override = null
+		"f80_met":
+			Game.set_flag("f80Met")
+			Game.set_flag("charisMet")   # (progress: "Charis" outcome, ProgressData)
+		"f80_start":
+			Game.set_flag("f80Started")
+			if Game.flag("trollChest") and not Game.flag("f80Tool"):   # old saves: the chest was opened before the tool was in it
+				Game.set_flag("f80Tool")
+			Game.start_quest(QUEST, TITLE, tracker())
+			lv.play_sound("sting_quest", -4.0)
+			lv.show_toast("New quest: " + TITLE, 2.6)
+			refresh_note()
+		"f80_parts_check":
+			var steps: Array
+			if Game.flag("f80Hub"):
+				steps = FS.HUB_IN_HAND
+			elif Game.flag("f80Product") and Game.flag("f80Tool"):
+				steps = FS.ALL_PARTS
+			elif Game.flag("f80Product") and not Game.flag("f80Tool") and not lv.has_meta("f80_lawn_said"):
+				lv.set_meta("f80_lawn_said", true)
+				steps = FS.ONLY_PRODUCT + FS.CHATTER_HUB
+			elif Game.flag("f80Product") or Game.flag("f80Tool"):
+				steps = FS.MISSING + FS.CHATTER_HUB
+			else:
+				steps = FS.CHATTER_HUB
+			await lv.run_nested(steps)
+		"f80_house_open":
+			lv.objective("Grab the crank hub from Charis's table.", Vector3(9.2, 0, -14.0))
+		"f80_grab_hub":
+			got_part(lv, "f80Hub", "Crank hub")
+			lv.objective("Bring the crank hub to Charis.", CHARIS_SPOT)
+		"f80_storm_in":
+			var c: Unit = lv.charis
+			lv.set_meta("f80_charis_back", c.global_position)
+			lv.play_sound("sfx_door", -2.0)
+			c.global_position = Vector3(340, 0, 3.4)
+			c.visible = true
+			lv.shake = 0.25
+			await lv.walk_to(c, lv.leader.global_position + Vector3(0.9, 0, 0.9), 2.2, 1.5)
+		"f80_storm_out":
+			var c: Unit = lv.charis
+			await lv.walk_to(c, Vector3(340, 0, 3.6), 2.0, 1.5)
+			c.global_position = lv.get_meta("f80_charis_back", CHARIS_SPOT)
+			c.visible = Game.flag("f80Met") and not Game.flag("f80Done")
+		"f80_fix":
+			await _fix(lv)
+		"f80_cat_jingle":
+			var cat := _cat(lv)
+			cat.global_position = CAR_POS + Vector3(0, 0.75, 0.6)   # up on the hood
+			cat.visible = true
+			lv.play_sound("f80_keys", -2.0)
+			lv.play_sound("f80_meow", -4.0)
+			lv.hop(cat, 0.3)
+			await lv.wait(0.5)
+		"f80_keys_start":
+			_start_hunt(lv, true)
+		"f80_take_keys":
+			Game.set_flag("f80Keys")
+			lv.play_sound("f80_keys", -2.0)
+			lv.show_toast("%s: Charis's keys" % TITLE, 2.4)
+			var hunt: Node = lv.get_meta("f80_hunt") if lv.has_meta("f80_hunt") else null
+			if hunt:
+				hunt.set("waiting_keys", false)
+			refresh_note()
+			lv.objective("Bring Charis his keys.", CHARIS_SPOT)
+		"f80_dulbers_pull_in":
+			await lv.fade_out(0.4)
+			lv.inside = true
+			lv.place_party(Vector3(300, 0, 1.4), Vector3(0, 0, -1))
+			lv.dulbers.global_position = Vector3(300, 0, -2.0)
+			lv.dulbers.visible = true
+			lv.zoom = 8.5
+			lv.cam_height = 0.38
+			lv.cam_look_h = 1.8
+			lv.cam_target = lv.leader.global_position
+			lv.fade_in(0.4)
+			await lv.wait(0.4)
+		"f80_dulbers_let_out":
+			await lv.fade_out(0.4)
+			lv.inside = false
+			lv.dulbers.visible = false
+			lv.place_party(Vector3(-1.5, 0, -6.0), Vector3(0, 0, 1))
+			lv.zoom = 11.0
+			lv.cam_height = 0.3
+			lv.cam_look_h = 2.6
+			lv.cam_target = lv.leader.global_position
+			lv.fade_in(0.4)
+			var hunt: Node = lv.get_meta("f80_hunt") if lv.has_meta("f80_hunt") else null
+			if hunt:
+				hunt.queue_free()
+				lv.remove_meta("f80_hunt")
+		"f80_ride":
+			await _ride(lv)
+
+# ---- the fix: black screen, tool sounds, Charis yelling, the narrator, engine starts
+static func _fix(lv: Node) -> void:
+	await lv.fade_out(0.8)
+	lv.dialogue.hide_box()
+	for s in [["f80_ratchet", 1.1], ["f80_drill", 1.5], ["f80_ratchet", 0.9], ["f80_clank", 0.7]]:
+		lv.play_sound(s[0], -3.0)
+		await lv.wait(s[1])
+	await lv.run_nested(FS.FIX_BLACK)
+	lv.play_sound("f80_drill", -3.0)
+	await lv.wait(1.4)
+	await lv.run_nested(FS.FIX_NARRATOR)
+	lv.play_sound("f80_engine_start", 0.0)
+	await lv.wait(2.4)
+	Game.set_flag("f80Fixed")
+	refresh_note()
+	lv.fade_in(0.8)
+	lv.shake = 0.3
+	await lv.wait(0.9)
+	await lv.run_nested(FS.FIX_AFTER)
+
+# ---- Morgana runs off with the keys
+static func _start_hunt(lv: Node, fresh: bool) -> void:
+	if lv.has_meta("f80_hunt"):
+		return
+	var h := F80Hunt.new()
+	h.lv = lv
+	h.cat = _cat(lv)
+	h.dulbers_mode = not Game.flag("dulbersDead")
+	lv.add_child(h)
+	lv.set_meta("f80_hunt", h)
+	if not fresh:
+		h.cat.global_position = CAT_PATH[0]
+		h.cat.visible = true
+	lv.objective("Follow Morgana (Bahgoots).", CAT_PATH[0])
+
+static func _cat(lv: Node) -> Node3D:
+	if lv.has_meta("f80_cat") and is_instance_valid(lv.get_meta("f80_cat")):
+		return lv.get_meta("f80_cat")
+	var cat: Node3D = CharisProps._model(lv, CharisProps.CAT, 0.42, Vector3(400, -50, 0), 0.0, true)
+	if cat == null:   # no cat model: a little box so the hunt still works
+		cat = Node3D.new()
+		lv.add_child(cat)
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.25, 0.3, 0.5)
+		mi.mesh = bm
+		mi.position.y = 0.15
+		cat.add_child(mi)
+	var tag := Label3D.new()
+	tag.text = "Morgana (Bahgoots)"
+	tag.font_size = 26
+	tag.pixel_size = 0.0055
+	tag.outline_size = 8
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.modulate = Color("#ffcf9a")
+	tag.no_depth_test = true
+	tag.position = Vector3(0, 0.75 / maxf(cat.scale.y, 0.001), 0)
+	cat.add_child(tag)
+	cat.visible = false
+	lv.set_meta("f80_cat", cat)
+	return cat
+
+# ---- the ride to Rat Hawk: Charis drives the trio to the Old Ruins and parks there; the car is theirs now
+static func _ride(lv: Node) -> void:
+	lv.busy = true
+	lv.play_sound("f80_engine_start", -2.0)
+	await lv.wait(1.0)
+	await lv.fade_out(1.0)
+	await lv.run_nested(FS.RIDE_NARRATOR)
+	Game.set_flag("f80Done")
+	Game.finish_quest(QUEST)
+	Game.flags["car_area"] = "ruins"
+	Game.flags["car_pos"] = Vector3.INF   # = park it where the party arrives
+	Game.set_flag("f80RideArrive")        # ruins.gd: Charis's two lines when you get there (car_drive.gd plays them)
+	if lv.has_method("_to_ruins"):
+		lv.stage = "end"
+		await lv._to_ruins()
+	else:
+		Game.travel("res://ruins.tscn", "mart", lv.leader.id)
+
+
+# ---------------------------------------------------------------- Rat Hawk: Charis on a slot the whole time (Ebain 11/28)
+# Once you've seen him there and he's off screen, he switches to Ebain's new picture (charis_casino.png), for good.
+const CASINO_TEX := "res://assets/characters/charis_casino.png"
+static func casino_spawn(lv: Node) -> Unit:
+	if not Game.flag("f80Done") or str(Game.flags.get("ratsDone", "")) == "":
+		return null
+	var spots: Array = lv.get_meta("slot_spots", [])
+	var at: Vector3 = (spots[0][0] + Vector3(-0.9, 0, 0)) if not spots.is_empty() else Vector3(20, 0, -14)
+	var c: Unit = lv.spawn_npc("charis", "Charis", "charis", 1.75, at)
+	var tag := Label3D.new()
+	tag.text = "Charis (On A Heater)" # DRAFT
+	tag.font_size = 30
+	tag.pixel_size = 0.0065
+	tag.outline_size = 8
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.modulate = Color("#ffcf9a")
+	tag.position = Vector3(0, 2.05, 0)
+	c.add_child(tag)
+	if Game.flag("charisSwapped"):
+		_casino_swap(c)
+	return c
+
+static func casino_interactable(c: Unit) -> Dictionary:
+	return { "id": "charis_slot", "label": "Charis", "verb": "Talk to", "node": c, "h": 2.1, "r": 2.0,
+		"steps": FS.SLOT_TALK_SWAPPED if Game.flag("charisSwapped") else FS.SLOT_TALK }
+
+static func casino_process(lv: Node, c: Unit) -> void:
+	if c == null or Game.flag("charisSwapped") or lv.leader == null:
+		return
+	var seen: bool = lv.cam.is_position_in_frustum(c.global_position + Vector3(0, 1.0, 0)) and lv.leader.global_position.distance_to(c.global_position) < 14.0
+	if seen:
+		Game.set_flag("charisSlotSeen")
+	elif Game.flag("charisSlotSeen") and (not lv.cam.is_position_in_frustum(c.global_position + Vector3(0, 1.0, 0)) or lv.leader.global_position.distance_to(c.global_position) > 24.0):
+		Game.set_flag("charisSwapped")
+		_casino_swap(c)
+
+static func _casino_swap(c: Unit) -> void:
+	if ResourceLoader.exists(CASINO_TEX):
+		c.base_tex = load(CASINO_TEX)
+		c.base_h = 1.6
+		c.set_pose(c.base_tex, 1.6)
+
+# Morgana's run: he trots to the next spot when you're close, waits for you at each stop, and sits at the end.
+class F80Hunt extends Node:
+	var lv: Node
+	var cat: Node3D
+	var i := 0                    # next point on CAT_PATH
+	var waiting_keys := false     # at the end: keys (or Dulbers) ready
+	var dulbers_mode := false
+	var _wait_said := false
+	var _stop_said := {}
+
+	func _process(delta: float) -> void:
+		if lv == null or cat == null or lv.busy or waiting_keys:
+			return
+		if i >= F80.CAT_PATH.size():
+			_arrive_end()
+			return
+		var target: Vector3 = F80.CAT_PATH[i]
+		if dulbers_mode and i == F80.CAT_PATH.size() - 1:
+			target = F80.DULBERS_SPOT + Vector3(0.9, 0, 0.4)
+		var lead: Vector3 = lv.leader.global_position
+		var close := lead.distance_to(cat.global_position) < 6.5
+		if not close:
+			if not _wait_said and lead.distance_to(cat.global_position) > 10.0:
+				_wait_said = true
+				F80.bubble(lv, "lykor", F80.FS.CAT_WAIT["line"])
+				lv.play_sound("f80_meow", -6.0)
+			return
+		_wait_said = false
+		var flat := Vector3(cat.global_position.x, 0, cat.global_position.z)
+		var to := target - flat
+		if to.length() < 0.15:
+			cat.global_position = Vector3(target.x, 0.02, target.z)
+			if CAT_STOPS_HAS(i) and not _stop_said.has(i):
+				_stop_said[i] = true
+				var st: Dictionary = F80.FS.STOP_DUMPSTER if F80.CAT_STOPS[i] == "dumpster" else F80.FS.STOP_LAMP
+				F80.bubble(lv, st["who"], st["line"])
+				lv.play_sound("f80_meow", -5.0)
+				_pause(2.2)
+			i += 1
+			lv.objective("Follow Morgana (Bahgoots).", F80.CAT_PATH[mini(i, F80.CAT_PATH.size() - 1)])
+			return
+		var step: float = minf(to.length(), 3.2 * delta)
+		cat.global_position = Vector3(flat.x, 0.02, flat.z) + to.normalized() * step
+		cat.rotation.y = atan2(to.x, to.z) - PI / 2.0
+		cat.position.y = 0.02 + absf(sin(lv.t * 14.0)) * 0.04   # little trot
+
+	func CAT_STOPS_HAS(k: int) -> bool:
+		return F80.CAT_STOPS.has(k)
+
+	func _pause(secs: float) -> void:
+		set_process(false)
+		await get_tree().create_timer(secs).timeout
+		set_process(true)
+
+	func _arrive_end() -> void:
+		waiting_keys = true
+		lv.play_sound("f80_keys", -3.0)
+		if dulbers_mode:   # Dulbers is alive: Morgana drops them at his feet
+			lv.dulbers.global_position = F80.DULBERS_SPOT
+			lv.dulbers.visible = true
+			lv.hop(lv.dulbers, 0.4)
+			lv.char_label(lv.dulbers, "Dulbers Frint (Has The Keys)", 3.5, 1.7)   # DRAFT
+			lv.objective("Get the keys from Dulbers.", F80.DULBERS_SPOT)
+		else:
+			lv.objective("Take Charis's keys.", F80.CAT_PATH[-1])

@@ -101,6 +101,7 @@ const SQUEAK_EASY_VIDEO := "res://assets/video/squeak_easy.ogv"
 # Cave Cable TV episodes (Ebain 11/28: lip-synced videos, made like The Squeak Easy). Asar's TV build (channel flipping,
 # static, live-cable timing) can take over this list; until then E on the TV plays the latest episode full-screen.
 const TV_EPISODES := ["res://assets/video/tv_weather.ogv"]   # Ch 67 Dulbmeethus Weather (2:01)
+var charis_slot: Unit            # Charis on a Cheddar Slot after his questline (f80.gd)
 var crowd: Array[Unit] = []      # casino staff + guards (Units with meta "staff" = key in RS.STAFF)
 var guards: Array[Unit] = []
 var cracker_rat: Unit
@@ -1285,6 +1286,7 @@ func _after_build() -> void:
 	_apply_puzzle_state()
 	_apply_colony_state()
 	_build_chip_hud()
+	charis_slot = F80.casino_spawn(self)   # Charis at the slots after his F80 questline (f80.gd)
 	for i in LOOT.size():
 		loot_nodes[i].visible = not Game.flag("caveLoot%d" % i)
 	var done: String = str(Game.flags.get("ratsDone", ""))
@@ -1384,6 +1386,8 @@ func _level_interactables() -> Array:
 		var tvn := find_child("CaveCableTV", true, false) as Node3D   # follows the TV wherever the casino layout puts it
 		if tvn:
 			list.append({ "id": "tv", "label": "Cave Cable TV", "verb": "Watch", "node": tvn, "h": 1.0, "r": 2.6, "steps": [{ "do": "tv_watch" }] })   # DRAFT (label)
+		if charis_slot:
+			list.append(F80.casino_interactable(charis_slot))
 		list.append({ "id": "tunnel_out", "label": "the tunnel up", "verb": "Climb", "pos": TUNNEL_OUT, "h": 2.4, "r": 2.0, "steps": RS.TUNNEL_OUT })
 		if done == "lore":
 			list.append({ "id": "shortcut", "label": "the secret lore tunnel", "verb": "Take", "pos": SHORTCUT, "h": 2.6, "r": 2.0, "steps": RS.SHORTCUT })
@@ -1405,6 +1409,7 @@ func _level_process(delta: float) -> void:
 	_update_chip_hud(delta)
 	# (the Cheese Wheel used to idle-turn here; Ebain's model sits still: its wheel is cut out of one scan, so the
 	# rim edge shows when it's turned. Step 4 can spin get_meta("cheese_wheel") around its local Z for a game.)
+	F80.casino_process(self, charis_slot)   # he switches looks once he's off screen (Ebain 11/28)
 	# the Wheel Rat stops running now and then: lights out, "My bad.", lights back on (Asar 11/27)
 	if leader and leader.global_position.z < -11.0 and not busy and stage == "walk" and not shots_mode:
 		lights_out_t -= delta

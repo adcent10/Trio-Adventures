@@ -1,0 +1,342 @@
+[
+ {
+  "who": "lykor",
+  "line": "Is that an F80 Sakhir Orange M3? With a carbon fiber roof and heads-up display? I wonder if T S has a stage 2 tune.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain (Ebain said \"hood\" first, then said the car has a carbon roof)",
+  "ref": "lines/lykor/is_that_an_f80_sakhir_orange_m3_with_a_carbon_fi.wav",
+  "ref_from": [
+   "I know. The conditioner is doing numbers tonight.",
+   "Damn, you started that up quick. Good shit, dude."
+  ]
+ },
+ {
+  "who": "charis",
+  "line": "Crank hub. It's a known thing, don't worry about it. It won't start.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "AND I bought this new detailing spray, right? Left watermarks all over my hood. I've been scrubbing all afternoon.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "I got the new crank hub inside. I just need a crank locking tool and some product that actually works. And extra hands.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Bet. Haggle's got the product. The tool, I don't know. Somebody big and ugly with a chest full of junk.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Then get off my driveway.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Look with your eyes. Not your hands. Not your breath. Back up.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "It WAS Stage 2. Right now it's Stage Zero. It's a lawn ornament.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "No. Absolutely not. Not while my baby's like this.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Yeah. Keep walking.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "xylo",
+  "line": "Dat bih compy",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain"
+ },
+ {
+  "who": "charis",
+  "line": "Hey, who are you guys? Don't touch my M3. I paid $50K for that shit. What the fuck is we doin?",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain"
+ },
+ {
+  "who": "charis",
+  "line": "You again. What.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Don't look at it. Seriously, don't look at it.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "That's Morgana. Bahgoots. He's the only one who understands me right now.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "xylo",
+  "line": "Deloye Lore, chapter 80, section M3. The crank hub. It slips.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT (Ebain fills in the chapter numbers)"
+ },
+ {
+  "who": "charis",
+  "line": "...Why does your book know that.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Product's at Haggle's. The tool's in some big ugly guy's chest. Crank hub's inside, on the table.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Great. Now it's just a shiny lawn ornament.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain"
+ },
+ {
+  "who": "charis",
+  "line": "Where's the rest? I can't torque a crank hub with vibes.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Oh you actually did it?? Ight. Crank hub's on the table inside. Go grab it. Don't touch NOTHING else.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Hold this. Don't drop it. DON'T drop it.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "narrator",
+  "line": "Locked. Somebody's gooning in there.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/narrator/locked_somebody_s_gooning_in_there.wav",
+  "ref_from": [
+   "(You're playing as Lykor now. Folk, head into that village over there.)"
+  ]
+ },
+ {
+  "who": "charis",
+  "line": "Not yet! Bring me the stuff first!",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT (yelled from outside)"
+ },
+ {
+  "who": "charis",
+  "line": "Don't touch that.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain (very angrily)"
+ },
+ {
+  "who": "charis",
+  "line": "BRO.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT (over the black screen, after something gets dropped)"
+ },
+ {
+  "who": "narrator",
+  "line": "The trio and Charis fix up the F80 M3 Sakhir Orange and finally get the watermarks off of the hood with the product that actually works.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/narrator/the_trio_and_charis_fix_up_the_f80_m3_sakhir_ora.wav",
+  "ref_from": [
+   "The trio makes it across. Diddy Chud never wakes up."
+  ]
+ },
+ {
+  "who": "charis",
+  "line": "Y'all had said Rat Hawk?",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain (his hype line, exact wording)"
+ },
+ {
+  "who": "charis",
+  "line": "...Where my keys?",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "lykor",
+  "line": "Bro, the cat got the keys.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/bro_the_cat_got_the_keys.wav",
+  "ref_from": [
+   "BRO. THAT WAS THE MAP TO THE METOCY. THE ONLY MAP."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "He's not in there. Please tell me he's not in there.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/he_s_not_in_there_please_tell_me_he_s_not_in_the.wav",
+  "ref_from": [
+   "Me neith—",
+   "Don't judge me.",
+   "Not no more."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Deloye Lore says follow the cat.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "lykor",
+  "line": "Hold on, he's waiting on us.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT (bubble when you fall behind)",
+  "ref": "lines/lykor/hold_on_he_s_waiting_on_us.wav",
+  "ref_from": [
+   "On some type shit.",
+   "Dulbers. What did you give us?",
+   "You was finna lace us with MIDTOCY?"
+  ]
+ },
+ {
+  "who": "narrator",
+  "line": "Morgana sits next to the keys. He looks very proud of himself.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/narrator/morgana_sits_next_to_the_keys_he_looks_very_prou.wav",
+  "ref_from": [
+   "The next morning…",
+   "East of the goblin village…"
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "Ayy, these yours? Hold on, hold on. Before I give these back, let me talk to y'all real quick.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/dulbers/ayy_these_yours_hold_on_hold_on_before_i_give_th.wav",
+  "ref_from": [
+   "dulbers/let_me_try_something_on_real_quick.mp3",
+   "Y'all could pull up before the Diddy Chud Giant smells you?"
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "Come on, come on, wait, come in really quick.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain (from his description: every choice ends here, confirm the wording)",
+  "ref": "lines/dulbers/come_on_come_on_wait_come_in_really_quick.wav",
+  "ref_from": [
+   "Come on in, come on in! Store's open, folk!",
+   "dulbers/let_me_try_something_on_real_quick.mp3"
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "So. Metocy. Let me tell y'all about some metocy.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT (Ebain writes the metocy talk)",
+  "ref": "lines/dulbers/so_metocy_let_me_tell_y_all_about_some_metocy.wav",
+  "ref_from": [
+   "…Sum OFF? About ME? Your boy Dulbers?",
+   "The real metocy is past the mountain pass. Past the giant. Here — take some midtocy on the house. Don't tell nobody."
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "It's not what you think. It's better. It's metocy.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/dulbers/it_s_not_what_you_think_it_s_better_it_s_metocy.wav",
+  "ref_from": [
+   "It's NOT moist—",
+   "…And now that you know…",
+   "dulbers/thank_you_for_shoping.mp3"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Can we have the keys now.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "dulbers",
+  "line": "Aight, aight. Here. Tell your boy I said wassup.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/dulbers/aight_aight_here_tell_your_boy_i_said_wassup.wav",
+  "ref_from": [
+   "Hey guys, it's your boy Dulbers Frint!",
+   "…Sum OFF? About ME? Your boy Dulbers?"
+  ]
+ },
+ {
+  "who": "charis",
+  "line": "MY KEYS. Ight, load up. We going to Rat Hawk.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "narrator",
+  "line": "Charis drives the trio to the Old Ruins. He parks it very carefully.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/narrator/charis_drives_the_trio_to_the_old_ruins_he_parks.wav",
+  "ref_from": [
+   "The trio makes it across. Diddy Chud never wakes up."
+  ]
+ },
+ {
+  "who": "charis",
+  "line": "Ight, it's down there somewhere. I'll meet y'all at the slots.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Keys are in it. Scratch it and I'll know.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT (the car's theirs to drive now)"
+ },
+ {
+  "who": "charis",
+  "line": "Don't talk to me. I'm in the zone.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "I'm UP. I'm so up right now.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT (after he switches looks)"
+ }
+]
