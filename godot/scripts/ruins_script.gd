@@ -209,7 +209,16 @@ const STAFF := {
 	"high_roller": [{ "who": "rat", "name": "Rat (High Roller)", "portrait": "casino_staff_high_roller", "line": "I put my whole tail on black once." }], # DRAFT
 	"cocktail": [{ "who": "rat", "name": "Rat (Cocktail Waiter)", "portrait": "casino_staff_cocktail", "line": "Free bottle-cap drink?" }], # DRAFT
 	"lost_it_all": [{ "who": "rat", "name": "Rat (Lost It All)", "portrait": "casino_staff_lost_it_all", "line": "One more spin. ONE more." }], # DRAFT
-	"podcast": [{ "who": "rat", "name": "Rat (Has a Podcast)", "portrait": "casino_staff_podcast", "line": "Yo, y'all tryna record a podcast?" }], # DRAFT
+	"podcast": [{ "who": "rat", "name": "Rat (Has a Podcast)", "portrait": "casino_staff_podcast", "line": "Yo, y'all tryna record a podcast?" }, # DRAFT
+		{ "choice": [
+			{ "text": "Send Lykor on The Squeak Easy", "steps": [{ "do": "squeak_easy" }] }, # DRAFT (choice text)
+			{ "text": "Not right now", "steps": [] }, # DRAFT (choice text)
+		] }],
+	"podcast_done": [{ "who": "rat", "name": "Rat (Has a Podcast)", "portrait": "casino_staff_podcast", "line": "Episode 412 is doing NUMBERS. Four listeners." }, # DRAFT
+		{ "choice": [
+			{ "text": "Watch Episode 412 again", "steps": [{ "do": "squeak_easy" }] }, # DRAFT (choice text)
+			{ "text": "Later", "steps": [] }, # DRAFT (choice text)
+		] }],
 	"wheel_host": [{ "who": "rat", "name": "Rat (Wheel Host)", "portrait": "casino_staff_wheel_host", "line": "Spin the Cheese Wheel! Opening soon." }], # DRAFT
 	"announcer": [{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "LADIES, GENTLEMEN AND RODENTS!" }], # DRAFT
 	"wheel_rat": [{ "do": "lights_out" }, { "who": "rat", "name": "Rat (Runs the Power)", "portrait": "casino_staff_wheel_rat", "line": "My bad." }, { "do": "lights_on" }], # DRAFT
