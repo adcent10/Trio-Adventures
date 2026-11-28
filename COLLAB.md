@@ -9,16 +9,16 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
-- [ebain] Rat Casino step 2 (chips, the Cage, Scrounge's prize shelf, chip HUD)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
-- **Rat Casino** (Asar's, Ebain approved): the rat colony becomes the Grand Cheese Casino. Plan + Asar's revised script + decisions: Asar's doc "Rat Casino: Script & Plan" (ask Asar for the link). Build order, one chat each: ~~1 room + Wheel Rat + new staff + script~~ (done 11/27) · 2 chips/Cage/Scrounge + chip HUD · 3 Squeakjack, Brie-carat, Rat-oulette, Cheddar Slots · 4 Rat Race, Cheese Wheel of Fortune · 5 Fight Club + bracket + belt · 6 Royal Cheese Vault + key in the ruins · 7 Cave Cable TV + podcast booth. Art: art_refs/casino/ (cut the grey backgrounds out). Poly Haven assets are in (Ebain, Log 11/27). The Cage sits right below the King's balcony (Asar: so Scrounge's opening lines make sense). Claude makes the TV videos from game assets; only waiting on the podcast cutscene. Step 5: each fighter needs a `Bestiary.ENTRIES` entry.
+- **Rat Casino** (Asar's, Ebain approved): the rat colony becomes the Grand Cheese Casino. Plan + Asar's revised script + decisions: Asar's doc "Rat Casino: Script & Plan" (ask Asar for the link). Build order, one chat each: ~~1 room + Wheel Rat + new staff + script~~ (done 11/27) · ~~2 chips/Cage/Scrounge + chip HUD~~ (done 11/28) · 2½ visual polish pass (Ebain asked 11/28: reflections, real lighting, neon, chandeliers) · 3 Squeakjack, Brie-carat, Rat-oulette, Cheddar Slots · 4 Rat Race, Cheese Wheel of Fortune · 5 Fight Club + bracket + belt · 6 Royal Cheese Vault + key in the ruins · 7 Cave Cable TV + podcast booth. Art: art_refs/casino/ (cut the grey backgrounds out). Poly Haven assets are in (Ebain, Log 11/27). The Cage sits right below the King's balcony (Asar: so Scrounge's opening lines make sense). Claude makes the TV videos from game assets; only waiting on the podcast cutscene. Step 5: each fighter needs a `Bestiary.ENTRIES` entry.
 - Personal side quests in the village: Lykor's hair contest, Xylo's lore class for goblin kids, Skorn's job interviews
 - More roaming enemies (needs new creature art)
 - Character art as it arrives (Gemini) — swap into godot/assets/characters/ with tools/key_chars.py
 - Music tracks (see HANDOFF.md section 7)
 
 ### Done (recent)
+- 2026-11-28 [ebain] **Rat Casino step 2 done (chips).** `Game.chips` + `add_chips` + `chips_changed` (**game.gd** hot spot: var, reset, save/load only). The Cashier runs the Cage: gold↔chips 1:1, 10 free chips on the first visit. Scrounge now asks Junk (gold) / Prize shelf (chips); **shop_ui.gd** got a `currency: "chips"` option. Prize shelf gives the Bottle-Cap Crown a source again (500 chips). Chip HUD top-right in the casino. All lines + prices DRAFT (`RS.CAGE`, `RS.PRIZES`, `RS.SCROUNGE_HI`), Asar: swap in your doc's wording/numbers if they differ. Cave tour now tests the Cage + prize shelf (`CAGE`/`PRIZE` lines). Games (step 3) spend `Game.chips`.
 - 2026-11-28 [ebain] **The Squeak Easy** podcast video (Lykor on the Podcast Rat's show, 2:50, lip-synced) + hidden achievement "On Some Podcast Shi"
 - 2026-11-27 [ebain] **Rat Casino assets** (Poly Haven, 1k): 22 models + 4 textures for Asar's Grand Cheese Casino (list in the Log)
 - 2026-11-27 [ebain] **Xylo re-voiced** (cloned from Ebain's new reference, all 46 non-draft lines)

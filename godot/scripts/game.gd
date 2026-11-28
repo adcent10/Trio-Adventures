@@ -25,6 +25,7 @@ var map_seen := {}                # area key -> PackedByteArray of explored map 
 var visited: Array = []           # area keys you've been to (world map fog)
 var hurt := {}                    # fighter id -> HP missing. Damage carries between fights (see max_hp/hp/heal)
 var gold := 0                     # currency, dropped by enemies (see "gold" on each enemy in CombatD.FIGHTS)
+var chips := 0                    # Grand Cheese Casino chips (bought/cashed at the Cage, cave.gd; 1 gold = 1 chip)
 var used67 := false               # the 6-7 happens once per game
 var forehead := ""                # funny penalty text written on the leader's forehead
 var quests := {}                  # id -> { title, note, state = "active" | "done" }
@@ -66,6 +67,7 @@ func reset() -> void:
 	map_seen = {}
 	visited = []
 	gold = 0
+	chips = 0
 	used67 = false
 	forehead = ""
 	quests = {}
@@ -177,6 +179,13 @@ func add_gold(n: int) -> void:
 	gold = max(0, gold + n)
 	if gold != before:
 		gold_changed.emit(gold - before)
+
+signal chips_changed(delta: int)      # casino chips (cave.gd's chip HUD listens)
+func add_chips(n: int) -> void:
+	var before := chips
+	chips = max(0, chips + n)
+	if chips != before:
+		chips_changed.emit(chips - before)
 
 # ---- equipment: 7 slots per fighter. A slot only takes gear of its type ("trinket" fits either trinket slot).
 const GEAR_SLOTS := ["helmet", "armor", "shoes", "shield", "weapon", "trinket1", "trinket2"]
@@ -633,7 +642,7 @@ var title_mode := false           # the title screen is showing the camp in the 
 func state_dict() -> Dictionary:
 	return {
 		"flags": flags.duplicate(true), "bags": bags.duplicate(true), "gear_owner": gear_owner.duplicate(), "key_owner": key_owner.duplicate(), "xp": xp, "level": level,
-		"gear_owned": gear_owned.duplicate(), "equipped": equipped.duplicate(true), "boosts": boosts.duplicate(true), "hurt": hurt.duplicate(), "map_seen": map_seen.duplicate(true), "visited": visited.duplicate(), "gold": gold, "used67": used67,
+		"gear_owned": gear_owned.duplicate(), "equipped": equipped.duplicate(true), "boosts": boosts.duplicate(true), "hurt": hurt.duplicate(), "map_seen": map_seen.duplicate(true), "visited": visited.duplicate(), "gold": gold, "chips": chips, "used67": used67,
 		"forehead": forehead, "quests": quests.duplicate(true),
 	}
 
@@ -652,6 +661,7 @@ func apply_state(d: Dictionary) -> void:
 	gear_owned = d.get("gear_owned", []).duplicate()
 	equipped = _migrate_equipped(d.get("equipped", {}))
 	gold = int(d.get("gold", 0))
+	chips = int(d.get("chips", 0))
 	boosts = d.get("boosts", {}).duplicate(true)
 	hurt = d.get("hurt", {}).duplicate()
 	map_seen = d.get("map_seen", {}).duplicate(true)

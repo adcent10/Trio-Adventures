@@ -940,6 +940,7 @@ func _after_build() -> void:
 	sun_light.visible = false
 	_apply_puzzle_state()
 	_apply_colony_state()
+	_build_chip_hud()
 	for i in LOOT.size():
 		loot_nodes[i].visible = not Game.flag("caveLoot%d" % i)
 	var done: String = str(Game.flags.get("ratsDone", ""))
@@ -1020,7 +1021,11 @@ func _level_interactables() -> Array:
 	var done: String = str(Game.flags.get("ratsDone", ""))
 	if done != "":
 		list.append({ "id": "king", "label": RS.KING, "verb": "Talk to", "node": king, "h": 2.0, "r": 6.2, "steps": RS.KING_TALK.get(done, RS.KING_TALK["trade"]) })
-		list.append({ "id": "trader", "label": "Scrounge's Junk Emporium", "verb": "Shop at", "node": trader, "h": 1.6, "r": 2.2, "steps": [{ "do": "shop" }] })
+		list.append({ "id": "trader", "label": "Scrounge's Junk Emporium", "verb": "Shop at", "node": trader, "h": 1.6, "r": 2.2, "steps": RS.SCROUNGE_HI + [{ "choice": [
+			{ "text": "Junk (gold)", "steps": [{ "do": "shop" }] }, # DRAFT (choice text)
+			{ "text": "Prize shelf (chips)", "steps": [{ "do": "prize_shop" }] }, # DRAFT (choice text)
+			{ "text": "Nah", "steps": [] }, # DRAFT (choice text)
+		] }] })
 		for u in crowd:
 			if not u.visible:
 				continue
@@ -1029,8 +1034,9 @@ func _level_interactables() -> Array:
 				key = "cracker_gone"
 			if key == "podcast" and Game.flag("podcastWatched"):
 				key = "podcast_done"
+			var st_steps: Array = _cage_steps() if key == "cashier" else RS.STAFF[key]
 			list.append({ "id": "staff_" + str(u.get_meta("staff")) + str(crowd.find(u)), "label": u.display_name, "verb": "Talk to", "node": u,
-				"h": u.height_m + 0.4, "r": 3.0 if key == "guard" else 1.8, "steps": RS.STAFF[key] })
+				"h": u.height_m + 0.4, "r": 3.0 if key == "guard" else 1.8, "steps": st_steps })
 		list.append({ "id": "tunnel_out", "label": "the tunnel up", "verb": "Climb", "pos": TUNNEL_OUT, "h": 2.4, "r": 2.0, "steps": RS.TUNNEL_OUT })
 		if done == "lore":
 			list.append({ "id": "shortcut", "label": "the secret lore tunnel", "verb": "Take", "pos": SHORTCUT, "h": 2.6, "r": 2.0, "steps": RS.SHORTCUT })
@@ -1047,6 +1053,7 @@ func _level_process(delta: float) -> void:
 	for u in crowd + [king, trader]:
 		u.get_meta("tag").visible = near_colony and lights_on
 	_casino_air(delta)
+	_update_chip_hud(delta)
 	if has_meta("cheese_wheel"):
 		(get_meta("cheese_wheel") as Node3D).rotate_object_local(Vector3.UP, delta * 0.25)
 	# the Wheel Rat stops running now and then: lights out, "My bad.", lights back on (Asar 11/27)
@@ -1199,6 +1206,25 @@ func _on_action(n: String) -> void:
 				Game.save_game("auto", self)
 		"shop":
 			await _open_shop()
+		"prize_shop":
+			await ShopUI.open_shop(self, { "stock": RS.PRIZES, "currency": "chips",
+				"title": "SCROUNGE'S PRIZE SHELF",   # DRAFT
+				"broke": "Scrounge: \"Chips, my guy. CHIPS. The Cage is right there.\"" })   # DRAFT
+		"cage_welcome":
+			Game.set_flag("cageWelcome")
+			Game.add_chips(10)
+			show_toast("+10 chips (on the house)", 2.0)   # DRAFT
+		"chips_cash":
+			var c := Game.chips
+			Game.add_chips(-c)
+			Game.add_gold(c)
+			show_toast("Cashed out %d chips → +%d gold" % [c, c], 2.4)
+		_ when n.begins_with("chips_buy_"):
+			var amt := mini(int(n.substr(10)), Game.gold)
+			if amt > 0:
+				Game.add_gold(-amt)
+				Game.add_chips(amt)
+				show_toast("-%d gold → +%d chips" % [amt, amt], 2.2)
 		"tunnel_out":
 			stage = "end"
 			busy = true
@@ -1562,6 +1588,77 @@ func _blackout() -> void:
 	await _set_lights(true)
 	busy = false
 
+# The Cage (casino step 2): the Cashier's menu, built fresh each time so the amounts match your gold/chips.
+func _cage_steps() -> Array:
+	var who: Dictionary = RS.CAGE_WHO
+	var steps: Array = []
+	if not Game.flag("cageWelcome"):
+		steps.append(who.merged({ "line": RS.CAGE["welcome"] }))
+		steps.append({ "do": "cage_welcome" })
+	if Game.gold < 10 and Game.chips <= 0 and Game.flag("cageWelcome"):
+		return [who.merged({ "line": RS.CAGE["broke"] })]
+	steps.append(who.merged({ "line": RS.CAGE["hi"] }))
+	var opts: Array = []
+	for amt in [10, 50, 100]:
+		if Game.gold >= amt:
+			opts.append({ "text": "Buy %d chips (%d gold)" % [amt, amt], "steps": [{ "do": "chips_buy_%d" % amt }, who.merged({ "line": RS.CAGE["bought"] })] })
+	if Game.gold > 100:
+		opts.append({ "text": "Buy %d chips (all your gold)" % Game.gold, "steps": [{ "do": "chips_buy_%d" % Game.gold }, who.merged({ "line": RS.CAGE["bought"] })] })
+	if Game.chips > 0 or not Game.flag("cageWelcome"):
+		opts.append({ "text": "Cash out your chips", "steps": [{ "do": "chips_cash" }, who.merged({ "line": RS.CAGE["cashed"] })] })
+	opts.append({ "text": "Just looking", "steps": [] })
+	steps.append({ "choice": opts })
+	return steps
+
+# The chip HUD: your chips (and gold) top-right while you're in the casino.
+var chip_hud: PanelContainer
+var chip_lbl: Label
+var _chip_pulse := 0.0
+
+func _build_chip_hud() -> void:
+	chip_hud = PanelContainer.new()
+	chip_hud.anchor_left = 1.0; chip_hud.anchor_right = 1.0
+	chip_hud.offset_left = -230; chip_hud.offset_right = -20; chip_hud.offset_top = 58
+	chip_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip_hud.add_theme_stylebox_override("panel", _plate(true))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 8)
+	chip_hud.add_child(row)
+	var chip := _ChipIcon.new()
+	chip.custom_minimum_size = Vector2(24, 24)
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(chip)
+	chip_lbl = _label("", Vector2.ZERO, 18, Color("#ffdf8a"), 5)
+	chip_lbl.add_theme_font_override("font", UITheme.row_font())
+	row.add_child(chip_lbl)
+	chip_hud.pivot_offset = Vector2(210, 18)
+	chip_hud.visible = false
+	hud.add_child(chip_hud)
+	Game.chips_changed.connect(func(_d: int): _chip_pulse = 1.0)
+
+func _update_chip_hud(delta: float) -> void:
+	if not chip_hud:
+		return
+	chip_hud.visible = leader != null and Game.flags.has("ratsDone") and leader.global_position.z < -10.6 and stage == "walk" \
+		and MenuUI.stack.is_empty()
+	if not chip_hud.visible:
+		return
+	chip_lbl.text = "%d chips   ·   %d gold" % [Game.chips, Game.gold]
+	_chip_pulse = maxf(0.0, _chip_pulse - delta * 3.0)
+	chip_hud.scale = Vector2.ONE * (1.0 + 0.15 * _chip_pulse)
+
+class _ChipIcon extends Control:   # a red-and-white casino chip, drawn (no art needed)
+	func _draw() -> void:
+		var c := size / 2.0
+		var r := minf(size.x, size.y) / 2.0
+		draw_circle(c, r, Color("#c0392b"))
+		for i in 6:
+			var a := TAU * i / 6.0
+			draw_line(c + Vector2(cos(a), sin(a)) * r * 0.62, c + Vector2(cos(a), sin(a)) * r * 0.98, Color.WHITE, 3.0)
+		draw_circle(c, r * 0.55, Color("#f5e6c8"))
+		draw_circle(c, r * 0.4, Color("#e8b923"))
+
 func _open_shop() -> void:
 	var done: String = str(Game.flags.get("ratsDone", ""))
 	var stock := [["beer", "item", 6], ["bowl", "item", 12], ["cave_cheese", "item", 40],
@@ -1689,7 +1786,30 @@ func _shot_tour() -> void:
 		place_party(STALL + Vector3(0, 0, 2.0), Vector3(0, 0, -1))
 		await wait(0.8)
 		await _tour_use("trader", 0)
+		await _tour_pick("Prize shelf")   # opens the chip shelf (shots mode buys the first prize if it can)
 		await wait(0.5)
+	# casino step 2: the Cage. Welcome chips, buy 50, cash out; the chip HUD should show the whole time.
+	Game.add_gold(120)
+	var cashier: Unit = null
+	for u in crowd:
+		if u.get_meta("staff") == "cashier":
+			cashier = u
+	place_party(cashier.global_position + Vector3(0, 0, 1.4), Vector3(0, 0, -1))
+	await wait(0.8)
+	var g0 := Game.gold
+	await _tour_use("staff_cashier" + str(crowd.find(cashier)), 0)
+	await _tour_pick("Buy 50")
+	await shot("c_09_cage")
+	print("CAGE welcome+buy chips=", Game.chips, " gold=", Game.gold, " (gold was ", g0, ") hud=", chip_hud.visible)
+	await _tour_use("staff_cashier" + str(crowd.find(cashier)), 0)
+	await _tour_pick("Cash out")
+	print("CAGE cashout chips=", Game.chips, " gold=", Game.gold)
+	Game.add_chips(60)
+	place_party(STALL + Vector3(0, 0, 2.0), Vector3(0, 0, -1))
+	await wait(0.6)
+	await _tour_use("trader", 0)
+	await _tour_pick("Prize shelf")
+	print("PRIZE chips_left=", Game.chips, " (60 - beer 10 = 50 expected)")
 	print("CAVE TOUR choice=", choice, " ratsDone=", Game.flags.get("ratsDone", ""), " pet=", Game.flag("ratPet"), " gold=", Game.gold, " xp=", Game.xp,
 		" crown=", Game.gear_owned.has("bottlecap_crown"))
 	get_tree().quit()
@@ -1739,6 +1859,22 @@ func _tour_use(id: String, lines: int) -> void:
 	start(its[0])
 	await advance(lines, 0.6)
 	await wait(0.8)
+
+func _tour_pick(text: String) -> void:   # advance to the next choice, pick the one containing text
+	for k in 12:
+		if not dialogue._choices.is_empty():
+			break
+		await advance(1, 0.5)
+	var i := 0
+	for c in dialogue._choices.size():
+		if str(dialogue._choices[c]["text"]).find(text) >= 0:
+			i = c
+	dialogue._picked.emit(i)
+	for k in 8:
+		await advance(1, 0.5)
+		if not dialogue.active and not busy:
+			break
+	await wait(0.6)
 
 # footsteps: rough cave stone all the way through (11/26: step_stone_*, was Ebain's "hall" pack, which stays for the library)
 func floor_at(_p: Vector3) -> String:
