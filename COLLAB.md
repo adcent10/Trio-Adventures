@@ -10,6 +10,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
 - [ebain] Cave Cable TV: Channel 67 Weather episode (lip-synced video) into the casino TV
+- [asar] Casino fixes round 2 (layout: Cage+Scrounge top-right, TV by the bar; carpets + more tables; King meets you at the carpet; exit hole; Wheel Rat; 2 bouncers; crack) + troll walk-in lines + Skorn stuck after falling
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **Rat Casino** (Asar's, Ebain approved): the rat colony becomes the Rat Hawk Casino (was the Grand Cheese Casino; renamed by Ebain 11/28). Plan + Asar's revised script + decisions: Asar's doc "Rat Casino: Script & Plan" (ask Asar for the link). Build order, one chat each: ~~1 room + Wheel Rat + new staff + script~~ (done 11/27) · ~~2 chips/Cage/Scrounge + chip HUD~~ (done 11/28) · ~~2½ visual polish pass~~ (done 11/28) · 3 Squeakjack, Brie-carat, Rat-oulette, Cheddar Slots · 4 Rat Race, Cheese Wheel of Fortune · 5 Fight Club + bracket + belt · 6 Royal Cheese Vault + key in the ruins · 7 Cave Cable TV + podcast booth. Art: art_refs/casino/ (cut the grey backgrounds out). Poly Haven assets are in (Ebain, Log 11/27). The Cage sits right below the King's balcony (Asar: so Scrounge's opening lines make sense). Claude makes the TV videos from game assets; only waiting on the podcast cutscene. Step 5: each fighter needs a `Bestiary.ENTRIES` entry.
@@ -91,7 +92,6 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 
 ## Claimed files
 <!-- Files someone is editing right now. Remove your lines when you merge. -->
-- [asar] godot/scripts/cave.gd, ruins_script.gd, trail.gd, trail_script.gd, char3d.gd (casino fixes round 2)
 
 ## Log (newest first)
 - 2026-11-28 [ebain] **Casino renamed: Rat Hawk Casino** (Ebain, a play on Red Hawk Casino; was the Grand Cheese Casino). Changed the neon marquee, map label, Bestiary (King + Bouncer Rat text), Scrapbook chapter name, code comments, HANDOFF (+ slang list). game.gd: comment only. No spoken lines used the old name. The cheese-named games/vault stay. **@asar:** use Rat Hawk in new lines/signs.
