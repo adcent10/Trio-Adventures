@@ -1290,7 +1290,14 @@ func _shot_tour() -> void:
 	if stage != "after":   # the tour's own steps don't always reach free roam: finish the scene first
 		busy = false
 		await _leave()
-	await _f80_tour()   # Charis's F80 questline, start to finish (f80.gd)
+	# Charis's house after the Mart scene: still locked until his questline starts (the questline itself: MART_TOUR=f80)
+	if stage != "after":
+		busy = false
+		await _leave()
+	await wait(1.0)
+	var hd: Array = current_interactables().filter(func(i): return i["id"] == "house_door")
+	var car_it: Array = current_interactables().filter(func(i): return i["id"] == "f80_car")
+	print("MART TOUR after: house door locked=", not hd.is_empty() and hd[0]["steps"] == F80.FS.DOOR_LOCKED, " f80 car=", not car_it.is_empty())
 	await _shop_in()   # the shop room by its door, facing out (the side walls used to stop short)
 	place_party(INT + Vector3(0, 0, 4.9), Vector3(0, 0, 1))
 	await wait(1.2)
