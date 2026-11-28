@@ -29,6 +29,7 @@ const KING_MEET := Vector3(0, 0, -41.5)       # (Asar 11/28) the King + guards w
 const KING_FLOOR := KING_MEET                 #   fight there, then walk back up the stairs to the throne
 const STAIRS_Z := -45.0                       # the balcony stairs run from here (floor) up to BALCONY_Z
 const CAGE := Vector3(19.4, 0, -57.2)         # the cash-out Cage: top-right corner (Asar 11/28)
+const CAGE_H := 3.8                           # the Cage booth model's height (Ebain's WanGP model)
 const STALL := Vector3(13.6, 0, -56.6)        # Scrounge, next to the Cage
 const CRACKER_POS := Vector3(3.6, 0, -43.6)   # the Cracker Rat, by the King's stairs
 const WHEEL_RAT := Vector3(CX - 1.25, 0, -46.5)  # runs the power, flush against the east wall. Sometimes stops.
@@ -42,6 +43,10 @@ const TABLES := [   # [name, center]: two of each (Asar 11/28), on the blue floo
 	["BRIE-CARAT", Vector3(-9.5, 0, -26.5)], ["BRIE-CARAT", Vector3(-17.5, 0, -26.5)],
 	["RAT-OULETTE", Vector3(-9.5, 0, -35.5)], ["RAT-OULETTE", Vector3(-17.5, 0, -35.5)],
 ]
+# Ebain's WanGP table models (11/28): [model, height, width (used when height is 0)]
+const WHEEL_H := 4.8  # Cheese Wheel of Fortune model height
+const SLOT_H := 2.0   # Cheddar Slots model height
+const TABLE_MODELS := { "SQUEAKJACK": ["squeakjack", 1.45, 0.0], "BRIE-CARAT": ["brie_carat", 1.25, 0.0], "RAT-OULETTE": ["rat_oulette", 0.0, 3.3] }
 var seal_cap: Node3D                           # the tall top of the chamber/colony wall (hidden from the colony side)
 const COLONY_Z := -13.5                       # walking past this (north of the door) starts the colony scene
 const LOOT := [   # [kind, position, gold, item, gear]
@@ -806,7 +811,7 @@ func _casino_polish() -> void:
 	# --- a blinking light on top of every slot machine
 	var spots_s: Array = get_meta("slot_spots", [])
 	for k in spots_s.size():
-		var p: Vector3 = spots_s[k][0] + Vector3(0, 1.98, 0)
+		var p: Vector3 = spots_s[k][0] + Vector3(0, SLOT_H + 0.06, 0)
 		var m := _emit_mat([Color(1.0, 0.2, 0.2), Color(1.0, 0.8, 0.2), Color(0.3, 0.9, 1.0)][k % 3], 3.0)
 		Models.cylinder(self, p, 0.12, 0.08, 0.16, m, 10)
 		slot_tops.append([m, randf() * TAU])
@@ -839,63 +844,12 @@ func _casino_power(on: bool) -> void:
 		var c: Color = n[1]
 		(n[0] as Label3D).modulate = c if on else Color(c.r * 0.04, c.g * 0.04, c.b * 0.04, 1.0)
 
-# A slot machine: dark cabinet, glowing screen, gold top + handle. yaw = which way the screen faces.
-func _slot_machine(p: Vector3, yaw: float, cab: Material, k: int) -> void:
-	var root := Node3D.new()
-	root.position = p
-	root.rotation.y = -yaw   # local -Z = the screen side (yaw -PI/2 = facing west)
-	add_child(root)
-	Models.block(root, Vector3(0, 0.55, 0), Vector3(0.95, 1.1, 0.9), cab)
-	Models.block(root, Vector3(0, 1.45, 0.12), Vector3(0.95, 0.75, 0.62), cab)
-	Models.block(root, Vector3(0, 1.88, 0.12), Vector3(0.97, 0.1, 0.64), _gold)
-	var scr_col: Color = [Color(1.0, 0.75, 0.25), Color(0.4, 0.8, 1.0), Color(1.0, 0.35, 0.7), Color(0.6, 1.0, 0.45)][k % 4]
-	var scr := _emit_mat(scr_col, 1.6)
-	Models.block(root, Vector3(0, 1.45, -0.2), Vector3(0.72, 0.5, 0.02), scr)
-	Models.block(root, Vector3(0, 1.0, -0.47), Vector3(0.8, 0.05, 0.12), _gold)   # button ledge
-	var arm := Models.block(root, Vector3(0.52, 1.35, 0.0), Vector3(0.05, 0.55, 0.05), _gold)
-	arm.rotation.x = -0.25
-	var stool_p := root.to_global(Vector3(0, 0, -1.0))
+# A slot machine (Ebain's Cheddar Slots model) + its stool. yaw = which way the screen faces.
+func _slot_machine(p: Vector3, yaw: float, _cab: Material, _k: int) -> void:
+	Models.wangp(self, "cheddar_slots", p, yaw, SLOT_H)   # Ebain's WanGP model (11/28); +Z = the screen side
+	var stool_p := p + Vector3(sin(yaw), 0, cos(yaw)) * 1.0
 	_prop("bar_chair_round_01", Vector3(stool_p.x, 0, stool_p.z), yaw, 0.75, false, Color(0.5, 0.6, 1.0))
 	Util.static_box(self, p + Vector3(0, 1.0, 0), Vector3(0.95, 2.0, 0.95), yaw)
-
-# A flat game-show wheel in the parent's XZ plane (the parent's local Y is the axle): 16 cheese-colored wedges with
-# gold dividers, a gold rim with pegs and a hub. (The first version stood its wedges on edge: Asar 11/28.)
-func _cheese_wheel(parent: Node3D, r: float) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cols := [Color(1.0, 0.82, 0.25), Color(0.95, 0.5, 0.12), Color(1.0, 0.95, 0.62), Color(0.85, 0.25, 0.2)]
-	var n := 16
-	for k in n:
-		var a0 := k * TAU / n
-		var a1 := (k + 1) * TAU / n
-		st.set_normal(Vector3.UP)
-		st.set_color(cols[k % 4])
-		st.add_vertex(Vector3(0, 0.06, 0))
-		st.add_vertex(Vector3(cos(a1) * r, 0.06, sin(a1) * r))
-		st.add_vertex(Vector3(cos(a0) * r, 0.06, sin(a0) * r))
-	var wm := StandardMaterial3D.new()
-	wm.vertex_color_use_as_albedo = true
-	wm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	wm.roughness = 0.5
-	wm.emission_enabled = true
-	wm.emission = Color(0.35, 0.25, 0.1)
-	casino_emit.append([wm, 1.0])
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = wm
-	parent.add_child(mi)
-	Models.cylinder(parent, Vector3(0, -0.06, 0), r + 0.12, r + 0.12, 0.1, Util.mat(Color(0.18, 0.1, 0.06)), 40)   # backing
-	var tm := TorusMesh.new()
-	tm.inner_radius = r - 0.02
-	tm.outer_radius = r + 0.14
-	tm.rings = 48
-	Util.add_mesh(parent, tm, _gold, Vector3(0, 0.07, 0))
-	for k in n:
-		var a := k * TAU / n
-		var div := Models.block(parent, Vector3(cos(a) * r * 0.5, 0.08, sin(a) * r * 0.5), Vector3(r, 0.02, 0.04), _gold)
-		div.rotation.y = -a
-		Models.cylinder(parent, Vector3(cos(a) * (r + 0.02), 0.07, sin(a) * (r + 0.02)), 0.04, 0.04, 0.14, _gold, 8)
-	Models.cylinder(parent, Vector3(0, 0.05, 0), 0.3, 0.3, 0.12, _gold, 20)
 
 func _build_casino() -> void:
 	_gold = _gold_mat()
@@ -995,36 +949,26 @@ func _build_casino() -> void:
 	vip.modulate = Color("#ffd27a")
 	vip.position = Vector3(0, 4.45, CZ_BACK + 0.6)
 	add_child(vip)
-	# the Cage (cash-out window) in the top-right corner (Asar 11/28), counter facing the room
-	var bars := _gold
-	Models.block(self, CAGE + Vector3(0, 1.05, 1.15), Vector3(6.0, 0.08, 0.08), bars)
-	Models.block(self, CAGE + Vector3(0, 2.3, 1.15), Vector3(6.0, 0.08, 0.08), bars)
-	Models.block(self, CAGE + Vector3(0, 2.5, 0), Vector3(6.2, 0.1, 2.5), dark_wood)
-	for k in 25:
-		var x := -3.0 + k * 0.25
-		Models.cylinder(self, CAGE + Vector3(x, 1.25, 1.15), 0.025, 0.025, 2.5, bars, 6)
-	for sx in [-1.0, 1.0]:
-		for k in 9:
-			Models.cylinder(self, CAGE + Vector3(3.0 * sx, 1.25, 1.15 - k * 0.27), 0.025, 0.025, 2.5, bars, 6)
-	Models.block(self, CAGE + Vector3(0, 0.5, 1.35), Vector3(2.0, 1.0, 0.5), dark_wood)   # the counter
-	Util.static_box(self, CAGE + Vector3(0, 1.0, 0), Vector3(6.2, 2.0, 2.6))
-	_prop("CashRegister_01", CAGE + Vector3(0.5, 1.0, 1.3), PI, 0.35)
+	# the Cage (cash-out window) in the top-right corner (Asar 11/28), facing the room. Ebain's WanGP model (11/28)
+	var cage := Models.wangp(self, "the_cage", CAGE + Vector3(0, 0, -0.4), 0.0, CAGE_H)
+	var cage_sz: Vector3 = cage.get_meta("size")
+	Util.static_box(self, CAGE + Vector3(0, CAGE_H * 0.5, -0.4), Vector3(cage_sz.x, CAGE_H, cage_sz.z))
 	var cage_sign := Label3D.new()
 	cage_sign.text = "THE CAGE\n(CASH OUT)"   # DRAFT
 	cage_sign.font_size = 46
 	cage_sign.pixel_size = 0.006
 	cage_sign.outline_size = 10
 	cage_sign.modulate = Color("#ffd27a")
-	cage_sign.position = CAGE + Vector3(0, 2.85, 1.3)
+	cage_sign.position = CAGE + Vector3(0, CAGE_H + 0.45, 0.6)
 	add_child(cage_sign)
 	# the Royal Cheese Vault door, on the back wall inside the Cage (opens in step 6)
 	var vd := Models.cylinder(self, Vector3(0, 0, 0), 0.95, 0.95, 0.25, _gold, 32)
 	vd.rotation.x = PI / 2
-	vd.position = Vector3(CAGE.x + 1.4, 1.15, CZ_BACK + 0.6)
+	vd.position = Vector3(CAGE.x + 2.5, 1.15, CZ_BACK + 0.6)   # (moved out from behind the Cage model)
 	vd.name = "VaultDoor"
 	var wheel := Models.cylinder(self, Vector3(0, 0, 0), 0.32, 0.32, 0.12, Util.mat(Color(0.25, 0.22, 0.2)), 16)
 	wheel.rotation.x = PI / 2
-	wheel.position = Vector3(CAGE.x + 1.4, 1.15, CZ_BACK + 0.77)
+	wheel.position = Vector3(CAGE.x + 2.5, 1.15, CZ_BACK + 0.77)
 	_prop("CheeseBox_01", CAGE + Vector3(-2.0, 0, -0.2), 0.3, 0.45)
 	_prop("CheeseBox_01", CAGE + Vector3(-2.3, 0.45, -0.3), 1.1, 0.45)
 	_clight(CAGE + Vector3(0, 2.1, 1.8), Color(1.0, 0.82, 0.5), 1.6, 6.0, 5.0)
@@ -1037,18 +981,10 @@ func _build_casino() -> void:
 	# --- table games on the blue floor (step 3 makes them playable). Asar 11/28: more than one of each, so it looks legit
 	for tb in TABLES:
 		var c: Vector3 = tb[1]
-		Models.cylinder(self, c + Vector3(0, 0.02, 0), 0.25, 0.35, 0.8, dark_wood, 12)
-		Models.cylinder(self, c + Vector3(0, 0.8, 0), 1.55, 1.55, 0.1, _gold, 32)
-		Models.cylinder(self, c + Vector3(0, 0.82, 0), 1.45, 1.45, 0.1, felt if tb[0] != "BRIE-CARAT" else Models.mat("scuba_suede", 1.0, Color(0.1, 0.22, 0.5)), 32)
-		Util.static_cyl(self, c, 1.55, 1.2)
-		if tb[0] == "RAT-OULETTE":
-			Models.cylinder(self, c + Vector3(0, 0.92, 0), 0.55, 0.45, 0.12, dark_wood, 24)
-			Models.cylinder(self, c + Vector3(0, 1.04, 0), 0.4, 0.4, 0.03, _glow_mat(Color(0.8, 0.1, 0.1), 0.6), 24)
-		else:
-			for k in 5:   # cards + chip stacks
-				Models.block(self, c + Vector3(-0.8 + k * 0.4, 0.93, 0.6), Vector3(0.18, 0.01, 0.26), Util.mat(Color(0.96, 0.95, 0.92)), 0.0)
-			for k in 3:
-				Models.cylinder(self, c + Vector3(-0.4 + k * 0.4, 0.93, -0.3), 0.07, 0.07, 0.04 + k * 0.05, Util.mat([Color(0.85, 0.15, 0.15), Color(0.15, 0.3, 0.85), Color(0.1, 0.1, 0.1)][k]), 12)
+		var tm: Array = TABLE_MODELS[tb[0]]   # Ebain's WanGP models (11/28), facing the camera
+		var table := Models.wangp(self, tm[0], c, 0.0, tm[1], tm[2])
+		var tsz: Vector3 = table.get_meta("size")
+		Util.static_box(self, c + Vector3(0, 0.6, 0), Vector3(tsz.x, 1.2, tsz.z))
 		for k in 4:
 			var ang := PI / 2 + (k - 1.5) * 0.7
 			_prop("GreenChair_01", c + Vector3(cos(ang) * 2.1, 0, sin(ang) * 2.1), -ang - PI / 2, 0.95, false, Color(0.55, 0.65, 1.0))
@@ -1096,22 +1032,14 @@ func _build_casino() -> void:
 	add_child(slots_lbl)
 	_clight(Vector3(CX - 3.0, 2.8, -17.4), Color(1.0, 0.7, 0.35), 2.0, 8.0, 6.0)
 	# --- the Cheese Wheel of Fortune on the east wall: a real flat wheel facing the room (Asar 11/28)
-	var wc := Vector3(CX - 0.75, 2.7, -32.5)
-	var wheel_root := Node3D.new()
-	wheel_root.position = wc
-	wheel_root.rotation.z = PI / 2   # its axis (local Y) points west, out of the wall
-	add_child(wheel_root)
-	_cheese_wheel(wheel_root, 1.9)
-	set_meta("cheese_wheel", wheel_root)
-	var pointer := MeshInstance3D.new()   # the little red flapper at the top
-	var pm := PrismMesh.new()
-	pm.size = Vector3(0.35, 0.45, 0.1)
-	pointer.mesh = pm
-	pointer.material_override = _emit_mat(Color(1.0, 0.15, 0.15), 1.2)
-	pointer.position = wc + Vector3(-0.25, 2.05, 0)
-	pointer.rotation = Vector3(0, PI / 2, PI)
-	add_child(pointer)
-	Models.block(self, Vector3(CX - 0.6, 1.0, -32.5), Vector3(0.4, 2.0, 0.6), dark_wood)   # stand
+	# Ebain's WanGP model (11/28): stand + wheel, split so the wheel (child "Wheel", axle = its local Z) can turn
+	var wc := Vector3(CX - 0.75, 2.7, -32.5)   # (the label + light still hang off the old wheel center)
+	var wheel_model := Models.wangp(self, "cheese_wheel", Vector3(CX - 1.25, 0, -32.5), -PI / 2, WHEEL_H)
+	var wheel_part := wheel_model.get_node_or_null("Wheel") as Node3D
+	if wheel_part:
+		set_meta("cheese_wheel", wheel_part)
+	var wsz: Vector3 = wheel_model.get_meta("size")
+	Util.static_box(self, Vector3(CX - 1.25, 1.2, -32.5), Vector3(wsz.x, 2.4, wsz.z), -PI / 2)
 	var wl := Label3D.new()
 	wl.text = "CHEESE WHEEL\nOF FORTUNE"
 	wl.font_size = 44
@@ -1119,7 +1047,7 @@ func _build_casino() -> void:
 	wl.outline_size = 10
 	wl.modulate = Color("#ffd27a")
 	wl.rotation.y = -PI / 2
-	wl.position = wc + Vector3(-0.1, 2.5, 0)
+	wl.position = Vector3(CX - 0.85, WHEEL_H + 0.6, -32.5)
 	add_child(wl)
 	_clight(wc + Vector3(-2.5, 0.5, 0), Color(1.0, 0.8, 0.45), 1.8, 7.0, 5.0)
 	# --- the Rat Race track (step 4) and the Fight Club ring (step 5), on the purple floor
@@ -1282,7 +1210,7 @@ func _build_casino() -> void:
 		["cracker", "Rat (Has a Cracker)", "casino_staff_cracker", 0.95, KING_MEET + Vector3(3.0, 0, 0.6) if first else CRACKER_POS],
 		["bouncer", "Rat (Bouncer) (Security)", "casino_staff_bouncer", 1.3, Vector3(-2.7, 0, -16.5)],
 		["bouncer", "Rat (Bouncer) (Also Security)", "casino_staff_bouncer", 1.3, Vector3(2.7, 0, -16.5)],
-		["cashier", "Rat (Cashier) (The Cage)", "casino_staff_cashier", 1.0, CAGE + Vector3(-0.6, 0, 0.4)],
+		["cashier", "Rat (Cashier) (The Cage)", "casino_staff_cashier", 1.0, CAGE + Vector3(-1.75, 0, 1.0)],
 		["dealer", "Rat (Dealer)", "casino_staff_dealer", 1.05, TABLES[0][1] + Vector3(0, 0, -1.9)],
 		["dealer", "Rat (Dealer)", "casino_staff_dealer", 1.05, TABLES[1][1] + Vector3(0, 0, -1.9)],
 		["croupier", "Rat (Croupier)", "casino_staff_croupier", 1.05, TABLES[2][1] + Vector3(0, 0, -1.9)],
@@ -1475,8 +1403,8 @@ func _level_process(delta: float) -> void:
 	if near_colony:
 		_casino_fx()
 	_update_chip_hud(delta)
-	if has_meta("cheese_wheel"):
-		(get_meta("cheese_wheel") as Node3D).rotate_object_local(Vector3.UP, delta * 0.25)
+	# (the Cheese Wheel used to idle-turn here; Ebain's model sits still: its wheel is cut out of one scan, so the
+	# rim edge shows when it's turned. Step 4 can spin get_meta("cheese_wheel") around its local Z for a game.)
 	# the Wheel Rat stops running now and then: lights out, "My bad.", lights back on (Asar 11/27)
 	if leader and leader.global_position.z < -11.0 and not busy and stage == "walk" and not shots_mode:
 		lights_out_t -= delta
@@ -2296,6 +2224,24 @@ func _casino_views() -> void:
 		for u in g["units"]: u.visible = false
 	stage = "walk"
 	busy = false
+	if OS.get_environment("CASINO_LOOK") != "":   # CASINO_LOOK="x,y,z>lx,ly,lz;..." → free-camera close-ups only
+		place_party(Vector3(0, 0, -14.0), Vector3(0, 0, -1))
+		var lc := Camera3D.new()
+		lc.fov = 50.0
+		add_child(lc)
+		lc.current = true
+		var k := 0
+		for spot in OS.get_environment("CASINO_LOOK").split(";"):
+			var pl := spot.split(">")
+			var a := pl[0].split_floats(",")
+			var b := pl[1].split_floats(",")
+			lc.global_position = Vector3(a[0], a[1], a[2])
+			lc.look_at(Vector3(b[0], b[1], b[2]))
+			await wait(0.8)
+			k += 1
+			await shot("look_%d" % k)
+		get_tree().quit()
+		return
 	for v in [["cv_1_entrance", Vector3(0, 0, -14.0)], ["cv_2_cage", Vector3(0, 0, -42.0)], ["cv_3_west", Vector3(-12.0, 0, -24.0)],
 			["cv_4_east", Vector3(12.0, 0, -31.0)], ["cv_5_back_east", Vector3(17.0, 0, -45.0)], ["cv_6_bar", Vector3(-15.0, 0, -47.0)]]:
 		place_party(v[1], Vector3(0, 0, -1))

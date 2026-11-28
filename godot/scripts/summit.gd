@@ -45,7 +45,7 @@ var wind: AudioStreamPlayer
 var hall_lights: Array = []  # [light, energy]: the castle torches flare one by one
 var dulbers: Unit            # regular-size Dulbers (ambush)
 var mattias_out: Unit        # Mattias outside (called for help in the ambush)
-var pill: Sprite3D           # the metocy, hovering in front of Mattias
+var pill: Node3D             # the metocy (Ebain's 3D pill, 11/28), hovering in front of Mattias
 var bowl: Sprite3D
 var ending := "normal"       # bad / cooked / normal / party (set by the finale's choices)
 var tripping: Array = []     # units on metocy (hue cycle + floating)
@@ -1410,12 +1410,7 @@ func _castle_hush() -> void:
 
 func _show_pill() -> void:
 	if pill == null:
-		pill = Sprite3D.new()
-		pill.texture = load("res://assets/items/metocy.png")
-		pill.pixel_size = 0.55 / float(pill.texture.get_width())
-		pill.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		pill.shaded = false
-		add_child(pill)
+		pill = Models.metocy(self, 0.5)
 		var l := OmniLight3D.new()
 		l.name = "Glow"
 		l.light_color = Color(0.35, 0.6, 1.0)
@@ -1466,7 +1461,7 @@ func _take_metocy(with_mattias: bool) -> void:
 	if pill:
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(pill, "global_position", leader.global_position + Vector3(0, 1.6, 0), 0.6)
-		tw.tween_property(pill, "pixel_size", pill.pixel_size * 0.3, 0.6)
+		tw.tween_property(pill, "scale", Vector3.ONE * 0.3, 0.6)
 		await tw.finished
 		pill.visible = false
 	if bowl:

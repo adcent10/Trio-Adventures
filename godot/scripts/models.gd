@@ -133,3 +133,43 @@ void fragment() {
 }
 """
 	return _patch_sh
+
+# ---------------------------------------------------------------- Ebain's WanGP / Pixal3D models (11/28)
+# assets/wangp/<id>.glb, decimated with their textures kept. Every one faces +Z before rot_y and stands upright.
+# Sized to `height` tall (or `width` wide when height <= 0), its bottom on pos.y, centered on pos in X/Z.
+# Returns the model; meta "size" = its size after scaling. collide = a box around it.
+static func wangp(parent: Node3D, id: String, pos: Vector3, rot_y := 0.0, height := 1.0, width := 0.0, collide := false) -> Node3D:
+	var key := "wangp/" + id
+	if not _scenes.has(key):
+		_scenes[key] = load("res://assets/wangp/%s.glb" % id)
+	var n: Node3D = _scenes[key].instantiate()
+	parent.add_child(n)
+	var box := aabb(n)
+	var sc := (height / maxf(0.001, box.size.y)) if height > 0.0 else (width / maxf(0.001, box.size.x))
+	n.scale = Vector3.ONE * sc
+	n.rotation.y = rot_y
+	var c := box.get_center()
+	var ofs := Basis(Vector3.UP, rot_y) * Vector3(-c.x, 0.0, -c.z) * sc
+	n.position = pos + ofs + Vector3(0, -box.position.y * sc, 0)   # in the parent's space
+	n.set_meta("size", box.size * sc)
+	if collide:
+		Util.static_box(parent, pos + Vector3(0, box.size.y * sc * 0.5, 0), box.size * sc, rot_y)
+	return n
+
+# The metocy (Ebain 11/28: a round blue speckled pill scored with a cross), as a slowly turning 3D pill `size` m
+# across. Returns a pivot Node3D (position/scale/visible it like the old Sprite3D); the pill is centered on it.
+static func metocy(parent: Node3D, size := 0.5, spin_s := 4.0) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = "Metocy"
+	parent.add_child(pivot)
+	var spin := Node3D.new()
+	pivot.add_child(spin)
+	var m := wangp(spin, "metocy_pill", Vector3.ZERO, 0.0, 0.0, size)
+	var s: Vector3 = m.get_meta("size")
+	m.position.y -= s.y * 0.5   # center it on the pivot
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if spin_s > 0.0:
+		var tw := spin.create_tween().set_loops()
+		tw.tween_property(spin, "rotation:y", TAU, spin_s).from(0.0)
+	return pivot
