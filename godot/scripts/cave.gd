@@ -57,6 +57,7 @@ const CARVING := Vector3(-7.0, 0, -4.0)    # west wall
 const ROPE := Vector3(-6.4, 0, 1.8)        # reset rope
 const DOOR := Vector3(0, 0, -10.4)
 
+var tv_ep := 0              # which Cave Cable TV episode plays next (cycles TV_EPISODES)
 var stage := "walk"        # walk / busy / end
 var boulders := {}         # sym -> { node, cell, big }
 var plate_marks := {}      # sym -> Node3D (glowing symbol, shown after reading)
@@ -80,6 +81,9 @@ var in_side_room := false
 var king: Unit
 var trader: Unit
 const SQUEAK_EASY_VIDEO := "res://assets/video/squeak_easy.ogv"
+# Cave Cable TV episodes (Ebain 11/28: lip-synced videos, made like The Squeak Easy). Asar's TV build (channel flipping,
+# static, live-cable timing) can take over this list; until then E on the TV plays the latest episode full-screen.
+const TV_EPISODES := ["res://assets/video/tv_weather.ogv"]   # Ch 67 Dulbmeethus Weather (2:01)
 var crowd: Array[Unit] = []      # casino staff + guards (Units with meta "staff" = key in RS.STAFF)
 var guards: Array[Unit] = []
 var cracker_rat: Unit
@@ -1271,6 +1275,9 @@ func _level_interactables() -> Array:
 			var st_steps: Array = _cage_steps() if key == "cashier" else RS.STAFF[key]
 			list.append({ "id": "staff_" + str(u.get_meta("staff")) + str(crowd.find(u)), "label": u.display_name, "verb": "Talk to", "node": u,
 				"h": u.height_m + 0.4, "r": 3.0 if key == "guard" else 1.8, "steps": st_steps })
+		var tvn := find_child("CaveCableTV", true, false) as Node3D   # follows the TV wherever the casino layout puts it
+		if tvn:
+			list.append({ "id": "tv", "label": "Cave Cable TV", "verb": "Watch", "node": tvn, "h": 1.0, "r": 2.6, "steps": [{ "do": "tv_watch" }] })   # DRAFT (label)
 		list.append({ "id": "tunnel_out", "label": "the tunnel up", "verb": "Climb", "pos": TUNNEL_OUT, "h": 2.4, "r": 2.0, "steps": RS.TUNNEL_OUT })
 		if done == "lore":
 			list.append({ "id": "shortcut", "label": "the secret lore tunnel", "verb": "Take", "pos": SHORTCUT, "h": 2.6, "r": 2.0, "steps": RS.SHORTCUT })
@@ -1392,6 +1399,17 @@ func _on_action(n: String) -> void:
 			if cover:
 				cover.queue_free()
 				await fade_in(0.6)
+		"tv_watch":   # Cave Cable TV (Ebain 11/28): plays the episode full-screen; skip with E/Esc like any video cutscene
+			var ep: String = TV_EPISODES[tv_ep % TV_EPISODES.size()]
+			tv_ep += 1
+			var tv_cover: ColorRect = null
+			if not shots_mode and ResourceLoader.exists(ep):
+				await fade_out(0.3)
+				tv_cover = await VideoCutscene.play(hud, ep, Color.BLACK, 400.0)
+			Game.set_flag("tvWatched")
+			if tv_cover:
+				tv_cover.queue_free()
+				await fade_in(0.5)
 		"lights_out":
 			await _set_lights(false)
 		"lights_on":
@@ -2048,6 +2066,16 @@ func _shot_tour() -> void:
 	await _tour_use("trader", 0)
 	await _tour_pick("Prize shelf")
 	print("PRIZE chips_left=", Game.chips, " (60 - beer 10 = 50 expected)")
+	for k in 6:
+		if dialogue.active: await advance(1, 0.4)
+	var tvn := find_child("CaveCableTV", true, false) as Node3D
+	place_party(tvn.global_position + tvn.global_transform.basis.z * 1.8 if tvn else Vector3.ZERO, Vector3(0, 0, -1))
+	await wait(0.6)
+	await _tour_use("tv", 0)
+	await wait(0.5)
+	var tv_res = load(TV_EPISODES[0])
+	print("TV watched=", Game.flag("tvWatched"), " stream=", tv_res.get_class() if tv_res else "MISSING", " len=", tv_res.get_length() if tv_res and tv_res.has_method("get_length") else -1)
+	tv_res = null
 	print("CAVE TOUR choice=", choice, " ratsDone=", Game.flags.get("ratsDone", ""), " pet=", Game.flag("ratPet"), " gold=", Game.gold, " xp=", Game.xp,
 		" crown=", Game.gear_owned.has("bottlecap_crown"))
 	get_tree().quit()
