@@ -146,6 +146,7 @@ func _build_level() -> void:
 	mattias_light.position = Vector3(0, 1.6, 1.2)
 	add_child(mattias_light)
 	giant = spawn_npc("giant", "Diddy Chud Giant", "giant_angry", 7.0, GIANT_STAND)
+	ModelBody.attach(giant, "giant_standing", 7.0)   # Ebain's WanGP 3D giant (11/28); the card still shows for fight moves
 	giant.visible = false
 	giant.walk_speed = 2.0
 	if Game.flag("goblinAllies"):

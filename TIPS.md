@@ -137,6 +137,9 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] **New battle effects skip themselves in tours** (`auto_play` / `shots_mode`): particles, camera lean,
   hitstop, screen crack. To test them headless, drop those guards temporarily and run a `FIGHT=` tour.
 
+- [ebain] **`--script` SceneTree tools can't name classes that use the `Game` autoload** ("Identifier not found: Game" at compile time, then "Nonexistent function 'new'"). `load("res://scripts/x.gd").new()` at runtime instead (tools/test_chud_cams.gd). A brand-new `class_name` also needs one `godot --headless --path godot --import` before other scripts can see it.
+- [ebain] **Poly Haven `rock_face_01` is a one-sided scan:** from behind or above its open back you see straight through it (the Diddy Chud video's "half see-through mountains"). Keep cameras on the canyon side of cliffs, or draw them two-sided for the moment (pass_musical.gd `_rocks_two_sided`). `tools/test_chud_cams.gd` checks every music-video shot for cameras inside/behind/too close to a rock.
+
 ## AAA batch (ebain, 11/27)
 - [ebain] **A Node subclass can't have a var named `free`** ("Cannot assign a new value to a constant"): it clashes with `Node.free()`. Same for other Node method names in test stubs.
 - [ebain] **Finishing-blow detection:** battle events are computed up front, so `b.result()` is already "win" while the last batch is still animating. `_play` uses that to mark the last enemy-dropping `dmg` event. A slow-mo that's awaited inside an event must not overlap `_hitstop` (both set `Engine.time_scale`); `_outro` resets time_scale to 1.0 as a safety net.
@@ -187,6 +190,8 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] **Glow effects (lightning, bursts) = additive quads, not particles**: a `QuadMesh` + `StandardMaterial3D` (unshaded, `transparency = ALPHA`, `blend_mode = BLEND_MODE_ADD`, `billboard_mode = BILLBOARD_FIXED_Y`, or rotate -90 deg X to lie on the ground) with a picture that has a pure black background: black adds nothing, so no cutout is needed. Clean JPEG haze first (`clip((px-16)*1.08)`). Tween `albedo_color` for the flicker/fade, and make the tween with `mesh.create_tween()` so it dies with the mesh. In `gl_compatibility` brightness over 1.0 clamps, so use 0..1. Example: `battle_view.gd _glow_quad/_fade_glow/_bolt_art`.
 - [ebain] **`battle.gd` must never name `Game` (or any autoload):** the balance sim (`godot --headless --script res://tools/sim_combat.gd`) builds `Battle` with no autoloads, so one `Game.x` in it gives `Identifier not found: Game` and the whole sim dies. Pass game state in through the options dict from `battle_view.gd` instead (like `lore_nerf`, `faded`, `dulbmeethus`). Check with the sim after touching battle.gd.
 
+- [ebain] **Casino close-ups:** `CASINO_VIEW=1 CASINO_LOOK="x,y,z>lx,ly,lz;..."` on cave.tscn takes free-camera shots (`look_1.png`…) and quits, ~1.5 min with xvfb instead of the 7-min casino walk.
+
 ## Performance (players have laptops)
 - [ebain] Budget about 1M triangles per frame. Poly Haven boulders/trunks are 65–100k each; use `rock_07`, `rock_09` or
   `rock_face_01` (12–20k) for anything repeated. Check with `Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME`.
@@ -230,6 +235,9 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [asar] Gear art: name the file after the gear id in `assets/items/` (`spoon.png`, `conditioner.png`…) and the inventory
   picks it up.
 - [ebain] AI-generated video from Gemini can have **black bars baked in that shrink over the first seconds** (the Dulbmeethus clip's bars went 86/93 px to 0 over 3 s). A fixed crop doesn't fix that. Measure the bar rows per frame (mean luma <= 3 from the top/bottom edge), then per frame crop a 16:9 box around the real picture (`PIL resize(box=...)`) so the zoom ends exactly at the full frame; re-encode from the PNG frames.
+
+- [ebain] **WanGP / Pixal3D GLBs (11/28):** ~500K faces + 2× 2048 PNGs out of the box. Decimate with gltf-transform (`npm i @gltf-transform/cli`): `weld` → `simplify --ratio R --error 0.02` → `resize --width 1024 --height 1024` → `jpeg --quality 88 --formats '*'` (**without `--formats '*'` jpeg silently skips PNGs**). Their UV atlas is shattered into thousands of islands, so UV-safe simplify bottoms out around **35–40K faces** whatever ratio you ask (pymeshlab's textured quadric too); the metocy pill stayed at 34K. Fine: Godot's glTF import builds LODs on its own. Models land in `godot/assets/wangp/`, use `Models.wangp()`.
+- [ebain] **Cutting a moving part out of a one-piece scan:** a small Node script with `@gltf-transform/core`: split the triangles by centroid (the Cheese Wheel: inside r 0.283 of the axle and in front of z -0.075), give each half its own accessors, put the moving half in its own node with its origin on the axle. The rim edge is jagged and the stand behind it was never modelled, so it only looks right unturned or spinning fast.
 
 ## Git / workflow
 - [ebain] The remote has no remote-tracking refs: use `git fetch -q origin foundation && git rebase -q FETCH_HEAD`.

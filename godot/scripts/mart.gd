@@ -22,7 +22,9 @@ const PC_SPOT := HOUSE + Vector3(-1.8, 0, -2.4)     # in front of Charis's gamin
 var stage := "outside"
 var inside := false
 var dulbers: Unit
-var pill: Sprite3D
+var pill: Node3D             # the metocy: Ebain's 3D pill (11/28), or the Midtocy card after the reveal
+var pill_model: Node3D
+var pill_card: Sprite3D       # the Midtocy picture
 var pill_light: OmniLight3D
 var tripping := false
 var trip_overlay: ColorRect
@@ -504,14 +506,16 @@ func _build_room() -> void:
 		l.position = p
 		add_child(l)
 		room_lights.append(l)
-	pill = Sprite3D.new()
-	pill.texture = load("res://assets/items/metocy.png")
-	pill.pixel_size = 0.5 / 447.0
-	pill.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	pill.shaded = false
+	pill = Node3D.new()
 	pill.position = COUNTER + Vector3(0, 1.4, 0.3)
 	pill.visible = false
 	add_child(pill)
+	pill_model = Models.metocy(pill, 0.5)
+	pill_card = Sprite3D.new()
+	pill_card.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	pill_card.shaded = false
+	pill_card.visible = false
+	pill.add_child(pill_card)
 	pill_light = OmniLight3D.new()
 	pill_light.light_color = Color(0.4, 0.7, 1.0)
 	pill_light.light_energy = 0.0
@@ -659,8 +663,10 @@ func _on_action(n: String) -> void:
 			pill_light.light_energy = 0.0
 			await _trip([_member("skorn")], false)
 		"reveal_midtocy":
-			pill.texture = load("res://assets/items/midtocy.png")
-			pill.pixel_size = 0.6 / 792.0
+			pill_card.texture = load("res://assets/items/midtocy.png")
+			pill_card.pixel_size = 0.6 / 792.0
+			pill_card.visible = true
+			pill_model.visible = false
 			pill.visible = true
 			pill_light.light_color = Color(0.7, 0.3, 0.9)
 			pill_light.light_energy = 1.5
@@ -753,12 +759,17 @@ func _enter_shop() -> void:
 
 func _pills_to(targets: Array) -> void:
 	for u in targets:
-		var m := Sprite3D.new()
-		m.texture = pill.texture
-		m.pixel_size = pill.pixel_size * 0.5
-		m.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		m.shaded = false
-		add_child(m)
+		var m: Node3D
+		if pill_card.visible:
+			var card := Sprite3D.new()
+			card.texture = pill_card.texture
+			card.pixel_size = pill_card.pixel_size * 0.5
+			card.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			card.shaded = false
+			add_child(card)
+			m = card
+		else:
+			m = Models.metocy(self, 0.2, 1.0)
 		m.global_position = pill.global_position
 		var tw := create_tween()
 		tw.tween_property(m, "global_position", u.global_position + Vector3(0, 1.6, 0), 0.4)

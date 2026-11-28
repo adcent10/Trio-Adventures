@@ -204,6 +204,7 @@ var skipped := false
 var sfx_db := 0.0
 var wall := 0.0   # real time since the song started
 var fog_saved := [0.007, 0.003]
+var rock_cull := []        # [material, its cull mode]: rocks drawn two-sided during the video (Ebain 11/28)
 
 func run(level) -> void:
 	lv = level
@@ -273,8 +274,10 @@ func _setup() -> void:
 	fog_saved = [env.fog_density, env.volumetric_fog_density]
 	env.fog_density = 0.0025
 	env.volumetric_fog_density = 0.0008
+	_rocks_two_sided(true)
 	cam = Camera3D.new()
 	cam.fov = 55.0
+	cam.near = 0.2   # (default 0.05) less chance of slicing a rock open right in front of the lens
 	lv.add_child(cam)
 	cam.current = true
 	lv.hud.visible = false
@@ -299,6 +302,7 @@ func _setup() -> void:
 
 func _teardown() -> void:
 	player.stop()
+	_rocks_two_sided(false)
 	var env: Environment = lv.world_env.environment
 	env.fog_density = fog_saved[0]
 	env.volumetric_fog_density = fog_saved[1]
@@ -322,6 +326,32 @@ func _teardown() -> void:
 		g[1].queue_free()
 	layer.queue_free()
 	lv.busy = false
+
+# The Pass's cliffs are one-sided scans (Poly Haven rock_face_01): from some of the video's angles you'd see their
+# open backs, so the mountains looked half see-through (Ebain 11/28). Draw every rock two-sided while it plays.
+func _rocks_two_sided(on: bool) -> void:
+	if not on:
+		for rc in rock_cull:
+			(rc[0] as BaseMaterial3D).cull_mode = rc[1]
+		rock_cull.clear()
+		return
+	var seen := {}
+	for mi in lv.find_children("*", "MeshInstance3D", true, false):
+		var p: Node = mi
+		var rock := false
+		while p != null and p != lv:
+			if p.scene_file_path.contains("/rock_"):
+				rock = true
+				break
+			p = p.get_parent()
+		if not rock:
+			continue
+		for i in (mi as MeshInstance3D).mesh.get_surface_count():
+			var m := (mi as MeshInstance3D).get_active_material(i)
+			if m is BaseMaterial3D and not seen.has(m):
+				seen[m] = true
+				rock_cull.append([m, (m as BaseMaterial3D).cull_mode])
+				(m as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 
 func _build_ui() -> void:
 	layer = CanvasLayer.new()
@@ -369,10 +399,10 @@ func _vtop(i: int) -> Vector3:
 func _drop_set() -> Array:
 	return [
 		[Vector3(1.5, 0.7, 3.0), Vector3(1.8, 9.0, -40.0), 62.0],       # low hero shot up past the giant to the volcanoes
-		[Vector3(-8.5, 8.5, 4.0), Vector3(2.0, 2.5, -11.0), 48.0],      # high left over the lava
+		[Vector3(-6.2, 5.6, 3.5), Vector3(2.0, 2.5, -11.0), 50.0],      # high left over the lava (pulled in off the cliffs, Ebain 11/28)
 		[Vector3(6.0, 3.4, -4.4), HEAD, 44.0],                          # his face
 		[Vector3(0.5, 6.0, 2.0), _vtop(1) + Vector3(0, 6, 0), 20.0],    # telephoto on the big volcano
-		[Vector3(11.0, 4.5, -1.5), Vector3(1.0, 3.0, -12.0), 50.0],     # right side
+		[Vector3(7.6, 3.8, 0.5), Vector3(1.0, 3.0, -12.0), 52.0],       # right side (was inside the east cliffs, Ebain 11/28)
 		[Vector3(-4.0, 4.0, 3.0), Vector3(-9.4, 0.5, -12.0), 56.0],     # down the lava channel
 		[Vector3(1.0, 13.0, 9.0), Vector3(2.0, 0.0, -11.0), 50.0],      # from up high
 		[Vector3(0.5, 6.0, 2.0), _vtop(0) + Vector3(0, 6, 0), 22.0],    # telephoto on the left volcano
@@ -398,7 +428,7 @@ func _cuts(t0: float, t1: float, every_beats: int, start: int) -> void:
 func _build_shots() -> void:
 	# intro: the monks. Slow, wide, then creep in on the sleeping giant.
 	_shot(0.0, 9.0, Vector3(-2.0, 10.0, 12.0), Vector3(1, 7, -40), Vector3(-1.0, 7.5, 7.0), Vector3(1, 12, -60), 55.0, 52.0)
-	_shot(9.0, 17.6, Vector3(-8.0, 1.3, 11.0), Vector3(-6.5, 1.0, -8.0), Vector3(-7.6, 2.2, -2.5), Vector3(2.0, 3.0, -11.0), 55.0, 50.0)
+	_shot(9.0, 17.6, Vector3(-6.8, 1.3, 11.0), Vector3(-6.0, 1.0, -8.0), Vector3(-6.6, 2.2, -2.5), Vector3(2.0, 3.0, -11.0), 55.0, 50.0)
 	_shot(17.6, 26.0, Vector3(7.0, 3.8, -0.5), HEAD, Vector3(5.6, 3.3, -5.4), HEAD, 46.0, 42.0)
 	_shot(26.0, DROP1, Vector3(5.0, 3.1, -7.2), HEAD, Vector3(4.8, 3.0, -7.7), HEAD, 40.0, 38.0)
 	_cuts(DROP1, VERSE, 16, 0)
@@ -412,7 +442,7 @@ func _build_shots() -> void:
 	# the break: dead quiet, slow push onto his face
 	_shot(BREAK, SOLO, Vector3(5.4, 3.3, -5.0), HEAD, Vector3(4.7, 3.0, -7.6), HEAD, 42.0, 34.0)
 	# solo: one long sweep across the front of him (he's a flat picture: stay in front)
-	_shot(SOLO, HUSH, Vector3(-11.0, 6.0, 1.5), Vector3(1.6, 3.0, -12.0), Vector3(13.0, 7.5, 0.5), Vector3(1.6, 3.0, -12.0), 52.0, 48.0)
+	_shot(SOLO, HUSH, Vector3(-8.0, 5.6, 2.5), Vector3(1.6, 3.0, -12.0), Vector3(8.6, 6.6, 1.5), Vector3(1.6, 3.0, -12.0), 54.0, 50.0)   # (ends pulled off the cliffs)
 	_shot(HUSH, FINAL, Vector3(4.8, 3.0, -7.5), HEAD, Vector3(4.7, 3.0, -7.8), HEAD, 34.0, 32.0)
 	_cuts(FINAL, OUTRO, 4, 6)
 	# outro: the monks again, pull all the way back
