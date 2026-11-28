@@ -141,7 +141,7 @@ const COLONY := [
 	{ "who": "rat_king", "line": "Yo dumbahh fell for the chest shi, aint you?" }, # Asar
 	{ "who": "skorn", "mood": "unimpressed", "line": "I don't wanna talk about it." }, # Asar
 	{ "who": "rat_trader", "line": "Yall had said pull up n buy some shi? I got a wife and kidz I need to feed." }, # Asar
-	{ "who": "rat_king", "line": "Strangers.. you stand in my kingdom. Explain yourselves." }, # Asar
+	{ "who": "rat_king", "line": "Silence Scrounge. Strangers.. you stand in my Kingdom. Explain yourselves." }, # Asar (11/28)
 	{ "choice": [
 		{ "text": "Fight the whole casino", "outcome": "rats_fight", "steps": [ # DRAFT (choice text)
 			{ "who": "skorn", "mood": "angry", "line": "We bouta explain with these hands folk." }, # Asar

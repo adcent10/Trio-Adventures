@@ -142,8 +142,10 @@ func set_down(on: bool, instant := false) -> void:
 		if instant:
 			anim.seek(anim.current_animation_length, true)
 	else:
+		# Blend back to standing within BLEND: _stand() freezes the player (speed 0) after BLEND seconds, and a
+		# longer cross-fade froze halfway, leaving Skorn half-fallen until he walked (Asar 11/28).
 		_still = 0.0
-		anim.play(clips["idle"], 0.3)
+		anim.play(clips["idle"], BLEND * 0.9)
 		anim.seek(0.0, true)
 		anim.speed_scale = 1.0
 

@@ -255,26 +255,28 @@ func _on_action(n: String) -> void:
 		await wait(0.3)
 		return
 	match n:
-		"troll_walk":   # the troll leads, Xylo follows him to the hut door; the troll goes in first (Asar 11/25)
+		"troll_walk":   # (Asar 11/28) the troll leads, Xylo follows him toward the hut; the lines play while they walk
 			var xylo := _member("xylo")
 			follow_enabled = false
 			if leader == xylo:   # you were playing Xylo: hand control to Lykor before he walks off
 				set_leader(_member("lykor"))
 			var out := (HUT_DOOR - HUT).normalized()
-			var stand := HUT_DOOR + out * 1.5
-			walk_to(xylo, stand, 1.0, 6.0)   # right behind him
+			focus_override = (troll.global_position + HUT_DOOR) * 0.5
+			walk_to(xylo, HUT_DOOR + out * 1.5, 0.75, 9.0)   # right behind him
+			walk_to(troll, HUT_DOOR, 0.7, 9.0)
 			play_sound_at("sfx_giant_steps", troll.global_position + Vector3(0, 1, 0), -6.0, 1.25, 6.0)   # (sfx pack) heavy guy
-			await walk_to(troll, HUT_DOOR, 0.8, 6.0)
-			play_sound("sfx_door", -6.0)
-			play_sound("sfx_boing", -7.0, 0.75)   # big guy, small door
-			troll.visible = false   # in the door first
+			await wait(0.6)
+		"troll_enter":   # the troll goes in first, Xylo after him (Ebain's video when it's there)
+			var xylo := _member("xylo")
+			var stand := HUT_DOOR + (HUT_DOOR - HUT).normalized() * 1.5
 			var tw := 0.0
-			while tw < 3.0 and xylo.global_position.distance_to(stand) > 0.6:   # let Xylo reach the doorstep
+			while tw < 6.0 and (troll.global_position.distance_to(HUT_DOOR) > 0.5 or xylo.global_position.distance_to(stand) > 0.7):
 				await get_tree().process_frame
 				tw += get_process_delta_time()
-			await wait(0.3)
-		"troll_enter":   # (after Lykor's line and Xylo's "Shut up Lykor", Ebain 11/26) Xylo goes in too
-			var xylo := _member("xylo")
+			play_sound("sfx_door", -6.0)
+			play_sound("sfx_boing", -7.0, 0.75)   # big guy, small door
+			troll.visible = false
+			await wait(0.5)
 			var cover: ColorRect = null
 			if not shots_mode and ResourceLoader.exists(TROLL_IN_VIDEO):
 				# Ebain's Gemini video (11/26): the troll waves Xylo in, he looks back, shrugs, door slams
@@ -293,10 +295,15 @@ func _on_action(n: String) -> void:
 			await _love_and_light()   # (Asar) his three clips, Hold E to skip; over the shaking hut video when it's there
 			Game.set_flag("trollDone", "good")
 			_apply_state()
-			follow_enabled = true
+		"xylo_back_out":   # after the clips: the door opens and Xylo walks back out (Asar 11/28)
+			var xylo := _xylo_out()
+			focus_override = HUT_DOOR
 			fade_in(0.6)
-			await wait(0.7)
-			objective("Knock on the troll's hut to get Xylo back.", HUT_DOOR)   # DRAFT
+			await wait(0.5)
+			play_sound("sfx_door", -4.0)
+			hop(xylo, 0.3)
+			await walk_to(xylo, HUT_DOOR + (HUT_DOOR - HUT).normalized() * 1.6, 0.8, 2.5)
+			await wait(0.2)
 		"knock":
 			play_sound("sfx_door", -4.0)
 			await wait(0.5)
@@ -305,6 +312,7 @@ func _on_action(n: String) -> void:
 			await walk_to(xylo, HUT_DOOR + (HUT_DOOR - HUT).normalized() * 1.6, 0.8, 2.5)
 		"xylo_rejoin":
 			Game.flags.erase("xyloInHut")
+			focus_override = null
 			follow_enabled = true
 			objective("Follow the trail to the goblin village.", Vector3(0, 0, END_Z + 2))
 		"troll_fight":
@@ -532,21 +540,10 @@ func _shot_tour() -> void:
 			break
 	await wait(2.0)
 	await shot("t_05_after")
-	if choice == 0:   # Xylo is in the hut: just Lykor and Skorn, then knock and he walks out
-		var n_before := party.size()
-		place_party(HUT_DOOR + (HUT_DOOR - HUT).normalized() * 1.8, -(HUT_DOOR - HUT).normalized())
-		await wait(1.0)
-		await shot("t_06_two_left")
-		var kn: Array = current_interactables().filter(func(i): return i["id"] == "knock")
-		if not kn.is_empty():
-			start(kn[0])
-			for k in 12:
-				await advance(1, 0.8)
-				if not dialogue.active and not busy:
-					break
-		await wait(1.5)
+	if choice == 0:   # (Asar 11/28) Xylo walks back out on his own after the clips: no knock
 		await shot("t_07_xylo_out")
-		print("TRAIL KNOCK party_before=", n_before, " party_after=", party.size(), " inHut=", Game.flag("xyloInHut"), " knock_offered=", not kn.is_empty())
+		var kn: Array = current_interactables().filter(func(i): return i["id"] == "knock")
+		print("TRAIL TROLL party=", party.size(), " inHut=", Game.flag("xyloInHut"), " knock_offered=", not kn.is_empty())
 	if choice == 1:
 		place_party(CHEST_POS + Vector3(-1.3, 0, 0.6), Vector3(1, 0, 0))
 		await wait(1.0)

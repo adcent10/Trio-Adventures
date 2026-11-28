@@ -9,10 +9,13 @@ const TROLL_MEET := [
 	{ "choice": [
 		{ "text": "It's good", "outcome": "troll_good", "steps": [ # Asar
 			{ "who": "troll", "name": TROLL, "portrait": "troll", "line": "Aight bet", "voice": "none" }, # Asar (not the giant's "Aight. Bet." take)
-			{ "do": "troll_walk" },   # the troll goes in, Xylo waits on the doorstep...
+			{ "do": "troll_walk" },   # (Asar 11/28) the troll + Xylo start walking to the hut, and the lines play while they walk
 			{ "who": "lykor", "line": "I always knew you were on that type timing" }, # Ebain
 			{ "who": "xylo", "line": "Shut up Lykor" }, # Ebain
-			{ "do": "troll_enter" },   # ...then Xylo goes in and stays in the hut until you knock (Asar 11/25)
+			{ "do": "troll_enter" },   # the troll goes in, Xylo follows: the video + the love and light clips
+			{ "do": "xylo_back_out" },   # then Xylo walks back out and says it (Asar 11/28: no knock needed)
+			{ "who": "xylo", "line": "Damn he was digging in me, folk" }, # Asar
+			{ "do": "xylo_rejoin" },
 		] },
 		{ "text": "Bad.", "outcome": "troll_bad", "steps": [ # Asar
 			{ "who": "troll", "name": TROLL, "portrait": "troll", "line": "BAD?!" }, # DRAFT
@@ -25,7 +28,7 @@ const TROLL_MEET := [
 const TROLL_AGAIN := TROLL_MEET
 
 
-# knocking on the troll's hut after "It's good": Xylo comes back out (Asar 11/25)
+# knocking on the troll's hut (only for old saves that stopped with Xylo still inside): Xylo comes back out
 const XYLO_OUT := [
 	{ "do": "knock" },
 	{ "who": "xylo", "line": "Damn he was digging in me, folk" }, # Asar

@@ -46,9 +46,10 @@ the **metocy**, a mystical herb in a round blue pill (speckled, scored with a cr
    bussy?" → "It's good" (Xylo follows him into his hut: Ebain's Gemini video `troll_hut_in.ogv` (troll waves him in, door
    slams), then Asar's three "love and light" clips play over `troll_hut_love.ogv`, the hut shaking (Ebain's clip looped
    with crossfades to 49 s + camera shake that follows the audio's loudness; black screen + separate clips if it's missing),
-   Hold [E] to skip with a ring that fills while held and drains when let go, `trail.gd _love_and_light()`; bridge opens; then it's just Lykor and Skorn, exits blocked, until you
-   knock on the hut and Xylo walks out: "Damn he was digging in me, folk"). On the doorstep, before Xylo goes in (Ebain
-   11/26): Lykor "I always knew you were on that type timing", Xylo "Shut up Lykor" (`troll_walk` → lines → `troll_enter`).
+   Hold [E] to skip with a ring that fills while held and drains when let go, `trail.gd _love_and_light()`; bridge opens; then Xylo walks back out of the hut by himself and says "Damn he was
+   digging in me, folk" (Asar 11/28: no knock any more; `xylo_back_out`; the knock is only kept for old saves stuck
+   with Xylo inside). As soon as the troll and Xylo start walking to the hut, Lykor "I always knew you were on that type
+   timing", Xylo "Shut up Lykor" (Ebain's lines; `troll_walk` starts the walks → lines play while they walk → `troll_enter`).
    The troll talks as speaker `troll` (`dialogue.gd CHARS`): **Chief Bogdrinker's voice, lowered** (robot: the Chief's
    voice via `voice_as`, pitch 0.55; clones: refs from the Chief's takes, `FX["troll"]` -4 semitones in `tts_batch.py`) or "Bad." (troll fight, lots of gold, then loot
    his hut and chest). Flags `trailStarted`, `trollMet`, `trollDone` ("good"/"bad"), `trollHut`, `trollChest`, `xyloInHut`,
@@ -77,16 +78,21 @@ the **metocy**, a mystical herb in a round blue pill (speckled, scored with a cr
    3 min a **skip** is offered (and stays on the reset rope); the other two wait by the entrance while you're in the
    chamber (`_followers_wait`). Solution
    (7 pushes): book W, S · BIG W, N · lotion N, E, N. **The Rat Hawk Casino** (Asar's, Ebain approved; plan + script in
-   Asar's doc "Rat Casino: Script & Plan"; build steps in COLLAB Up next). Step 1 (11/27) = the room: marble floor, red
-   carpet from the door to **the Cage** (cash-out window, right under the King's **VIP balcony** at the back, with the
-   Royal Cheese Vault door inside), **Scrounge's stall** next to the Cage, the Cracker Rat by the King, chandeliers,
-   gold trim; set dressing for later steps: Squeakjack / Brie-carat / Rat-oulette tables (west), Cheddar Slots + the
-   Cheese Wheel of Fortune (east wall), Rat Race track, Fight Club ring, the Crumb Bar, the TV lounge and the podcast
-   booth. Staff (casino_* art, one DRAFT line each in `RS.STAFF`): bouncer, cashier, dealer, croupier, high roller,
+   Asar's doc "Rat Casino: Script & Plan"; build steps in COLLAB Up next). Step 1 (11/27, re-laid out 11/28 by Asar) = the room: marble floor, red
+   carpet from the door to the stairs up the King's **VIP balcony** at the back; a blue carpet gaming floor (west) and a
+   purple one (east) with gold borders; **the Cage** (cash-out window) in the top-right corner with the Royal Cheese Vault
+   door on the wall inside it, **Scrounge's stall** next to it; the **Cave Cable TV** lounge on the west wall next to the
+   Crumb Bar (`TV_SPOT`, node `CaveCableTV`); two bouncers flanking the carpet near the door; gold globe lamps along the
+   carpet; the exit stairs climb into a hole in the west wall. Set dressing for later steps (positions in constants
+   `TABLES`, `RACE_C`, `RING_C`, `POD_C`, `BAR_C`): 6 tables (2 Squeakjack, 2 Brie-carat, 2 Rat-oulette), 16 Cheddar Slots
+   (a wall row + two back-to-back banks, `_slot_machine`, spots in meta `slot_spots`), the Cheese Wheel of Fortune (east
+   wall, a flat 16-wedge wheel, `_cheese_wheel`), Rat Race track, Fight Club ring, the podcast booth. **First visit:** the
+   King + 2 guards + the Cracker Rat wait on the carpet (`KING_MEET`); fights happen right there; after any choice they walk
+   back up the stairs (a walkable ramp under the steps) to the throne (`_return_to_throne`). Staff (casino_* art, one DRAFT line each in `RS.STAFF`): bouncer, cashier, dealer, croupier, high roller,
    cocktail waiter, Lost It All, wheel host, announcer, podcast rat, two royal guards, and the **Wheel Rat**, who runs
-   the power: every 90–150 s in the casino (and when you talk to him) the lights go out, "My bad.", lights back on
-   (`_blackout`, `_set_lights`). The casino warms the ambient light while you're in it (`_casino_air`). 5-way choice:
-   fight (boss fight `rat_colony`, the King comes down off the balcony) · **steal the Cracker Rat's cracker** (fight
+   the power (flush against the east wall, breaker box above him): every 90–150 s in the casino (and when you talk to
+   him) the lights go out and he says "My bad." in the dialogue box, lights back on (`_blackout` runs `RS.STAFF["wheel_rat"]`). The casino warms the ambient light while you're in it (`_casino_air`). 5-way choice:
+   fight (boss fight `rat_colony`, on the carpet) · **steal the Cracker Rat's cracker** (fight
    `rat_cracker`: Bouncer Rat + 2 guards) · business (Scrounge's "good shelf") · Xylo out-lores the King (Neuralink Nugs;
    +40 gold, secret tunnel to the Mart street) · Lykor mogs them (**Lil Nibbs** follows the party: `ratPet`,
    `Level.spawn_pet()`). After ANY choice the casino stays open (Scrounge too). The old "Skorn crowned" choice is gone
@@ -406,7 +412,7 @@ anything repeated, and turn off shadows on far scenery (see `_no_shadow` in pass
 | `scripts/trail.gd` + `trail_script.gd` | Scene 1.5 (`trail.tscn`): forest trail z +58 (camp end) → −58 (village end), creek + bridge at z 0, troll hut, loot spots (`LOOT`), `_apply_state()` rebuilds troll/hut/loot from flags |
 | `scripts/shop_ui.gd` | **ShopUI**: Haggle's Stall (village, north side of the east road to the Metocy Mart). `STOCK` = [id, "item"/"gear", price]; buys go to the active fighter. Other shops pass `open_shop(lv, { stock, title, broke, discount })` (Scrounge in the cave). "item" ids can be heal items or BOOSTS |
 | `scripts/ruins.gd` + `ruins_script.gd` | Side path (`ruins.tscn`): the Old Ruins, loot (`LOOT`), the trap chest (`_trap`), the hole, the tunnel to the colony. `ruins_script.gd` holds ALL the side path's lines (ruins, cave, puzzle, casino + `STAFF`, Charis): Asar's script # Asar, the rest # DRAFT. Several are dicts by who's leading (`ROPE_UP`, `DOOR_LOOK`, `RESET`, `CARVING`, `CRACK_NO` with `xylo_troll` when `trollDone` is "good") |
-| `scripts/cave.gd` | Side path (`cave.tscn`): the Rat Cave. Own `light_at()` (dark + torches + leader light). Puzzle: `PZ`/`CELL` grid, `PILLARS`, `PLATES`, `B_START`, `slide_target()`/`push()`, `_apply_puzzle_state()` rebuilds it from flags. Casino: `_build_casino` (`_prop(id, pos, yaw, height)` scales a Poly Haven model to a height and sits it on pos.y; `_clight` = a casino light that the blackout turns off + a sprite glow), `_colony_scene` (RS.COLONY), `_colony_fight`/`_cracker_fight` (fighters come down to `KING_FLOOR`, go back to their posts after), `_blackout`, `_casino_air`, `_open_shop()` (Scrounge's stock). `CASINO_VIEW=1` tour = 7 pictures of the casino, no puzzle. Walls on the camera side are low lips with full-height collision |
+| `scripts/cave.gd` | Side path (`cave.tscn`): the Rat Cave. Own `light_at()` (dark + torches + leader light). Puzzle: `PZ`/`CELL` grid, `PILLARS`, `PLATES`, `B_START`, `slide_target()`/`push()`, `_apply_puzzle_state()` rebuilds it from flags. Casino: `_build_casino` (`_prop(id, pos, yaw, height)` scales a Poly Haven model to a height and sits it on pos.y; `_clight` = a casino light that the blackout turns off + a sprite glow), `_colony_scene` (RS.COLONY), `_colony_fight`/`_cracker_fight` (on the carpet at `KING_MEET`), `_return_to_throne` (walks them back after the choice; CASINO_VIEW tour checks it: `CASINO WALK` line), `_blackout`, `_casino_air`, `_open_shop()` (Scrounge's stock). `CASINO_VIEW=1` tour = 7 pictures of the casino, no puzzle. Walls on the camera side are low lips with full-height collision |
 | `scripts/village.gd` + `village_script.gd` | Scene 2 story (`village.tscn`); `_chug_game(rival, speed)` |
 | `scripts/village_buildings.gd` + `village_rooms_script.gd` | the explorable village: huts, doors, rooms at x = 400/440/480/520, NPCs, 5 quests |
 | `scripts/mart.gd` + `mart_script.gd` | Scene 3 (`mart.tscn`): modelled shop exterior (`_shop_exterior`, street houses) + stocked interior at x = 300 (`_shop_interior`); the trip recolors `room_lights`/`glow_jars` |
