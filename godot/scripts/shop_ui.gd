@@ -27,6 +27,7 @@ var stock: Array = STOCK
 var shop_title := "HAGGLE'S STALL"
 var broke_line := "Haggle: \"No gold, no goods. No haggling.\""
 var discount := 1.0
+var chips_mode := false   # (casino) prices are in Grand Cheese chips, not gold
 var root: Control
 var rows: Array = []
 var scroll: ScrollContainer
@@ -42,7 +43,8 @@ var note_lbl: Label
 var _opened_at := 0
 var _font: Font
 
-# opts (all optional): stock (same shape as STOCK), title, broke (line when you can't pay), discount (0.5 = half price)
+# opts (all optional): stock (same shape as STOCK), title, broke (line when you can't pay), discount (0.5 = half price),
+#   currency ("chips" = pay with casino chips, Scrounge's prize shelf)
 static func open_shop(level: Node, opts := {}) -> void:
 	level.busy = true
 	level.freeze_all(true)
@@ -53,6 +55,7 @@ static func open_shop(level: Node, opts := {}) -> void:
 	ui.shop_title = opts.get("title", ui.shop_title)
 	ui.broke_line = opts.get("broke", ui.broke_line)
 	ui.discount = opts.get("discount", 1.0)
+	ui.chips_mode = opts.get("currency", "gold") == "chips"
 	level.hud.add_child(ui)
 	ui._build()
 	if level.shots_mode:   # automated tour: show it, buy a Beezy, close
@@ -251,15 +254,15 @@ static func _placeholder() -> Texture2D:   # until the item picture exists: a li
 func _refresh() -> void:
 	if scroll and sel < rows.size():
 		scroll.ensure_control_visible.call_deferred(rows[sel]["panel"])
-	gold_lbl.text = str(Game.gold)
+	gold_lbl.text = ("%d chips" % Game.chips) if chips_mode else str(Game.gold)
 	who_lbl.text = "Buying for: %s" % CombatD.PARTY[Game.active_fighter]["name"]
 	for i in rows.size():
 		var r: Dictionary = rows[i]
 		r["icon"].texture = _icon(stock[i][0])
 		r["name"].text = _name(i)
 		var owned := _owned(i)
-		r["price"].text = "OWNED" if owned else "%d g" % _price(i)
-		r["price"].add_theme_color_override("font_color", Color(1, 1, 1, 0.45) if owned else (GOLD if Game.gold >= _price(i) else Color("#ff6a5a")))
+		r["price"].text = "OWNED" if owned else ("%d ch" if chips_mode else "%d g") % _price(i)
+		r["price"].add_theme_color_override("font_color", Color(1, 1, 1, 0.45) if owned else (GOLD if _have() >= _price(i) else Color("#ff6a5a")))
 		r["panel"].add_theme_stylebox_override("panel", _box(Color("#5a3a1f") if i == sel else Color("#2a1b0e"), GOLD if i == sel else Color("#4a3320"), 2, 6))
 	big_icon.texture = _icon(stock[sel][0])
 	name_lbl.text = _name(sel)
@@ -267,15 +270,21 @@ func _refresh() -> void:
 	var have := ""
 	if stock[sel][1] == "item":
 		have = "   (you have %d)" % Game.count(stock[sel][0])
-	price_lbl.text = ("Already yours" if _owned(sel) else "%d gold" % _price(sel)) + have
-	buy_btn.disabled = _owned(sel) or Game.gold < _price(sel)
+	price_lbl.text = ("Already yours" if _owned(sel) else ("%d chips" if chips_mode else "%d gold") % _price(sel)) + have
+	buy_btn.disabled = _owned(sel) or _have() < _price(sel)
+
+func _have() -> int:
+	return Game.chips if chips_mode else Game.gold
 
 func _buy() -> void:
-	if _owned(sel) or Game.gold < _price(sel):
+	if _owned(sel) or _have() < _price(sel):
 		note_lbl.text = broke_line if not _owned(sel) else "You already have that."
 		return
 	var id: String = stock[sel][0]
-	Game.add_gold(-_price(sel))
+	if chips_mode:
+		Game.add_chips(-_price(sel))
+	else:
+		Game.add_gold(-_price(sel))
 	Game.set_flag("bought_" + id)   # achievements: flag:bought_golden_ladle, flag:bought_jordan9s
 	var who: String = Game.active_fighter
 	var nm: String = CombatD.PARTY[who]["name"]

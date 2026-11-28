@@ -224,6 +224,24 @@ const STAFF := {
 	"wheel_rat": [{ "do": "lights_out" }, { "who": "rat", "name": "Rat (Runs the Power)", "portrait": "casino_staff_wheel_rat", "line": "My bad." }, { "do": "lights_on" }], # DRAFT
 	"guard": [{ "who": "rat", "name": "Rat (Royal Guard)", "line": "VIP balcony. Royals only." }], # DRAFT
 }
+# the Cage (casino step 2): the Cashier swaps gold for chips, 1 to 1. cave.gd _cage_steps() builds the menu around these.
+const CAGE_WHO := { "who": "rat", "name": "Rat (Cashier)", "portrait": "casino_staff_cashier" }
+const CAGE := {
+	"welcome": "First time? First stack's on the house. The house always gets it back.", # DRAFT
+	"hi": "Gold in, chips out. Chips in, gold out. I don't make the rules. The King does.", # DRAFT
+	"broke": "No gold, no chips. Go hit something and come back.", # DRAFT
+	"bought": "Pleasure doing business. Don't spend it all in one wheel.", # DRAFT
+	"cashed": "Leaving a winner? Nobody does that. Weird.", # DRAFT
+}
+# Scrounge's prize shelf (chips only, casino step 2). Same shape as ShopUI.STOCK, prices in chips. DRAFT prices.
+const PRIZES := [
+	["beer", "item", 10], ["bowl", "item", 20], ["cave_cheese", "item", 50],
+	["lucky_crumb", "gear", 150], ["bottlecap_crown", "gear", 500],
+]
+const SCROUNGE_HI := [
+	{ "who": "rat_trader", "line": "Gold buys junk. Chips buy PRIZES. Same junk, nicer shelf." }, # DRAFT
+]
+
 const RAT_CHATTER := [   # (old colony chatter, kept for anything still using it)
 	[{ "who": "rat", "line": "Ever eaten a crumb so good you cried? Me neither. Still looking." }], # DRAFT
 	[{ "who": "rat", "line": "The hole upstairs? That's marketing." }], # DRAFT

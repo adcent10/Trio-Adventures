@@ -90,9 +90,14 @@ the **metocy**, a mystical herb in a tiny blue oval capsule.
    `rat_cracker`: Bouncer Rat + 2 guards) · business (Scrounge's "good shelf") · Xylo out-lores the King (Neuralink Nugs;
    +40 gold, secret tunnel to the Mart street) · Lykor mogs them (**Lil Nibbs** follows the party: `ratPet`,
    `Level.spawn_pet()`). After ANY choice the casino stays open (Scrounge too). The old "Skorn crowned" choice is gone
-   (old saves with `ratsDone` "king" still load). Then a tunnel up to the ruins (west, by the entrance). Flags:
+   (old saves with `ratsDone` "king" still load). **Step 2 (11/28): chips.** `Game.chips` (saved; `Game.add_chips`,
+   signal `chips_changed`). The Cashier at the Cage swaps gold↔chips 1:1 (`_cage_steps()` builds the menu fresh: buy
+   10/50/100/all, cash out; the first visit gives 10 free chips, flag `cageWelcome`). Scrounge asks "Junk (gold)" or
+   "Prize shelf (chips)": `RS.PRIZES` through `ShopUI` with `currency: "chips"` (the Bottle-Cap Crown's new source,
+   500 chips). Chip HUD top-right while you're in the casino (`_build_chip_hud`/`_update_chip_hud`, drawn chip icon).
+   Lines + prices in `RS.CAGE`/`RS.PRIZES`, all DRAFT. Then a tunnel up to the ruins (west, by the entrance). Flags:
    `ruinsStarted`, `ruinsLoot0..2`, `ruinsFell`, `caveEntered`, `caveLoot0..1`, `sealsRead`, `sealsLever`,
-   `sealsSolved`, `ratsDone` (string: fight/cracker/trade/lore/mog, old: king), `ratPet`, `charisMet`. Lines in
+   `sealsSolved`, `ratsDone` (string: fight/cracker/trade/lore/mog, old: king), `ratPet`, `cageWelcome`, `charisMet`. Lines in
    `ruins_script.gd`: Asar's ruins/cave/casino script is verbatim (# Asar), the rest DRAFT.
    **Charis's house:** the house right of the Mart (yard behind a gap in the back wall) can be entered **before and after**
    the Mart scene (Ebain 11/24), no sign over the door. Inside: her **gaming setup** (desk, two glowing monitors, RGB
