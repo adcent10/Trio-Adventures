@@ -15,7 +15,7 @@ abandoned — don't work on it.
 ## 1. The game
 
 **Trio Adventures** by **Ebain** (Ayden, the creator). Three friends from Ebain's AI video series go on a quest for
-the **metocy**, a mystical herb in a tiny blue oval capsule.
+the **metocy**, a mystical herb in a round blue pill (speckled, scored with a cross on top; Ebain 11/28, it used to be a blue oval capsule).
 
 - **Skorn:** a chaotic, angry purple orc. Dumb, proud, loud. Burned the map.
 - **Lykor:** "the Mogging Elf." Handsome, blond, vain about his hair and his conditioner.
@@ -237,7 +237,7 @@ too stupid if it's played straight. **Lykor is pronounced LIE-core** (spell it "
 - **On some type shi:** Lykor's buff move, also a chant in the title music. Ebain also names achievements this way ("On Some Sneaky Shi", "On some metocy shi", "On Some Ladle Shi"); spell it **shi**, not chi (Ebain 11/25).
 - **Crunk** (3 beezy), **Slopbowl Consumer** (3 Chipotle Bowls), **"U had said drip?"** (buy the Jordan 9's): Ebain's achievement names (11/25).
 - **Cooked / "YOU GOT COOKED":** the defeat screen. **Locked In, Mogged, Cooked** are combat status effects.
-- **Beezy:** beer. Chief Bogdrinker hands it out. **Metocy:** the mystical herb (blue oval capsule), the whole quest.
+- **Beezy:** beer. Chief Bogdrinker hands it out. **Metocy:** the mystical herb (round blue pill scored with a cross, Ebain 11/28; was a blue oval capsule), the whole quest.
   **Midtocy:** the fake one.
 - **Big Thumbs:** the bouncer fight at the village bar. **Deloye Lore:** Xylo's huge book about a universe with almost no lore.
 - The goblins are all unemployed. "Hella bad for J-O-B" (spelled out as a chant) and "The Mogging Elf" are in the village song.
