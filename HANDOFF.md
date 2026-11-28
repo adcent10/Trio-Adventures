@@ -87,7 +87,7 @@ the **metocy**, a mystical herb in a round blue pill (speckled, scored with a cr
    `TABLES`, `RACE_C`, `RING_C`, `POD_C`, `BAR_C`): 6 tables (2 Squeakjack, 2 Brie-carat, 2 Rat-oulette), 16 Cheddar Slots
    (a wall row + two back-to-back banks, `_slot_machine`, spots in meta `slot_spots`), the Cheese Wheel of Fortune (east
    wall, a flat 16-wedge wheel, `_cheese_wheel`), Rat Race track, Fight Club ring, the podcast booth. **First visit:** the
-   King + 2 guards + the Cracker Rat wait on the carpet (`KING_MEET`); fights happen right there; after any choice they walk
+   King + 2 guards + the Cracker Rat wait at the far end of the carpet by the balcony stairs (`KING_MEET`), and the trio walks up the carpet to them when the scene starts; fights happen right there; after any choice they walk
    back up the stairs (a walkable ramp under the steps) to the throne (`_return_to_throne`). Staff (casino_* art, one DRAFT line each in `RS.STAFF`): bouncer, cashier, dealer, croupier, high roller,
    cocktail waiter, Lost It All, wheel host, announcer, podcast rat, two royal guards, and the **Wheel Rat**, who runs
    the power (flush against the east wall, breaker box above him): every 90–150 s in the casino (and when you talk to

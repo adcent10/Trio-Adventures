@@ -25,7 +25,7 @@ const SHORTCUT := Vector3(-22.2, 0, -57.6)    # "rats_lore": straight to the Mar
 const BALCONY_Z := -50.0                      # front edge of the King's VIP balcony (top at BALCONY_H)
 const BALCONY_H := 1.6
 const KING_POS := Vector3(0, BALCONY_H, -52.0)
-const KING_MEET := Vector3(0, 0, -21.0)       # (Asar 11/28) the King + guards wait on the carpet when you walk in,
+const KING_MEET := Vector3(0, 0, -41.5)       # (Asar 11/28) the King + guards wait at the far end of the carpet, by the balcony stairs,
 const KING_FLOOR := KING_MEET                 #   fight there, then walk back up the stairs to the throne
 const STAIRS_Z := -45.0                       # the balcony stairs run from here (floor) up to BALCONY_Z
 const CAGE := Vector3(19.4, 0, -57.2)         # the cash-out Cage: top-right corner (Asar 11/28)
@@ -1938,10 +1938,22 @@ func _colony_scene() -> void:
 	stage = "busy"
 	busy = true
 	follow_enabled = false
-	focus_override = (king.global_position + leader.global_position) * 0.5
 	for u in crowd:
 		if u.global_position.distance_to(leader.global_position) < 22.0:
 			char_label(u, "!", 1.0, u.height_m + 0.5, Color("#ff5a3a"))
+	# the King waits at the far end of the carpet: the trio walks up it to him first
+	var meet := KING_MEET + Vector3(0, 0, 6.0)
+	var offs := [Vector3(0, 0, 0), Vector3(-1.1, 0, 1.0), Vector3(1.1, 0, 1.0)]
+	var others := party.filter(func(u): return u != leader)
+	walk_to(leader, meet, 1.0, 10.0)
+	for i in others.size():
+		walk_to(others[i], meet + offs[i + 1], 1.0, 10.0)
+	var tw := 0.0
+	while tw < 10.0 and leader.global_position.distance_to(meet) > 0.6:
+		focus_override = leader.global_position.lerp(king.global_position, 0.35)
+		await get_tree().process_frame
+		tw += get_process_delta_time()
+	focus_override = (king.global_position + leader.global_position) * 0.5
 	await run_dialogue(RS.COLONY)
 	if stage != "walk":   # the choice's own steps end with colony_after; this is just a safety net
 		_on_action("colony_after")
