@@ -9,6 +9,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
+- [ebain] Charis F80 questline (all steps: quest, fix, keys, driving, Pull Up, stereo, Rat Hawk ride + slot gag)
 - [ebain] WanGP 3D models (casino set pieces, metocy pill, standing giant) + Diddy Chud video camera clipping fix
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
