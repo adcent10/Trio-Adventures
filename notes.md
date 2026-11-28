@@ -8,6 +8,13 @@ Quick notes and workshop ideas from Ebain. These are not claimed work, they're p
 - **Deloye Lore map area**: Section of the map (possibly left of the village) focused on Xylo's Deloye Lore + a Deloye Lore song for that area. *(Built as the secret Deloye Lore library, 11/24. Still needs the song.)*
 - **100% song**: Ebain makes it later; it unlocks with the "100%" achievement (see HANDOFF section 5).
 - General tips / ways to work more efficiently on this project
+- **WanGP keepers (Ebain 11/28, from the WanGP brainstorm chat):**
+  - **Dulbers' door pop-out video:** InfiniteTalk lip sync of "hey guys its your boy dulbers frint" when he pops out at the Mart door (`MS.DULBERS_OUT`). 1 Gemini still (16:9, his face only), his existing line, ~2 render min, <1 MB .ogv.
+  - **3D metocy capsule:** Pixal3D Multi-View from a Gemini turnaround sheet. Use it everywhere the metocy shows (castle hover, items). ~1–2 MB GLB.
+  - **Casino set pieces in 3D (Pixal3D):** Cheese Wheel of Fortune, Cheddar Slots, Squeakjack / Brie-carat / Rat-oulette tables, the Cage. Ebain doesn't love the casino's look yet. ~15–25 MB total, 1K textures.
+  - **3D Diddy Chud Giant:** two static Pixal3D models, lying and standing, swapped in for the two cards in the existing wake-up crossfade (`pass.gd giant_lying` → `giant.sprite`). No rig. ~15–30 MB.
+  - **Later:** Mattias talking shots (castle welcome, "You had called?") wait until his lines are voiced.
+- **Bug: Diddy Chud music video cameras clip into the canyon walls** (Ebain 11/28): the mountains look half see-through. Likely the "high left over the lava" (-8.5, 8.5, 4) and "right side" (11, 4.5, -1.5) shots in `pass_musical.gd _drop_set()` sit inside the rock faces/spires. Pull them in, or hide rocks near the camera during the video. Coding chat.
 
 ## Done (summarized)
 
