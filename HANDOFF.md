@@ -95,7 +95,14 @@ the **metocy**, a mystical herb in a tiny blue oval capsule.
    10/50/100/all, cash out; the first visit gives 10 free chips, flag `cageWelcome`). Scrounge asks "Junk (gold)" or
    "Prize shelf (chips)": `RS.PRIZES` through `ShopUI` with `currency: "chips"` (the Bottle-Cap Crown's new source,
    500 chips). Chip HUD top-right while you're in the casino (`_build_chip_hud`/`_update_chip_hud`, drawn chip icon).
-   Lines + prices in `RS.CAGE`/`RS.PRIZES`, all DRAFT. Then a tunnel up to the ruins (west, by the entrance). Flags:
+   Lines + prices in `RS.CAGE`/`RS.PRIZES`, all DRAFT. **Step 2½ (11/28): visual polish** (`_casino_polish()`,
+   Ebain asked: reflections, real lighting, neon, chandeliers): polished marble (clearcoat) + one box-projected
+   ReflectionProbe over the room (Medium+) + SSR while you're inside (High+, toggled in `_casino_air`); 5 chandeliers
+   on chains at 5.6 m (above the camera's line of sight) with bulbs, a slow sway and shadows (High+); spotlight pools
+   on the tables, ring, Cage and bar; lit wall sconces; neon: every casino Label3D gets HDR color so it blooms, tube
+   frames, wall strips (pink west, cyan east, gold back), a **GRAND CHEESE CASINO** marquee over the VIP balcony,
+   chase bulbs, blinking slot tops, the POWER sign buzzes (`_casino_fx`). New lights go in `casino_lights`, emissive
+   materials in `casino_emit`, signs in `casino_neon`, so `_casino_power(on)` (the blackout) kills all of it. Then a tunnel up to the ruins (west, by the entrance). Flags:
    `ruinsStarted`, `ruinsLoot0..2`, `ruinsFell`, `caveEntered`, `caveLoot0..1`, `sealsRead`, `sealsLever`,
    `sealsSolved`, `ratsDone` (string: fight/cracker/trade/lore/mog, old: king), `ratPet`, `cageWelcome`, `charisMet`. Lines in
    `ruins_script.gd`: Asar's ruins/cave/casino script is verbatim (# Asar), the rest DRAFT.

@@ -88,6 +88,15 @@ var wheel_rat: Unit
 var casino_lights: Array = []    # [Light3D, base energy]
 var lights_on := true
 var lights_out_t := 0.0          # seconds until the Wheel Rat's next accidental blackout
+# visual polish pass (Ebain 11/28: reflections, real lighting, neon, chandeliers). All of it goes dark in a blackout.
+var casino_emit: Array = []      # [StandardMaterial3D, base emission energy]
+var casino_neon: Array = []      # [Label3D, base modulate (HDR, so it blooms)]
+var chase_mats: Array = []       # 3 bulb materials; one is lit at a time = marquee chase lights
+var chandeliers: Array = []      # sway pivots
+var slot_tops: Array = []        # [material, phase] blinking lights on the Cheddar Slots
+var casino_probe: ReflectionProbe
+var buzz_sign: Label3D           # the POWER sign buzzes like cheap neon
+var _glow_base := 1.2
 var cracker_prop: Node3D
 var shortcut_node: Node3D
 var loot_nodes := []
@@ -530,7 +539,7 @@ func _gold_mat() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color("#d4a640")
 	m.metallic = 1.0
-	m.roughness = 0.3
+	m.roughness = 0.22
 	return m
 
 func _glow_mat(c: Color, e := 2.0) -> StandardMaterial3D:
@@ -538,6 +547,7 @@ func _glow_mat(c: Color, e := 2.0) -> StandardMaterial3D:
 	m.emission_enabled = true
 	m.emission = c
 	m.emission_energy_multiplier = e
+	casino_emit.append([m, e])
 	return m
 
 func _clight(pos: Vector3, col: Color, energy: float, rng: float, glow_r := 0.0) -> OmniLight3D:
@@ -567,9 +577,232 @@ func _cwall_z(z: float, x0: float, x1: float, wall: Material) -> void:
 	Models.block(self, Vector3((x0 + x1) / 2.0, 0.15, z + 0.52), Vector3(x1 - x0, 0.3, 0.06), _gold)
 	Models.block(self, Vector3((x0 + x1) / 2.0, 4.2, z + 0.52), Vector3(x1 - x0, 0.12, 0.06), _gold)
 
+# ---------------------------------------------------------------- casino visual polish (Ebain 11/28)
+# Reflections (glossy marble + a box-projected probe + SSR on High), real lighting (spot pools on the tables, chandelier
+# shadows on High, sconce + neon color spill), neon (HDR signs that bloom, tube frames, wall strips, chase bulbs) and
+# big swaying chandeliers. Everything registers in casino_lights / casino_emit / casino_neon so the Wheel Rat's
+# blackout kills it all.
+func _emit_mat(c: Color, e: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c.darkened(0.7)   # shaded on purpose: unshaded would stay lit in a blackout
+	m.roughness = 0.4
+	m.emission_enabled = true
+	m.emission = c
+	m.emission_energy_multiplier = e
+	casino_emit.append([m, e])
+	return m
+
+# A neon tube between two points (thin emissive cylinder).
+func _tube(a: Vector3, b: Vector3, m: Material, r := 0.035) -> void:
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = a.distance_to(b)
+	cm.radial_segments = 6
+	var mi := Util.add_mesh(self, cm, m, (a + b) / 2.0)
+	var d := (b - a).normalized()
+	if absf(d.dot(Vector3.UP)) < 0.999:
+		mi.basis = Basis(Quaternion(Vector3.UP, d))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# A neon rectangle (w x h) flat against a wall. `right` = the wall's along direction.
+func _neon_frame(c: Vector3, right: Vector3, w: float, h: float, col: Color, e := 3.0) -> void:
+	var m := _emit_mat(col, e)
+	var up := Vector3.UP * h / 2.0
+	var rt := right * w / 2.0
+	var pts := [c - rt - up, c + rt - up, c + rt + up, c - rt + up]
+	for k in 4:
+		_tube(pts[k], pts[(k + 1) % 4], m)
+	var m2 := _emit_mat(col.lerp(Color.WHITE, 0.35), e * 0.8)   # a thinner tube inside: double-line neon
+	var up2 := Vector3.UP * (h / 2.0 - 0.12)
+	var rt2 := right * (w / 2.0 - 0.12)
+	var pts2 := [c - rt2 - up2, c + rt2 - up2, c + rt2 + up2, c - rt2 + up2]
+	for k in 4:
+		_tube(pts2[k], pts2[(k + 1) % 4], m2, 0.02)
+
+func _neon_label(l: Label3D, col: Color, e := 2.4) -> void:
+	l.modulate = Color(col.r * e, col.g * e, col.b * e, 1.0)
+	l.outline_modulate = Color(col.r * 0.35, col.g * 0.25, col.b * 0.25, 0.9)
+	l.shaded = false
+	l.double_sided = true
+	casino_neon.append([l, l.modulate])
+
+func _spot(pos: Vector3, col: Color, energy: float, rng: float, angle: float) -> SpotLight3D:
+	var l := SpotLight3D.new()
+	l.light_color = col
+	l.light_energy = energy
+	l.spot_range = rng
+	l.spot_angle = angle
+	l.spot_angle_attenuation = 0.6
+	l.position = pos
+	l.rotation.x = -PI / 2
+	add_child(l)
+	casino_lights.append([l, energy])
+	return l
+
+func _casino_polish() -> void:
+	var q := Game.quality
+	# --- reflections: one box-projected probe over the whole room (rendered once; SSR adds the moving stuff on High)
+	if q >= 1:
+		casino_probe = ReflectionProbe.new()
+		casino_probe.size = Vector3(CX * 2.0, 10.0, -10.4 - CZ_BACK)
+		casino_probe.position = Vector3(0, 5.0, (CZ_BACK - 10.4) / 2.0)
+		casino_probe.origin_offset = Vector3(0, -3.5, 0)
+		casino_probe.box_projection = true
+		casino_probe.interior = true
+		casino_probe.enable_shadows = q >= 2
+		casino_probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		add_child(casino_probe)
+	# --- chandeliers: bigger, higher, on chains into the dark, glowing bulbs, a slow sway, real shadows on High
+	var chs := ["Chandelier_01", "Chandelier_02", "Chandelier_03", "Chandelier_02", "Chandelier_01"]
+	var spots := [Vector3(0, 0, -18.0), Vector3(0, 0, -28.0), Vector3(0, 0, -38.0), Vector3(-7.5, 0, -24.0), Vector3(7.5, 0, -32.0)]
+	var chain := _gold_mat()
+	chain.roughness = 0.45
+	var bulb := _emit_mat(Color(1.0, 0.86, 0.6), 4.0)
+	for k in spots.size():
+		var big := k < 3
+		var hgt := 2.1 if big else 1.6
+		var bottom := 5.6 if big else 5.8   # above the camera's line of sight (3.5 blocked the Cage)
+		var top_y := 11.0
+		var pivot := Node3D.new()
+		pivot.position = Vector3(spots[k].x, top_y, spots[k].z)
+		add_child(pivot)
+		var n := _prop(chs[k], Vector3(spots[k].x, bottom, spots[k].z), k * 0.6, hgt)
+		n.reparent(pivot)
+		Models.cylinder(pivot, Vector3(0, bottom + hgt - 0.1 - top_y, 0), 0.03, 0.03, top_y - bottom - hgt + 0.1, chain, 6)
+		var bb := Models.aabb(n)
+		var rad := maxf(0.35, bb.size.x * n.scale.x * 0.36)
+		for b in 10:
+			var ang := b * TAU / 10.0
+			var sm := SphereMesh.new()
+			sm.radius = 0.07
+			sm.height = 0.14
+			sm.radial_segments = 8
+			sm.rings = 4
+			var mi := Util.add_mesh(pivot, sm, bulb, Vector3(cos(ang) * rad, bottom + hgt * 0.42 - top_y, sin(ang) * rad))
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.85, 0.6)
+		l.light_energy = 4.6 if big else 3.0
+		l.omni_range = 15.0 if big else 11.0
+		l.omni_attenuation = 1.4
+		l.position = Vector3(0, bottom + 0.5 - top_y, 0)
+		l.shadow_enabled = q >= 2 and big
+		l.shadow_bias = 0.08
+		l.light_size = 0.3
+		l.light_volumetric_fog_energy = 1.6
+		pivot.add_child(l)
+		casino_lights.append([l, l.light_energy])
+		add_glow(Vector3(spots[k].x, 1.0, spots[k].z), Color(1.0, 0.86, 0.62), 8.0 if big else 6.0, func(): return 0.75 if lights_on else 0.02, true)
+		chandeliers.append(pivot)
+	# --- pools of light on the gaming tables + the Cage counter (spotlights from the dark ceiling)
+	for c in [Vector3(-14.0, 0, -19.0), Vector3(-14.0, 0, -29.0), Vector3(-14.0, 0, -39.0)]:
+		_spot(c + Vector3(0, 6.0, 0), Color(1.0, 0.9, 0.72), 7.0, 9.0, 22.0)
+	_spot(Vector3(11.5, 7.0, -40.0), Color(1.0, 0.95, 0.85), 9.0, 10.0, 26.0)   # Fight Club ring
+	_spot(CAGE + Vector3(0, 6.0, 2.2), Color(1.0, 0.85, 0.55), 5.0, 8.0, 24.0)
+	_spot(Vector3(-16.0, 6.0, -53.0), Color(1.0, 0.7, 0.45), 5.0, 8.0, 28.0)    # the bar
+	# --- the wall sconces finally give off light
+	for z in [-22.0, -44.0]:
+		for sx in [-1.0, 1.0]:
+			var sp := Vector3((CX - 0.85) * sx, 3.15, z)
+			var sm := SphereMesh.new()
+			sm.radius = 0.08
+			sm.height = 0.16
+			Util.add_mesh(self, sm, bulb, sp)
+			_clight(sp + Vector3(-0.3 * sx, 0, 0), Color(1.0, 0.75, 0.45), 1.2, 4.5)
+	# --- neon: every casino sign blooms, plus tube frames around the big ones
+	for c in get_children():
+		if c is Label3D and c.position.z < -11.0:
+			var col: Color = c.modulate
+			_neon_label(c, col, 2.2)
+			if c.text == "POWER":
+				buzz_sign = c
+	var pink := Color(1.0, 0.25, 0.6)
+	var cyan := Color(0.25, 0.85, 1.0)
+	var gold := Color(1.0, 0.75, 0.3)
+	var back := CZ_BACK + 0.56
+	# the big marquee over the VIP balcony
+	var mq := Label3D.new()
+	mq.text = "GRAND CHEESE CASINO"
+	mq.font_size = 120
+	mq.pixel_size = 0.012
+	mq.outline_size = 18
+	mq.position = Vector3(0, 6.0, back + 0.05)
+	add_child(mq)
+	_neon_label(mq, Color(1.0, 0.82, 0.3), 2.8)
+	_neon_frame(Vector3(0, 6.0, back + 0.02), Vector3.RIGHT, 15.5, 1.4, pink, 3.2)
+	_neon_frame(Vector3(0, 4.45, back + 0.02), Vector3.RIGHT, 3.2, 1.0, cyan, 3.0)         # VIP
+	_neon_frame(Vector3(-16.0, 3.0, back + 0.02), Vector3.RIGHT, 6.0, 1.0, pink, 2.6)        # THE CRUMB BAR
+	_neon_frame(Vector3(CX - 0.56, 3.4, -19.5), Vector3.FORWARD, 8.0, 1.2, pink, 3.0)        # CHEDDAR SLOTS
+	_neon_frame(Vector3(CX - 0.56, 5.2, -33.0), Vector3.FORWARD, 5.0, 1.3, cyan, 2.6)        # CHEESE WHEEL
+	# a neon strip along the top of the walls (pink west, cyan east, gold at the back) + a little color spill
+	var strip_y := 4.55
+	_tube(Vector3(-CX + 0.56, strip_y, -10.6), Vector3(-CX + 0.56, strip_y, CZ_BACK + 0.6), _emit_mat(pink, 3.0), 0.03)
+	_tube(Vector3(CX - 0.56, strip_y, -10.6), Vector3(CX - 0.56, strip_y, CZ_BACK + 0.6), _emit_mat(cyan, 3.0), 0.03)
+	_tube(Vector3(-CX + 0.6, strip_y, back + 0.02), Vector3(CX - 0.6, strip_y, back + 0.02), _emit_mat(gold, 3.0), 0.03)
+	for z in [-18.0, -34.0, -50.0]:
+		_clight(Vector3(-CX + 1.4, 4.0, z), pink, 0.9, 7.0)
+		_clight(Vector3(CX - 1.4, 4.0, z), cyan, 0.9, 7.0)
+	# --- marquee chase bulbs along the balcony edge and around the big sign
+	for k in 3:
+		chase_mats.append(_emit_mat(Color(1.0, 0.88, 0.55), 0.6))
+	var bulbs: Array = []
+	for k in 35:
+		bulbs.append(Vector3(-8.4 + k * 0.49, BALCONY_H - 0.06, BALCONY_Z + 0.14))
+	for k in 33:
+		var x := -8.0 + k * 0.5
+		bulbs.append(Vector3(x, 6.85, back + 0.06))
+		bulbs.append(Vector3(x, 5.15, back + 0.06))
+	for i in bulbs.size():
+		var sm := SphereMesh.new()
+		sm.radius = 0.055
+		sm.height = 0.11
+		sm.radial_segments = 8
+		sm.rings = 4
+		var mi := Util.add_mesh(self, sm, chase_mats[i % 3], bulbs[i])
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# --- a blinking light on top of every slot machine
+	for k in 6:
+		var p := Vector3(CX - 1.3, 2.1, -14.5 - k * 2.0)
+		var m := _emit_mat([Color(1.0, 0.2, 0.2), Color(1.0, 0.8, 0.2), Color(0.3, 0.9, 1.0)][k % 3], 3.0)
+		Models.cylinder(self, p, 0.12, 0.08, 0.16, m, 10)
+		slot_tops.append([m, randf() * TAU])
+
+# Neon + bulbs + chandeliers come alive (called every frame while you're near the casino).
+func _casino_fx() -> void:
+	if not lights_on:
+		return
+	var step := int(t * 6.0) % 3
+	for k in chase_mats.size():
+		(chase_mats[k] as StandardMaterial3D).emission_energy_multiplier = 5.0 if k == step else 0.4
+	for i in chandeliers.size():
+		var pv: Node3D = chandeliers[i]
+		pv.rotation.z = sin(t * 0.55 + i * 1.3) * 0.01
+		pv.rotation.x = sin(t * 0.43 + i * 2.1) * 0.008
+	for st in slot_tops:
+		(st[0] as StandardMaterial3D).emission_energy_multiplier = 3.5 if sin(t * 4.0 + st[1]) > 0.2 else 0.3
+	var buzz := 1.0 if fmod(t, 7.3) > 0.18 else 0.25   # one sign buzzes now and then, like real neon
+	if buzz_sign:
+		var c := Color(1.0, 0.88, 0.29) * 2.2
+		buzz_sign.modulate = Color(c.r * buzz, c.g * buzz, c.b * buzz, 1.0)
+
+# Blackout: every light, emissive and neon sign on/off.
+func _casino_power(on: bool) -> void:
+	for L in casino_lights:
+		(L[0] as Light3D).light_energy = L[1] if on else 0.0
+	for e in casino_emit:
+		(e[0] as StandardMaterial3D).emission_energy_multiplier = e[1] if on else 0.0
+	for n in casino_neon:
+		var c: Color = n[1]
+		(n[0] as Label3D).modulate = c if on else Color(c.r * 0.04, c.g * 0.04, c.b * 0.04, 1.0)
+
 func _build_casino() -> void:
 	_gold = _gold_mat()
-	var marble := Models.mat("marble_01", 3.0, Color(0.8, 0.79, 0.78))
+	var marble: StandardMaterial3D = Models.mat("marble_01", 3.0, Color(0.8, 0.79, 0.78)).duplicate()
+	marble.roughness = 0.22   # polished: the probe + SSR show the chandeliers and neon in it
+	marble.clearcoat_enabled = true
+	marble.clearcoat = 0.7
+	marble.clearcoat_roughness = 0.08
 	var wall := Models.mat("grey_cartago_03", 3.0, Color(0.62, 0.55, 0.5))
 	var carpet := Models.mat("floral_jacquard", 1.4, Color(0.75, 0.12, 0.14))
 	var felt := Models.mat("scuba_suede", 1.0, Color(0.12, 0.45, 0.2))
@@ -611,7 +844,7 @@ func _build_casino() -> void:
 	vip.pixel_size = 0.01
 	vip.outline_size = 14
 	vip.modulate = Color("#ffd27a")
-	vip.position = Vector3(0, 4.9, CZ_BACK + 0.6)
+	vip.position = Vector3(0, 4.45, CZ_BACK + 0.6)
 	add_child(vip)
 	# the Cage (cash-out window; chips come in step 2)
 	var bars := _gold
@@ -816,12 +1049,7 @@ func _build_casino() -> void:
 	pw.modulate = Color("#ffe14a")
 	pw.position = WHEEL_RAT + Vector3(1.8, 2.0, -1.6)
 	add_child(pw)
-	# --- decor: chandeliers over the carpet, street lamps along it, plants, wall sconces
-	var chs := ["Chandelier_01", "Chandelier_02", "Chandelier_03"]
-	for k in 3:
-		var z := -18.0 - k * 10.0
-		_prop(chs[k], Vector3(0, 3.6, z), 0.0, 1.4)
-		_clight(Vector3(0, 3.8, z), Color(1.0, 0.86, 0.62), 3.0, 11.0, 8.0)
+	# --- decor: chandeliers (polish pass builds them), street lamps along the carpet, plants, wall sconces
 	for z in [-14.0, -24.0, -34.0, -43.0]:
 		for sx in [-1.0, 1.0]:
 			_prop("street_lamp_02", Vector3(2.6 * sx, 0, z), 0.0, 3.0)
@@ -834,6 +1062,7 @@ func _build_casino() -> void:
 		for sx in [-1.0, 1.0]:
 			var sc := _prop("industrial_wall_sconce", Vector3((CX - 0.6) * sx, 3.0, z), -PI / 2 * sx, 0.5)
 			sc.name = "Sconce"
+	_casino_polish()
 	# --- the way out: the tunnel up (west, by the entrance) + the secret lore tunnel (west back)
 	for k in 4:
 		Models.block(self, TUNNEL_OUT + Vector3(-0.6 - k * 0.6, 0.15 + k * 0.3, 0), Vector3(0.6, 0.3 + k * 0.6, 2.4), _rock_dark)
@@ -935,6 +1164,11 @@ func _after_build() -> void:
 	env.volumetric_fog_density = 0.018
 	env.volumetric_fog_albedo = Color(0.9, 0.75, 0.6)
 	env.glow_intensity = 0.8
+	_glow_base = env.glow_hdr_threshold
+	env.ssr_max_steps = 48
+	env.ssr_fade_in = 0.15
+	env.ssr_fade_out = 2.0
+	env.ssr_depth_tolerance = 0.25
 	sun_light.light_energy = 0.0
 	sun_light.shadow_enabled = false
 	sun_light.visible = false
@@ -1053,6 +1287,8 @@ func _level_process(delta: float) -> void:
 	for u in crowd + [king, trader]:
 		u.get_meta("tag").visible = near_colony and lights_on
 	_casino_air(delta)
+	if near_colony:
+		_casino_fx()
 	_update_chip_hud(delta)
 	if has_meta("cheese_wheel"):
 		(get_meta("cheese_wheel") as Node3D).rotate_object_local(Vector3.UP, delta * 0.25)
@@ -1561,9 +1797,12 @@ func _casino_air(delta: float) -> void:
 		env.ambient_light_color = cave_col.lerp(Color(0.7, 0.64, 0.6), _amb)
 		env.ambient_light_energy = lerpf(0.75, 0.95, _amb)
 		env.fog_density = lerpf(0.018, 0.004, _amb)
+		env.glow_hdr_threshold = lerpf(_glow_base, 0.85, _amb)
+		env.glow_bloom = lerpf(0.08, 0.12, _amb)
 	else:
 		env.ambient_light_color = cave_col
 		env.ambient_light_energy = lerpf(0.75, 0.08, -_amb)
+	env.ssr_enabled = Game.quality >= 2 and _amb > 0.15   # floor reflections of the moving stuff (High/Ultra)
 	if lead_light:
 		lead_light.light_energy = 1.5 * (1.0 if lights_on else 0.15)
 	var hide_tags := Game.flag("sealsSolved") or leader.global_position.z < -10.9   # boulder tags show through walls
@@ -1575,8 +1814,7 @@ func _casino_air(delta: float) -> void:
 # The Wheel Rat stops running: every casino light goes out for a second.
 func _set_lights(on: bool) -> void:
 	lights_on = on
-	for L in casino_lights:
-		(L[0] as Light3D).light_energy = L[1] if on else 0.0
+	_casino_power(on)
 	play_sound("sfx_door" if not on else "sfx_pop", -8.0, 0.5 if not on else 1.2)
 	await wait(1.1 if not on else 0.3)
 
@@ -1835,8 +2073,7 @@ func _casino_views() -> void:
 		await wait(1.6)
 		await shot(v[0])
 	lights_on = false
-	for L in casino_lights:
-		(L[0] as Light3D).light_energy = 0.0
+	_casino_power(false)
 	await wait(0.6)
 	await shot("cv_7_blackout")
 	await _set_lights(true)
