@@ -13,7 +13,7 @@ const SECTIONS := [
 	["The Goblin Throne", "village_", ""],
 	["The Bridge Troll", "troll_", ""],
 	["Metocy Mart", "mart_", ""],
-	["The Grand Cheese Casino", "rats_", "A side path: the Old Ruins, off the road by the Metocy Mart."],
+	["The Rat Hawk Casino", "rats_", "A side path: the Old Ruins, off the road by the Metocy Mart."],
 	["The Mountain Pass", "pass_", ""],
 	["Dulbers' Ambush", "ambush_", "Only happens on runs where Dulbers got away from the Mart."],
 	["The Wizard's Lair", "castle_", ""],

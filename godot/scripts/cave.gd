@@ -1,6 +1,6 @@
 # Area: the Rat Cave under the Old Ruins (RUINS_PLAN.md). Dark, torch-lit.
 #   Landing chamber (where the trap drops you, under the hole) → a tunnel with loot + roaming rat patrols →
-#   THE THREE SEALS puzzle chamber → the Grand Cheese Casino (Asar 11/27: the old rat colony; King Nibsworth III
+#   THE THREE SEALS puzzle chamber → the Rat Hawk Casino (Asar 11/27: the old rat colony; King Nibsworth III
 #   on his VIP balcony, the Cage + Scrounge's stall right under it, staff, table games, the 5-way choice) →
 #   a tunnel up and out to the ruins (+ a secret shortcut to the Mart road on the "lore" outcome).
 #   Casino build order (COLLAB "Rat Casino"): step 1 = this room + staff + script; games, chips, fight club, vault
@@ -17,7 +17,7 @@ extends Level
 
 const RS = preload("res://scripts/ruins_script.gd")
 const LANDING := Vector3(0, 0, 33)
-# the Grand Cheese Casino: x -24..24, z -60..-10.4 (Asar 11/27)
+# the Rat Hawk Casino: x -24..24, z -60..-10.4 (Asar 11/27)
 const CX := 24.0
 const CZ_BACK := -60.0
 const TUNNEL_OUT := Vector3(-21.0, 0, -15.0)  # up to the ruins (back near the entrance, west side)
@@ -521,7 +521,7 @@ func _apply_puzzle_state() -> void:
 		if is_instance_valid(door_body):
 			door_body.queue_free()
 
-# ---------------------------------------------------------------- the Grand Cheese Casino (Asar 11/27)
+# ---------------------------------------------------------------- the Rat Hawk Casino (Asar 11/27)
 var _gold: StandardMaterial3D
 
 # A Poly Haven model scaled to a height (m). Optional collision box around it.
@@ -723,7 +723,7 @@ func _casino_polish() -> void:
 	var back := CZ_BACK + 0.56
 	# the big marquee over the VIP balcony
 	var mq := Label3D.new()
-	mq.text = "GRAND CHEESE CASINO"
+	mq.text = "RAT HAWK CASINO"
 	mq.font_size = 120
 	mq.pixel_size = 0.012
 	mq.outline_size = 18
@@ -1936,7 +1936,7 @@ func arrival(from: String) -> Array:
 	return [LANDING, Vector3(0, 0, -1)]
 
 func map_buildings() -> Array:
-	return [{ "pos": DOOR, "name": "The Three Seals" }, { "pos": STALL, "name": "Scrounge's" }, { "pos": KING_POS, "name": "Grand Cheese Casino" }]
+	return [{ "pos": DOOR, "name": "The Three Seals" }, { "pos": STALL, "name": "Scrounge's" }, { "pos": KING_POS, "name": "Rat Hawk Casino" }]
 
 func map_skip(u: Unit) -> bool:
 	return crowd.has(u)

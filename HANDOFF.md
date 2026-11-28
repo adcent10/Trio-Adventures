@@ -27,7 +27,7 @@ the **metocy**, a mystical herb in a round blue pill (speckled, scored with a cr
 - **Diddy Chud Giant:** the boss blocking the Pass. Wakes up with "Aight. Bet."
 - **Dulbmeethus:** god behind the smoke. "Y'all could hear me doe?" Sometimes pulls up mid-fight and lightning-strikes the whole enemy side (Ebain 11/24; 6.7% of fights since 11/25).
 - **King Nibsworth III** (Rat King; one b, everyone says "the Third" in dialogue; Asar 11/27), **Scrounge** (rat trader,
-  "I got a wife and kidz I need to feed"), **Lil Nibbs** (pet rat): the Rat Cave / Grand Cheese Casino. The King runs the
+  "I got a wife and kidz I need to feed"), **Lil Nibbs** (pet rat): the Rat Cave / Rat Hawk Casino. The King runs the
   casino from his VIP balcony; new art 11/27 (gold chains, thimble crown).
 - **Deloye:** wrote Deloye Lore. Floats and twirls in the middle of the secret library, earbuds in, chill, surprised
   anyone actually read it (Ebain 11/24; his art = Ebain's pictures: grey hoodie, wired earbuds). Gives Xylo the
@@ -60,7 +60,7 @@ the **metocy**, a mystical herb in a round blue pill (speckled, scored with a cr
    when you try the shop door** (Ebain 11/24, `MS.ARRIVE` → `MS.DULBERS_OUT`). Dulbers offers the midtocy → A everyone trips / B Skorn trips → boss fight vs
    demon Dulbers · C refuse → kicked out · D Xylo inspects it (Deloye Lore ch. 8,784 sec. B12) · E goblins handle it
    (if allies). Skorn pockets the midtocy in most paths (`hasMidtocy`).
-3½. **Side path: Old Ruins → Rat Cave → Grand Cheese Casino (RUINS_PLAN.md, built 11/24; casino step 1 11/27).** Optional, never blocks the story. A
+3½. **Side path: Old Ruins → Rat Cave → Rat Hawk Casino (RUINS_PLAN.md, built 11/24; casino step 1 11/27).** Optional, never blocks the story. A
    path WEST off the Metocy Mart street (sign "OLD RUINS", open before and after the Mart scene) leads to `ruins.tscn`
    (day): 3 loot spots and THE BIG SHINY CHEST on a dais. Opening it: the floor gives way → `cave.tscn` (dark, torches,
    light around the leader). The cave: landing chamber (rope out of reach) → tunnel (2 loot spots, 2 roaming "Rat
@@ -76,7 +76,7 @@ the **metocy**, a mystical herb in a round blue pill (speckled, scored with a cr
    `cave.gd solve_next()`, or "pull the reset rope" when the boulders are in a dead end: ~35% of states are); after
    3 min a **skip** is offered (and stays on the reset rope); the other two wait by the entrance while you're in the
    chamber (`_followers_wait`). Solution
-   (7 pushes): book W, S · BIG W, N · lotion N, E, N. **The Grand Cheese Casino** (Asar's, Ebain approved; plan + script in
+   (7 pushes): book W, S · BIG W, N · lotion N, E, N. **The Rat Hawk Casino** (Asar's, Ebain approved; plan + script in
    Asar's doc "Rat Casino: Script & Plan"; build steps in COLLAB Up next). Step 1 (11/27) = the room: marble floor, red
    carpet from the door to **the Cage** (cash-out window, right under the King's **VIP balcony** at the back, with the
    Royal Cheese Vault door inside), **Scrounge's stall** next to the Cage, the Cracker Rat by the King, chandeliers,
@@ -100,7 +100,7 @@ the **metocy**, a mystical herb in a round blue pill (speckled, scored with a cr
    ReflectionProbe over the room (Medium+) + SSR while you're inside (High+, toggled in `_casino_air`); 5 chandeliers
    on chains at 5.6 m (above the camera's line of sight) with bulbs, a slow sway and shadows (High+); spotlight pools
    on the tables, ring, Cage and bar; lit wall sconces; neon: every casino Label3D gets HDR color so it blooms, tube
-   frames, wall strips (pink west, cyan east, gold back), a **GRAND CHEESE CASINO** marquee over the VIP balcony,
+   frames, wall strips (pink west, cyan east, gold back), a **RAT HAWK CASINO** marquee over the VIP balcony,
    chase bulbs, blinking slot tops, the POWER sign buzzes (`_casino_fx`). New lights go in `casino_lights`, emissive
    materials in `casino_emit`, signs in `casino_neon`, so `_casino_power(on)` (the blackout) kills all of it. Then a tunnel up to the ruins (west, by the entrance). Flags:
    `ruinsStarted`, `ruinsLoot0..2`, `ruinsFell`, `caveEntered`, `caveLoot0..1`, `sealsRead`, `sealsLever`,
@@ -239,6 +239,7 @@ too stupid if it's played straight. **Lykor is pronounced LIE-core** (spell it "
 - **Cooked / "YOU GOT COOKED":** the defeat screen. **Locked In, Mogged, Cooked** are combat status effects.
 - **Beezy:** beer. Chief Bogdrinker hands it out. **Metocy:** the mystical herb (round blue pill scored with a cross, Ebain 11/28; was a blue oval capsule), the whole quest.
   **Midtocy:** the fake one.
+- **Rat Hawk Casino:** the rat casino in the cave (a play on Red Hawk Casino; Ebain renamed it from the Grand Cheese Casino 11/28). The cheese stuff inside stays (Cheese Wheel of Fortune, Royal Cheese Vault, Cheddar Slots).
 - **Big Thumbs:** the bouncer fight at the village bar. **Deloye Lore:** Xylo's huge book about a universe with almost no lore.
 - The goblins are all unemployed. "Hella bad for J-O-B" (spelled out as a chant) and "The Mogging Elf" are in the village song.
 - Catchphrases: "Aight. Bet." (the giant waking up) · "Y'all could hear me doe?" (Dulbmeethus) · "hey guys its your boy

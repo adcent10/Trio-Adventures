@@ -60,11 +60,11 @@ const ENTRIES := [
 	  "cite": "Deloye Lore Vol. 514, sec. Guard Duty" },
 	{ "id": "rat_king", "name": "King Nibsworth III", "match": ["King Nibsworth III", "King Nibbsworth III"], "tex": "rat_king", "group": "The Rat Cave",
 	  "tag": "(Rat King) (Musty)",
-	  "text": "Runs the Grand Cheese Casino from his VIP balcony, in more gold chains than his customers. Thinks he knows lore. He does not know lore. When he calls a STAMPEDE, get out of the way. What happened to Nibsworths I and II: nobody asks.",
+	  "text": "Runs the Rat Hawk Casino from his VIP balcony, in more gold chains than his customers. Thinks he knows lore. He does not know lore. When he calls a STAMPEDE, get out of the way. What happened to Nibsworths I and II: nobody asks.",
 	  "cite": "Deloye Lore Vol. 515, sec. III" },
 	{ "id": "bouncer_rat", "name": "Bouncer Rat", "match": ["Bouncer Rat"], "tex": "casino_staff_bouncer", "group": "The Rat Cave",
 	  "tag": "(Security) (No Outside Cheese)",
-	  "text": "Grand Cheese Casino security. Arms crossed since birth. Will fight you over one cracker, and has.",
+	  "text": "Rat Hawk Casino security. Arms crossed since birth. Will fight you over one cracker, and has.",
 	  "cite": "Deloye Lore Vol. 516, sec. Door Policy" },   # DRAFT
 	{ "id": "giant", "name": "Diddy Chud Giant", "match": ["Diddy Chud Giant"], "tex": "giant_angry", "group": "The Pass",
 	  "tag": "(Awake, Disturbed)",

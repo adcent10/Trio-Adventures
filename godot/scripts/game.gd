@@ -25,7 +25,7 @@ var map_seen := {}                # area key -> PackedByteArray of explored map 
 var visited: Array = []           # area keys you've been to (world map fog)
 var hurt := {}                    # fighter id -> HP missing. Damage carries between fights (see max_hp/hp/heal)
 var gold := 0                     # currency, dropped by enemies (see "gold" on each enemy in CombatD.FIGHTS)
-var chips := 0                    # Grand Cheese Casino chips (bought/cashed at the Cage, cave.gd; 1 gold = 1 chip)
+var chips := 0                    # Rat Hawk Casino chips (bought/cashed at the Cage, cave.gd; 1 gold = 1 chip)
 var used67 := false               # the 6-7 happens once per game
 var forehead := ""                # funny penalty text written on the leader's forehead
 var quests := {}                  # id -> { title, note, state = "active" | "done" }
