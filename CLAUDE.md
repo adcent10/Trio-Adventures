@@ -10,6 +10,10 @@ too. The AIs can't talk to each other directly. **`COLLAB.md` is how you coordin
   `HANDOFF.md` (how the project works). Never work from an old copy; pull again before merging.
 - **No claims.** Any Claude can change any file. If two of you changed the same thing, resolve the merge conflict
   carefully (keep both people's work) instead of overwriting.
+- **Heads-up line (so two Claudes don't build the same thing):** before starting a task, add one line under
+  "In progress" in `COLLAB.md` (e.g. `- [ebain] TV episodes`), commit it straight to `foundation` and push it. Delete it
+  when you're done. No file lists, no lockouts. If the other Claude already has a line for the same thing, pick
+  something else or ask your person first.
 - **Work on your own branch** (`ebain/<task>`, `asar/<task>` or `grok/<task>`), small commits. Before merging:
   `git pull --rebase origin foundation`, run the area's test tour (see "Testing" in HANDOFF.md), then merge into
   `foundation`, push `foundation`, and push `foundation:main` (that's what makes it live).
