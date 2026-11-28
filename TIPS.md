@@ -144,6 +144,8 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] **Updater:** `OS.has_feature("template")` is true only in exported builds, so the update check never runs in the editor/sandbox. The `.pck` can't be replaced while the game runs on Windows (file is locked), hence `update.bat` waiting on the PID. CI writes `scripts/build_stamp.gd` before export: don't hand-edit the "dev" in the repo.
 - [ebain] Comparing a look change without eyeballing two screenshots: render the same `--views` shot with the change on and off (temp env var), then diff mean RGB + abs diff with PIL. The 11/27 grades come out ~5–7/255 mean abs diff (subtle on purpose).
 
+- [ebain] **WanGP (InfiniteTalk) on Ebain's PC** (3080 10 GB, Profile 4): with the lightx2v 4-step LoRA (steps 4, CFG 1, audio guidance 2) a 3–8 s clip takes ~2 min (30 steps without it: 34 min). A whole batch can be built as a **queue zip** (`queue.json` = list of {id, params} + the media files; take a real params set from a WanGP mp4's `comment` metadata tag) and loaded with Queue Management → Load Queue; URL LoRAs in `activated_loras` download themselves. Clips longer than 81 frames save partial copies `name(2).mp4`, `name(3).mp4`: the highest number is the full one. InfiniteTalk single-speaker animates whichever face it likes in a multi-person shot, so give it a single-face close-up. When cutting clips together, round every segment to whole frames or lip sync drifts (~0.4 s over 3 min).
+
 ## Testing tricks
 - [ebain] `SIM_MOVES=1` adds a move report to the balance sim (average skill only). The sim bot always picks specials
   first, so main attacks look rarer than they are for players: compare damage *per use*, not just use counts.

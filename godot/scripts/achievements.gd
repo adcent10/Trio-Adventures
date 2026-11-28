@@ -37,6 +37,7 @@ const LIST := [
 	{ "id": "trail_mix", "name": "Trail Mix", "desc": "Found all 6 loot spots on the trail.",
 		"when": "all:loot_0,loot_1,loot_2,loot_3,loot_4,loot_5" }, # Ebain
 	{ "id": "dulbers_boy", "name": "Hey guys it's your boy", "desc": "Met Dulbers Frint.", "when": "flag:dulbersMet" }, # Ebain (name), DRAFT (desc)
+	{ "id": "podcast_shi", "name": "On Some Podcast Shi", "desc": "Watched Lykor on The Squeak Easy.", "when": "flag:podcastWatched", "hidden": true }, # Ebain (name), DRAFT (desc)
 	{ "id": "aight_bet", "name": "Aight. Bet.", "desc": "Woke up Diddy Chud Giant.", "when": "flag:giantWoke" }, # DRAFT (Ebain liked the Pass ones)
 	{ "id": "lore_session", "name": "Lore Session", "desc": "Out-lored a giant.", "when": "flag:loreWon" }, # DRAFT
 	{ "id": "diddy_slap", "name": "The Slap Heard Round the Pass", "desc": "Slapped Diddy Chud awake.", "when": "progress:pass_fight" }, # DRAFT
