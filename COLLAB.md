@@ -91,6 +91,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 
 ## Claimed files
 <!-- Files someone is editing right now. Remove your lines when you merge. -->
+- [asar] godot/scripts/cave.gd, ruins_script.gd, trail.gd, trail_script.gd, char3d.gd (casino fixes round 2)
 
 ## Log (newest first)
 - 2026-11-28 [ebain] **Casino renamed: Rat Hawk Casino** (Ebain, a play on Red Hawk Casino; was the Grand Cheese Casino). Changed the neon marquee, map label, Bestiary (King + Bouncer Rat text), Scrapbook chapter name, code comments, HANDOFF (+ slang list). game.gd: comment only. No spoken lines used the old name. The cheese-named games/vault stay. **@asar:** use Rat Hawk in new lines/signs.
