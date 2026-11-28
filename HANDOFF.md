@@ -32,7 +32,7 @@ the **metocy**, a mystical herb in a round blue pill (speckled, scored with a cr
 - **Deloye:** wrote Deloye Lore. Floats and twirls in the middle of the secret library, earbuds in, chill, surprised
   anyone actually read it (Ebain 11/24; his art = Ebain's pictures: grey hoodie, wired earbuds). Gives Xylo the
   **Deloye Lore Neuralink**.
-- **Charis:** lives in the house right of the Metocy Mart. Ebain's art is in (11/24); one DRAFT greeting until he writes her lines.
+- **Charis:** (he/him) lives in the house right of the Metocy Mart. Ebain's art is in (11/24); one DRAFT greeting for now. Drives an **F80 M3, Sakhir Orange, carbon fiber roof**, heads-up display; his cat **Morgana (Bahgoots)** is male. Stressed and grumpy while the car's broken, hype once it's fixed. **Questline planned, not built: "Stage 0: Shiny Lawn Ornament"** (crank hub + watermarked hood; parts: product from Haggle's, crank locking tool in the troll chest, crank hub in his house; then a Morgana keys hunt; rewards: driveable car, Pull Up combat move, car stereo; Charis drives the trio to Rat Hawk, parks at the ruins). Full plan + script: `CHARIS_QUEST_PLAN.md`.
 - **Items:** Beezy (heals 30), Chipotle Bowl (heals 60), Midtocy (the fake metocy), the d6 ("on some dice shi").
 
 ### Chapter 1 flow (each main event has a 5-way choice)
@@ -259,7 +259,7 @@ too stupid if it's played straight. **Lykor is pronounced LIE-core** (spell it "
 - **T S:** "this shit" (Lykor: "T S is massive like the low taper fade meme"). **Folk:** what they call each other.
   **On dulbmeethus:** swearing on it (like "on god"). **Peep:** check out ("I gotta peep T S"). **Shlooks folk.**: Lykor's
   answer when Mattias helps (Ebain 11/25, meaning not spelled out). **"in de bih"**: Skorn ("you ain't gonna make it sad
-  in de bih"). **Mud:** what Deloye calls you ("Here you go, mud."; also "Dat bih fire mud"). **Pull up:** come over.
+  in de bih"). **Mud:** what Deloye calls you ("Here you go, mud."; also "Dat bih fire mud"). **Pull up:** come over. **Compy:** fire, pristine quality ("Dat bih compy", Xylo on Charis's car).
   **Got da plug:** has a dealer coming. **Faded:** high (the buff). (All from Ebain's Deloye library script, 11/25.)
 - **The Squeak Easy:** the Podcast Rat's podcast in the Rat Casino booth (Ebain 11/27). Lykor guests on it in a linear 2–3 min video cutscene Ebain makes with Gemini; Lykor's glad to be there and having a good time, and it ends with Skorn and Xylo crashing the booth. Running order (Ebain 11/28): intro → jawline ("Bone smashing") → goblins going conservative → back in the day (Chapter 1 camp) → the Diddy Chud chase + the hole into Caelid's metocy lair → the Diddy Chud vs Dulbmeethus gossip → the chud house → Dulbers calls (hung up on) → Mattias calls (the pops reveal) → the trio crashes it. Watching it unlocks the achievement **"On Some Podcast Shi"**. Ebain's lines: "How did you get your jawline so sharp like that?" → **"Bone smashing"** (Lykor's jawline secret) · "Did you hear about the goblins going conservative recently?" · "I heard Diddy Chud Giant has been beefing with Dulbmeethus ever since he spawned him into Caelid."
 - **"Halsin has to crack Xylo."**: a Dulbmeethus line, a reference to Ebain's Grok video series (BG3's Halsin is in it). Exact wording; meaning not given, so ask Ebain before using it anywhere else (11/28).
