@@ -10,6 +10,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 
 ### Claimed / in progress
 <!-- One line per task:  - [who] task — files: a.gd, b.gd — branch: who/task — started YYYY-MM-DD -->
+- [ebain] Squeak Easy podcast video + "On Some Podcast Shi" achievement — files: godot/assets/video/squeak_easy.ogv, godot/scripts/achievements.gd — branch: ebain/squeak-easy — started 2026-11-28
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **Rat Casino** (Asar's, Ebain approved): the rat colony becomes the Grand Cheese Casino. Plan + Asar's revised script + decisions: Asar's doc "Rat Casino: Script & Plan" (ask Asar for the link). Build order, one chat each: ~~1 room + Wheel Rat + new staff + script~~ (done 11/27) · 2 chips/Cage/Scrounge + chip HUD · 3 Squeakjack, Brie-carat, Rat-oulette, Cheddar Slots · 4 Rat Race, Cheese Wheel of Fortune · 5 Fight Club + bracket + belt · 6 Royal Cheese Vault + key in the ruins · 7 Cave Cable TV + podcast booth. Art: art_refs/casino/ (cut the grey backgrounds out). Poly Haven assets are in (Ebain, Log 11/27). The Cage sits right below the King's balcony (Asar: so Scrounge's opening lines make sense). Claude makes the TV videos from game assets; only waiting on the podcast cutscene. Step 5: each fighter needs a `Bestiary.ENTRIES` entry.
