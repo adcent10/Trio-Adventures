@@ -1,5 +1,5 @@
 # Lines for the side path off the Metocy Mart road: the Old Ruins → the trap → the Rat Cave → the Three Seals →
-# the Grand Cheese Casino (the old rat colony, RUINS_PLAN.md + Asar's "Rat Casino: Script & Plan" doc), plus
+# the Rat Hawk Casino (the old rat colony, RUINS_PLAN.md + Asar's "Rat Casino: Script & Plan" doc), plus
 # Charis's house on the Mart street.
 # Asar wrote the ruins/cave/casino script (11/27): his lines are verbatim (# Asar). Ebain's always win (# Ebain).
 # Everything else is # DRAFT. Names: King Nibsworth III ("the Third" in dialogue), Scrounge, Lil Nibbs (the pet rat).
@@ -133,7 +133,7 @@ const SOLVED := [
 	{ "who": "xylo", "mood": "unimpressed", "line": "The bipedal eggplant spitting non-sense." }, # Asar
 ]
 
-# ---- the Grand Cheese Casino: the 5-way choice (outcome ids rats_*)
+# ---- the Rat Hawk Casino: the 5-way choice (outcome ids rats_*)
 const COLONY := [
 	{ "who": "rats", "line": "Intruders *squeak*" }, # Asar
 	{ "who": "rat_king", "line": "Who dares enter the court of King Nibsworth the Third? This is a Rodent only club.." }, # Asar

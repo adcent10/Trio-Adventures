@@ -27,7 +27,7 @@ var stock: Array = STOCK
 var shop_title := "HAGGLE'S STALL"
 var broke_line := "Haggle: \"No gold, no goods. No haggling.\""
 var discount := 1.0
-var chips_mode := false   # (casino) prices are in Grand Cheese chips, not gold
+var chips_mode := false   # (casino) prices are in Rat Hawk chips, not gold
 var root: Control
 var rows: Array = []
 var scroll: ScrollContainer
