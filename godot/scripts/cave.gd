@@ -79,6 +79,7 @@ var not_read_said := false
 var in_side_room := false
 var king: Unit
 var trader: Unit
+const SQUEAK_EASY_VIDEO := "res://assets/video/squeak_easy.ogv"
 var crowd: Array[Unit] = []      # casino staff + guards (Units with meta "staff" = key in RS.STAFF)
 var guards: Array[Unit] = []
 var cracker_rat: Unit
@@ -1026,6 +1027,8 @@ func _level_interactables() -> Array:
 			var key: String = u.get_meta("staff")
 			if key == "cracker" and done == "cracker":
 				key = "cracker_gone"
+			if key == "podcast" and Game.flag("podcastWatched"):
+				key = "podcast_done"
 			list.append({ "id": "staff_" + str(u.get_meta("staff")) + str(crowd.find(u)), "label": u.display_name, "verb": "Talk to", "node": u,
 				"h": u.height_m + 0.4, "r": 3.0 if key == "guard" else 1.8, "steps": RS.STAFF[key] })
 		list.append({ "id": "tunnel_out", "label": "the tunnel up", "verb": "Climb", "pos": TUNNEL_OUT, "h": 2.4, "r": 2.0, "steps": RS.TUNNEL_OUT })
@@ -1137,6 +1140,15 @@ func _on_action(n: String) -> void:
 			char_label(sk, "(Has a Cracker)", 3.0, sk.height_m + 0.35, Color("#ffd27a"))   # DRAFT
 			(cracker_rat.get_meta("tag") as Label3D).text = "Rat (Had a Cracker)"   # DRAFT
 			await wait(0.4)
+		"squeak_easy":   # The Squeak Easy, Episode 412 (Ebain 11/28): Lykor on the Podcast Rat's show, a 2:50 video
+			var cover: ColorRect = null
+			if not shots_mode and ResourceLoader.exists(SQUEAK_EASY_VIDEO):
+				await fade_out(0.4)
+				cover = await VideoCutscene.play(hud, SQUEAK_EASY_VIDEO, Color.BLACK, 200.0)
+			Game.set_flag("podcastWatched")   # unlocks "On Some Podcast Shi" (achievements.gd)
+			if cover:
+				cover.queue_free()
+				await fade_in(0.6)
 		"lights_out":
 			await _set_lights(false)
 		"lights_on":
