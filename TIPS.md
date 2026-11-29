@@ -480,3 +480,11 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] **Engine loops from phone recordings:** pick the steadiest stretch (RMS + low-band peak per 0.25 s), crossfade its tail into its head (equal-power, ~0.4 s) for a seamless loop, then crossfade idle↔cruise by speed in code instead of pitch-shifting one loop across the whole range (one loop stretched from idle to redline sounds like a chipmunk). The tool/cat/horn sounds are still synthesized (ASSETS_NEEDED.md).
 - [ebain] **Typed `var tw := node.create_tween()` fails to infer when `node` is untyped (Variant)**: write `var tw: Tween = ...`. The parse error breaks every script that depends on the file.
 - [ebain] **Hub choices in tours:** `dialogue._picked.emit(i)` picks option i; a picked hub option greys out but stays in the list, so later indexes don't shift (`mart.gd _tour_talk`).
+
+## Boolage Mode, shared bag, results (ebain, 11/28)
+- [ebain] **`Level` already has `start(it)`** (and other common names): a static `start()` on a Level subclass is a parse error ("signature doesn't match the parent"). Boolage uses `enter_mode()`.
+- [ebain] **Shared bag = one Dictionary under every fighter in a fight.** Anything that loops `b.bags` and sums must count it once (`battle.gd total_items()` uses `is_same`). Writing back with `Game.set_count(id, k, n)` per fighter is fine (same pool).
+- [ebain] **`Game.count(id, "lykor")` now means the party's count.** Don't use it to ask "does Lykor have it": key items still have `owner_of_key()`, gear `gear_owner`.
+- [ebain] **Drag & drop on generated Panels:** `box.set_drag_forwarding(drag, can_drop, drop)`; call `box.set_drag_preview()` inside the drag callable. Clear highlights on `NOTIFICATION_DRAG_END` (a drop outside any target never calls drop).
+- [ebain] **Something that must survive a scene change while it plays (the car stereo):** store it on `Game` every frame (`Game.set_meta`); `_exit_tree` is too late, the child player already stopped.
+- [ebain] **Boolage Mode never saves** (`Game.save_game` returns false while `Game.boolage`), so new features that persist things outside saves (achievements, Library, `Game.progress`) still fire in it. That's on purpose.
