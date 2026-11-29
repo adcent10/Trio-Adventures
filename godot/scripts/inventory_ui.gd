@@ -370,9 +370,9 @@ func _slot_box(r: Rect2, gear_id: String, style: int, item := {}) -> Panel:
 	box.set_drag_forwarding(func(_at): return _drag_from(idx, box), func(_at, data): return _can_drop_cell(idx, data), func(_at, data): _drop_cell(idx, data))
 	box.mouse_entered.connect(func(): sel = idx; _show_sel())
 	box.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:   # select only: a press can be the start of a drag (the picker used to pop up here and eat the drop, Ebain 11/28)
 			sel = idx
-			_activate()
+			_show_sel()
 		elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
 			sel = idx
 			_show_sel()
@@ -519,7 +519,7 @@ func _take_off(i: int) -> void:
 	_rebuild()
 	note = ""
 
-func _activate() -> void:   # E / double-click
+func _activate() -> void:   # E / Enter
 	if page != "gear" or sel >= cells.size():
 		return
 	var c: Dictionary = cells[sel]
@@ -536,6 +536,7 @@ func _drag_from(i: int, box: Control) -> Variant:
 	var it := _item_at(i)
 	if page != "gear" or it.is_empty():
 		return null
+	_close_popup()   # a picker/viewer left open would sit over every drop target
 	sel = i
 	_show_sel()
 	var pv := Control.new()   # the icon under the cursor
