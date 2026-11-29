@@ -23,10 +23,101 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
-- `gemini/brainstorm-11-29` · docs-only brainstorm batch (11/29): item renames + 12 art mappings + 4 S-rank trinkets, Achievements UI overhaul + renames + 6 new achievements, Cave Cable TV Interdimensional Cable controls + static/cutscene video ideas, Map UI overhaul + Chudmoor worldbuilding, serious timed Caelid→Chudmoor intro script matched to Ebain's Flow Studio clips, F80/boss/casino jazz song ideas · `BRAINSTORM.md` · none (docs only)
+- `gemini/brainstorm-11-29` · docs-only brainstorm batch (11/29): item renames + 12 art mappings + 4 S-rank trinkets, Achievements UI overhaul + renames + 6 new achievements, Cave Cable TV Interdimensional Cable controls + static/cutscene video ideas, Map UI overhaul + Chudmoor worldbuilding + Camp opening line fix + Casino music swap (no cave SFX/drips in casino, smooth saxophone jazz on entry), serious timed Caelid→Chudmoor intro script matched to Ebain's Flow Studio clips, F80/boss/casino jazz song drafts · `BRAINSTORM.md` · none (docs only)
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
+
+### 2026-11-29 Batch 3 (Ebain + Gemini — Casino Audio, Opening Line & Songs)
+
+#### Rat Hawk Casino Music & Audio Split (`cave.gd` / `AreaMusic`)
+- ✅ **Keep cave SFX/drips in the cave & puzzle**, and **drop cave ambience/drips inside Rat Hawk Casino** (use a dedicated casino music track once you enter the casino instead of cave/drip ambience).
+- ✅ **Vibe pick:** Smooth, pleasant **saxophone jazz** for Rat Hawk Casino.
+
+#### Camp Opening Narrator Line Fix
+- ✅ **Update the first narrator line at Camp** from `"Caelid. Night. ..."` to `"Chudmoor. Night. ..."` (DRAFT: `"Chudmoor. Night. Everything is cold."` — check existing Narrator voice lines / `VOICE_LINES.md` so it matches or gets voiced cleanly).
+
+#### Song Drafts (for Google Flow Music)
+
+##### Velvet & Cheddar (Rat Hawk Casino Jazz)
+- **Title:** Velvet & Cheddar *(DRAFT)*
+- **Who sings:** Instrumental *(DRAFT)*
+- **Genre / vibe + BPM guess:** Smooth late-night lounge jazz with a warm tenor/alto saxophone lead, brushed snare, upright bass, and subtle piano chords (~88 BPM) *(DRAFT)*
+- **Lyrics:**
+  ```text
+  [Verse]
+  (Instrumental — smooth saxophone melody over warm walking bass and soft brushes)
+
+  [Chorus]
+  (Instrumental — rich brass harmony with a laid-back lounge groove)
+  ```
+- **Where it plays:** Rat Hawk Casino floor / VIP / bar once you enter the casino (with optional `_full.ogg` in `LibraryUI.SONGS` if desired).
+
+##### Neon & Sakhir (F80 Car Stereo)
+- **Title:** Neon & Sakhir *(DRAFT)*
+- **Who sings:** Smooth male R&B / late-night cruiser vocal *(DRAFT)*
+- **Genre / vibe + BPM guess:** Late-night synth-funk / smooth trap-soul cruise beat with heavy bass and crisp hi-hats (~96 BPM) *(DRAFT)*
+- **Lyrics:**
+  ```text
+  [Verse]
+  (DRAFT)
+  Sakhir Orange glowing in the dark lane
+  Got the roof back, zero stress, no pain
+  Metocy on my mind, we don't move slow
+  Every light hit green everywhere we go
+
+  [Chorus]
+  (DRAFT)
+  Pull up, let the engine hum low
+  F80 rolling through the night on a solo
+  No cap, we already know
+  Whole squad riding whenever we go
+  ```
+- **Where it plays:** F80 car stereo (`"car": true` in `LibraryUI.SONGS`, unlocked via `unlock_car_songs()`).
+
+##### House of No Refunds (Dulbers Frint Boss Theme)
+- **Title:** House of No Refunds *(DRAFT)*
+- **Who sings:** Dark operatic / demonic choir chant *(DRAFT)*
+- **Genre / vibe + BPM guess:** Chaotic distorted dark-synth / industrial metal with sinister brass stabs (~138 BPM; Phase 2 faster/heavier for HYPED last stand) *(DRAFT)*
+- **Lyrics:**
+  ```text
+  [Verse]
+  (DRAFT)
+  Hey guys, it's your boy, step inside
+  Price tag high and there's nowhere to hide
+  Fake blue pill with a demon grin
+  Once you take it, let the trip begin
+
+  [Chorus]
+  (DRAFT)
+  No refunds, no way out
+  Hear the shapeshifter scream and shout
+  Mart's shut down, lights go red
+  Pay the price or you're already dead
+  ```
+- **Where it plays:** Mart Dulbers / Summit Dulbers boss fight (`BattleMusic.BOSS`, with Phase 2 for HYPED last stand).
+
+##### Crown of Cheddar (King Nibsworth III Boss Theme)
+- **Title:** Crown of Cheddar *(DRAFT)*
+- **Who sings:** Rowdy casino hype gang vocals *(DRAFT)*
+- **Genre / vibe + BPM guess:** Heavy brassy boom-bap / frantic ragtime-metal boss theme with pounding drums (~132 BPM; Phase 2 intensifies for HYPED last stand) *(DRAFT)*
+- **Lyrics:**
+  ```text
+  [Verse]
+  (DRAFT)
+  Thimble on the head, gold chain heavy on the chest
+  King Nibsworth the Third putting fools to the test
+  Chips on the table, better watch your step
+  Rat Hawk running wild, ain't no time for prep
+
+  [Chorus]
+  (DRAFT)
+  All hail the King in the underground hall
+  Roll the dice now or take the fall
+  Cheddar and brass when the big rats brawl
+  King Nibsworth taking it all
+  ```
+- **Where it plays:** Rat Colony / King Nibsworth III boss fight (`BattleMusic.BOSS`, with Phase 2 for HYPED last stand).
 
 ### 2026-11-29 Batch 2 (Ebain + Gemini — Flow Studio Videos & Songs)
 
@@ -74,9 +165,9 @@ stills needed (one per talking character/angle) · sound gags.
   - `mouthwash` → **Gas Station Listerine** (cures Cooked/Poisoned + 10 HP)
   - `cave_cheese` → **Rat Hawk Buffet Floor Cheese** (permanent boost)
   - `toothpick_spear` → **Cocktail Olive Sword** (frilly cocktail toothpick with olive)
-  - `lucky_crumb` → **Half-Eaten Casino Cracker**
-  - `corncob_scepter` → **King Nibsworth's Pimp Cane**
-  - `championship_belt` → **Rat Hawk Fight Club Championship Belt**
+  - **Half-Eaten Casino Cracker** (`lucky_crumb`)
+  - **King Nibsworth's Pimp Cane** (`corncob_scepter`)
+  - **Rat Hawk Fight Club Championship Belt** (`championship_belt`)
 - ✅ **12 item images generated by Ebain** (flat light-grey backdrop, ready for `tools/key_grey.py` → `godot/assets/items/<id>.png`; Ebain will hand over the folder next session): `bubble_wrap`, `energy_drink`, `mouthwash`, `cave_cheese`, `toothpick_spear`, `lucky_crumb`, `corncob_scepter`, `championship_belt`, `thimble_helm`, `bottlecap_mail`, `bottlecap_crown`, `joint`. *(Note: `bottlecap_mail` has small enclosed grey gaps between caps to key cleanly.)*
 - ✅ **4 S-Rank Boss Trinkets (`D.S_RANK_LOOT`, names + art concepts):**
   - Mart Dulbers → **Dulbers' "Employee of the Month" Lanyard**
