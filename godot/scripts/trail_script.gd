@@ -15,6 +15,7 @@ const TROLL_MEET := [
 			{ "do": "troll_enter" },   # the troll goes in, Xylo follows: the video + the love and light clips
 			{ "do": "xylo_back_out" },   # then Xylo walks back out and says it (Asar 11/28: no knock needed)
 			{ "who": "xylo", "line": "Damn he was digging in me, folk" }, # Asar
+			{ "who": "skorn", "line": "That's insane" }, # Ebain
 			{ "do": "xylo_rejoin" },
 		] },
 		{ "text": "Bad.", "outcome": "troll_bad", "steps": [ # Asar
@@ -32,6 +33,7 @@ const TROLL_AGAIN := TROLL_MEET
 const XYLO_OUT := [
 	{ "do": "knock" },
 	{ "who": "xylo", "line": "Damn he was digging in me, folk" }, # Asar
+	{ "who": "skorn", "line": "That's insane" }, # Ebain
 	{ "do": "xylo_rejoin" },
 ]
 

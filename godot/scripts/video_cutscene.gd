@@ -18,6 +18,7 @@ static func play(parent: Node, path: String, end_color := Color.BLACK, max_secs 
 	var stream = load(path)
 	if stream == null:
 		return null
+	Boolage.mark_seen(path)   # Boolage Mode's TV shows every cutscene you've seen
 	var vc := VideoCutscene.new()
 	vc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vc.mouse_filter = Control.MOUSE_FILTER_STOP

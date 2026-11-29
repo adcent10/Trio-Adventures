@@ -25,6 +25,8 @@ var map_seen := {}                # area key -> PackedByteArray of explored map 
 var visited: Array = []           # area keys you've been to (world map fog)
 var hurt := {}                    # fighter id -> HP missing. Damage carries between fights (see max_hp/hp/heal)
 var gold := 0                     # currency, dropped by enemies (see "gold" on each enemy in CombatD.FIGHTS)
+var play_time := 0.0              # seconds played on this run (Ebain 11/28): counts while an area is running, not the title or the pause menu
+var clock_paused := false         # level.gd sets it while the pause menu is open
 var chips := 0                    # Rat Hawk Casino chips (bought/cashed at the Cage, cave.gd; 1 gold = 1 chip)
 var used67 := false               # the 6-7 happens once per game
 var forehead := ""                # funny penalty text written on the leader's forehead
@@ -68,6 +70,7 @@ func reset() -> void:
 	visited = []
 	gold = 0
 	chips = 0
+	play_time = 0.0
 	used67 = false
 	forehead = ""
 	quests = {}
@@ -95,20 +98,17 @@ func give_gear(id: String, to := "") -> bool:
 	item_got.emit(id)
 	return true
 
-# ---- per-character items
-func bag(f: String) -> Dictionary:
-	if not bags.has(f):
-		bags[f] = {}
-	return bags[f]
+# ---- the party's items: ONE shared bag (Ebain 11/28: "all 3 have the same inventory, drag the item to whoever").
+# Every `f` argument below is kept so old callers still work, but it no longer picks a bag: it's all bags[POOL].
+const POOL := "party"
+func bag(_f := "") -> Dictionary:
+	if not bags.has(POOL):
+		bags[POOL] = {}
+	return bags[POOL]
 
-# How many of an item one fighter has (f = "" → the whole party).
-func count(id: String, f := "") -> int:
-	if f != "":
-		return int(bag(f).get(id, 0))
-	var n := 0
-	for k in bags:
-		n += int(bags[k].get(id, 0))
-	return n
+# How many of an item the party has (f is ignored: shared bag).
+func count(id: String, _f := "") -> int:
+	return int(bag().get(id, 0))
 
 # Give someone an item (f = "" → whoever you're controlling). Returns who got it.
 func add_item(id: String, n := 1, f := "") -> String:
@@ -118,19 +118,15 @@ func add_item(id: String, n := 1, f := "") -> String:
 		item_got.emit(id)
 	return who
 
-# Take items (f = "" → from anyone, the one you're controlling first). False if there aren't enough.
-func take_item(id: String, n := 1, f := "") -> bool:
-	if (count(id, f) if f != "" else count(id)) < n:
+# Take items from the shared bag. False if there aren't enough.
+func take_item(id: String, n := 1, _f := "") -> bool:
+	if count(id) < n:
 		return false
-	var order: Array = [f] if f != "" else [active_fighter] + BAG_FIGHTERS
-	for who in order:
-		while n > 0 and count(id, who) > 0:
-			bag(who)[id] = count(id, who) - 1
-			n -= 1
+	bag()[id] = count(id) - n
 	return true
 
-func set_count(f: String, id: String, n: int) -> void:
-	bag(f)[id] = maxi(0, n)
+func set_count(_f: String, id: String, n: int) -> void:
+	bag()[id] = maxi(0, n)
 
 # Move an item, a gear piece or a key item from one fighter to another. Gear gets taken off first.
 func give_item(from: String, to: String, id: String, n := 1) -> bool:
@@ -153,19 +149,20 @@ func give_item(from: String, to: String, id: String, n := 1) -> bool:
 func owner_of_key(id: String) -> String:
 	return key_owner.get(id, KEY_DEFAULT_OWNER.get(id, "lykor"))
 
-# Each fighter's beer/bowl for a fight (battle.gd), and writing what's left back afterwards.
+# The fight bag (battle.gd): every fighter gets the SAME dictionary (shared bag), battle.gd keeps it shared.
 func fight_bags(ids: Array) -> Dictionary:
+	var shared := {}
+	for k in CombatD.FIGHT_ITEMS:   # (11/26: energy drink, mouthwash, bubble wrap joined Beezy/Bowl/Joint)
+		shared[k] = count(k)
 	var out := {}
 	for f in ids:
-		out[f] = {}
-		for k in CombatD.FIGHT_ITEMS:   # (11/26: energy drink, mouthwash, bubble wrap joined Beezy/Bowl/Joint)
-			out[f][k] = count(k, f)
+		out[f] = shared
 	return out
 
-func gear_in_bag(f: String) -> Array:   # unequipped gear this fighter carries
+func gear_in_bag(_f := "") -> Array:   # unequipped gear in the shared bag (anyone can wear it)
 	var out := []
 	for g in gear_owned:
-		if gear_owner.get(g, "lykor") == f and wearer(g).is_empty():
+		if wearer(g).is_empty():
 			out.append(g)
 	return out
 
@@ -360,6 +357,9 @@ func travel(path: String, from_key: String, leader_id: String) -> void:
 func goto(path: String) -> void:
 	if changing:
 		return
+	if boolage and not Boolage.can_go(path):   # Boolage Mode: places your run hasn't opened → back to the spot
+		set_meta("boolage_back", "That spot's not open in Boolage Mode. Back to the fire.")   # DRAFT
+		path = Boolage.SCENE
 	changing = true
 	_ensure_loading_ui()
 	_load_tip.text = LOADING_TIPS[randi() % LOADING_TIPS.size()]
@@ -638,6 +638,7 @@ const SLOTS := ["auto", "1", "2", "3"]
 var area_snapshot := {}           # state when the current area began
 var pending_resume := {}          # set by load_game, used once by the next area
 var title_mode := false           # the title screen is showing the camp in the background
+var boolage := false              # Boolage Mode (boolage.gd, Ebain 11/28): the chill sandbox. No saves, no fights, no playtime
 
 func state_dict() -> Dictionary:
 	return {
@@ -649,7 +650,12 @@ func state_dict() -> Dictionary:
 func apply_state(d: Dictionary) -> void:
 	reset()
 	flags = d.get("flags", {}).duplicate(true)
-	bags = d.get("bags", {}).duplicate(true)
+	bags = {}
+	for f in d.get("bags", {}):   # old saves: one bag per fighter → all into the shared bag (Ebain 11/28)
+		var b: Dictionary = d["bags"][f]
+		for k in b:
+			if int(b[k]) > 0:
+				bag()[k] = count(k) + int(b[k])
 	gear_owner = d.get("gear_owner", {}).duplicate()
 	key_owner = d.get("key_owner", {}).duplicate()
 	if d.has("inv"):   # old saves had one shared bag: it all goes to Lykor
@@ -689,6 +695,8 @@ func area_entered(lv: Node) -> void:
 	save_game("auto", lv)
 
 func save_game(slot: String, lv: Node) -> bool:
+	if boolage:   # Boolage Mode never saves (Ebain 11/28)
+		return false
 	var resume := {}
 	if lv.has_method("can_resume") and lv.can_resume():
 		resume = { "pos": lv.leader.global_position, "leader": lv.leader.id, "yaw": lv.target_yaw }
@@ -698,6 +706,7 @@ func save_game(slot: String, lv: Node) -> bool:
 		"label": lv.subtitle,
 		"time": Time.get_unix_time_from_system(),
 		"level": level,
+		"play_time": play_time,
 		"state": state_dict() if not resume.is_empty() else area_snapshot,
 		"snapshot": area_snapshot,
 		"resume": resume,
@@ -707,6 +716,7 @@ func save_game(slot: String, lv: Node) -> bool:
 	if f == null:
 		return false
 	f.store_var(data)
+	Boolage.remember(data["state"])   # the furthest F80-done run is Boolage Mode's world
 	return true
 
 func read_save(slot: String) -> Dictionary:
@@ -735,7 +745,9 @@ func load_game(slot: String) -> bool:
 		return false
 	recap_pending = title_mode   # coming back from the title: "Previously on Trio Adventures" (recap.gd)
 	title_mode = false
+	boolage = false
 	apply_state(d["state"])
+	play_time = float(d.get("play_time", 0.0))   # kept outside "state" so rewinding to an area snapshot doesn't rewind it
 	area_snapshot = d.get("snapshot", d["state"]).duplicate(true)
 	pending_resume = d.get("resume", {})
 	goto(d["scene"])
@@ -743,10 +755,24 @@ func load_game(slot: String) -> bool:
 
 func new_game() -> void:
 	title_mode = false
+	boolage = false
 	reset()
 	area_snapshot = {}
 	pending_resume = {}
 	goto("res://main.tscn")
+
+func _process(delta: float) -> void:
+	if title_mode or changing or clock_paused or boolage:
+		return
+	var sc := get_tree().current_scene
+	if sc != null and sc.get("party") != null:   # an area (Level), not the title
+		play_time += minf(delta, 0.5)
+
+static func play_time_str(t: float) -> String:   # "2h 05m" · "14m 32s"
+	var s := int(t)
+	if s >= 3600:
+		return "%dh %02dm" % [s / 3600, (s % 3600) / 60]
+	return "%dm %02ds" % [s / 60, s % 60]
 
 static func save_when(t: float) -> String:
 	var dt := Time.get_datetime_dict_from_unix_time(int(t) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60)

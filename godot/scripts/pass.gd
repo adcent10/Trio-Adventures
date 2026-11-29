@@ -16,6 +16,7 @@ var stage := "enter"
 var giant_awake := false
 var giant_mood := ""
 var giant: Unit
+var giant_label: Node3D   # the "(Asleep) (Using a Rock as a Pillow)" label (timed)
 var mattias: Unit
 var mattias_light: OmniLight3D
 var allies: Array[Unit] = []
@@ -226,6 +227,7 @@ func _canyon() -> void:
 		Models.place(self, "rock_07", GIANT_LIE + p, randf() * TAU, randf_range(6.0, 9.0), false, rock2)
 	if not Game.flag("giantDone"):   # coming back later: he's gone, no label
 		char_label_at(GIANT_LIE + Vector3(0, 6.0, 0.4), "Diddy Chud Giant (Asleep) (Using a Rock as a Pillow)", 6.0)   # DRAFT (old art had his eyes open)
+		giant_label = get_child(get_child_count() - 1)   # the music video removes it (it floated over the first shots)
 
 # Far scenery doesn't need to cast shadows (big savings on lower-end PCs).
 func _no_shadow(n: Node) -> void:

@@ -9,7 +9,7 @@
 class_name CarDrive
 extends Node
 
-const DRIVE_AREAS := ["camp", "trail", "village", "mart", "ruins", "pass"]   # outdoors (Ebain: drivable everywhere)
+const DRIVE_AREAS := ["camp", "trail", "village", "mart", "ruins", "pass", "boolage"]   # outdoors (Ebain: drivable everywhere) + Boolage Mode's spot
 const DRIVE_SPEED := 11.0
 const BOOST_SPEED := 16.0      # holding Run
 const CAR_LEN := 4.6
@@ -132,9 +132,17 @@ func enter(carry := false) -> void:
 		engine = lv.play_sound("f80_engine_loop", -60.0, 1.0, true)
 		idle = lv.play_sound("f80_engine_idle", -60.0, 1.0, true)
 		_rpm = 0.0
-	if carry:   # drove in from the last area: already running
+	if carry:   # drove in from the last area: already running (and the stereo keeps playing where it was, 11/28)
 		_startup_t = 0.0
+		var rs = Game.get_meta("car_radio", [])
+		if rs is Array and rs.size() == 2:
+			_radio_play(rs[0])
+			if is_instance_valid(radio):
+				radio.seek(float(rs[1]))
+		Game.remove_meta("car_radio")
 	else:
+		if Game.has_meta("car_radio"):   # (a song left over from an older drive)
+			Game.remove_meta("car_radio")
 		_startup_t = 5.6   # the startup clip (crank, flare, settle) plays out unless you drive off
 		_rev_cd = 2.2
 		lv.play_sound("f80_engine_start", -4.0)
@@ -187,6 +195,8 @@ func _park_save() -> void:
 
 # ---------------------------------------------------------------- per frame
 func _process(delta: float) -> void:
+	if driving and is_instance_valid(radio):   # driving into the next area keeps the song going from here (11/28)
+		Game.set_meta("car_radio", [radio_song, radio.get_playback_position()])
 	if not driving or car == null:
 		return
 	var L: Unit = lv.leader
@@ -279,6 +289,8 @@ func _radio_play(id: String) -> void:
 	_duck_area_music(true)
 
 func _radio_stop() -> void:
+	if Game.has_meta("car_radio"):
+		Game.remove_meta("car_radio")
 	if is_instance_valid(radio):
 		radio.queue_free()
 	radio = null

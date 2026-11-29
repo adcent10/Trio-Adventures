@@ -391,7 +391,7 @@ def cmd_gen(a):
 # Same "monster" layering as the Emberstage studio (Voice-actor-generation src/trio/fx.ts) so clones sit next to
 # the studio takes. Pitch is matched per line to the character's existing takes (median voice pitch).
 FX = {   # who → target median pitch (Hz) of their studio/real takes, studio monster amount
-    "skorn": {"hz": 90, "monster": 0.15, "lo": -5},   # Ebain 11/24: -8 st was TOO low on the high takes
+    # "skorn": {"hz": 90, "monster": 0.15, "lo": -5},   # Ebain 11/28: Skorn clones don't need the pitch fx anymore
     "mattias": {"st": -3, "monster": 0},   # Ebain 11/24: clones good, just deeper (fixed shift, his takes are ~240 Hz)
     "troll": {"st": -4, "monster": 0.1},   # Ebain 11/26: Chief Bogdrinker's voice, lowered. Fixed -4 st, tune here if he wants deeper
 }

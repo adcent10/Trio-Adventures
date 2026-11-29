@@ -586,7 +586,7 @@ static func open_slots(parent: Node, mode: String, lv: Node = null) -> MenuUI:
 				if d.is_empty():
 					return "%s:  — empty —" % name
 				var where: String = String(d.get("label", "")).split(" — ")[-1] if " — " in String(d.get("label", "")) else String(d.get("label", ""))
-				return "%s:  %s · Lv %d · %s" % [name, where.left(30), int(d.get("level", 1)), Game.save_when(float(d["time"]))],
+				return "%s:  %s · Lv %d · %s · %s" % [name, where.left(30), int(d.get("level", 1)), Game.play_time_str(float(d.get("play_time", 0.0))), Game.save_when(float(d["time"]))],
 			"enabled": func(): return mode == "save" or not Game.read_save(s).is_empty(),
 			"pick": func():
 				if mode == "save":

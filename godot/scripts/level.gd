@@ -1493,6 +1493,10 @@ var checkpoint = null           # where you wake up after losing a roaming fight
 var _forehead_lbl: Label3D
 
 func fight(key: String, opts := {}) -> String:
+	if Game.boolage:   # Boolage Mode (Ebain 11/28): no combat
+		show_toast("No fights in Boolage Mode. Y'all just vibing.", 2.2)   # DRAFT
+		await wait(0.3)
+		return "fled"
 	var def: Dictionary = CombatD.FIGHTS[key]
 	if car_drive:   # (Ebain 11/28) everyone steps out of the F80, it idles where they stopped
 		car_drive.exit_for_fight()
@@ -1621,7 +1625,7 @@ func spawn_roamers(fight_key: String, home: Vector3, radius := 4.0) -> Dictionar
 	var g := { "key": fight_key, "home": home, "radius": radius, "units": [], "state": "wander", "cool": 0.0, "done": false, "busy": false }
 	# (Ebain 11/24) a beaten (or talked-down) patrol stays gone for the rest of the run, even after leaving the area
 	g["flag"] = "roamDone_%s_%s_%d" % [scene_file_path.get_file().get_basename(), fight_key, roamers.filter(func(o): return o["key"] == fight_key).size()]
-	if Game.flag(g["flag"]):
+	if Game.flag(g["flag"]) or Game.boolage:   # (Boolage Mode: no patrols)
 		g["done"] = true
 		roamers.append(g)
 		return g
@@ -1795,6 +1799,9 @@ func open_pause_menu() -> void:
 	busy = true
 	freeze_all(true)
 	_menu_kind = "pause"
+	if Game.boolage:   # Boolage Mode's own pause menu: no saving/loading, a way back to the spot, a way out
+		await _boolage_pause()
+		return
 	var rows := [
 		{ "text": "Resume", "pick": func(): pause_menu.close() },
 		{ "text": "Inventory  (Tab)", "pick": func():
@@ -1817,8 +1824,43 @@ func open_pause_menu() -> void:
 			if await MenuUI.confirm(hud, "Quit the game? Anything since your last save is lost.", "Quit", "Stay"):
 				get_tree().quit() },
 	]
-	pause_menu = MenuUI.open(hud, "PAUSED", rows, { "w": 560 })
+	Game.clock_paused = true
+	pause_menu = MenuUI.open(hud, "PAUSED   ·   Played %s" % Game.play_time_str(Game.play_time), rows, { "w": 560 })
 	pause_menu.set_note("The game autosaves every time you enter a new area.")
+	await pause_menu.closed
+	Game.clock_paused = false
+	pause_menu = null
+	if _menu_kind == "pause":
+		_close_menu()
+
+func _boolage_pause() -> void:
+	var rows := [
+		{ "text": "Resume", "pick": func(): pause_menu.close() },
+		{ "text": "Inventory  (Tab)", "pick": func():
+			pause_menu.close()
+			await get_tree().process_frame
+			open_party_menu() },
+	]
+	if area_key() != "boolage":
+		rows.append({ "text": "Back to the spot", "pick": func():
+			pause_menu.close()
+			busy = true
+			freeze_all(true)
+			await fade_out(0.6)
+			Game.travel(Boolage.SCENE, area_key(), leader.id),
+		  "note": "The campfire, the TV and the boombox. The F80 comes with you if you're in it." })
+	rows += [
+		{ "text": "Settings", "pick": func(): await _pause_sub(MenuUI.open_settings(hud)) },
+		{ "text": "Library", "pick": func(): await _pause_sub(LibraryUI.open(hud)) },
+		{ "text": "Leave Boolage Mode", "pick": func():
+			if await MenuUI.confirm(hud, "Head back to the title screen?", "Leave", "Stay"):
+				Boolage.leave() },
+		{ "text": "Quit Game", "pick": func():
+			if await MenuUI.confirm(hud, "Quit the game?", "Quit", "Stay"):
+				get_tree().quit() },
+	]
+	pause_menu = MenuUI.open(hud, "BOOLAGE MODE", rows, { "w": 560 })
+	pause_menu.set_note("No fights, no saves. Just vibes.")   # DRAFT
 	await pause_menu.closed
 	pause_menu = null
 	if _menu_kind == "pause":
@@ -1851,7 +1893,7 @@ func open_map() -> void:   # M: big map (area + world tabs)
 
 # ---------------------------------------------------------------- maps (Minimap top-left, MapUI on M)
 # Areas override these: map_buildings() (blue dots + names), map_extra() (e.g. the giant), map_place() (inside a building).
-const AREA_KEYS := { "main": "camp", "trail": "trail", "village": "village", "mart": "mart", "pass": "pass", "summit": "summit", "ruins": "ruins", "cave": "cave", "deloye_library": "library" }
+const AREA_KEYS := { "boolage": "boolage", "main": "camp", "trail": "trail", "village": "village", "mart": "mart", "pass": "pass", "summit": "summit", "ruins": "ruins", "cave": "cave", "deloye_library": "library" }
 func area_key() -> String:
 	return AREA_KEYS.get(scene_file_path.get_file().get_basename(), scene_file_path.get_file().get_basename())
 

@@ -96,6 +96,14 @@ func _init(fight: String, o: Dictionary = {}) -> void:
 			_make_faded(p)
 	if oi.has("beer") or oi.has("bowl"):
 		bags[party[0]["id"]] = { "beer": int(oi.get("beer", 0)), "bowl": int(oi.get("bowl", 0)) }
+	# Shared bag (Ebain 11/28): Game.fight_bags hands every fighter the same dictionary → keep ONE bag for the fight
+	var src = oi.get(party[0]["id"]) if not party.is_empty() else null
+	if src is Dictionary and party.all(func(p): return is_same(oi.get(p["id"]), src)):
+		var shared := { "beer": 0, "bowl": 0, "joint": 0 }
+		for k in src:
+			shared[k] = int(src[k])
+		for p in party:
+			bags[p["id"]] = shared
 	var full_party: int = def.get("party", ids).size()
 	var hp_mul: float = (1.15 if mods.get("enraged", false) else 1.0) * diff["hp"] * (0.75 if ids.size() < full_party else 1.0)
 	if ids.size() > full_party and def.get("boss", false):
@@ -509,7 +517,11 @@ func item_count(id: String, k: String) -> int:
 
 func total_items(k: String) -> int:
 	var n := 0
+	var seen := []   # the shared bag is the same dictionary under every fighter: count it once
 	for id in bags:
+		if seen.any(func(x): return is_same(x, bags[id])):
+			continue
+		seen.append(bags[id])
 		n += int(bags[id].get(k, 0))
 	return n
 
