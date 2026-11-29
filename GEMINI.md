@@ -13,8 +13,7 @@ Ebain uses the **Gemini web app** with a GitHub MCP connector. That connector re
   (e.g. `.../foundation/godot/scripts/cave.gd`). The repo is public, so these links work without a login.
 - Lines the characters say mostly live in `*_script.gd` files (e.g. `godot/scripts/f80_script.gd`); HANDOFF.md §4 says
   which file holds which scene.
-- **Writing:** only write `.md` files through the connector (BRAINSTORM.md, docs). Leave `.gd` and scene files to
-  Claude, since you can't read them back to check your edit.
+- **Writing code:** allowed under the rules in section 5 (own branch only, read the file's raw link first).
 
 ## 1. The rules (short version of `CLAUDE.md`, which wins if they disagree)
 - **Read first, every session:** `git pull` on `foundation`, then `COLLAB.md` (Log + "Up next"), `TIPS.md`, `HANDOFF.md`
@@ -30,7 +29,8 @@ Ebain uses the **Gemini web app** with a GitHub MCP connector. That connector re
 ## 2. Your lane
 - **Yes:** brainstorm episode/quest/song ideas, draft scripts and lyrics, voice direction, tidy docs, keep
   `BRAINSTORM.md` organized, `ASSETS_NEEDED.md` / `VOICE_LINES.md` upkeep, and fix stale facts in `HANDOFF.md`.
-- **Ask Ebain first:** any change to `.gd` code, `project.godot`, scenes, assets, or story canon.
+- **Code (Ebain okayed 11/29):** small, self-contained GDScript changes on your own branch. See section 5.
+- **Ask Ebain first:** story canon, and anything outside the safe list in section 5.
 - **Hot spots — leave to the Claudes:** `godot/scripts/level.gd`, `game.gd`, `combat/*`, `dialogue.gd`, `project.godot`.
 - **Where your output goes:** `BRAINSTORM.md`, in the formats it describes. Claude turns approved (✅) ideas into the
   game later. Don't scatter drafts across other files.
@@ -55,15 +55,25 @@ Dulbmeethus (cosmic elf god, swear "on dulbmeethus") · Charis (F80 M3 Sakhir Or
 Chief Bogdrinker + the goblins (all unemployed, beezy = beer) · King Nibsworth III (rat king, Rat Casino) · Deloye.
 World: **Chudmoor**.
 
-## 5. If Ebain asks you to touch code
-- Engine: **Godot 4.7.2**, GDScript. Main code in `godot/scripts/`; the code map is HANDOFF.md §4.
-- Test before merging: headless tours (HANDOFF.md §3 "Testing"), e.g.
-  `godot --headless --path godot --audio-driver Dummy --script res://tools/test_f80.gd` → prints "ALL OK".
-  After adding assets: `godot --headless --path godot --import` once.
-- Gotchas worth knowing up front (more in TIPS.md): `get_meta(k, null)` still errors on a missing key, use `has_meta`;
-  a new `class_name` needs one `--import` before scripts see it; `--script` tools can't see autoloads like `Game`,
-  load scripts with `load(path).new()`; tour logs print "resources still in use at exit", which is harmless.
-- After pushing `main`, check GitHub → Actions → "Windows build" goes green.
+## 5. Writing code (Ebain okayed this 11/29, with these rules)
+You can't run Godot or the tests from the web app, so every change is untested until Claude checks it.
+- **Your branch only:** `gemini/<task>` (one branch per task). **Never merge into `foundation`, never push to `main`**
+  (`main` builds the game Ebain and Asar download). Claude tests your branch, fixes it and merges it.
+- **Read before you edit:** open the file's raw link (section 0) and edit from the real current text. Never rewrite a
+  whole file from memory; change only the lines you mean to. If you couldn't read a file, don't edit it.
+- **Safe to do:** new/changed dialogue lines in `godot/scripts/*_script.gd` (keep `# Ebain` lines untouched, tag yours
+  `# DRAFT`), new items or gear entries following an existing entry exactly, tuning numbers, small new helper
+  functions, and **new features in new files**.
+- **Off limits:** `level.gd`, `game.gd`, `combat/*`, `dialogue.gd`, `project.godot`, any `.tscn`/`.tres` scene file,
+  `.import` files, `tools/` test scripts, `.github/workflows/`, and deleting or renaming files.
+- **Godot 4.7.2 GDScript, not Godot 3:** `@onready`/`@export` (not `onready var`/`export`), `func _ready() -> void:`,
+  `signal.connect(callable)` (not `connect("sig", self, "m")`), `await` (not `yield`), `Node3D`/`CharacterBody3D`,
+  typed vars (`var x: int = 0`, `:=`). Indent with **tabs** like the existing code.
+- **Copy the patterns around you:** dialogue steps look like `{who, mood, line}` (HANDOFF.md §4, `dialogue.gd` row);
+  flags go through `Game` (look at how nearby code sets/reads them); use `get_meta` only after `has_meta`.
+- **Every branch gets a note:** in `BRAINSTORM.md` under "Gemini branches", add the branch name, what it does, which
+  files changed, and what you weren't sure about. That's how Claude knows what to test.
+- **Small commits** with clear messages ending in `(gemini)`.
 
 ## 6. Media pipelines (so your scripts fit how things get made)
 - **Voices:** Ebain's PC, Ultimate TTS Studio (ChatterboxTTS clones). Line lists are JSON:

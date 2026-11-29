@@ -21,6 +21,9 @@ stills needed (one per talking character/angle) · sound gags.
 
 **Quest / scene idea:** where · who · what happens · 2–4 player choices and what each leads to · any new item/flag.
 
+## Gemini branches (code waiting for Claude to test + merge)
+<!-- branch · what it does · files changed · unsure about -->
+
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
 
