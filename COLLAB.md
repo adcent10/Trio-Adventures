@@ -9,7 +9,6 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
-- [ebain] F80 car songs (OD + Skorn) + new General Combat
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **Rat Casino** (Asar's, Ebain approved): the rat colony becomes the Rat Hawk Casino (was the Grand Cheese Casino; renamed by Ebain 11/28). Plan + Asar's revised script + decisions: Asar's doc "Rat Casino: Script & Plan" (ask Asar for the link). Build order, one chat each: ~~1 room + Wheel Rat + new staff + script~~ (done 11/27) · ~~2 chips/Cage/Scrounge + chip HUD~~ (done 11/28) · ~~2½ visual polish pass~~ (done 11/28) · 3 Squeakjack, Brie-carat, Rat-oulette, Cheddar Slots · 4 Rat Race, Cheese Wheel of Fortune · 5 Fight Club + bracket + belt · 6 Royal Cheese Vault + key in the ruins · 7 Cave Cable TV + podcast booth (TV episodes are now lip-synced videos Ebain's Claude makes; step 7 = the TV itself, see Log 11/28 "Cave Cable TV is videos now"). Art: art_refs/casino/ (cut the grey backgrounds out). Poly Haven assets are in (Ebain, Log 11/27). The Cage sits right below the King's balcony (Asar: so Scrounge's opening lines make sense). Ebain's Claude makes the TV episodes as lip-synced videos (Ch 67 Weather is in). Step 5: each fighter needs a `Bestiary.ENTRIES` entry.
@@ -19,6 +18,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 - Music tracks (see HANDOFF.md section 7)
 
 ### Done (recent)
+- 2026-11-28 [ebain] **F80-exclusive songs** (OD Off That Metocy + Skorn's Song, car stereo + Library after Charis's questline) + **new General Combat**
 - 2026-11-28 [ebain] **Boolage Mode** (chill sandbox from the title after the F80 questline) + **shared drag-and-drop inventory** + **playtime counter** + **combat results v2** + Diddy Chud video no longer blocked by the trio + Skorn's "That's insane"
 - 2026-11-28 [ebain] **Charis's F80 questline "Stage 0: Shiny Lawn Ornament"**: locked house, Charis's intro + choice hub, parts tracker, product at Haggle's, tool in the troll chest, the fix, Morgana's keys hunt (Dulbers alive/dead), drive the F80 everywhere outdoors, Pull Up in fights, car stereo, the Rat Hawk ride + Charis's slot look swap
 - 2026-11-28 [ebain] **Ebain's WanGP 3D models in** (casino set pieces, 3D metocy, standing Diddy Chud Giant) + **Diddy Chud music video cameras no longer clip the cliffs**
@@ -97,6 +97,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 <!-- Files someone is editing right now. Remove your lines when you merge. -->
 
 ## Log (newest first)
+- 2026-11-28 [ebain] **F80 songs + new General Combat.** library_ui.gd: 2 SONGS entries with `"car": true` + `unlock_car_songs()`; car_drive.gd: `attach()` unlocks them (toast once) and the stereo tags them ★ F80; lyrics.gd: OD lyrics (# Ebain). `battle_general.ogg`/`_full.ogg` replaced (loop_offset 25.52). No hot spots touched. Tested: test_f80 ALL OK, test_ui ALL OK, FIGHT=goblins win, temp check that both songs unlock once and load.
 - 2026-11-28 [asar] **Charis's shelf + PC up close (live).** New `charis_inspect.gd`. E on the collector shelf → camera glide + focus blur, hover = white outline + lift, click = the item in its own stage (drag to spin, scroll to zoom); Charis's lines on the card + the anime girls (# Asar). E on the PC ("Use Charis's PC", was a DRAFT line) → his desktop: wallpaper, icons, taskbar, start menu, real clock/date, Spotify window (Tame Impala track list, full controls; **song files not in the repo**), notes.txt, This PC, Recycle Bin, F80 pics, and a "Homework (DO NOT OPEN)" folder → Charis: "yoo.. don't open that mud." @ebain: while your F80 questline's `f80_shelf` step is up, my `charis_shelf` interactable hides so yours keeps E (mart.gd `_level_interactables`). Tests: `MART_TOUR=charis`, F80 tour + test_f80 still OK, suite 37/37.
 - 2026-11-29 [ebain] Rat voice refs: King Nibbsworth, Scrounge (deep gravelly, Ebain's "reference 2") and a mouse voice for every other rat (`tools/voice_refs/rat_king|rat_trader|rat_mouse.wav`), wired into the ruins/cave batch; podcast rat keeps the Squeak Easy voice.
 - 2026-11-29 [ebain] Voice batches: `tts_batch.py` respellings (metocy = "may toe see", aight/Ight = "ah right", wassup = "wuh sup"), `charis_redo.bat` (the 6 F80 lines with those words), new batch `tools/voice_batches/2026-11-29_ruins_cave/` (109 unvoiced Old Ruins + Rat Cave lines; rat king / Scrounge / rat crowd borrow `refs/rat.wav` until they get their own samples). All copied to Ebain's trio_tts.

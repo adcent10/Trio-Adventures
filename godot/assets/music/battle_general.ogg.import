@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/battle_general.ogg-e04029c4f905f57f681f775166
 [params]
 
 loop=true
-loop_offset=22.104989
+loop_offset=25.51873
 bpm=0
 beat_count=0
 bar_beats=4

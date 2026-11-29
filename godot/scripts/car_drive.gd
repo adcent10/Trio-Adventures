@@ -35,6 +35,8 @@ static func attach(level: Node) -> CarDrive:
 	c.lv = level
 	level.add_child(c)
 	level.set_meta("car_drive", c)
+	if LibraryUI.unlock_car_songs():   # (Ebain 11/28) the F80-exclusive songs come with the car (and the Library)
+		level.show_toast.call_deferred("New songs on the F80's stereo: [R] while driving.", 4.0)
 	c._setup.call_deferred()
 	return c
 
@@ -258,7 +260,7 @@ func open_stereo() -> void:
 	for s in LibraryUI.SONGS:
 		if LibraryUI.is_heard(s["id"]):
 			var id: String = s["id"]
-			rows.append({ "text": ("▶  " if id == radio_song else "") + s["title"], "pick": func(): _radio_play(id); m_close() })
+			rows.append({ "text": ("▶  " if id == radio_song else "") + s["title"] + ("  ★ F80" if s.get("car", false) else ""), "pick": func(): _radio_play(id); m_close() })
 	rows.append({ "text": "Turn it off", "pick": func(): _radio_stop(); m_close() })
 	rows.append({ "text": "Back", "pick": func(): m_close() })
 	_menu = MenuUI.open(lv.hud, "CAR STEREO", rows, { "w": 560 })
