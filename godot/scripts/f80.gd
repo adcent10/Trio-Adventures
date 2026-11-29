@@ -16,7 +16,8 @@ const FS = preload("res://scripts/f80_script.gd")
 const QUEST := "charis_f80"
 const TITLE := "Stage 0: Shiny Lawn Ornament"   # Ebain
 const CAR_POS := Vector3(11.8, 0, -10.6)          # CharisProps.CAR_POS (the driveway)
-const CHARIS_SPOT := Vector3(9.9, 0, -9.0)         # where Charis stands by his car while it's broken
+const CAR_TALK := Vector3(8.9, 0, -10.6)          # where you press E on it: the car sits past the street's east wall (x 9.5), so the spot is on your side of it
+const CHARIS_SPOT := Vector3(8.2, 0, -9.2)         # where Charis stands by his car while it's broken (street side of the east wall, x < 9.5)
 const TABLE := Vector3(338.0, 0, 0.4)              # the round table in his house (mart.gd HOUSE + (-2, 0, 0.4))
 const SHELF := Vector3(335.8, 0, -3.3)             # the collector shelf (HOUSE + (-4.2, 0, -4.1)), a step in front of it
 # Morgana's run (Ebain 11/28): hood → the trash by the crates → the lantern post → the keys
@@ -90,11 +91,11 @@ static func interactables(lv: Node) -> Array:
 		if Game.flag("f80Met"):
 			list.append({ "id": "f80_shelf", "label": "the collector shelf", "verb": "Look at", "pos": SHELF, "h": 1.8, "r": 1.4, "steps": FS.SHELF_TOUCH })
 		return list
-	if lv.inside or lv.stage != "after":
+	if lv.inside or not (lv.stage == "after" or lv.stage == "arrived"):   # before AND after the Mart scene (Ebain 11/29)
 		return list
 	var hunt: Node = lv.get_meta("f80_hunt") if lv.has_meta("f80_hunt") else null
 	if not Game.flag("f80Met"):
-		list.append({ "id": "f80_car", "label": "the F80", "verb": "Look at", "pos": CAR_POS, "h": 1.8, "r": 2.8, "steps": FS.CAR_LOOK })
+		list.append({ "id": "f80_car", "label": "the F80", "verb": "Look at", "pos": CAR_TALK, "h": 1.8, "r": 2.6, "steps": FS.CAR_LOOK })
 	elif not Game.flag("f80Done") and lv.charis.visible and lv.charis.global_position.distance_to(CHARIS_SPOT) < 6.0:
 		var steps: Array
 		if not Game.flag("f80Started"):
@@ -170,7 +171,7 @@ static func action(lv: Node, n: String) -> void:
 			c.visible = true
 			lv.play_sound("sfx_door", -4.0)
 			lv.focus_override = (CAR_POS + lv.leader.global_position) / 2.0
-			await lv.walk_to(c, CHARIS_SPOT, 1.6, 2.5)
+			await _walk(lv, c, CHARIS_SPOT, 1.6, 4.0)
 			lv.focus_override = null
 		"f80_met":
 			Game.set_flag("f80Met")
@@ -209,10 +210,10 @@ static func action(lv: Node, n: String) -> void:
 			c.global_position = Vector3(340, 0, 3.4)
 			c.visible = true
 			lv.shake = 0.25
-			await lv.walk_to(c, lv.leader.global_position + Vector3(0.9, 0, 0.9), 2.2, 1.5)
+			await _walk(lv, c, lv.leader.global_position + Vector3(0.9, 0, 0.9), 2.2, 1.5)
 		"f80_storm_out":
 			var c: Unit = lv.charis
-			await lv.walk_to(c, Vector3(340, 0, 3.6), 2.0, 1.5)
+			await _walk(lv, c, Vector3(340, 0, 3.6), 2.0, 1.5)
 			c.global_position = lv.get_meta("f80_charis_back", CHARIS_SPOT)
 			c.visible = Game.flag("f80Met") and not Game.flag("f80Done")
 		"f80_fix":
@@ -265,6 +266,16 @@ static func action(lv: Node, n: String) -> void:
 		"f80_ride":
 			await _ride(lv)
 
+# Walk an NPC during a conversation (run_dialogue freezes everyone, so unfreeze him for the walk), and if a wall or
+# the timeout stops him, just put him there.
+static func _walk(lv: Node, u: Unit, target: Vector3, speed: float, timeout: float) -> void:
+	var was := u.frozen
+	u.frozen = false
+	await lv.walk_to(u, target, speed, timeout)
+	u.frozen = was
+	if Vector2(u.global_position.x - target.x, u.global_position.z - target.z).length() > 0.6:
+		u.global_position = Vector3(target.x, u.global_position.y, target.z)
+
 # ---- the fix: black screen, tool sounds, Charis yelling, the narrator, engine starts
 static func _fix(lv: Node) -> void:
 	await lv.fade_out(0.8)
@@ -292,7 +303,7 @@ static func _start_hunt(lv: Node, fresh: bool) -> void:
 	var h := F80Hunt.new()
 	h.lv = lv
 	h.cat = _cat(lv)
-	h.dulbers_mode = not Game.flag("dulbersDead")
+	h.dulbers_mode = not Game.flag("dulbersDead") and Game.flag("martDone")   # before the Mart scene you haven't met Dulbers: Morgana keeps the keys
 	lv.add_child(h)
 	lv.set_meta("f80_hunt", h)
 	if not fresh:
