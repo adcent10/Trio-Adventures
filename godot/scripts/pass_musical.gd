@@ -205,6 +205,8 @@ var sfx_db := 0.0
 var wall := 0.0   # real time since the song started
 var fog_saved := [0.007, 0.003]
 var rock_cull := []        # [material, its cull mode]: rocks drawn two-sided during the video (Ebain 11/28)
+var look := Vector3.ZERO   # what the camera is aimed at this frame
+var hid := {}              # node -> its visible before the video: characters/car hidden when they block the shot (Ebain 11/28)
 
 func run(level) -> void:
 	lv = level
@@ -267,6 +269,8 @@ func _setup() -> void:
 		sfx_db = AudioServer.get_bus_volume_db(sfx)
 		AudioServer.set_bus_volume_db(sfx, sfx_db - 14.0)
 	lv.musical = true   # pass.gd: snoring off
+	if is_instance_valid(lv.giant_label):   # the giant's name label floated over the first shots (Ebain 11/28)
+		lv.giant_label.queue_free()
 	lv.place_party(PARTY_AT, Vector3(0, 0, -1))
 	for u in lv.party:
 		u.velocity = Vector3.ZERO
@@ -302,6 +306,7 @@ func _setup() -> void:
 
 func _teardown() -> void:
 	player.stop()
+	_restore_hidden()
 	_rocks_two_sided(false)
 	var env: Environment = lv.world_env.environment
 	env.fog_density = fog_saved[0]
@@ -462,6 +467,8 @@ func _update_camera() -> void:
 	cam.fov = lerpf(s["f0"], s["f1"], u)
 	cam.global_position = p
 	cam.look_at(l, Vector3.UP)
+	look = l
+	_unblock()
 	var k := trauma * trauma   # screen shake
 	if k > 0.0001:
 		cam.h_offset = rng.randf_range(-1.0, 1.0) * k * 0.7
@@ -470,6 +477,44 @@ func _update_camera() -> void:
 	else:
 		cam.h_offset = 0.0
 		cam.v_offset = 0.0
+
+# The trio, the NPCs and the parked F80 used to stand right in front of the lens on some angles and cover the giant
+# (Ebain 11/28). Anything between the camera and what the shot is aimed at, close to the lens, is hidden for that
+# shot; anything the shot is aimed AT (the verse's sneaking shot of the trio) stays.
+func _blockers() -> Array:
+	var out: Array = []
+	for u in lv.party + lv.npcs:
+		if is_instance_valid(u) and u != lv.get("giant"):
+			out.append(u)
+	var cd = lv.get("car_drive")
+	if cd != null and is_instance_valid(cd) and cd.car != null and is_instance_valid(cd.car):
+		out.append(cd.car)
+	return out
+
+func _unblock() -> void:
+	var cp := cam.global_position
+	var to := look - cp
+	var aim := to.length()
+	if aim < 0.01:
+		return
+	var dir := to / aim
+	for n in _blockers():
+		var node := n as Node3D
+		if not hid.has(node):
+			hid[node] = node.visible
+		var c := node.global_position + Vector3(0, 0.9, 0)
+		var d := c - cp
+		var dist := d.length()
+		var along := d.dot(dir)
+		var side := (d - dir * along).length()   # how far off the line of sight
+		var block := dist < 1.6 or (dist < 11.0 and along > 0.0 and along < aim - 2.5 and side < 1.4 + along * 0.35)
+		node.visible = hid[node] and not block
+
+func _restore_hidden() -> void:
+	for n in hid:
+		if is_instance_valid(n):
+			(n as Node3D).visible = hid[n]
+	hid.clear()
 
 # ---------------------------------------------------------------- timed events
 func _at(time: float, f: Callable) -> void:
