@@ -35,7 +35,7 @@ Ebain's 12 rat pictures are in: `characters/rat.png` (+ `_side`, `_back`), `rat_
 ## Charis's F80 questline sounds (2026-11-28, placeholders in)
 **Engine = Ebain's real M3 recordings (11/28):** `f80_engine_start` (crank → flare → settle), `f80_engine_idle` + `f80_engine_loop`
 (seamless loops, crossfaded + pitched by speed in `car_drive.gd _engine_mix`), `f80_rev` (launch, also Pull Up), `f80_blip` (throttle blip).
-Sources: startup / driving away / driving / idle screen recordings (cut, 28 Hz high-pass, light compression, loudness-matched, loops crossfaded 0.4 s).
+Sources: startup / driving away / driving / idle screen recordings (idle loop rebuilt 11/29 from the dedicated idle clip: steadiest 2.6 s, correlation-matched seam) (cut, 28 Hz high-pass, light compression, loudness-matched, loops crossfaded 0.4 s).
 Still synthesized stand-ins (same names = drop-in): `f80_skrrt`, `f80_horn`, `f80_crash`, `f80_ratchet`, `f80_drill`, `f80_clank`, `f80_meow`
 (Morgana), `f80_keys` (jingle). All in `godot/assets/sounds/`.
 Charis's casino look (Ebain's photo) is in: `assets/characters/charis_casino.png`.
