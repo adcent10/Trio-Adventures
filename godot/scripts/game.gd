@@ -98,20 +98,17 @@ func give_gear(id: String, to := "") -> bool:
 	item_got.emit(id)
 	return true
 
-# ---- per-character items
-func bag(f: String) -> Dictionary:
-	if not bags.has(f):
-		bags[f] = {}
-	return bags[f]
+# ---- the party's items: ONE shared bag (Ebain 11/28: "all 3 have the same inventory, drag the item to whoever").
+# Every `f` argument below is kept so old callers still work, but it no longer picks a bag: it's all bags[POOL].
+const POOL := "party"
+func bag(_f := "") -> Dictionary:
+	if not bags.has(POOL):
+		bags[POOL] = {}
+	return bags[POOL]
 
-# How many of an item one fighter has (f = "" → the whole party).
-func count(id: String, f := "") -> int:
-	if f != "":
-		return int(bag(f).get(id, 0))
-	var n := 0
-	for k in bags:
-		n += int(bags[k].get(id, 0))
-	return n
+# How many of an item the party has (f is ignored: shared bag).
+func count(id: String, _f := "") -> int:
+	return int(bag().get(id, 0))
 
 # Give someone an item (f = "" → whoever you're controlling). Returns who got it.
 func add_item(id: String, n := 1, f := "") -> String:
@@ -121,19 +118,15 @@ func add_item(id: String, n := 1, f := "") -> String:
 		item_got.emit(id)
 	return who
 
-# Take items (f = "" → from anyone, the one you're controlling first). False if there aren't enough.
-func take_item(id: String, n := 1, f := "") -> bool:
-	if (count(id, f) if f != "" else count(id)) < n:
+# Take items from the shared bag. False if there aren't enough.
+func take_item(id: String, n := 1, _f := "") -> bool:
+	if count(id) < n:
 		return false
-	var order: Array = [f] if f != "" else [active_fighter] + BAG_FIGHTERS
-	for who in order:
-		while n > 0 and count(id, who) > 0:
-			bag(who)[id] = count(id, who) - 1
-			n -= 1
+	bag()[id] = count(id) - n
 	return true
 
-func set_count(f: String, id: String, n: int) -> void:
-	bag(f)[id] = maxi(0, n)
+func set_count(_f: String, id: String, n: int) -> void:
+	bag()[id] = maxi(0, n)
 
 # Move an item, a gear piece or a key item from one fighter to another. Gear gets taken off first.
 func give_item(from: String, to: String, id: String, n := 1) -> bool:
@@ -156,19 +149,20 @@ func give_item(from: String, to: String, id: String, n := 1) -> bool:
 func owner_of_key(id: String) -> String:
 	return key_owner.get(id, KEY_DEFAULT_OWNER.get(id, "lykor"))
 
-# Each fighter's beer/bowl for a fight (battle.gd), and writing what's left back afterwards.
+# The fight bag (battle.gd): every fighter gets the SAME dictionary (shared bag), battle.gd keeps it shared.
 func fight_bags(ids: Array) -> Dictionary:
+	var shared := {}
+	for k in CombatD.FIGHT_ITEMS:   # (11/26: energy drink, mouthwash, bubble wrap joined Beezy/Bowl/Joint)
+		shared[k] = count(k)
 	var out := {}
 	for f in ids:
-		out[f] = {}
-		for k in CombatD.FIGHT_ITEMS:   # (11/26: energy drink, mouthwash, bubble wrap joined Beezy/Bowl/Joint)
-			out[f][k] = count(k, f)
+		out[f] = shared
 	return out
 
-func gear_in_bag(f: String) -> Array:   # unequipped gear this fighter carries
+func gear_in_bag(_f := "") -> Array:   # unequipped gear in the shared bag (anyone can wear it)
 	var out := []
 	for g in gear_owned:
-		if gear_owner.get(g, "lykor") == f and wearer(g).is_empty():
+		if wearer(g).is_empty():
 			out.append(g)
 	return out
 
@@ -653,7 +647,12 @@ func state_dict() -> Dictionary:
 func apply_state(d: Dictionary) -> void:
 	reset()
 	flags = d.get("flags", {}).duplicate(true)
-	bags = d.get("bags", {}).duplicate(true)
+	bags = {}
+	for f in d.get("bags", {}):   # old saves: one bag per fighter → all into the shared bag (Ebain 11/28)
+		var b: Dictionary = d["bags"][f]
+		for k in b:
+			if int(b[k]) > 0:
+				bag()[k] = count(k) + int(b[k])
 	gear_owner = d.get("gear_owner", {}).duplicate()
 	key_owner = d.get("key_owner", {}).duplicate()
 	if d.has("inv"):   # old saves had one shared bag: it all goes to Lykor

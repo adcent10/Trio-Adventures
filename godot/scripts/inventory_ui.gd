@@ -1,11 +1,13 @@
 # Inventory window (Tab): a "Deloye Lore" parchment page in a smaller window, with the game still visible
-# (blurred) around it. Shows one fighter at a time with 7 gear slots, the shared bag, gold, and a quest page.
+# (blurred) around it. Ebain 11/28: the whole party on one page (each fighter's portrait, HP, stats and 7 gear
+# slots side by side) over ONE shared bag (Game.bag()). Drag an item onto someone to equip/use it on them, drag
+# gear between fighters, drag gear back into the bag to take it off. Quest page on J.
 #
 #   var inv := InventoryUI.open(level.hud, level)
 #   await inv.closed
 #
-# Keys: WASD/arrows move · E/Enter/Space or click = equip / take off · Q (or LB/RB, or the arrows by the name)
-# = next fighter · J = quests · Tab / Esc / B = close.
+# Keys: WASD/arrows move · E/Enter/Space = pick who gets the item (or take gear off) · 1–4 = straight to that
+# fighter · right-click = view / pick who · J = quests · Tab / Esc / B = close.
 extends Control
 class_name InventoryUI
 
@@ -32,11 +34,13 @@ const SLOT_POS := {
 	"trinket1": Vector2(826, 334), "trinket2": Vector2(826, 448),
 }
 const SLOT_SIZE := 78.0
+const SLOT_SHORT := { "helmet": "HELM", "armor": "ARMOR", "shoes": "SHOES", "shield": "SHIELD", "weapon": "WEAPON", "trinket1": "TRINKET", "trinket2": "TRINKET" }
 
 var lv: Node
 var fighters: Array = []
 var who := 0                    # index into fighters
-var cells: Array = []           # [{ "kind": "slot"/"bag", "slot"/"i", "rect": Rect2, "node": Control }]
+var cells: Array = []           # [{ "kind": "slot"/"bag", "f"+"slot" / "i", "rect": Rect2, "node": Control }]
+var zones: Array = []           # [{ "f", "node": Panel }]: each fighter's card, a drop target for "give/equip/use on them"
 var sel := 0
 var bag: Array = []             # [{ "id", "kind": "gear"/"use"/"key", "name", "desc", "count", "icon": Texture2D }]
 var page := "gear"              # or "quests"
@@ -180,99 +184,124 @@ func _rebuild() -> void:
 
 func _draw_gear() -> void:
 	var pw: float = pagebox.size.x
-	var fid: String = fighters[who]
-	var P: Dictionary = CombatD.PARTY[fid]
-	# portrait
-	var pf := _framed(Rect2(386, 76, 200, 230), Color(0.07, 0.06, 0.05, 0.92))
-	var tex_path := "res://assets/characters/%s.png" % ("goblin_chief" if fid == "chief" else fid)
-	if ResourceLoader.exists(tex_path):
-		var t := TextureRect.new()
-		t.texture = load(tex_path)
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		t.position = Vector2(8, 6); t.size = Vector2(184, 216)
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pf.add_child(t)
-	var S: Dictionary = Game.gear_stats(fid)
-	var hp_now := Game.hp(fid)
-	var hp_max := Game.max_hp(fid)
-	# stats panel (right of the shoes/shield): Health blue · Armor white · Speed yellow · Damage red
-	var sp := _framed(Rect2(726, 86, 226, 196), Color(0.16, 0.13, 0.1, 0.9))
-	var head := _txt("STATS", Vector2(0, 8), 18, GOLD, serif_bold, sp)
-	head.size = Vector2(226, 24); head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var rows := [
-		["Health", "%d/%d" % [hp_now, hp_max], Color("#ff6a5a") if hp_now <= hp_max * 0.3 else Color("#5ab4ff")],
-		["Armor", str(S["armor"]), Color.WHITE],
-		["Speed", str(P["spd"] + S["spd"]), Color("#ffd84a")],
-		["Damage", "+%d%%" % int(round(S["power"] * 100)), Color("#ff5a4a")],
-	]
-	for k in rows.size():
-		var y := 42 + k * 36
-		var nl := _txt(rows[k][0] + ":", Vector2(18, y), 21, rows[k][2], serif_bold, sp)
-		nl.size = Vector2(120, 28)
-		nl.add_theme_color_override("font_outline_color", Color.BLACK); nl.add_theme_constant_override("outline_size", 4)
-		var vl := _txt(rows[k][1], Vector2(110, y), 21, rows[k][2], serif_bold, sp)
-		vl.size = Vector2(98, 28); vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		vl.add_theme_color_override("font_outline_color", Color.BLACK); vl.add_theme_constant_override("outline_size", 4)
-	# name plate with arrows
-	var plate := _framed(Rect2(406, 312, 160, 28), Color("#2a2420"))
-	var nm := _txt(P["name"], Vector2(0, 1), 18, GOLD, serif_bold, plate)
-	nm.size = Vector2(160, 24); nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if fighters.size() > 1:
-		_arrow("◀", Vector2(380, 310), func(): _switch(-1))
-		_arrow("▶", Vector2(568, 310), func(): _switch(1))
-	# gear slots
-	var eq: Dictionary = Game.slots_of(fid)
-	for s in Game.GEAR_SLOTS:
-		var p: Vector2 = SLOT_POS[s]
-		var r := Rect2(p, Vector2(SLOT_SIZE, SLOT_SIZE))
-		var box := _slot_box(r, eq.get(s, ""), 0)
-		var lab := _txt(Game.SLOT_NAMES[s].to_upper(), Vector2(p.x - 20, p.y + SLOT_SIZE + 2), 15, INK, serif_bold)
-		lab.size = Vector2(SLOT_SIZE + 40, 20); lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cells.append({ "kind": "slot", "slot": s, "rect": r, "node": box })
-	# bag
+	zones = []
+	var n := fighters.size()
+	var colw: float = (pw - 44.0 - (n - 1) * 14.0) / n
+	var y0 := 76.0
+	var colh := 262.0
+	var ss: float = minf(56.0, floorf((colw - 24.0 - 3 * 6.0) / 4.0))   # gear slot size
+	for fi in n:
+		var fid: String = fighters[fi]
+		var P: Dictionary = CombatD.PARTY[fid]
+		var x := 22.0 + fi * (colw + 14.0)
+		var card := _framed(Rect2(x, y0, colw, colh), Color(0.12, 0.10, 0.08, 0.92))
+		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		var zi := zones.size()
+		card.set_drag_forwarding(Callable(), func(_at, data): return _can_drop_zone(zi, data), func(_at, data): _drop_zone(zi, data))
+		zones.append({ "f": fid, "node": card })
+		var pf := Panel.new()   # portrait
+		pf.position = Vector2(10, 10); pf.size = Vector2(84, 104)
+		pf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var pfs := StyleBoxFlat.new(); pfs.bg_color = Color(0.05, 0.04, 0.03, 0.95); pfs.border_color = Color("#6b5b45"); pfs.set_border_width_all(2); pfs.set_corner_radius_all(4)
+		pf.add_theme_stylebox_override("panel", pfs)
+		card.add_child(pf)
+		var tex_path := "res://assets/characters/%s.png" % ("goblin_chief" if fid == "chief" else fid)
+		if ResourceLoader.exists(tex_path):
+			var t := TextureRect.new()
+			t.texture = load(tex_path)
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			t.position = Vector2(4, 4); t.size = Vector2(76, 96)
+			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pf.add_child(t)
+		var S: Dictionary = Game.gear_stats(fid)
+		var hp_now := Game.hp(fid)
+		var hp_max := Game.max_hp(fid)
+		var tw := colw - 112.0
+		var nm := _txt(P["name"], Vector2(104, 8), 20, GOLD, serif_bold, card)
+		nm.size = Vector2(tw, 26); nm.clip_text = true
+		nm.add_theme_color_override("font_outline_color", Color.BLACK); nm.add_theme_constant_override("outline_size", 4)
+		var low := hp_now <= hp_max * 0.3
+		var hl := _txt("HP  %d / %d" % [hp_now, hp_max], Vector2(104, 38), 14, Color("#ff8a7a") if low else Color("#9fd0ff"), serif_bold, card)
+		hl.size = Vector2(tw, 18)
+		var bar := Panel.new()   # HP bar
+		bar.position = Vector2(104, 58); bar.size = Vector2(tw, 8)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var bs := StyleBoxFlat.new(); bs.bg_color = Color(1, 1, 1, 0.08); bs.set_corner_radius_all(4)
+		bar.add_theme_stylebox_override("panel", bs)
+		card.add_child(bar)
+		var fill := Panel.new()
+		fill.size = Vector2(maxf(4.0, tw * float(hp_now) / maxf(1.0, hp_max)), 8)
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fsb := StyleBoxFlat.new(); fsb.bg_color = Color("#ff6a5a") if low else Color("#5ab4ff"); fsb.set_corner_radius_all(4)
+		fill.add_theme_stylebox_override("panel", fsb)
+		bar.add_child(fill)
+		var st := _txt("Armor %d   ·   Speed %d\nDamage +%d%%" % [S["armor"], P["spd"] + S["spd"], int(round(S["power"] * 100))], Vector2(104, 72), 13, Color("#eadbb8"), serif, card)
+		st.size = Vector2(tw, 40); st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# gear: 4 on top (helmet, armor, shoes, shield), weapon + 2 trinkets under
+		var eq: Dictionary = Game.slots_of(fid)
+		var row1 := ["helmet", "armor", "shoes", "shield"]
+		var row2 := ["weapon", "trinket1", "trinket2"]
+		var gy := y0 + 124.0
+		for ri in 2:
+			var row: Array = row1 if ri == 0 else row2
+			var rw := row.size() * ss + (row.size() - 1) * 6.0
+			var rx := x + (colw - rw) / 2.0
+			for k in row.size():
+				var sl: String = row[k]
+				var r := Rect2(Vector2(rx + k * (ss + 6.0), gy + ri * (ss + 12.0)), Vector2(ss, ss))
+				var box := _slot_box(r, eq.get(sl, ""), 0)
+				if eq.get(sl, "") == "":
+					var ph := _txt(SLOT_SHORT[sl], Vector2.ZERO, 10, Color(1, 1, 1, 0.3), serif_bold, box)
+					ph.size = r.size; ph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+				cells.append({ "kind": "slot", "f": fid, "slot": sl, "rect": r, "node": box })
+		var drop_hint := _txt("drop here to give / equip", Vector2(0, colh - 22), 11, Color(1, 1, 1, 0.0), serif, card)
+		drop_hint.size = Vector2(colw, 16); drop_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		zones[zi]["hint"] = drop_hint
+	# the shared bag
 	bag = _bag_items()
 	var bw := BAG_COLS * CELL + (BAG_COLS - 1) * GAP
-	var bx := (pw - bw) / 2.0
-	var by := 396.0
-	var banner := _framed(Rect2(pw / 2 - 90, by - 34, 180, 26), Color("#2a2420"))
-	var bt := _txt("INVENTORY", Vector2(0, 2), 16, GOLD, serif_bold, banner)
-	bt.size = Vector2(180, 22); bt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var well := Panel.new()   # dark tray behind the grid
-	well.position = Vector2(bx - 8, by - 8); well.size = Vector2(bw + 16, BAG_ROWS * CELL + (BAG_ROWS - 1) * GAP + 40)
-	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bx := 268.0
+	var by := 392.0
+	var banner := _framed(Rect2(bx + bw / 2 - 100, by - 34, 200, 26), Color("#2a2420"))
+	var bt := _txt("SHARED BAG", Vector2(0, 2), 16, GOLD, serif_bold, banner)
+	bt.size = Vector2(200, 22); bt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var well := Panel.new()   # dark tray behind the grid: dropping worn gear here takes it off
+	well.position = Vector2(bx - 8, by - 8); well.size = Vector2(bw + 16, BAG_ROWS * CELL + (BAG_ROWS - 1) * GAP + 16)
+	well.mouse_filter = Control.MOUSE_FILTER_STOP
 	var wsb := StyleBoxFlat.new(); wsb.bg_color = Color(0.11, 0.09, 0.08, 0.92); wsb.border_color = Color("#4d443b"); wsb.set_border_width_all(3); wsb.set_corner_radius_all(6)
 	well.add_theme_stylebox_override("panel", wsb)
+	well.set_drag_forwarding(Callable(), func(_at, data): return _can_drop_bag(data), func(_at, data): _drop_bag(data))
 	pagebox.add_child(well)
+	bag_well = well
 	for i in BAG_COLS * BAG_ROWS:
 		var c := Vector2(bx + (i % BAG_COLS) * (CELL + GAP), by + (i / BAG_COLS) * (CELL + GAP))
 		var r := Rect2(c, Vector2(CELL, CELL))
 		var it: Dictionary = bag[i] if i < bag.size() else {}
 		var box := _slot_box(r, "", 1, it)
 		cells.append({ "kind": "bag", "i": i, "rect": r, "node": box })
-	# footer: bag count + gold
-	var fy := by + BAG_ROWS * (CELL + GAP) + 6
-	var used := 0
-	for it in bag: used += 1
-	var bc := _txt("Bag  %d / %d" % [used, BAG_COLS * BAG_ROWS], Vector2(bx + 2, fy), 15, Color("#d8c7a4"), serif)
-	bc.size = Vector2(200, 20)
+	# right of the bag: gold, how full the bag is, how this works
+	var rx2 := bx + bw + 22.0
 	var coin := TextureRect.new()
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	coin.texture = coin_tex; coin.size = Vector2(20, 20); coin.position = Vector2(bx + bw - 118, fy + 1)
+	coin.texture = coin_tex; coin.size = Vector2(26, 26); coin.position = Vector2(rx2, by - 2)
 	pagebox.add_child(coin)
-	var gl := _txt("%d Gold" % Game.gold, Vector2(bx + bw - 96, fy - 1), 17, GOLD, serif_bold)
-	gl.size = Vector2(96, 22); gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var gl := _txt("%d Gold" % Game.gold, Vector2(rx2 + 32, by - 4), 20, GOLD, serif_bold)
+	gl.size = Vector2(140, 28)
 	gl.add_theme_color_override("font_outline_color", Color.BLACK); gl.add_theme_constant_override("outline_size", 4)
-	# details card (left): what's selected + what E does
-	var card := _framed(Rect2(22, 86, 232, 250), Color(0.16, 0.13, 0.1, 0.9))
-	info_name = _txt("", Vector2(12, 10), 18, GOLD, serif_bold, card)
-	info_name.size = Vector2(208, 46); info_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info_lbl = _txt("", Vector2(12, 66), 14, Color("#eadbb8"), serif, card)
-	info_lbl.size = Vector2(208, 104); info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info_hint = _txt("", Vector2(12, 174), 14, Color("#ffd27a"), serif_bold, card)
-	info_hint.size = Vector2(208, 44); info_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var keys := _txt("Right-click: view / give  ·  Q: next  ·  Tab: close", Vector2(12, 226), 12, Color(1, 1, 1, 0.5), serif, card)
-	keys.size = Vector2(208, 18)
+	var bc := _txt("Bag  %d / %d" % [bag.size(), BAG_COLS * BAG_ROWS], Vector2(rx2, by + 30), 15, INK_SOFT, serif)
+	bc.size = Vector2(160, 20)
+	var how := _txt("Drag an item onto someone to equip or use it. Drag gear back here to take it off. Keys 1–%d work too." % fighters.size(), Vector2(rx2, by + 56), 13, INK, serif)
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	how.custom_minimum_size = Vector2(pw - rx2 - 16, 0); how.size = Vector2(pw - rx2 - 16, 90)
+	# details card (left of the bag): what's selected + what E does
+	var card2 := _framed(Rect2(22, by - 34, 228, 196), Color(0.16, 0.13, 0.1, 0.9))
+	info_name = _txt("", Vector2(12, 8), 17, GOLD, serif_bold, card2)
+	info_name.size = Vector2(204, 44); info_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_lbl = _txt("", Vector2(12, 52), 13, Color("#eadbb8"), serif, card2)
+	info_lbl.size = Vector2(204, 92); info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; info_lbl.clip_text = true
+	info_hint = _txt("", Vector2(12, 146), 13, Color("#ffd27a"), serif_bold, card2)
+	info_hint.size = Vector2(204, 44); info_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func _draw_quests() -> void:
 	var pw: float = pagebox.size.x
@@ -338,6 +367,7 @@ func _slot_box(r: Rect2, gear_id: String, style: int, item := {}) -> Panel:
 		cnt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(cnt)
 	var idx := cells.size()
+	box.set_drag_forwarding(func(_at): return _drag_from(idx, box), func(_at, data): return _can_drop_cell(idx, data), func(_at, data): _drop_cell(idx, data))
 	box.mouse_entered.connect(func(): sel = idx; _show_sel())
 	box.gui_input.connect(func(ev):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -350,34 +380,29 @@ func _slot_box(r: Rect2, gear_id: String, style: int, item := {}) -> Panel:
 	return box
 
 # everything in the shared bag, in a stable order
-func _bag_items() -> Array:   # what the fighter on screen carries (everyone has their own bag)
-	var fid: String = fighters[who]
+func _bag_items() -> Array:
 	var out := []
 	for k in ["beer", "bowl", "mouthwash", "bubble", "energy"]:
-		if Game.count(k, fid) > 0:
-			out.append({ "id": k, "kind": "use", "name": CombatD.ITEMS[k]["name"], "desc": CombatD.ITEMS[k]["desc"], "count": Game.count(k, fid) })
+		if Game.count(k) > 0:
+			out.append({ "id": k, "kind": "use", "name": CombatD.ITEMS[k]["name"], "desc": CombatD.ITEMS[k]["desc"], "count": Game.count(k) })
 	for k in CombatD.BOOSTS:
-		if Game.count(k, fid) > 0:
+		if Game.count(k) > 0:
 			var B: Dictionary = CombatD.BOOSTS[k]
-			out.append({ "id": k, "kind": "boost", "name": B["name"], "desc": B["desc"], "count": Game.count(k, fid) })
-	for g in Game.gear_in_bag(fid):
+			out.append({ "id": k, "kind": "boost", "name": B["name"], "desc": B["desc"], "count": Game.count(k) })
+	for g in Game.gear_in_bag():
 		if CombatD.GEAR.has(g):
 			var G: Dictionary = CombatD.GEAR[g]
 			out.append({ "id": g, "kind": "gear", "name": G.get("name", g), "desc": G.get("desc", ""), "count": 1 })
-	var keys := []
-	if Game.count("joint", fid) > 0:   # fight-only (Battle: the whole party is Faded)
-		keys.append({ "id": "joint", "kind": "key", "name": CombatD.ITEMS["joint"]["name"], "desc": CombatD.ITEMS["joint"]["desc"], "count": Game.count("joint", fid) })
+	if Game.count("joint") > 0:   # fight-only (Battle: the whole party is Faded)
+		out.append({ "id": "joint", "kind": "key", "name": CombatD.ITEMS["joint"]["name"], "desc": CombatD.ITEMS["joint"]["desc"], "count": Game.count("joint") })
 	if Game.flag("hasMap"):
-		keys.append({ "id": "metocy_map", "kind": "key", "name": "Metocy Map (firestarter)", "desc": "The map to the metocy. Lykor packed it. Skorn has other plans for it.", "count": 1 })
+		out.append({ "id": "metocy_map", "kind": "key", "name": "Metocy Map (firestarter)", "desc": "The map to the metocy. Lykor packed it. Skorn has other plans for it.", "count": 1 })
 	if Game.flag("hasMidtocy"):
-		keys.append({ "id": "midtocy", "kind": "key", "name": "Midtocy", "desc": "The fake metocy. Skorn swears it's fine. It is not fine.", "count": 1 })
+		out.append({ "id": "midtocy", "kind": "key", "name": "Midtocy", "desc": "The fake metocy. Skorn swears it's fine. It is not fine.", "count": 1 })
 	if Game.flag("luckySpoonFound") and Game.quest_state("lucky_spoon") == "active":
-		keys.append({ "id": "lucky_spoon", "kind": "key", "name": "Grubnik's Lucky Spoon", "desc": "Covered in patrol grease. Grubnik misses it.", "count": 1 })
+		out.append({ "id": "lucky_spoon", "kind": "key", "name": "Grubnik's Lucky Spoon", "desc": "Covered in patrol grease. Grubnik misses it.", "count": 1 })
 	for it in F80.bag_items():   # Charis's questline parts (Ebain 11/28)
-		keys.append({ "id": it["id"], "kind": "key", "name": it["name"], "desc": it["desc"], "count": 1 })
-	for k in keys:
-		if Game.owner_of_key(k["id"]) == fid:
-			out.append(k)
+		out.append({ "id": it["id"], "kind": "key", "name": it["name"], "desc": it["desc"], "count": 1 })
 	return out
 
 # ---------------------------------------------------------------- selection + actions
@@ -393,67 +418,217 @@ func _show_sel() -> void:
 	var d := _describe(sel)
 	info_name.text = d[0]; info_lbl.text = d[1]; info_hint.text = note if note != "" else d[2]
 
+func _fname(fid: String) -> String:
+	return CombatD.PARTY[fid]["name"]
+
+func _keys_hint() -> String:   # "1 Skorn · 2 Lykor · 3 Xylo"
+	var parts := []
+	for i in fighters.size():
+		parts.append("%d %s" % [i + 1, _fname(fighters[i])])
+	return "  ·  ".join(parts)
+
 func _describe(i: int) -> Array:   # [name, description, what E does]
 	if i < 0 or i >= cells.size():
 		return ["", "", ""]
 	var c: Dictionary = cells[i]
-	var fname: String = CombatD.PARTY[fighters[who]]["name"]
 	if c["kind"] == "slot":
 		var sname: String = Game.SLOT_NAMES[c["slot"]]
-		var g: String = Game.slots_of(fighters[who]).get(c["slot"], "")
+		var g: String = Game.slots_of(c["f"]).get(c["slot"], "")
 		if g == "":
-			return ["%s (empty)" % sname, "Nothing here yet. Pick something from the bag that fits this slot.", ""]
-		var G: Dictionary = CombatD.GEAR[g]
-		return [G["name"], "%s slot\n\n%s" % [sname, G["desc"]], "[E] Take off"]
+			return ["%s's %s (empty)" % [_fname(c["f"]), sname], "Drag something from the bag that fits this slot onto it.", ""]
+		var G: Dictionary = CombatD.GEAR.get(g, { "name": g, "desc": "" })
+		return [G["name"], "%s · worn by %s\n%s\n%s" % [sname, _fname(c["f"]), G["desc"], ", ".join(gear_stat_lines(G))], "[E] Take off  ·  drag to someone else"]
 	if c["i"] >= bag.size():
 		return ["Empty", "An empty spot in the bag.", ""]
 	var it: Dictionary = bag[c["i"]]
+	var cnt := (" ×%d" % it["count"]) if int(it["count"]) > 1 else ""
 	match it["kind"]:
 		"gear":
-			var t := Game.gear_type(it["id"])
-			return [it["name"], "%s\n\n%s" % [t.capitalize(), it["desc"]], "[E] Equip on %s" % fname]
+			var G: Dictionary = CombatD.GEAR[it["id"]]
+			return [it["name"], "%s\n%s\n%s" % [Game.gear_type(it["id"]).capitalize(), it["desc"], ", ".join(gear_stat_lines(G))], "Drag onto someone to equip  ·  " + _keys_hint()]
 		"use":
 			var heal_n := int(CombatD.ITEMS.get(it["id"], {}).get("heal", 0))
 			if heal_n > 0:
-				var full := Game.hp(fighters[who]) >= Game.max_hp(fighters[who])
-				return ["%s ×%d" % [it["name"], it["count"]], it["desc"] + "\n\nWorks here too: heals %d outside fights." % heal_n,
-					("%s is at full HP" % fname) if full else "[E] %s (+%d HP to %s)" % [_heal_verb(it["id"]), heal_n, fname]]
-			return ["%s ×%d" % [it["name"], it["count"]], it["desc"] + "\n\nUse it during fights (Items).", ""]
+				return [it["name"] + cnt, it["desc"] + "\nHeals %d outside fights too." % heal_n, "Drag onto someone to heal them  ·  " + _keys_hint()]
+			return [it["name"] + cnt, it["desc"] + "\nUse it during fights (Items). Anyone can.", ""]
 		"boost":
-			return [it["name"] + ((" ×%d" % it["count"]) if it["count"] > 1 else ""), it["desc"], "[E] Use on %s (permanent)" % fname]
+			return [it["name"] + cnt, it["desc"], "Drag onto someone to use it (permanent)  ·  " + _keys_hint()]
 		_:
-			return [it["name"] + ((" ×%d" % it["count"]) if it["count"] > 1 else ""), it["desc"], ""]
+			return [it["name"] + cnt, it["desc"], ""]
 
-func _activate() -> void:
+# What happens if the item in cell `from` goes to fighter `to` (into `slot`, or "" = wherever it fits).
+# Returns "" if it can't (with nothing changed when dry), else the note to show.
+func _apply(from: int, to: String, slot := "", dry := false) -> String:
+	var it := _item_at(from)
+	if it.is_empty():
+		return ""
+	var c: Dictionary = cells[from]
+	match it["kind"]:
+		"gear":
+			if slot != "" and Game.slot_type(slot) != Game.gear_type(it["id"]):
+				return ""
+			if c["kind"] == "slot" and c["f"] == to and (slot == "" or slot == c["slot"]):
+				return ""   # already there
+			if dry:
+				return "ok"
+			var was: String = c["f"] if c["kind"] == "slot" else ""
+			var used := Game.equip(to, it["id"], slot)
+			if used == "":
+				return ""
+			if lv and lv.has_method("play_sound"): lv.play_sound("ui_equip_metal" if _metal(it["id"]) else "ui_equip_cloth", -6.0)   # 11/27: clink vs cloth
+			if was != "" and was != to:
+				return "%s handed %s to %s." % [_fname(was), it["name"], _fname(to)]
+			return "%s equipped %s (%s)." % [_fname(to), it["name"], Game.SLOT_NAMES[used]]
+		"use":
+			if int(CombatD.ITEMS.get(it["id"], {}).get("heal", 0)) <= 0 or slot != "":
+				return ""
+			if dry:
+				return "ok"
+			_heal_with(to, it)
+			return note
+		"boost":
+			if slot != "":
+				return ""
+			if dry:
+				return "ok"
+			if Game.use_boost(to, it["id"]):
+				return "%s used %s. %s" % [_fname(to), it["name"], ", ".join(gear_stat_lines(CombatD.BOOSTS[it["id"]]))]
+			return ""
+	return ""
+
+func _give_to(from: int, to: String, slot := "") -> void:
+	if from < 0:
+		return
+	note = _apply(from, to, slot)
+	if note != "":
+		_click()
+	_rebuild()
+	note = ""
+
+func _take_off(i: int) -> void:
+	if i < 0 or i >= cells.size() or cells[i]["kind"] != "slot":
+		return
+	var c: Dictionary = cells[i]
+	var g: String = Game.slots_of(c["f"]).get(c["slot"], "")
+	if g == "":
+		return
+	Game.unequip(c["f"], c["slot"])
+	note = "%s took off %s." % [_fname(c["f"]), CombatD.GEAR.get(g, {}).get("name", g)]
+	_click()
+	if lv and lv.has_method("play_sound"): lv.play_sound("sfx_cloth", -7.0, 0.9)
+	_rebuild()
+	note = ""
+
+func _activate() -> void:   # E / double-click
 	if page != "gear" or sel >= cells.size():
 		return
 	var c: Dictionary = cells[sel]
-	var fid: String = fighters[who]
-	var fname: String = CombatD.PARTY[fid]["name"]
-	note = ""
 	if c["kind"] == "slot":
-		var g: String = Game.slots_of(fid).get(c["slot"], "")
-		if g != "":
-			Game.unequip(fid, c["slot"])
-			note = "Took off %s." % CombatD.GEAR[g]["name"]
-			_click()
-			if lv and lv.has_method("play_sound"): lv.play_sound("sfx_cloth", -7.0, 0.9)
-	elif c["i"] < bag.size():
-		var it: Dictionary = bag[c["i"]]
-		if it["kind"] == "gear":
-			var s: String = Game.equip(fid, it["id"])
-			if s != "":
-				note = "%s equipped %s (%s)." % [fname, it["name"], Game.SLOT_NAMES[s]]
-				_click()
-				if lv and lv.has_method("play_sound"): lv.play_sound("ui_equip_metal" if _metal(it["id"]) else "ui_equip_cloth", -6.0)   # 11/27: clink vs cloth
-		elif it["kind"] == "use" and int(CombatD.ITEMS.get(it["id"], {}).get("heal", 0)) > 0:
-			_heal_with(fid, it)
-		elif it["kind"] == "boost":
-			if Game.use_boost(fid, it["id"]):
-				note = "%s used %s. %s" % [fname, it["name"], ", ".join(gear_stat_lines(CombatD.BOOSTS[it["id"]]))]
-				_click()
-	_rebuild()
-	note = ""
+		_take_off(sel)
+	elif not _item_at(sel).is_empty():
+		var r: Rect2 = c["rect"]
+		_open_item_menu(sel, pagebox.global_position + r.position + Vector2(r.size.x, 0))
+
+# ---------------------------------------------------------------- drag & drop
+var bag_well: Control
+
+func _drag_from(i: int, box: Control) -> Variant:
+	var it := _item_at(i)
+	if page != "gear" or it.is_empty():
+		return null
+	sel = i
+	_show_sel()
+	var pv := Control.new()   # the icon under the cursor
+	var tex: Texture2D = lv.item_icon(it["id"]) if lv else null
+	if tex:
+		var t := TextureRect.new()
+		t.texture = tex
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.size = Vector2(56, 56); t.position = Vector2(-28, -28)
+		t.modulate = Color(1, 1, 1, 0.85)
+		pv.add_child(t)
+	else:
+		var l := Label.new()
+		l.text = it["name"]
+		l.add_theme_font_override("font", serif_bold); l.add_theme_font_size_override("font_size", 16)
+		l.add_theme_color_override("font_color", GOLD)
+		l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 5)
+		l.position = Vector2(-20, -12)
+		pv.add_child(l)
+	box.set_drag_preview(pv)
+	_dragging = true
+	for z in zones:   # every card that would take it lights up
+		var ok := _apply(i, z["f"], "", true) != ""
+		z["hint"].add_theme_color_override("font_color", Color("#ffd27a") if ok else Color(1, 1, 1, 0.0))
+	return { "inv_cell": i }
+
+func _src(data) -> int:
+	return int(data["inv_cell"]) if data is Dictionary and data.has("inv_cell") and int(data["inv_cell"]) < cells.size() else -1
+
+func _hl(node: Control, on: bool) -> void:
+	var sb = node.get_theme_stylebox("panel")
+	if sb is StyleBoxFlat:
+		sb.border_color = GOLD if on else Color("#b8913a")
+		sb.set_border_width_all(4 if on else 2)
+
+func _clear_hl() -> void:
+	for z in zones:
+		if is_instance_valid(z["node"]):
+			_hl(z["node"], false)
+
+func _can_drop_zone(zi: int, data) -> bool:
+	var i := _src(data)
+	var ok := i >= 0 and _apply(i, zones[zi]["f"], "", true) != ""
+	_clear_hl()
+	if ok:
+		_hl(zones[zi]["node"], true)
+	return ok
+
+func _drop_zone(zi: int, data) -> void:
+	_clear_hl()
+	_give_to(_src(data), zones[zi]["f"])
+
+func _can_drop_cell(target: int, data) -> bool:
+	var i := _src(data)
+	if i < 0 or i == target:
+		return false
+	var c: Dictionary = cells[target]
+	_clear_hl()
+	if c["kind"] == "slot":   # straight into that slot (the old piece goes back in the bag)
+		var ok := _apply(i, c["f"], c["slot"], true) != ""
+		if ok:
+			for z in zones:
+				if z["f"] == c["f"]:
+					_hl(z["node"], true)
+		return ok
+	return cells[i]["kind"] == "slot"   # worn gear onto the bag = take it off
+
+func _drop_cell(target: int, data) -> void:
+	_clear_hl()
+	var i := _src(data)
+	var c: Dictionary = cells[target]
+	if c["kind"] == "slot":
+		_give_to(i, c["f"], c["slot"])
+	elif cells[i]["kind"] == "slot":
+		_take_off(i)
+
+func _can_drop_bag(data) -> bool:
+	_clear_hl()
+	var i := _src(data)
+	return i >= 0 and cells[i]["kind"] == "slot"
+
+func _drop_bag(data) -> void:
+	_take_off(_src(data))
+
+var _dragging := false
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and _dragging:
+		_dragging = false
+		_clear_hl()
+		for z in zones:
+			if is_instance_valid(z["hint"]):
+				z["hint"].add_theme_color_override("font_color", Color(1, 1, 1, 0.0))
 
 func _heal_verb(id: String) -> String:
 	return "Drink" if id == "beer" else "Eat"
@@ -467,13 +642,6 @@ func _heal_with(fid: String, it: Dictionary) -> void:
 		_click()
 	else:
 		note = "%s is already at full HP." % fname
-
-func _switch(d: int) -> void:
-	if fighters.size() < 2:
-		return
-	who = (who + d + fighters.size()) % fighters.size()
-	_click()
-	_rebuild()
 
 func _set_page(p: String) -> void:
 	page = p
@@ -513,7 +681,11 @@ func _input(ev: InputEvent) -> void:
 		return
 	if popup_layer:   # right-click menu or the big picture is open: any back/confirm key closes it, nothing else gets through
 		if ev.is_pressed() and not ev.is_echo() and not ev is InputEventMouse:
-			if ev.is_action_pressed("interact") or ev.is_action_pressed("ui_accept"):
+			if ev is InputEventKey and popup_view_idx >= 0 and ev.physical_keycode >= KEY_1 and ev.physical_keycode < KEY_1 + fighters.size():
+				var pi := popup_view_idx   # the picker is open: 1–4 picks who gets it
+				_close_popup()
+				_give_to(pi, fighters[ev.physical_keycode - KEY_1])
+			elif ev.is_action_pressed("interact") or ev.is_action_pressed("ui_accept"):
 				if popup_view_idx >= 0:
 					var i := popup_view_idx
 					_close_popup()
@@ -527,14 +699,11 @@ func _input(ev: InputEvent) -> void:
 	var handled := true
 	if ev is InputEventJoypadButton and ev.pressed and ev.button_index in [JOY_BUTTON_B]:
 		close()
-	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_LEFT_SHOULDER:
-		_switch(-1)
-	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_RIGHT_SHOULDER:
-		_switch(1)
 	elif ev.is_action_pressed("party_menu") or ev.is_action_pressed("pause") or ev.is_action_pressed("ui_cancel"):
 		close()
-	elif ev.is_action_pressed("switch"):
-		_switch(1)
+	elif ev is InputEventKey and ev.pressed and not ev.echo and page == "gear" and ev.physical_keycode >= KEY_1 and ev.physical_keycode < KEY_1 + fighters.size():
+		if sel < cells.size():
+			_give_to(sel, fighters[ev.physical_keycode - KEY_1])
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_J:
 		_set_page("quests" if page == "gear" else "gear")
 	elif ev.is_action_pressed("move_forward") or ev.is_action_pressed("ui_up"):
@@ -557,43 +726,17 @@ func _input(ev: InputEvent) -> void:
 var popup_layer: Control          # right-click menu or picture viewer (only one at a time)
 var popup_view_idx := -1          # which cell the open right-click menu is for (-1 = viewer is open instead)
 
-# What's in a cell: { id, name } or {} if it's empty
+# What's in a cell: { id, name, kind, count } or {} if it's empty
 func _item_at(i: int) -> Dictionary:
 	if i < 0 or i >= cells.size():
 		return {}
 	var c: Dictionary = cells[i]
 	if c["kind"] == "slot":
-		var g: String = Game.slots_of(fighters[who]).get(c["slot"], "")
-		return { "id": g, "name": CombatD.GEAR[g]["name"], "count": 1, "kind": "gear" } if g != "" else {}
+		var g: String = Game.slots_of(c["f"]).get(c["slot"], "")
+		return { "id": g, "name": CombatD.GEAR.get(g, {}).get("name", g), "count": 1, "kind": "gear" } if g != "" else {}
 	if c["i"] < bag.size():
 		return bag[c["i"]]
 	return {}
-
-# Fighters who are actually here to hand things to (Skorn isn't, while he's sitting on the goblin throne)
-func _give_targets() -> Array:
-	var out := []
-	for f in fighters:
-		if f == fighters[who]:
-			continue
-		if f == "chief":
-			if Game.flag("goblinAllies"):
-				out.append(f)
-			continue
-		for u in lv.party:
-			if u.id == f:
-				out.append(f)
-	return out
-
-func _give(i: int, to: String, n: int) -> void:
-	var it := _item_at(i)
-	if it.is_empty():
-		return
-	var from: String = fighters[who]
-	if Game.give_item(from, to, it["id"], n):
-		note = "Gave %s%s to %s." % [it["name"], (" ×%d" % n) if n > 1 else "", CombatD.PARTY[to]["name"]]
-		_click()
-	_rebuild()
-	note = ""
 
 func _popup_base(dim: float) -> Control:
 	_close_popup()
@@ -617,7 +760,7 @@ func _close_popup() -> void:
 		popup_layer = null
 	popup_view_idx = -1
 
-func _open_item_menu(i: int, at: Vector2) -> void:
+func _open_item_menu(i: int, at: Vector2) -> void:   # right-click / E: View + one row per fighter
 	if page != "gear" or _item_at(i).is_empty():
 		return
 	var layer := _popup_base(0.0)
@@ -634,32 +777,27 @@ func _open_item_menu(i: int, at: Vector2) -> void:
 		_close_popup()
 		_view_item(i)))
 	var it := _item_at(i)
-	var heal_n := int(CombatD.ITEMS.get(it.get("id", ""), {}).get("heal", 0))
-	if it.get("kind", "") == "use" and heal_n > 0:
-		var fid: String = fighters[who]
-		var hb := _menu_button("%s (+%d HP)" % [_heal_verb(it["id"]), heal_n], func():
+	var c: Dictionary = cells[i]
+	if c["kind"] == "slot":
+		col.add_child(_menu_button("Take off", func():
 			_close_popup()
-			_heal_with(fid, _item_at(i))
-			_rebuild()
-			note = "")
-		if Game.hp(fid) >= Game.max_hp(fid):
-			hb.text = "%s (full HP)" % _heal_verb(it["id"]); hb.disabled = true
-		col.add_child(hb)
-	var n: int = int(it.get("count", 1))
-	for to in _give_targets():
-		var nm: String = CombatD.PARTY[to]["name"]
-		var t: String = to
-		if n > 1:
-			col.add_child(_menu_button("Give 1 to %s" % nm, func():
-				_close_popup()
-				_give(i, t, 1)))
-			col.add_child(_menu_button("Give all (%d) to %s" % [n, nm], func():
-				_close_popup()
-				_give(i, t, n)))
-		else:
-			col.add_child(_menu_button("Give to %s" % nm, func():
-				_close_popup()
-				_give(i, t, 1)))
+			_take_off(i)))
+	var heal_n := int(CombatD.ITEMS.get(it.get("id", ""), {}).get("heal", 0))
+	for k in fighters.size():
+		var to: String = fighters[k]
+		if _apply(i, to, "", true) == "":
+			continue
+		var label := ""
+		match it["kind"]:
+			"gear": label = ("Give to %s" if c["kind"] == "slot" else "Equip on %s") % _fname(to)
+			"use": label = "%s: %s (+%d HP)" % [_fname(to), _heal_verb(it["id"]), heal_n]
+			"boost": label = "Use on %s" % _fname(to)
+		var bt := _menu_button("%d  %s" % [k + 1, label], func():
+			_close_popup()
+			_give_to(i, to))
+		if it["kind"] == "use" and Game.hp(to) >= Game.max_hp(to):
+			bt.text = "%d  %s (full HP)" % [k + 1, _fname(to)]; bt.disabled = true
+		col.add_child(bt)
 	layer.add_child(box)
 	box.reset_size()
 	var vp := get_viewport_rect().size
