@@ -242,6 +242,62 @@ const SCROUNGE_HI := [
 	{ "who": "rat_trader", "line": "Gold buys junk. Chips buy PRIZES. Same junk, nicer shelf." }, # DRAFT
 ]
 
+# ---- the Fight Club arena (step 5, Asar 11/29). Asar's fighter lines verbatim (# Asar); the rest # DRAFT.
+const _ANN := { "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer" }
+const FC_ANNOUNCER := [
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "LADIES, GENTLEMEN AND RODENTS!" }, # DRAFT (staff line, plan doc)
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "Fresh meat! Four rounds, no breaks, no refunds. Beat the Champ and walk out with 350 gold AND the belt." }, # DRAFT
+	{ "choice": [
+		{ "text": "Sign us up", "steps": [{ "do": "fc_signup" }] }, # DRAFT
+		{ "text": "Not yet", "steps": [{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "Scared money don't make money. Come back when you're hungry." }] }, # DRAFT
+	] },
+]
+const FC_INTRO := [
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "LADIES, GENTLEMEN AND RODENTS! TONIGHT! THREE IDIOTS FROM UPSTAIRS VERSUS THE ENTIRE FIGHT CLUB!" }, # DRAFT
+	{ "who": "skorn", "mood": "smug", "line": "Three idiots? Who's the third one?" }, # DRAFT
+	{ "who": "lykor", "mood": "unimpressed", "line": "Look down." }, # DRAFT
+]
+const FC_ROUND_INTRO := [
+	[{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "ROUND ONE! In this corner: a possum who's been dead four times this week, and a hamster who never stops running!" }], # DRAFT
+	[{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "ROUND TWO! A mole rat with no shame, a squirrel with no chill, and a capybara with no idea where he is!" }], # DRAFT
+	[{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "THE SEMIFINAL! A raccoon who'll rob you blind and a beaver who'll build you a coffin!" }], # DRAFT
+	[{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "THE MAIN EVENT! Undefeated! Unbothered! Unfathomably large! RAT. BIG. BAAAAACK!" }], # DRAFT
+]
+const FC_LINES := {   # each fighter, before their round (and if you talk to them in the pit)
+	"possum": [{ "who": "rat", "name": "Possum", "portrait": "casino_fighter_possum", "line": "*falls over* ...Psych. Bet you thought I was dead." }], # DRAFT
+	"hamster": [{ "who": "rat", "name": "Hamster", "portrait": "casino_fighter_hamster", "line": "Six years on a wheel. My cardio is UNHOLY." }], # DRAFT
+	"mole_rat": [{ "who": "rat", "name": "Mole Rat", "portrait": "casino_fighter_mole_rat", "line": "I might bite yo dick off." }], # Asar
+	"squirrel": [{ "who": "rat", "name": "Squirrel", "portrait": "casino_fighter_squirrel", "line": "I'm only here for the nuts." }], # Asar
+	"capybara": [{ "who": "rat", "name": "Capybara", "portrait": "casino_fighter_capybara", "line": "...I'm just here 'cause everybody likes me." }], # DRAFT
+	"raccoon": [{ "who": "rat", "name": "Raccoon", "portrait": "casino_fighter_raccoon", "line": "Nice jewelry. Would be a shame if you lost it." }], # Asar
+	"beaver": [{ "who": "rat", "name": "Beaver", "portrait": "casino_fighter_beaver", "line": "I'm finna build a dam outta your bones." }], # DRAFT
+	"big_back": [{ "who": "rat", "name": "Rat (Big Back), The Champ", "portrait": "casino_fighter_big_back", "line": "Y'all came all the way down here to lose in front of my fans? Respect." }], # DRAFT
+}
+const FC_TALK_DONE := {   # after you've won the belt
+	"possum": [{ "who": "rat", "name": "Possum", "portrait": "casino_fighter_possum", "line": "I'm not hurt. I'm playing dead. There's a difference." }], # DRAFT
+	"hamster": [{ "who": "rat", "name": "Hamster", "portrait": "casino_fighter_hamster", "line": "Back to the wheel. Always back to the wheel." }], # DRAFT
+	"mole_rat": [{ "who": "rat", "name": "Mole Rat", "portrait": "casino_fighter_mole_rat", "line": "Rematch. Same time next week. I'll still be naked." }], # DRAFT
+	"squirrel": [{ "who": "rat", "name": "Squirrel", "portrait": "casino_fighter_squirrel", "line": "Didn't even get the nuts. Worst night of my life." }], # DRAFT
+	"capybara": [{ "who": "rat", "name": "Capybara", "portrait": "casino_fighter_capybara", "line": "Losing's fine. Everybody still likes me." }], # DRAFT
+	"raccoon": [{ "who": "rat", "name": "Raccoon", "portrait": "casino_fighter_raccoon", "line": "Check your pockets. Just saying." }], # DRAFT
+	"beaver": [{ "who": "rat", "name": "Beaver", "portrait": "casino_fighter_beaver", "line": "The dam was gonna be beautiful." }], # DRAFT
+	"big_back": [{ "who": "rat", "name": "Rat (Big Back), The Champ", "portrait": "casino_fighter_big_back", "line": "Wear that belt with pride. And maybe a bigger shirt." }], # DRAFT
+}
+const FC_BETWEEN := [
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "THEY'RE STILL STANDING! Corner rats, patch 'em up! NEXT ROUND!" }, # DRAFT
+]
+const FC_LOST := [
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "AND THEY'RE DOWN! Drag 'em out! ...Y'all can sign up again whenever. We love repeat customers." }, # DRAFT
+]
+const FC_WIN := [
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "UNBELIEVABLE! THE CHAMP IS DOWN! YOUR NEW CHAMPIONS: THE IDIOTS FROM UPSTAIRS!" }, # DRAFT
+	{ "who": "skorn", "mood": "smug", "line": "Put that on the jumbotron." }, # DRAFT
+	{ "who": "xylo", "line": "Deloye Lore Vol. 88: \"He who takes the belt, keeps the belt.\" I made that up." }, # DRAFT
+]
+const FC_DONE := [
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "THE CHAMPIONS! Signing autographs? No? Aight." }, # DRAFT
+]
+
 const RAT_CHATTER := [   # (old colony chatter, kept for anything still using it)
 	[{ "who": "rat", "line": "Ever eaten a crumb so good you cried? Me neither. Still looking." }], # DRAFT
 	[{ "who": "rat", "line": "The hole upstairs? That's marketing." }], # DRAFT

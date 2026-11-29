@@ -21,7 +21,7 @@ const LANDING := Vector3(0, 0, 33)
 const CX := 24.0
 const CZ_BACK := -60.0
 const TUNNEL_OUT := Vector3(-21.0, 0, -15.0)  # up to the ruins (back near the entrance, west side)
-const SHORTCUT := Vector3(-22.2, 0, -57.6)    # "rats_lore": straight to the Mart road (back wall, behind the bar)
+const SHORTCUT := Vector3(-22.2, 0, -48.5)    # "rats_lore": straight to the Mart road (west wall, between the TV and the podcast booth)
 const BALCONY_Z := -50.0                      # front edge of the King's VIP balcony (top at BALCONY_H)
 const BALCONY_H := 1.6
 const KING_POS := Vector3(0, BALCONY_H, -52.0)
@@ -30,14 +30,42 @@ const KING_FLOOR := KING_MEET                 #   fight there, then walk back up
 const STAIRS_Z := -45.0                       # the balcony stairs run from here (floor) up to BALCONY_Z
 const CAGE := Vector3(19.4, 0, -57.2)         # the cash-out Cage: top-right corner (Asar 11/28)
 const CAGE_H := 3.8                           # the Cage booth model's height (Ebain's WanGP model)
-const STALL := Vector3(13.6, 0, -56.6)        # Scrounge, next to the Cage
+const STALL := Vector3(13.2, 0, -57.4)        # Scrounge's shop, next to the Cage, flush with the back wall (Asar 11/29)
 const CRACKER_POS := Vector3(3.6, 0, -43.6)   # the Cracker Rat, by the King's stairs
 const WHEEL_RAT := Vector3(CX - 1.25, 0, -46.5)  # runs the power, flush against the east wall. Sometimes stops.
 const TV_SPOT := Vector3(-CX + 0.9, 0, -41.5)    # Cave Cable TV on the west wall, next to the bar (Asar 11/28)
-const BAR_C := Vector3(-16.0, 0, -53.5)
-const POD_C := Vector3(16.0, 0, -47.5)        # the podcast booth
+const BAR_C := Vector3(-11.6, 0, -54.0)       # the Crumb Bar (shifted right: Asar 11/29)
+const POD_C := Vector3(-19.4, 0, -55.6)       # the podcast booth, left of the bar against the back wall (Asar 11/29)
+const WHEEL_C := Vector3(CX - 0.75, 2.7, -25.0)   # the Cheese Wheel of Fortune (east wall, north of the slots)
+# the Fight Club arena: its own room behind an epic doorway in the east wall (Asar 11/29). Built off to the side
+# (past the area's ground box) so its pit can sit below the floor; you walk through the doorway → fade → its top.
+const ARENA_DOOR := Vector3(CX - 0.6, 0, -36.0)   # the doorway (casino side)
+const ARENA := Vector3(200.0, 0, -30.0)        # the arena's centre (the pit floor is ARENA_PIT below 0)
+const ARENA_PIT := -3.6
+const ARENA_IN := Vector3(200.0, 0, -13.6)     # where you come in (top of the grand staircase)
+const ARENA_ANNOUNCER := Vector3(196.4, ARENA_PIT, -25.4)   # at the foot of the stairs, by the ring: sign up here
+# Fight Club (step 5, Asar 11/29): sign up with the announcer, four rounds in a row, it runs once.
+# Prize: 350 gold + the Championship Belt. Fighter names: Asar's art + his edited lines (RS.FC_LINES); tags DRAFT.
+const FC_FIGHTERS := {   # id → [name, tag, card height]
+	"possum": ["Possum", "(Plays Dead) (Professionally)", 0.95],
+	"hamster": ["Hamster", "(Cardio Merchant)", 0.85],
+	"mole_rat": ["Mole Rat", "(Naked) (Unashamed)", 0.85],
+	"squirrel": ["Squirrel", "(Nut Enthusiast)", 0.9],
+	"capybara": ["Capybara", "(Too Chill to Lose)", 1.05],
+	"raccoon": ["Raccoon", "(Trash Panda) (Pickpocket)", 1.1],
+	"beaver": ["Beaver", "(Dam Good)", 1.1],
+	"big_back": ["Rat (Big Back), The Champ", "(Undefeated)", 1.6],
+}
+const FC_ORDER := ["possum", "hamster", "mole_rat", "squirrel", "capybara", "raccoon", "beaver", "big_back"]
+const FC_ROUNDS := [   # [combat_data key, fighters]
+	["fc_round1", ["possum", "hamster"]],
+	["fc_round2", ["mole_rat", "squirrel", "capybara"]],
+	["fc_round3", ["raccoon", "beaver"]],
+	["fc_final", ["big_back"]],
+]
+const FC_PRIZE := 350
 const RACE_C := Vector3(12.0, 0, -29.5)       # Rat Race track
-const RING_C := Vector3(12.0, 0, -39.5)       # Fight Club ring
+const RING_C := Vector3(ARENA.x, ARENA_PIT, ARENA.z)   # Fight Club ring (in the arena's pit)
 const TABLES := [   # [name, center]: two of each (Asar 11/28), on the blue floor
 	["SQUEAKJACK", Vector3(-9.5, 0, -17.5)], ["SQUEAKJACK", Vector3(-17.5, 0, -17.5)],
 	["BRIE-CARAT", Vector3(-9.5, 0, -26.5)], ["BRIE-CARAT", Vector3(-17.5, 0, -26.5)],
@@ -147,7 +175,9 @@ func _configure() -> void:
 # Cave light: very dark, everything is lit by the torches and the light around the leader.
 func light_at(p: Vector3) -> Color:
 	var col := Color(0.3, 0.28, 0.33)
-	if p.z < -10.6:   # the casino is lit (until the Wheel Rat stops running)
+	if p.x > 100.0:   # the Fight Club arena (its own lights: the Wheel Rat doesn't power it)
+		col = Color(0.5, 0.42, 0.46)
+	elif p.z < -10.6:   # the casino is lit (until the Wheel Rat stops running)
 		col = Color(0.62, 0.55, 0.5) if lights_on else Color(0.08, 0.07, 0.09)
 	for g in glows:
 		var f: float = clamp(1.0 - p.distance_to(g["pos"]) / g["radius"], 0.0, 1.0)
@@ -178,7 +208,8 @@ func _build_level() -> void:
 	_wall_x(4.5, 3.0, 28.0)
 	# puzzle chamber x -7.5..7.5, z -10.4..3
 	_wall_x(-7.5, -10.4, 3.0)
-	_wall_x(7.5, -10.4, 3.0)
+	_wall_x(7.5, -10.4, CRACK.z - 0.55)   # (the crack is a real gap in this wall: _build_puzzle fills it)
+	_wall_x(7.5, CRACK.z + 0.55, 3.0)
 	_wall_z(3.0, -7.5, -4.5, true)
 	_wall_z(3.0, 4.5, 7.5, true)
 	_wall_z(-10.4, -7.5, -1.6, false, 2.0)   # kept lowish: from the colony it's between the camera and you
@@ -244,12 +275,14 @@ func _build_level() -> void:
 	_build_casino()
 	_lead_light()
 
+const CAVE_WALL_H := 6.0   # (Asar 11/29) as tall as the casino's walls, all the way from the landing
+
 func _wall_x(x: float, z0: float, z1: float, low := false) -> void:
-	var h := 0.7 if low else 3.4
+	var h := 0.7 if low else CAVE_WALL_H
 	Models.block(self, Vector3(x, h / 2.0, (z0 + z1) / 2.0), Vector3(1.0, h, z1 - z0), _rock)
 	Util.static_box(self, Vector3(x, 1.5, (z0 + z1) / 2.0), Vector3(1.0, 3.0, z1 - z0))
 
-func _wall_z(z: float, x0: float, x1: float, low := false, h := 3.4) -> void:
+func _wall_z(z: float, x0: float, x1: float, low := false, h := CAVE_WALL_H) -> void:
 	if low:
 		h = 0.7
 	Models.block(self, Vector3((x0 + x1) / 2.0, h / 2.0, z), Vector3(x1 - x0, h, 1.0), _rock)
@@ -414,22 +447,31 @@ func _build_puzzle() -> void:
 	# the crack in the east wall + the side room with the lever
 	var dark := Util.mat(Color(0.0, 0.0, 0.0))
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	# (Asar 11/28: look better + easier to find) a jagged crack wide enough for a slim man, warm torchlight from the
-	# side room leaking out of it, rubble at its foot and a few dust motes in the light
+	# (Asar 11/28 + 11/29) the crack is a real 3D slit in the wall (flush with it, readable from any camera angle):
+	# jagged rock either side of a narrow zigzag gap you can see the side room's torchlight through
 	var leak := StandardMaterial3D.new()
 	leak.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	leak.albedo_color = Color(1.0, 0.62, 0.25)
-	var zig := [0.0, 0.07, -0.05, 0.09, -0.03, 0.06, -0.06, 0.02]
-	var wid := [0.55, 0.5, 0.42, 0.46, 0.36, 0.3, 0.22, 0.12]
+	var zig := [0.0, 0.06, -0.05, 0.08, -0.03, 0.05, -0.05, 0.02]
+	var wid := [0.42, 0.38, 0.34, 0.36, 0.3, 0.26, 0.2, 0.12]
+	var gap_half := 0.55
+	var wx := 7.5   # the wall's centre line (faces at 7.0 and 8.0)
 	for k in 8:
-		var y := 0.16 + k * 0.3
-		var cq := QuadMesh.new()
-		cq.size = Vector2(wid[k], 0.34)
-		Util.add_mesh(self, cq, dark, CRACK + Vector3(-0.495, y, zig[k]), Vector3(0, -PI / 2, 0))
-		for sz in [-1.0, 1.0]:   # glowing rims
-			var rq := QuadMesh.new()
-			rq.size = Vector2(0.035, 0.34)
-			Util.add_mesh(self, rq, leak, CRACK + Vector3(-0.497, y, zig[k] + sz * (wid[k] / 2.0 + 0.012)), Vector3(0, -PI / 2, 0))
+		var y := 0.15 + k * 0.3
+		var cz: float = CRACK.z + zig[k]
+		var w: float = wid[k]
+		var left := (cz - w / 2.0) - (CRACK.z - gap_half)
+		var right := (CRACK.z + gap_half) - (cz + w / 2.0)
+		Models.block(self, Vector3(wx + 0.03 * (k % 2), y, CRACK.z - gap_half + left / 2.0), Vector3(1.0, 0.31, left), _rock)
+		Models.block(self, Vector3(wx - 0.03 * (k % 2), y, CRACK.z + gap_half - right / 2.0), Vector3(1.0, 0.31, right), _rock)
+		for sz in [-1.0, 1.0]:   # warm light catching the slit's edges
+			Models.block(self, Vector3(7.02, y, cz + sz * (w / 2.0 - 0.015)), Vector3(0.05, 0.3, 0.03), leak, 0.0)
+	Models.block(self, Vector3(wx, (2.55 + CAVE_WALL_H) / 2.0, CRACK.z), Vector3(1.0, CAVE_WALL_H - 2.55, gap_half * 2.0), _rock)   # above it
+	for k in 5:   # jutting lips so the crack has a silhouette from the side
+		var lz := CRACK.z + (-1.0 if k % 2 == 0 else 1.0) * (0.3 + 0.04 * k)
+		var lip := Models.block(self, Vector3(6.93, 0.4 + k * 0.45, lz), Vector3(0.18, 0.35, 0.16), _rock)
+		lip.rotation = Vector3(0.3 * k, 0.5 * k, 0.2)
+	Util.static_box(self, Vector3(wx, 1.5, CRACK.z), Vector3(1.0, 3.0, gap_half * 2.0))   # only Lykor gets through (crack_in)
 	for k in 3:   # rubble from the crack
 		var rk := Models.block(self, CRACK + Vector3(-0.9 - k * 0.25, 0.08 + 0.04 * (k % 2), -0.5 + k * 0.45), Vector3(0.3, 0.16 + 0.06 * k, 0.26), _rock)
 		rk.rotation.y = k * 0.9
@@ -746,7 +788,6 @@ func _casino_polish() -> void:
 	# --- pools of light on the gaming tables + the Cage counter (spotlights from the dark ceiling)
 	for tb in TABLES:
 		_spot(tb[1] + Vector3(0, 6.0, 0), Color(1.0, 0.9, 0.72), 6.0, 9.0, 20.0)
-	_spot(RING_C + Vector3(0, 7.0, 0), Color(1.0, 0.95, 0.85), 9.0, 10.0, 26.0)   # Fight Club ring
 	_spot(CAGE + Vector3(0, 6.0, 2.2), Color(1.0, 0.85, 0.55), 5.0, 8.0, 24.0)
 	_spot(BAR_C + Vector3(0, 6.0, 0.5), Color(1.0, 0.7, 0.45), 5.0, 8.0, 28.0)    # the bar
 	# --- the wall sconces finally give off light
@@ -782,7 +823,7 @@ func _casino_polish() -> void:
 	_neon_frame(Vector3(0, 4.45, back + 0.02), Vector3.RIGHT, 3.2, 1.0, cyan, 3.0)         # VIP
 	_neon_frame(Vector3(-16.0, 3.0, back + 0.02), Vector3.RIGHT, 6.0, 1.0, pink, 2.6)        # THE CRUMB BAR
 	_neon_frame(Vector3(CX - 0.56, 3.4, -17.4), Vector3.FORWARD, 8.0, 1.2, pink, 3.0)        # CHEDDAR SLOTS
-	_neon_frame(Vector3(CX - 0.56, 5.2, -32.5), Vector3.FORWARD, 5.0, 1.3, cyan, 2.6)        # CHEESE WHEEL
+	_neon_frame(Vector3(CX - 0.56, 5.2, WHEEL_C.z), Vector3.FORWARD, 5.0, 1.3, cyan, 2.6)        # CHEESE WHEEL
 	# a neon strip along the top of the walls (pink west, cyan east, gold at the back) + a little color spill
 	var strip_y := 4.55
 	_tube(Vector3(-CX + 0.56, strip_y, -10.6), Vector3(-CX + 0.56, strip_y, CZ_BACK + 0.6), _emit_mat(pink, 3.0), 0.03)
@@ -883,6 +924,9 @@ func _build_casino() -> void:
 	Models.block(self, Vector3(-CX - 0.9, 4.75, ex), Vector3(1.6, 0.12, 3.0), _rock_dark)
 	Models.block(self, Vector3(-CX - 0.9, 1.85, ex), Vector3(1.6, 0.1, 3.0), _rock_dark)
 	_cwall_z(CZ_BACK, -CX, CX, wall)
+	_cwall_x(CX, CZ_BACK, ARENA_DOOR.z - 2.6, wall)   # the east wall (Asar 11/29: it was missing) with the arena doorway
+	_cwall_x(CX, ARENA_DOOR.z + 2.6, -10.4, wall)
+	_arena_doorway(wall)
 	# carpets: the red runway from the door to the King's stairs, a blue gaming floor (west) and a purple one (east)
 	# with gold borders (Asar 11/28: "take some inspiration from that image")
 	var run_len := -11.0 - STAIRS_Z
@@ -973,12 +1017,7 @@ func _build_casino() -> void:
 	_prop("CheeseBox_01", CAGE + Vector3(-2.0, 0, -0.2), 0.3, 0.45)
 	_prop("CheeseBox_01", CAGE + Vector3(-2.3, 0.45, -0.3), 1.1, 0.45)
 	_clight(CAGE + Vector3(0, 2.1, 1.8), Color(1.0, 0.82, 0.5), 1.6, 6.0, 5.0)
-	# Scrounge's stall, next to the Cage
-	Models.place(self, "wooden_crate_02", STALL + Vector3(-0.6, 0, -0.6), 0.1, 0.8, true, Color(0.7, 0.62, 0.52))
-	Models.place(self, "wooden_crate_02", STALL + Vector3(0.5, 0, -0.7), -0.1, 0.8, true, Color(0.7, 0.62, 0.52))
-	Models.place(self, "wooden_lantern_01", STALL + Vector3(0.5, 0.62, -0.7), 0.0, 0.7)
-	wood_sign("sign_scrounge", "SCROUNGE'S\nJUNK EMPORIUM", STALL + Vector3(0, 2.0, -1.0), 0.0, 1.6, 0.5)   # DRAFT
-	_clight(STALL + Vector3(0.5, 1.4, -0.4), Color(1.0, 0.75, 0.45), 1.0, 4.0, 3.5)
+	_scrounge_shop(dark_wood)
 	# --- table games on the blue floor (step 3 makes them playable). Asar 11/28: more than one of each, so it looks legit
 	for tb in TABLES:
 		var c: Vector3 = tb[1]
@@ -1034,13 +1073,13 @@ func _build_casino() -> void:
 	_clight(Vector3(CX - 3.0, 2.8, -17.4), Color(1.0, 0.7, 0.35), 2.0, 8.0, 6.0)
 	# --- the Cheese Wheel of Fortune on the east wall: a real flat wheel facing the room (Asar 11/28)
 	# Ebain's WanGP model (11/28): stand + wheel, split so the wheel (child "Wheel", axle = its local Z) can turn
-	var wc := Vector3(CX - 0.75, 2.7, -32.5)   # (the label + light still hang off the old wheel center)
-	var wheel_model := Models.wangp(self, "cheese_wheel", Vector3(CX - 1.25, 0, -32.5), -PI / 2, WHEEL_H)
+	var wc := WHEEL_C   # (the label + light hang off the wheel center)
+	var wheel_model := Models.wangp(self, "cheese_wheel", Vector3(CX - 1.25, 0, WHEEL_C.z), -PI / 2, WHEEL_H)
 	var wheel_part := wheel_model.get_node_or_null("Wheel") as Node3D
 	if wheel_part:
 		set_meta("cheese_wheel", wheel_part)
 	var wsz: Vector3 = wheel_model.get_meta("size")
-	Util.static_box(self, Vector3(CX - 1.25, 1.2, -32.5), Vector3(wsz.x, 2.4, wsz.z), -PI / 2)
+	Util.static_box(self, Vector3(CX - 1.25, 1.2, WHEEL_C.z), Vector3(wsz.x, 2.4, wsz.z), -PI / 2)
 	var wl := Label3D.new()
 	wl.text = "CHEESE WHEEL\nOF FORTUNE"
 	wl.font_size = 44
@@ -1048,7 +1087,7 @@ func _build_casino() -> void:
 	wl.outline_size = 10
 	wl.modulate = Color("#ffd27a")
 	wl.rotation.y = -PI / 2
-	wl.position = Vector3(CX - 0.85, WHEEL_H + 0.6, -32.5)
+	wl.position = Vector3(CX - 0.85, WHEEL_H + 0.6, WHEEL_C.z)
 	add_child(wl)
 	_clight(wc + Vector3(-2.5, 0.5, 0), Color(1.0, 0.8, 0.45), 1.8, 7.0, 5.0)
 	# --- the Rat Race track (step 4) and the Fight Club ring (step 5), on the purple floor
@@ -1068,27 +1107,6 @@ func _build_casino() -> void:
 	rl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	rl.position = track_c + Vector3(0, 1.6, 0)
 	add_child(rl)
-	var ring_c := RING_C
-	Models.block(self, ring_c + Vector3(0, 0.15, 0), Vector3(6.0, 0.3, 6.0), Models.mat("rough_linen", 0.8, Color(0.75, 0.68, 0.55)))
-	for cx in [-1.0, 1.0]:
-		for cz in [-1.0, 1.0]:
-			Models.cylinder(self, ring_c + Vector3(2.9 * cx, 0.3, 2.9 * cz), 0.08, 0.08, 1.3, _gold, 8)
-	for side in 4:
-		for hgt in [0.75, 1.15]:
-			var horiz := side % 2 == 0
-			var off := 2.9 * (1.0 if side < 2 else -1.0)
-			Models.block(self, ring_c + (Vector3(0, hgt, off) if horiz else Vector3(off, hgt, 0)), Vector3(5.8, 0.04, 0.04) if horiz else Vector3(0.04, 0.04, 5.8), Util.mat(Color(0.8, 0.1, 0.1)))
-	Util.static_box(self, ring_c + Vector3(0, 0.6, 0), Vector3(6.0, 1.2, 6.0))
-	var fl := Label3D.new()
-	fl.text = "FIGHT CLUB"
-	fl.font_size = 44
-	fl.pixel_size = 0.0065
-	fl.outline_size = 10
-	fl.modulate = Color("#ff8a6a")
-	fl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	fl.position = ring_c + Vector3(0, 2.4, 0)
-	add_child(fl)
-	_clight(ring_c + Vector3(0, 3.5, 0), Color(1.0, 0.9, 0.75), 2.2, 7.0, 6.0)
 	# --- the bar (west back), the Cave Cable TV lounge next to it (Asar 11/28), the podcast booth (east)
 	var bar_c := BAR_C
 	Models.block(self, bar_c + Vector3(0, 0.55, 0), Vector3(6.0, 1.1, 0.9), dark_wood)
@@ -1100,7 +1118,7 @@ func _build_casino() -> void:
 	_prop("CashRegister_01", bar_c + Vector3(2.1, 1.15, 0), PI, 0.35)
 	for k in 4:
 		_prop("bar_chair_round_01", bar_c + Vector3(-2.2 + k * 1.45, 0, 1.2), 0.0, 1.0)
-	_prop("dartboard", bar_c + Vector3(4.2, 1.7, -5.45), 0.0, 0.5)
+	_prop("dartboard", Vector3(-15.5, 1.7, CZ_BACK + 0.55), 0.0, 0.5)
 	var bl := Label3D.new()
 	bl.text = "THE CRUMB BAR"   # DRAFT
 	bl.font_size = 48
@@ -1117,21 +1135,8 @@ func _build_casino() -> void:
 	_prop("CoffeeTable_01", TV_SPOT + Vector3(2.4, 0, 0), PI / 2, 0.45)
 	_prop("Ottoman_01", TV_SPOT + Vector3(3.0, 0, 2.0), 0.0, 0.45)
 	_clight(TV_SPOT + Vector3(2.5, 2.2, 0), Color(0.6, 0.75, 1.0), 1.0, 5.0, 4.0)
-	var pod := POD_C   # the podcast booth (step 7)
-	_prop("painted_wooden_bench", pod + Vector3(0, 0, -0.8), PI, 0.9)
-	_prop("boombox", pod + Vector3(1.6, 0, -0.6), 0.4, 0.45)
-	_prop("vintage_video_camera", pod + Vector3(0, 0, 2.2), PI, 1.3)
-	Models.cylinder(self, pod + Vector3(0.8, 0, 0.2), 0.02, 0.02, 1.2, Util.mat(Color(0.15, 0.15, 0.15)), 6)
-	Models.cylinder(self, pod + Vector3(0.8, 1.22, 0.2), 0.06, 0.05, 0.14, Util.mat(Color(0.2, 0.2, 0.22)), 10)
-	var onair := Label3D.new()
-	onair.text = "ON AIR"
-	onair.font_size = 40
-	onair.pixel_size = 0.006
-	onair.outline_size = 8
-	onair.modulate = Color("#ff4a4a")
-	onair.position = pod + Vector3(0, 2.6, -1.6)
-	add_child(onair)
-	_clight(pod + Vector3(0, 2.4, 0.5), Color(1.0, 0.5, 0.6), 1.2, 5.0, 4.0)
+	_podcast_booth(dark_wood)
+	_wheel_rig()
 	# the Wheel Rat's breaker box, on the wall above him (no cables: Asar 11/28)
 	Models.block(self, Vector3(CX - 0.62, 2.55, WHEEL_RAT.z - 1.3), Vector3(0.25, 0.8, 0.6), Util.mat(Color(0.3, 0.32, 0.3), 0.5))
 	var pw := Label3D.new()
@@ -1181,14 +1186,15 @@ func _build_casino() -> void:
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var q := QuadMesh.new()
 	q.size = Vector2(2.0, 2.4)
-	Util.add_mesh(shortcut_node, q, dark, Vector3(SHORTCUT.x, 1.2, CZ_BACK + 0.53), Vector3.ZERO)   # on the back wall
+	Util.add_mesh(shortcut_node, q, dark, Vector3(-CX + 0.53, 1.2, SHORTCUT.z), Vector3(0, PI / 2, 0))   # on the west wall
 	var sq := Label3D.new()
 	sq.text = "SECRET LORE TUNNEL\n(METOCY MART ROAD)"   # DRAFT
 	sq.font_size = 34
 	sq.pixel_size = 0.0055
 	sq.outline_size = 8
 	sq.modulate = Color("#c9b8ff")
-	sq.position = Vector3(SHORTCUT.x, 2.8, CZ_BACK + 0.6)
+	sq.rotation.y = PI / 2
+	sq.position = Vector3(-CX + 0.6, 2.8, SHORTCUT.z)
 	shortcut_node.add_child(sq)
 	shortcut_node.visible = false
 	# --- the King, Scrounge, the staff (Asar 11/27: the new staff replace the old filler rats)
@@ -1196,7 +1202,7 @@ func _build_casino() -> void:
 	var first := not Game.flags.has("ratsDone")
 	king = spawn_npc("rat_king", RS.KING, "rat_king", 1.65, (KING_MEET if first else KING_POS) + Vector3(0, 0.05, 0))
 	king.set_meta("tag", _tag(king, "King Nibsworth III (Rat King) (Owns the Place)", 1.95))   # DRAFT
-	trader = spawn_npc("rat_trader", "Scrounge", "rat_trader", 1.1, STALL + Vector3(0, 0, 0.3))
+	trader = spawn_npc("rat_trader", "Scrounge", "rat_trader", 1.1, STALL + Vector3(0, 0, -0.75))   # behind his counter (Asar 11/29)
 	trader.set_meta("tag", _tag(trader, "Scrounge (Licensed Trader) (License Is Fake)", 1.4))   # DRAFT
 	for sx in [-1.0, 1.0]:
 		var post := Vector3(3.4 * sx, BALCONY_H + 0.05, -51.6)
@@ -1219,9 +1225,9 @@ func _build_casino() -> void:
 		["high_roller", "Rat (High Roller) (Richer Than the King)", "casino_staff_high_roller", 1.15, Vector3(-13.5, 0, -37.2)],
 		["cocktail", "Rat (Cocktail Waiter)", "casino_staff_cocktail", 1.0, Vector3(-4.6, 0, -30.0)],
 		["lost_it_all", "Rat (Lost It All)", "casino_staff_lost_it_all", 1.0, Vector3(CX - 3.0, 0, -18.2)],
-		["wheel_host", "Rat (Wheel Host)", "casino_staff_wheel_host", 1.05, Vector3(CX - 3.0, 0, -35.2)],
-		["announcer", "Rat (Announcer)", "casino_fighter_announcer", 1.05, RING_C + Vector3(-3.9, 0, 0)],
-		["podcast", "Rat (Has a Podcast)", "casino_staff_podcast", 1.0, POD_C + Vector3(-0.8, 0, 0.6)],
+		["wheel_host", "Rat (Wheel Host)", "casino_staff_wheel_host", 1.05, Vector3(CX - 3.2, 0, WHEEL_C.z - 2.6)],
+		["announcer", "Rat (Announcer)", "casino_fighter_announcer", 1.05, ARENA_ANNOUNCER],
+		["podcast", "Rat (Has a Podcast)", "casino_staff_podcast", 1.0, POD_C + Vector3(0.9, 0, -0.9)],
 		["wheel_rat", "Rat (Runs the Power)", "casino_staff_wheel_rat", 1.7, WHEEL_RAT],
 	]
 	for st in staff:
@@ -1240,6 +1246,689 @@ func _build_casino() -> void:
 					bouncer = u
 			"wheel_rat": wheel_rat = u
 	lights_out_t = randf_range(70.0, 120.0)
+	_build_arena()
+
+# ---------------------------------------------------------------- the Fight Club arena (Asar 11/29)
+# A sold-out concert bowl around a sunken ring: you come in at the top (south), a grand staircase goes down to the
+# pit, the announcer waits at the bottom to sign you up. Five tiers of seats on every side, packed with rodents.
+const ARENA_TIERS := 5
+const ARENA_PIT_HALF := 7.2
+const ARENA_TIER_D := 1.2
+const ARENA_STAIR_HALF := 2.0
+var arena_crowd: Array = []      # [Sprite3D, base y, phase]
+var arena_lights: Array = []     # sweeping colored spots
+var fighters := {}               # fighter id → Unit (in the pit, waiting their turn)
+var fighters_busy := false
+
+func _arena_frame(c: Vector3, inner: float, outer: float, top: float, m: Material, gap := 0.0) -> void:
+	var bottom := ARENA_PIT - 0.5
+	var h := top - bottom
+	var mid := (inner + outer) / 2.0
+	var d := outer - inner
+	for side in 4:
+		var horiz := side < 2
+		var sgn := -1.0 if side % 2 == 0 else 1.0
+		if horiz:   # north (-z) / south (+z) rows run the full width
+			if side == 1 and gap > 0.0:   # the south row: split around the stairs
+				for sx in [-1.0, 1.0]:
+					var ln := outer - gap
+					var cx: float = c.x + sx * (gap + ln / 2.0)
+					Models.block(self, Vector3(cx, bottom + h / 2.0, c.z + sgn * mid), Vector3(ln, h, d), m)
+					Util.static_box(self, Vector3(cx, bottom + h / 2.0, c.z + sgn * mid), Vector3(ln, h, d))
+				continue
+			Models.block(self, Vector3(c.x, bottom + h / 2.0, c.z + sgn * mid), Vector3(outer * 2.0, h, d), m)
+			Util.static_box(self, Vector3(c.x, bottom + h / 2.0, c.z + sgn * mid), Vector3(outer * 2.0, h, d))
+		else:
+			Models.block(self, Vector3(c.x + sgn * mid, bottom + h / 2.0, c.z), Vector3(d, h, inner * 2.0), m)
+			Util.static_box(self, Vector3(c.x + sgn * mid, bottom + h / 2.0, c.z), Vector3(d, h, inner * 2.0))
+
+func _build_arena() -> void:
+	var c := ARENA
+	var concrete := Models.mat("grey_cartago_03", 2.0, Color(0.32, 0.3, 0.34))
+	var step_m := Models.mat("marble_01", 3.0, Color(0.5, 0.48, 0.5))
+	var seat_m := Util.mat(Color(0.62, 0.08, 0.1), 0.5)
+	var outer_half := ARENA_PIT_HALF + ARENA_TIERS * ARENA_TIER_D   # 13.2
+	# the pit floor + the tiers (each 0.6 higher going out; you can't climb them, only the stairs)
+	Models.block(self, Vector3(c.x, ARENA_PIT - 0.25, c.z), Vector3(ARENA_PIT_HALF * 2.0, 0.5, ARENA_PIT_HALF * 2.0), Models.mat("rough_linen", 1.0, Color(0.2, 0.18, 0.2)))
+	Util.static_box(self, Vector3(c.x, ARENA_PIT - 0.25, c.z), Vector3(ARENA_PIT_HALF * 2.0, 0.5, ARENA_PIT_HALF * 2.0))
+	for k in ARENA_TIERS:
+		var inner := ARENA_PIT_HALF + k * ARENA_TIER_D
+		var top := ARENA_PIT + (k + 1) * 0.6
+		_arena_frame(c, inner, inner + ARENA_TIER_D, top, step_m if k % 2 == 0 else concrete, ARENA_STAIR_HALF + 0.2)
+	# the concourse ring at floor level + the tall outer walls
+	var conc := outer_half + 2.4
+	_arena_frame(c, outer_half, conc, 0.0, concrete, ARENA_STAIR_HALF + 0.2)
+	Models.block(self, Vector3(c.x, -0.25, c.z + outer_half + 3.5), Vector3(ARENA_STAIR_HALF * 2.0 + 0.4, 0.5, 7.0), concrete)   # the entrance landing
+	Util.static_box(self, Vector3(c.x, -0.25, c.z + outer_half + 3.5), Vector3(ARENA_STAIR_HALF * 2.0 + 0.4, 0.5, 7.0))
+	var wall := Util.mat(Color(0.08, 0.06, 0.1), 0.9)
+	var wh := 11.0
+	for side in 4:
+		var horiz := side < 2
+		var sgn := -1.0 if side % 2 == 0 else 1.0
+		var p := Vector3(c.x, wh / 2.0 - 1.0, c.z + sgn * (conc + 0.5)) if horiz else Vector3(c.x + sgn * (conc + 0.5), wh / 2.0 - 1.0, c.z)
+		var sz := Vector3(conc * 2.0 + 2.0, wh, 1.0) if horiz else Vector3(1.0, wh, conc * 2.0 + 2.0)
+		if side == 1:   # south: low (between the camera and you) with the entrance tunnel in the middle
+			for sx in [-1.0, 1.0]:
+				var ln := conc + 1.0 - (ARENA_STAIR_HALF + 0.2)
+				Models.block(self, Vector3(c.x + sx * (ARENA_STAIR_HALF + 0.2 + ln / 2.0), 0.4, p.z), Vector3(ln, 1.6, 1.0), wall)
+				Util.static_box(self, Vector3(c.x + sx * (ARENA_STAIR_HALF + 0.2 + ln / 2.0), 1.5, p.z), Vector3(ln, 3.0, 1.0))
+			continue
+		Models.block(self, p, sz, wall)
+		Util.static_box(self, Vector3(p.x, 1.5, p.z), Vector3(sz.x, 3.0, sz.z))
+	for sx in [-1.0, 1.0]:   # entrance tunnel walls
+		Models.block(self, Vector3(c.x + sx * (ARENA_STAIR_HALF + 0.3), 0.5, c.z + outer_half + 3.5), Vector3(0.2, 1.0, 7.0), Util.mat(Color(0.3, 0.04, 0.05), 0.8))   # low: the camera looks over them
+		Util.static_box(self, Vector3(c.x + sx * (ARENA_STAIR_HALF + 0.3), 1.5, c.z + outer_half + 3.5), Vector3(0.2, 3.0, 7.0))
+	Util.static_box(self, Vector3(c.x, 1.5, c.z + outer_half + 7.2), Vector3(ARENA_STAIR_HALF * 2.0 + 0.6, 3.0, 0.4))
+	# the grand staircase down to the pit (steps you see + a ramp you walk), gold banisters, invisible sides
+	var z_top := c.z + outer_half
+	var z_bot := c.z + ARENA_PIT_HALF
+	var steps_n := 10
+	for k in steps_n:
+		var t0 := float(k) / steps_n
+		var y := lerpf(0.0, ARENA_PIT, float(k + 1) / steps_n)
+		var zk := lerpf(z_top, z_bot, t0 + 0.5 / steps_n)
+		Models.block(self, Vector3(c.x, (y + ARENA_PIT - 0.5) / 2.0, zk), Vector3(ARENA_STAIR_HALF * 2.0, y - ARENA_PIT + 0.5, (z_top - z_bot) / steps_n + 0.01), step_m)
+		Models.block(self, Vector3(c.x, y + 0.01, zk), Vector3(ARENA_STAIR_HALF * 2.0 - 0.6, 0.02, (z_top - z_bot) / steps_n), Models.mat("floral_jacquard", 1.4, Color(0.75, 0.12, 0.14)))
+	var ramp := StaticBody3D.new()
+	var rs := CollisionShape3D.new()
+	var rb := BoxShape3D.new()
+	var run := z_top - z_bot
+	rb.size = Vector3(ARENA_STAIR_HALF * 2.0, 0.2, sqrt(run * run + ARENA_PIT * ARENA_PIT))
+	rs.shape = rb
+	ramp.add_child(rs)
+	ramp.position = Vector3(c.x, ARENA_PIT / 2.0 - 0.1, (z_top + z_bot) / 2.0)
+	ramp.rotation.x = -atan2(-ARENA_PIT, run)
+	add_child(ramp)
+	for sx in [-1.0, 1.0]:
+		Util.static_box(self, Vector3(c.x + sx * (ARENA_STAIR_HALF + 0.1), ARENA_PIT + 2.0, (z_top + z_bot) / 2.0), Vector3(0.2, 4.4, run))
+		_tube(Vector3(c.x + sx * ARENA_STAIR_HALF, 0.95, z_top), Vector3(c.x + sx * ARENA_STAIR_HALF, ARENA_PIT + 0.95, z_bot), _gold, 0.05)
+	# padded pit barrier (open at the stairs)
+	var pad := Util.mat(Color(0.1, 0.1, 0.14), 0.6)
+	for side in 4:
+		var horiz := side < 2
+		var sgn := -1.0 if side % 2 == 0 else 1.0
+		if horiz and side == 1:
+			for sx in [-1.0, 1.0]:
+				var ln := ARENA_PIT_HALF - ARENA_STAIR_HALF
+				Models.block(self, Vector3(c.x + sx * (ARENA_STAIR_HALF + ln / 2.0), ARENA_PIT + 0.55, c.z + ARENA_PIT_HALF - 0.1), Vector3(ln, 1.1, 0.2), pad)
+			continue
+		var p := Vector3(c.x, ARENA_PIT + 0.55, c.z + sgn * (ARENA_PIT_HALF - 0.1)) if horiz else Vector3(c.x + sgn * (ARENA_PIT_HALF - 0.1), ARENA_PIT + 0.55, c.z)
+		Models.block(self, p, Vector3(ARENA_PIT_HALF * 2.0, 1.1, 0.2) if horiz else Vector3(0.2, 1.1, ARENA_PIT_HALF * 2.0), pad)
+	# the ring in the middle of the pit
+	var ring_y := ARENA_PIT
+	var rc := Vector3(c.x, ring_y, c.z - 1.0)
+	Models.block(self, rc + Vector3(0, 0.25, 0), Vector3(7.0, 0.5, 7.0), Models.mat("rough_linen", 0.8, Color(0.82, 0.76, 0.62)))
+	Util.static_box(self, rc + Vector3(0, 0.25, 0), Vector3(7.0, 0.5, 7.0))
+	for cx in [-1.0, 1.0]:
+		for cz in [-1.0, 1.0]:
+			Models.cylinder(self, rc + Vector3(3.4 * cx, 0.5, 3.4 * cz), 0.09, 0.09, 1.4, _gold, 8)
+	for side in 4:
+		for hgt in [0.95, 1.4]:
+			var horiz := side % 2 == 0
+			var off := 3.4 * (1.0 if side < 2 else -1.0)
+			Models.block(self, rc + (Vector3(0, hgt, off) if horiz else Vector3(off, hgt, 0)), Vector3(6.8, 0.05, 0.05) if horiz else Vector3(0.05, 0.05, 6.8), Util.mat(Color(0.85, 0.1, 0.1)))
+	var logo := Label3D.new()
+	logo.text = "RAT HAWK\nFIGHT CLUB"
+	logo.font_size = 90
+	logo.pixel_size = 0.01
+	logo.outline_size = 0
+	logo.modulate = Color(0.55, 0.08, 0.08, 0.85)
+	logo.rotation.x = -PI / 2
+	logo.position = rc + Vector3(0, 0.52, 0)
+	add_child(logo)
+	# seats + a packed crowd on every tier (and up on the concourse, standing room only)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var seat := BoxMesh.new()
+	seat.size = Vector3(0.55, 0.35, 0.45)
+	seat.material = seat_m
+	mm.mesh = seat
+	var seats: Array = []   # [position, facing yaw]
+	for k in ARENA_TIERS:
+		var inner := ARENA_PIT_HALF + k * ARENA_TIER_D
+		var mid := inner + ARENA_TIER_D * 0.55
+		var top := ARENA_PIT + (k + 1) * 0.6
+		var n := int(mid * 2.0 / 0.72)
+		for i in n:
+			var t := -mid + (i + 0.5) * (mid * 2.0 / n)
+			seats.append([Vector3(c.x + t, top, c.z - mid), 0.0])            # north row faces the pit (+z)
+			seats.append([Vector3(c.x - mid, top, c.z + t), -PI / 2])        # west
+			seats.append([Vector3(c.x + mid, top, c.z + t), PI / 2])         # east
+			if absf(t) > ARENA_STAIR_HALF + 0.5:
+				seats.append([Vector3(c.x + t, top, c.z + mid), PI])          # south (around the stairs)
+	mm.instance_count = seats.size()
+	for i in seats.size():
+		var b := Basis(Vector3.UP, seats[i][1])
+		mm.set_instance_transform(i, Transform3D(b, seats[i][0] + Vector3(0, 0.18, 0)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	add_child(mmi)
+	var crowd_tex := ["rat", "rat_fat", "casino_race_gerbil", "casino_race_mouse", "casino_race_chinchilla", "casino_race_guinea_pig",
+		"casino_race_shrew", "casino_race_jerboa", "casino_staff_high_roller", "casino_staff_lost_it_all", "casino_staff_cocktail", "casino_fighter_hamster"]
+	var texs: Array = []
+	for t in crowd_tex:
+		var path := "res://assets/characters/%s.png" % t
+		if ResourceLoader.exists(path):
+			texs.append(load(path))
+	var rng2 := RandomNumberGenerator.new()
+	rng2.seed = 4242
+	for i in seats.size():
+		if rng2.randf() < 0.1 or texs.is_empty():   # sold out (a few seats empty: they went to get nachos)
+			continue
+		var sp := Sprite3D.new()
+		sp.texture = texs[rng2.randi() % texs.size()]
+		var hgt := rng2.randf_range(0.65, 0.85)
+		sp.pixel_size = hgt / maxf(1.0, sp.texture.get_height())
+		sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		sp.shaded = false
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.flip_h = rng2.randf() < 0.5
+		sp.modulate = Color(1, 1, 1).darkened(rng2.randf_range(0.1, 0.35))
+		var base: Vector3 = seats[i][0] + Vector3(0, 0.35 + hgt / 2.0, 0)
+		sp.position = base
+		add_child(sp)
+		arena_crowd.append([sp, base.y, rng2.randf() * TAU])
+	# jumbotrons over the north stands, banners, string lights
+	for sx in [-1.0, 0.0, 1.0]:
+		var jp := Vector3(c.x + sx * 8.5, 6.5, c.z - conc - 0.05)
+		_bx(self, jp, Vector3(6.0 if sx == 0.0 else 4.0, 3.2, 0.2), Util.mat(Color(0.02, 0.02, 0.03)))
+		var scr := _bx(self, jp + Vector3(0, 0, 0.11), Vector3(5.6 if sx == 0.0 else 3.6, 2.8, 0.02), _emit_mat(Color(0.25, 0.05, 0.08), 1.2))
+		scr.name = "Jumbotron"
+		var jt := Label3D.new()
+		jt.text = "FIGHT CLUB" if sx == 0.0 else ("SOLD\nOUT" if sx < 0.0 else "RAT\nHAWK")   # DRAFT
+		jt.font_size = 110 if sx == 0.0 else 80
+		jt.pixel_size = 0.01
+		jt.outline_size = 14
+		jt.modulate = Color("#ff6a3a") if sx == 0.0 else Color("#ffd27a")
+		jt.position = jp + Vector3(0, 0, 0.14)
+		add_child(jt)
+	for side in [-1.0, 1.0]:   # big banners on the side walls
+		for k in 3:
+			var bz := c.z - 9.0 + k * 9.0
+			var ban := _bx(self, Vector3(c.x + side * (conc + 0.02) - side * 0.04, 5.5, bz), Vector3(0.05, 4.0, 2.2), Util.mat([Color(0.6, 0.05, 0.08), Color(0.85, 0.65, 0.2), Color(0.12, 0.12, 0.4)][k]))
+			ban.name = "Banner"
+	var bulbs := _emit_mat(Color(1.0, 0.88, 0.6), 3.0)
+	for k in 40:   # string lights over the bowl
+		var a := k * TAU / 40.0
+		var sm := SphereMesh.new()
+		sm.radius = 0.08
+		sm.height = 0.16
+		var bb := Util.add_mesh(self, sm, bulbs, c + Vector3(cos(a) * (conc - 0.5), 8.0 + 0.4 * sin(a * 3.0), sin(a) * (conc - 0.5)))
+		bb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# lights: a white pool on the ring, colored sweeping beams, warm fill on the stands
+	var key := SpotLight3D.new()
+	key.light_color = Color(1.0, 0.96, 0.9)
+	key.light_energy = 9.0
+	key.spot_range = 20.0
+	key.spot_angle = 26.0
+	key.position = rc + Vector3(0, 14.0, 0)
+	key.rotation.x = -PI / 2
+	key.shadow_enabled = Game.quality >= 2
+	add_child(key)
+	add_glow(rc + Vector3(0, 1.0, 0), Color(1.0, 0.95, 0.85), 9.0, func(): return 0.9, true)
+	add_glow(c + Vector3(0, ARENA_PIT + 1.0, ARENA_PIT_HALF - 1.5), Color(1.0, 0.9, 0.8), 5.0, func(): return 0.8, true)
+	add_glow(ARENA_IN + Vector3(0, 1.0, -2.0), Color(1.0, 0.85, 0.7), 6.0, func(): return 0.75, true)
+	var cols := [Color(1.0, 0.2, 0.3), Color(0.3, 0.5, 1.0), Color(0.9, 0.3, 1.0), Color(1.0, 0.7, 0.2), Color(0.2, 1.0, 0.7), Color(1.0, 0.3, 0.1)]
+	for k in cols.size():
+		var a := k * TAU / cols.size()
+		var bl := SpotLight3D.new()
+		bl.light_color = cols[k]
+		bl.light_energy = 6.0
+		bl.spot_range = 26.0
+		bl.spot_angle = 12.0
+		bl.light_volumetric_fog_energy = 3.0
+		bl.position = c + Vector3(cos(a) * (conc - 1.0), 9.5, sin(a) * (conc - 1.0))
+		add_child(bl)
+		arena_lights.append([bl, a])
+	for k in 8:
+		var a := k * TAU / 8.0
+		var fill := OmniLight3D.new()
+		fill.light_color = Color(1.0, 0.8, 0.6)
+		fill.light_energy = 1.4
+		fill.omni_range = 9.0
+		fill.position = c + Vector3(cos(a) * 11.0, 2.5, sin(a) * 11.0)
+		add_child(fill)
+	var top_l := OmniLight3D.new()
+	top_l.light_color = Color(1.0, 0.85, 0.7)
+	top_l.light_energy = 2.0
+	top_l.omni_range = 7.0
+	top_l.position = ARENA_IN + Vector3(0, 2.5, -2.0)
+	add_child(top_l)
+	# the fighters wait in the pit (north side), the announcer at the foot of the stairs (spawned with the staff)
+	var fz := c.z - ARENA_PIT_HALF + 1.2
+	var fi := 0
+	for id in FC_ORDER:
+		var f: Array = FC_FIGHTERS[id]
+		var pos := Vector3(c.x - 5.6 + fi * 1.6, ARENA_PIT + 0.05, fz)
+		var u := spawn_npc("fc_" + id, f[0], "casino_fighter_" + id, f[2], pos)
+		u.set_meta("tag", _tag(u, f[0] + " " + f[1], f[2] + 0.25))
+		u.set_meta("home", pos)
+		fighters[id] = u
+		fi += 1
+
+func _arena_tick(delta: float) -> void:
+	if arena_crowd.is_empty() or leader == null or leader.global_position.x < 100.0:
+		return
+	var hype := 2.5 if get_meta("fc_cheer", false) else 1.0
+	var t := Time.get_ticks_msec() / 1000.0
+	for cr in arena_crowd:
+		var sp: Sprite3D = cr[0]
+		sp.position.y = cr[1] + absf(sin(t * 3.0 * hype + cr[2])) * 0.08 * hype
+	for L in arena_lights:
+		var bl: SpotLight3D = L[0]
+		var a: float = L[1] + t * 0.35
+		var aim := ARENA + Vector3(cos(a * 1.7) * 6.0, ARENA_PIT, sin(a * 1.3) * 6.0)
+		bl.look_at(aim)
+
+
+# Fight Club (step 5): four rounds back to back in the ring, healed between rounds, lose = come back any time.
+func _fight_club() -> void:
+	var rc := Vector3(ARENA.x, ARENA_PIT + 0.5, ARENA.z - 1.0)   # the ring's mat
+	fighters_busy = true
+	set_meta("fc_cheer", true)
+	await run_nested(RS.FC_INTRO)
+	for r in FC_ROUNDS.size():
+		var key: String = FC_ROUNDS[r][0]
+		var ids: Array = FC_ROUNDS[r][1]
+		await fade_out(0.4)
+		var units: Array = []
+		for i in ids.size():
+			var u: Unit = fighters[ids[i]]
+			unknock(u)
+			u.visible = true
+			u.global_position = rc + Vector3(-1.8 + i * 1.8 if ids.size() > 1 else 0.0, 0.05, -1.6)
+			units.append(u)
+		for i in party.size():
+			party[i].global_position = rc + Vector3(-1.6 + i * 1.6, 0.05, 1.8)
+		focus_override = rc
+		await wait(0.2)
+		fade_in(0.4)
+		await run_nested(RS.FC_ROUND_INTRO[r])
+		for id in ids:
+			await run_nested(RS.FC_LINES[id])
+		var res := await fight(key, { "enemies": units, "center": rc, "lose_ends": true })
+		if res != "win":
+			await run_nested(RS.FC_LOST)
+			Game.heal_all()
+			await _fc_reset()
+			return
+		for u in units:
+			u.visible = false   # they limp off to the back
+		if r < FC_ROUNDS.size() - 1:
+			Game.heal_all()
+			await run_nested(RS.FC_BETWEEN)
+	Game.add_gold(FC_PRIZE)
+	Game.give_gear("championship_belt")
+	Game.set_flag("fightClubDone")
+	await run_nested(RS.FC_WIN)
+	show_toast("+%d Gold · Championship Belt (trinket: +12%% crit chance)" % FC_PRIZE, 3.5)
+	await _fc_reset()
+
+func _fc_reset() -> void:
+	await fade_out(0.4)
+	for id in fighters:
+		var u: Unit = fighters[id]
+		unknock(u)
+		u.visible = true
+		u.global_position = u.get_meta("home") + Vector3(0, 0.05, 0)
+	place_party(ARENA_ANNOUNCER + Vector3(1.2, 0, 1.6), Vector3(0, 0, -1))
+	focus_override = null
+	set_meta("fc_cheer", false)
+	fighters_busy = false
+	await wait(0.2)
+	fade_in(0.4)
+
+# ---------------------------------------------------------------- casino round 3 (Asar 11/29)
+
+# A box with no collision, from a material, inside parent. (shorthand for the builders below)
+func _bx(parent: Node3D, pos: Vector3, size: Vector3, m: Material, yaw := 0.0) -> MeshInstance3D:
+	return Models.block(parent, pos, size, m, yaw)
+
+func _glass_mat() -> StandardMaterial3D:
+	var g := StandardMaterial3D.new()
+	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	g.albedo_color = Color(0.6, 0.8, 1.0, 0.16)
+	g.roughness = 0.05
+	g.metallic = 0.2
+	g.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return g
+
+# Scrounge's Junk Emporium: flush with the back wall, shelves of junk behind him, a counter between you and him,
+# a striped awning, barrels + crates spilling out the sides, price tags. He stands behind the counter.
+func _scrounge_shop(wood: Material) -> void:
+	var c := STALL
+	var back := CZ_BACK + 0.5   # the wall's face
+	var plank := Models.mat("weathered_planks", 0.8, Color(0.62, 0.48, 0.34))
+	var w := 5.2
+	# back shelves against the wall, loaded with junk
+	for k in 3:
+		var y := 0.55 + k * 0.7
+		_bx(self, Vector3(c.x, y, back + 0.3), Vector3(w - 0.4, 0.06, 0.55), plank)
+	for sx in [-1.0, 1.0]:
+		_bx(self, Vector3(c.x + sx * (w / 2.0 - 0.25), 1.15, back + 0.3), Vector3(0.08, 2.3, 0.55), plank)
+	var junk := [["wine_bottles_01", 1.0, 0.0], ["brass_vase_04", 0.35, 0.0], ["CheeseBox_01", 0.3, 0.0], ["boombox", 0.3, 0.0],
+		["wooden_lantern_01", 0.0, 0.55], ["Megaphone_01", 0.28, 0.0], ["CashRegister_01", 0.28, 0.0], ["dartboard", 0.3, 0.0]]
+	for k in 9:
+		var j: Array = junk[k % junk.size()]
+		var row := k % 3
+		var x := c.x - w / 2.0 + 0.7 + (k / 3) * 1.6 + (row * 0.35)
+		var p := Vector3(x, 0.58 + row * 0.7, back + 0.32)
+		if j[1] > 0.0:
+			_prop(j[0], p, randf() * TAU, j[1])
+		else:
+			Models.place(self, j[0], p, randf() * TAU, j[2] if j[2] > 0.0 else 1.0)
+	# the counter, junk on top, price tags
+	_bx(self, Vector3(c.x, 0.5, c.z + 0.55), Vector3(w - 0.6, 1.0, 0.7), wood)
+	_bx(self, Vector3(c.x, 1.02, c.z + 0.55), Vector3(w - 0.4, 0.06, 0.85), plank)
+	Util.static_box(self, Vector3(c.x, 0.6, c.z + 0.55), Vector3(w - 0.6, 1.2, 0.7))
+	_prop("CheeseBox_01", Vector3(c.x - 1.4, 1.05, c.z + 0.5), 0.4, 0.3)
+	Models.place(self, "wooden_lantern_01", Vector3(c.x + 1.5, 1.05, c.z + 0.5), 0.0, 0.6)
+	_prop("brass_vase_04", Vector3(c.x - 0.5, 1.05, c.z + 0.55), 0.0, 0.32)
+	for k in 4:
+		var tag := Label3D.new()
+		tag.text = ["3g", "7g", "!!SALE!!", "ASK"][k]   # DRAFT
+		tag.font_size = 28
+		tag.pixel_size = 0.004
+		tag.outline_size = 6
+		tag.modulate = Color("#fff3c4") if k != 2 else Color("#ff6a5a")
+		tag.position = Vector3(c.x - 1.8 + k * 1.2, 1.25, c.z + 0.95)
+		add_child(tag)
+	# sides: you can't walk round behind him
+	for sx in [-1.0, 1.0]:
+		Util.static_box(self, Vector3(c.x + sx * (w / 2.0 - 0.1), 1.0, (back + c.z + 0.9) / 2.0), Vector3(0.3, 2.0, c.z + 0.9 - back))
+		_bx(self, Vector3(c.x + sx * (w / 2.0 - 0.1), 1.3, c.z + 0.9), Vector3(0.14, 2.6, 0.14), wood)   # awning posts
+	# striped awning
+	var red := Util.mat(Color(0.75, 0.16, 0.14))
+	var cream := Util.mat(Color(0.95, 0.88, 0.7))
+	var stripes := 8
+	for k in stripes:
+		var st := _bx(self, Vector3(c.x - w / 2.0 + (k + 0.5) * (w / stripes), 2.6, (back + c.z + 1.3) / 2.0),
+			Vector3(w / stripes + 0.01, 0.05, c.z + 1.3 - back), red if k % 2 == 0 else cream)
+		st.rotation.x = 0.22
+	for k in stripes:   # scalloped edge
+		_bx(self, Vector3(c.x - w / 2.0 + (k + 0.5) * (w / stripes), 2.32, c.z + 1.32), Vector3(w / stripes * 0.9, 0.22, 0.04), red if k % 2 == 1 else cream)
+	wood_sign("sign_scrounge", "SCROUNGE'S\nJUNK EMPORIUM", Vector3(c.x, 3.25, back + 0.1), 0.0, 2.0, 0.6)   # DRAFT
+	# spill-over outside: barrels, crates, a sack pile
+	for side in [[-1.0, 0.0], [1.0, 0.6]]:
+		var sx: float = side[0]
+		Models.place(self, "wooden_crate_02", Vector3(c.x + sx * (w / 2.0 + 0.7), 0, c.z + 0.2), side[1], 0.75, true, Color(0.7, 0.62, 0.52))
+		Models.place(self, "wooden_bucket_02", Vector3(c.x + sx * (w / 2.0 + 0.5), 0, c.z + 1.3), 0.0, 1.0)
+	Models.place(self, "wooden_crate_02", Vector3(c.x - w / 2.0 - 0.7, 0.75, c.z + 0.2), 0.7, 0.5, false, Color(0.7, 0.62, 0.52))
+	_clight(Vector3(c.x, 2.2, c.z + 0.2), Color(1.0, 0.75, 0.45), 1.3, 5.0, 4.0)
+
+# The podcast booth (left of the Crumb Bar, against the back wall): acoustic foam, glass front with a door, a desk with
+# two boom mics + headphones + a laptop, a ring light, a camera, a couch, a neon sign. (Asar 11/29)
+func _podcast_booth(wood: Material) -> void:
+	var c := POD_C
+	var back := CZ_BACK + 0.5
+	var front := back + 6.0
+	var w := 6.6
+	var x0 := c.x - w / 2.0
+	var x1 := c.x + w / 2.0
+	var panel := Util.mat(Color(0.12, 0.11, 0.14), 0.9)
+	var foam := Util.mat(Color(0.2, 0.18, 0.24), 1.0)
+	var trim := _gold
+	_bx(self, Vector3(c.x, 0.075, (back + front) / 2.0), Vector3(w, 0.15, front - back), Models.mat("rough_linen", 0.8, Color(0.22, 0.2, 0.26)))
+	for x in [x0, x1]:   # side walls
+		_bx(self, Vector3(x, 1.6, (back + front) / 2.0), Vector3(0.2, 3.2, front - back), panel)
+		Util.static_box(self, Vector3(x, 1.5, (back + front) / 2.0), Vector3(0.2, 3.0, front - back))
+	_bx(self, Vector3(c.x, 3.25, (back + front) / 2.0), Vector3(w + 0.2, 0.15, front - back), panel)   # roof frame (open look)
+	# glass front with a door gap in the middle
+	var glass := _glass_mat()
+	var door_w := 1.5
+	for sx in [-1.0, 1.0]:
+		var seg := (w - door_w) / 2.0
+		var cx: float = c.x + sx * (door_w / 2.0 + seg / 2.0)
+		_bx(self, Vector3(cx, 1.6, front), Vector3(seg, 3.2, 0.06), glass)
+		_bx(self, Vector3(cx, 0.06, front), Vector3(seg, 0.12, 0.12), trim)
+		_bx(self, Vector3(c.x + sx * door_w / 2.0, 1.6, front), Vector3(0.08, 3.2, 0.1), trim)
+		Util.static_box(self, Vector3(cx, 1.5, front), Vector3(seg, 3.0, 0.15))
+	_bx(self, Vector3(c.x, 3.18, front), Vector3(w, 0.12, 0.12), trim)
+	# foam tiles on the back + side walls
+	for i in 9:
+		for j in 4:
+			var t := _bx(self, Vector3(x0 + 0.55 + i * 0.68, 0.55 + j * 0.65, back + 0.06 + 0.04 * ((i + j) % 2)), Vector3(0.6, 0.58, 0.1), foam)
+			t.rotation.z = 0.0 if (i + j) % 2 == 0 else PI / 2
+	# the desk, mics, headphones, laptop
+	var desk_c := Vector3(c.x + 0.4, 0, back + 2.3)
+	_bx(self, desk_c + Vector3(0, 0.78, 0), Vector3(2.6, 0.06, 0.9), wood)
+	for sx in [-1.0, 1.0]:
+		_bx(self, desk_c + Vector3(sx * 1.2, 0.4, 0), Vector3(0.08, 0.76, 0.8), wood)
+	Util.static_box(self, desk_c + Vector3(0, 0.45, 0), Vector3(2.6, 0.9, 0.9))
+	var black := Util.mat(Color(0.08, 0.08, 0.09), 0.4)
+	for sx in [-1.0, 1.0]:
+		var base := desk_c + Vector3(sx * 0.75, 0.81, -0.25)
+		Models.cylinder(self, base, 0.06, 0.06, 0.04, black, 10)
+		_tube(base + Vector3(0, 0.02, 0), base + Vector3(sx * -0.1, 0.42, 0.25), black, 0.015)
+		_tube(base + Vector3(sx * -0.1, 0.42, 0.25), base + Vector3(sx * -0.2, 0.32, 0.5), black, 0.015)
+		var mic := Models.cylinder(self, base + Vector3(sx * -0.2, 0.22, 0.5), 0.045, 0.045, 0.18, Util.mat(Color(0.25, 0.25, 0.28), 0.3), 12)
+		mic.rotation.x = 0.4
+		var hp := TorusMesh.new()   # headphones on the desk
+		hp.inner_radius = 0.07
+		hp.outer_radius = 0.09
+		var hpi := Util.add_mesh(self, hp, black, desk_c + Vector3(sx * 0.35, 0.83, 0.25))
+		hpi.rotation.x = PI / 2
+	var lap := _bx(self, desk_c + Vector3(0, 0.82, 0.1), Vector3(0.45, 0.02, 0.32), Util.mat(Color(0.7, 0.72, 0.75), 0.3))
+	lap.name = "Laptop"
+	var scr := _bx(self, desk_c + Vector3(0, 0.98, -0.05), Vector3(0.45, 0.3, 0.02), _emit_mat(Color(0.5, 0.75, 1.0), 1.4))
+	scr.rotation.x = -0.25
+	_prop("GreenChair_01", desk_c + Vector3(-0.7, 0, 0.95), PI, 0.95, false, Color(0.6, 0.5, 0.9))
+	_prop("GreenChair_01", desk_c + Vector3(0.7, 0, 0.95), PI, 0.95, false, Color(0.6, 0.5, 0.9))
+	# ring light + camera on a tripod, a couch, a plant, a boombox
+	var rl_c := Vector3(x0 + 0.9, 1.7, back + 4.2)
+	Models.cylinder(self, Vector3(rl_c.x, 0.15, rl_c.z), 0.02, 0.02, 1.4, black, 6)
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.28
+	ring.outer_radius = 0.34
+	var ri := Util.add_mesh(self, ring, _emit_mat(Color(1.0, 0.97, 0.9), 3.0), rl_c)
+	ri.rotation = Vector3(PI / 2, 0, 0)
+	ri.rotation.y = -0.6
+	_prop("vintage_video_camera", Vector3(x1 - 1.0, 0.15, back + 4.6), PI + 0.5, 1.2)
+	_prop("Sofa_01", Vector3(x0 + 1.4, 0.15, back + 0.9), 0.0, 0.8, false, Color(0.55, 0.45, 0.8))
+	_prop("calathea_orbifolia_01", Vector3(x1 - 0.5, 0.15, back + 0.6), 0.0, 1.0)
+	_prop("boombox", Vector3(x1 - 1.1, 0.15, back + 0.6), 0.3, 0.4)
+	# neon: the show's name on the back wall + ON AIR over the door
+	var name_lbl := Label3D.new()
+	name_lbl.text = "THE SQUEAK EASY"   # (Ebain's podcast video, HANDOFF)
+	name_lbl.font_size = 64
+	name_lbl.pixel_size = 0.007
+	name_lbl.outline_size = 14
+	name_lbl.outline_modulate = Color(0.4, 0.05, 0.4)
+	name_lbl.modulate = Color("#ff7bf2")
+	name_lbl.position = Vector3(c.x + 0.4, 2.85, back + 0.2)
+	add_child(name_lbl)
+	var onair := Label3D.new()
+	onair.text = "ON AIR"
+	onair.font_size = 44
+	onair.pixel_size = 0.006
+	onair.outline_size = 10
+	onair.modulate = Color("#ff3b3b")
+	onair.position = Vector3(c.x, 3.55, front + 0.05)
+	add_child(onair)
+	var led := _emit_mat(Color(0.65, 0.3, 1.0), 2.5)
+	for x in [x0 + 0.12, x1 - 0.12]:
+		_bx(self, Vector3(x, 0.2, (back + front) / 2.0), Vector3(0.04, 0.04, front - back - 0.2), led)
+	_clight(Vector3(c.x, 2.6, back + 2.6), Color(0.9, 0.55, 1.0), 1.6, 6.0, 5.0)
+
+# The Wheel Rat's wheel: a real 3D hamster wheel against the east wall that spins while he runs (Asar 11/29).
+# The rat inside is a 3D model (assets/props/wheel_rat.glb, running) when it's there, else a card.
+var wheel_spin: Node3D
+var wheel_runner: Node3D
+func _wheel_rig() -> void:
+	var c := WHEEL_RAT + Vector3(0, 0, 0)
+	var r := 0.95
+	var root := Node3D.new()
+	root.position = c + Vector3(0, r + 0.25, 0)
+	add_child(root)
+	var stand := Models.mat("rusty_metal_02", 0.6, Color(0.7, 0.6, 0.45))
+	for sz in [-1.0, 1.0]:   # A-frame legs either side, axle along Z (you see the wheel from the side)
+		for sx in [-1.0, 1.0]:
+			_tube(c + Vector3(sx * 0.55, 0, sz * 0.42), root.position + Vector3(0, 0, sz * 0.42), stand, 0.035)
+	_tube(root.position + Vector3(0, 0, -0.45), root.position + Vector3(0, 0, 0.45), stand, 0.04)
+	wheel_spin = Node3D.new()
+	root.add_child(wheel_spin)
+	var rim := _gold
+	for sz in [-0.3, 0.3]:
+		var tm := TorusMesh.new()
+		tm.inner_radius = r - 0.04
+		tm.outer_radius = r + 0.03
+		tm.rings = 40
+		var t := Util.add_mesh(wheel_spin, tm, rim, Vector3(0, 0, sz))
+		t.rotation.x = PI / 2
+		for k in 6:   # spokes
+			var a := k * TAU / 6.0
+			var sp := Models.block(wheel_spin, Vector3(cos(a) * r * 0.5, sin(a) * r * 0.5, sz), Vector3(r, 0.04, 0.03), stand)
+			sp.rotation.z = a
+	var rung_m := Models.mat("weathered_planks", 0.5, Color(0.6, 0.45, 0.3))
+	for k in 22:   # rungs he runs on
+		var a := k * TAU / 22.0
+		var rg := Models.cylinder(wheel_spin, Vector3(cos(a) * r, sin(a) * r, -0.3), 0.025, 0.025, 0.6, rung_m, 6)
+		rg.rotation.x = PI / 2
+		rg.position = Vector3(cos(a) * r, sin(a) * r, 0)
+	var axle := Models.cylinder(wheel_spin, Vector3(0, 0, -0.32), 0.09, 0.09, 0.64, rim, 12)
+	axle.rotation.x = PI / 2
+	axle.position = Vector3.ZERO
+	Util.static_box(self, root.position, Vector3(1.4, 2.3, 1.0))
+	var glb := "res://assets/props/wheel_rat.glb"
+	if ResourceLoader.exists(glb):
+		wheel_runner = (load(glb) as PackedScene).instantiate()
+		root.add_child(wheel_runner)
+		var box := Models.aabb(wheel_runner)
+		var sc := 0.62 / maxf(0.01, box.size.y)
+		wheel_runner.scale = Vector3.ONE * sc
+		wheel_runner.position = Vector3(0, -r + 0.03 - box.position.y * sc, 0)
+		wheel_runner.rotation.y = -PI / 2   # faces -X: the rungs move +X under him (the wheel turns CCW)
+		var ap: AnimationPlayer = wheel_runner.find_child("AnimationPlayer", true, false)
+		if ap:
+			var pick := ""
+			for a in ap.get_animation_list():
+				if "run" in a.to_lower():
+					pick = a
+					break
+			if pick == "" and ap.get_animation_list().size() > 0:
+				pick = ap.get_animation_list()[0]
+			if pick != "":
+				ap.get_animation(pick).loop_mode = Animation.LOOP_LINEAR
+				ap.play(pick)
+	else:   # (until the 3D model is in) a little rat card running at the bottom of the wheel
+		var sp := Sprite3D.new()
+		sp.texture = load("res://assets/characters/rat.png")
+		sp.pixel_size = 0.6 / maxf(1.0, sp.texture.get_height())
+		sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.position = Vector3(0, -r + 0.33, 0)
+		root.add_child(sp)
+		wheel_runner = sp
+	_clight(root.position + Vector3(-1.2, 0.8, 0.6), Color(1.0, 0.85, 0.5), 1.2, 4.0, 3.5)
+
+func _wheel_tick(delta: float) -> void:
+	if wheel_spin:
+		wheel_spin.rotation.z += delta * (2.6 if lights_on else 0.0)   # he stops: the lights go out
+	if wheel_runner is Sprite3D:
+		wheel_runner.position.y = -0.95 + 0.33 + (absf(sin(Time.get_ticks_msec() / 90.0)) * 0.06 if lights_on else 0.0)
+	if wheel_rat and wheel_rat.sprite and wheel_rat.sprite.transparency < 1.0:
+		wheel_rat.sprite.transparency = 1.0   # the wheel rig shows him; the Unit stays for talking + his name tag
+		wheel_rat.sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# The doorway to the Fight Club in the east wall: a gold arch with marquee bulbs, red curtains, braziers,
+# fighter posters, a huge neon sign and a red glow from the tunnel beyond. (Asar: "super epic and awesome")
+func _arena_doorway(wall: Material) -> void:
+	var d := ARENA_DOOR
+	var x := CX
+	var half := 2.6
+	_cwall_x_seg(x, d.z - half, d.z + half, 4.8, wall)   # the wall over the door
+	var hole := Util.mat(Color(0.02, 0.0, 0.0))
+	hole.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_bx(self, Vector3(x + 2.6, 2.4, d.z), Vector3(0.2, 4.8, half * 2.0), hole)   # the tunnel's dark end
+	var red_wall := Util.mat(Color(0.35, 0.04, 0.05), 0.8)
+	for sz in [-1.0, 1.0]:
+		_bx(self, Vector3(x + 1.3, 2.4, d.z + sz * half), Vector3(2.6, 4.8, 0.2), red_wall)
+	_bx(self, Vector3(x + 1.3, 4.85, d.z), Vector3(2.6, 0.1, half * 2.0), red_wall)
+	_bx(self, Vector3(x + 1.3, 0.03, d.z), Vector3(2.6, 0.02, 2.4), Models.mat("floral_jacquard", 1.4, Color(0.75, 0.12, 0.14)))
+	Util.static_box(self, Vector3(x + 0.7, 1.5, d.z), Vector3(0.4, 3.0, half * 2.0))   # you go in with E, not by walking
+	var rg := OmniLight3D.new()
+	rg.light_color = Color(1.0, 0.18, 0.1)
+	rg.light_energy = 3.0
+	rg.omni_range = 6.0
+	rg.position = Vector3(x + 1.8, 2.0, d.z)
+	add_child(rg)
+	add_glow(Vector3(x - 1.0, 1.0, d.z), Color(1.0, 0.3, 0.2), 4.0, func(): return 0.8, true)
+	# gold pillars + arch beam, marquee bulbs around the frame
+	var gold := _gold
+	for sz in [-1.0, 1.0]:
+		_bx(self, Vector3(x - 0.65, 2.5, d.z + sz * (half + 0.3)), Vector3(0.5, 5.0, 0.6), gold)
+		_bx(self, Vector3(x - 0.65, 0.2, d.z + sz * (half + 0.3)), Vector3(0.8, 0.4, 0.9), gold)
+	_bx(self, Vector3(x - 0.65, 5.05, d.z), Vector3(0.55, 0.6, half * 2.0 + 1.6), gold)
+	var bulb := _emit_mat(Color(1.0, 0.85, 0.5), 4.0)
+	for k in 26:
+		var t := float(k) / 25.0
+		var p := Vector3(x - 0.93, 0, 0)
+		if t < 0.3:
+			p += Vector3(0, 0.4 + t / 0.3 * 4.3, d.z - half - 0.05)
+		elif t < 0.7:
+			p += Vector3(0, 4.75, d.z - half + (t - 0.3) / 0.4 * half * 2.0)
+		else:
+			p += Vector3(0, 4.7 - (t - 0.7) / 0.3 * 4.3, d.z + half + 0.05)
+		var sm := SphereMesh.new()
+		sm.radius = 0.06
+		sm.height = 0.12
+		var b := Util.add_mesh(self, sm, bulb, p)
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# red velvet curtains, tied back
+	var velvet := Models.mat("scuba_suede", 1.0, Color(0.55, 0.05, 0.08))
+	for sz in [-1.0, 1.0]:
+		var cu := _bx(self, Vector3(x - 0.45, 2.3, d.z + sz * (half - 0.35)), Vector3(0.12, 4.4, 0.75), velvet)
+		cu.rotation.x = sz * 0.12
+		_bx(self, Vector3(x - 0.5, 1.4, d.z + sz * (half - 0.2)), Vector3(0.14, 0.1, 0.5), gold)
+	# braziers on either side
+	for sz in [-1.0, 1.0]:
+		var bp := Vector3(x - 1.2, 0, d.z + sz * (half + 1.6))
+		Models.cylinder(self, bp, 0.18, 0.12, 1.1, gold, 12)
+		Models.cylinder(self, bp + Vector3(0, 1.1, 0), 0.38, 0.2, 0.3, gold, 16)
+		var fl := Fx.flames(0.55)
+		fl.position = bp + Vector3(0, 1.45, 0)
+		add_child(fl)
+		_clight(bp + Vector3(0, 1.8, 0), Color(1.0, 0.55, 0.2), 1.6, 5.0, 4.0)
+	# posters of tonight's card in gold frames
+	var posters := ["casino_fighter_big_back", "casino_fighter_raccoon", "casino_fighter_mole_rat", "casino_fighter_capybara"]
+	for k in posters.size():
+		var sz := -1.0 if k < 2 else 1.0
+		var pz := d.z + sz * (half + 3.4 + (k % 2) * 2.2)
+		_bx(self, Vector3(x - 0.52, 2.5, pz), Vector3(0.06, 2.0, 1.5), gold)
+		_bx(self, Vector3(x - 0.55, 2.5, pz), Vector3(0.04, 1.85, 1.35), Util.mat(Color(0.1, 0.02, 0.03)))
+		var sp := Sprite3D.new()
+		sp.texture = load("res://assets/characters/%s.png" % posters[k])
+		sp.pixel_size = 1.6 / maxf(1.0, sp.texture.get_height())
+		sp.rotation.y = -PI / 2
+		sp.position = Vector3(x - 0.58, 2.45, pz)
+		sp.shaded = false
+		add_child(sp)
+	var sign := Label3D.new()
+	sign.text = "FIGHT CLUB"
+	sign.font_size = 150
+	sign.pixel_size = 0.012
+	sign.outline_size = 20
+	sign.outline_modulate = Color(0.45, 0.02, 0.0)
+	sign.modulate = Color("#ff5a2a")
+	sign.rotation.y = -PI / 2
+	sign.position = Vector3(x - 0.5, 5.75, d.z)
+	add_child(sign)
+	var sold := Label3D.new()
+	sold.text = "TONIGHT · SOLD OUT"   # DRAFT
+	sold.font_size = 44
+	sold.pixel_size = 0.0065
+	sold.outline_size = 8
+	sold.modulate = Color("#ffd27a")
+	sold.rotation.y = -PI / 2
+	sold.position = Vector3(x - 0.5, 4.75, d.z)
+	add_child(sold)
+	_neon_frame(Vector3(x - 0.5, 5.75, d.z), Vector3.FORWARD, 7.4, 1.5, Color(1.0, 0.3, 0.15), 3.5)
+	var sp1 := _spot(Vector3(x - 3.5, 7.0, d.z), Color(1.0, 0.4, 0.25), 6.0, 10.0, 28.0)
+	sp1.rotation = Vector3(-1.0, PI / 2, 0)
+
+func _cwall_x_seg(x: float, z0: float, z1: float, y0: float, wall: Material) -> void:
+	var h := 6.0 - y0
+	Models.block(self, Vector3(x, y0 + h / 2.0, (z0 + z1) / 2.0), Vector3(1.0, h, z1 - z0), wall)
 
 func _tag(u: Unit, text: String, h: float) -> Label3D:
 	var tag := Label3D.new()
@@ -1367,7 +2056,7 @@ func _level_interactables() -> Array:
 	var done: String = str(Game.flags.get("ratsDone", ""))
 	if done != "":
 		list.append({ "id": "king", "label": RS.KING, "verb": "Talk to", "node": king, "h": 2.0, "r": 6.2, "steps": RS.KING_TALK.get(done, RS.KING_TALK["trade"]) })
-		list.append({ "id": "trader", "label": "Scrounge's Junk Emporium", "verb": "Shop at", "node": trader, "h": 1.6, "r": 2.2, "steps": RS.SCROUNGE_HI + [{ "choice": [
+		list.append({ "id": "trader", "label": "Scrounge's Junk Emporium", "verb": "Shop at", "node": trader, "h": 1.6, "r": 2.8, "steps": RS.SCROUNGE_HI + [{ "choice": [
 			{ "text": "Junk (gold)", "steps": [{ "do": "shop" }] }, # DRAFT (choice text)
 			{ "text": "Prize shelf (chips)", "steps": [{ "do": "prize_shop" }] }, # DRAFT (choice text)
 			{ "text": "Nah", "steps": [] }, # DRAFT (choice text)
@@ -1378,6 +2067,10 @@ func _level_interactables() -> Array:
 			var key: String = u.get_meta("staff")
 			if key == "cracker" and done == "cracker":
 				key = "cracker_gone"
+			if key == "announcer":   # signs you up for the Fight Club (step 5)
+				list.append({ "id": "staff_announcer", "label": u.display_name, "verb": "Talk to", "node": u, "h": u.height_m + 0.4, "r": 2.2, "major": not Game.flag("fightClubDone"),
+					"steps": RS.FC_DONE if Game.flag("fightClubDone") else RS.FC_ANNOUNCER })
+				continue
 			if key == "podcast" and Game.flag("podcastWatched"):
 				key = "podcast_done"
 			var st_steps: Array = _cage_steps() if key == "cashier" else RS.STAFF[key]
@@ -1389,6 +2082,14 @@ func _level_interactables() -> Array:
 		if charis_slot:
 			list.append(F80.casino_interactable(charis_slot))
 		list.append({ "id": "tunnel_out", "label": "the tunnel up", "verb": "Climb", "pos": TUNNEL_OUT, "h": 2.4, "r": 2.0, "steps": RS.TUNNEL_OUT })
+		# the Fight Club arena (Asar 11/29): through the doorway in the east wall, and back out
+		list.append({ "id": "arena_door", "label": "the Fight Club", "verb": "Go in", "pos": ARENA_DOOR + Vector3(-1.6, 0, 0), "h": 3.0, "r": 2.4, "steps": [{ "do": "arena_in" }] })
+		list.append({ "id": "arena_exit", "label": "the casino", "verb": "Go back to", "pos": ARENA_IN + Vector3(0, 0, 1.2), "h": 2.4, "r": 2.0, "steps": [{ "do": "arena_out" }] })
+		for id in fighters:
+			var fu: Unit = fighters[id]
+			if fu.visible and not fighters_busy:
+				list.append({ "id": "fc_" + id, "label": fu.display_name, "verb": "Talk to", "node": fu, "h": fu.height_m + 0.4, "r": 1.8,
+					"steps": RS.FC_TALK_DONE[id] if Game.flag("fightClubDone") else RS.FC_LINES[id] })
 		if done == "lore":
 			list.append({ "id": "shortcut", "label": "the secret lore tunnel", "verb": "Take", "pos": SHORTCUT, "h": 2.6, "r": 2.0, "steps": RS.SHORTCUT })
 	if is_instance_valid(pet):
@@ -1411,7 +2112,9 @@ func _level_process(delta: float) -> void:
 	# rim edge shows when it's turned. Step 4 can spin get_meta("cheese_wheel") around its local Z for a game.)
 	F80.casino_process(self, charis_slot)   # he switches looks once he's off screen (Ebain 11/28)
 	# the Wheel Rat stops running now and then: lights out, "My bad.", lights back on (Asar 11/27)
-	if leader and leader.global_position.z < -11.0 and not busy and stage == "walk" and not shots_mode:
+	_wheel_tick(delta)
+	_arena_tick(delta)
+	if leader and leader.global_position.z < -11.0 and leader.global_position.x < 100.0 and not busy and stage == "walk" and not shots_mode:
 		lights_out_t -= delta
 		if lights_out_t <= 0.0:
 			lights_out_t = randf_range(90.0, 150.0)
@@ -1521,6 +2224,22 @@ func _on_action(n: String) -> void:
 			if tv_cover:
 				tv_cover.queue_free()
 				await fade_in(0.5)
+		"arena_in":   # through the doorway → the top of the arena's grand staircase
+			await fade_out(0.5)
+			place_party(ARENA_IN, Vector3(0, 0, -1))
+			set_meta("fc_cheer", true)
+			await wait(0.2)
+			fade_in(0.6)
+			show_toast("The crowd goes crazy. They don't know who you are. They just like noise.", 2.6)   # DRAFT
+			await wait(0.8)
+			set_meta("fc_cheer", false)
+		"arena_out":
+			await fade_out(0.5)
+			place_party(ARENA_DOOR + Vector3(-2.6, 0, 0), Vector3(-1, 0, 0))
+			await wait(0.2)
+			fade_in(0.6)
+		"fc_signup":
+			await _fight_club()
 		"lights_out":
 			await _set_lights(false)
 		"lights_on":
@@ -1934,10 +2653,12 @@ func _return_to_throne() -> void:
 			if shots_mode:
 				print("CASINO WALK stuck: ", u.display_name, " at ", u.global_position.snapped(Vector3.ONE * 0.1))
 			u.global_position = end + Vector3(0, 0.05, 0)
+			u.set_view("front")
 
 func _walk_path(u: Unit, pts: Array) -> void:
 	for p in pts:
 		await walk_to(u, p, 0.7, 12.0)
+	u.set_view("front")   # (Asar 11/29) he kept showing his back after walking up to the throne
 
 # The casino is a lit room inside a dark cave: the ambient light warms up as you walk in (and dies in a blackout).
 var _amb := 0.0
@@ -1946,7 +2667,7 @@ func _casino_air(delta: float) -> void:
 		return
 	var want := 0.0
 	if leader.global_position.z < -10.6:
-		want = 1.0 if lights_on else -1.0
+		want = 1.0 if lights_on or leader.global_position.x > 100.0 else -1.0
 	_amb = move_toward(_amb, want, delta * (6.0 if not lights_on else 1.5))
 	var env: Environment = world_env.environment
 	var cave_col := Color(0.42, 0.36, 0.38)
@@ -2087,11 +2808,20 @@ func arrival(from: String) -> Array:
 		return [TUNNEL_OUT + Vector3(2.5, 0, 0), Vector3(1, 0, 0)]
 	return [LANDING, Vector3(0, 0, -1)]
 
+func bounds_exempt() -> bool:   # the arena is built off to the side (x 200)
+	return leader != null and leader.global_position.x > 100.0
+
+func map_place() -> String:
+	return "Fight Club Arena" if leader and leader.global_position.x > 100.0 else ""
+
+func map_place_door() -> Vector3:
+	return ARENA_DOOR
+
 func map_buildings() -> Array:
 	return [{ "pos": DOOR, "name": "The Three Seals" }, { "pos": STALL, "name": "Scrounge's" }, { "pos": KING_POS, "name": "Rat Hawk Casino" }]
 
 func map_skip(u: Unit) -> bool:
-	return crowd.has(u)
+	return crowd.has(u) or fighters.values().has(u)
 
 # ---------------------------------------------------------------- automated screenshots
 # RUINS_CHOICE=0..4 picks the casino choice (fight / cracker / trade / lore / mog).
@@ -2247,22 +2977,51 @@ func _casino_views() -> void:
 			await shot("look_%d" % k)
 		get_tree().quit()
 		return
-	for v in [["cv_1_entrance", Vector3(0, 0, -14.0)], ["cv_2_cage", Vector3(0, 0, -42.0)], ["cv_3_west", Vector3(-12.0, 0, -24.0)],
-			["cv_4_east", Vector3(12.0, 0, -31.0)], ["cv_5_back_east", Vector3(17.0, 0, -45.0)], ["cv_6_bar", Vector3(-15.0, 0, -47.0)]]:
+	var quick := OS.get_environment("CASINO_VIEW") == "2"   # 2 = only the round-3 pictures + the arena
+	for v in ([] if quick else [["cv_1_entrance", Vector3(0, 0, -14.0)], ["cv_2_cage", Vector3(0, 0, -42.0)], ["cv_3_west", Vector3(-12.0, 0, -24.0)],
+			["cv_4_east", Vector3(12.0, 0, -31.0)], ["cv_5_back_east", Vector3(17.0, 0, -45.0)], ["cv_6_bar", Vector3(-15.0, 0, -47.0)]]):
 		place_party(v[1], Vector3(0, 0, -1))
 		await wait(1.6)
 		await shot(v[0])
-	lights_on = false
-	_casino_power(false)
-	await wait(0.6)
-	await shot("cv_7_blackout")
-	await _set_lights(true)
-	# the walk back up to the throne (stairs ramp) works?
-	king.global_position = KING_MEET + Vector3(0, 0.05, 0)
-	for i in 2:
-		guards[i].global_position = KING_MEET + Vector3(-1.5 + 3.0 * i, 0.05, 0.5)
-	await _return_to_throne()
-	print("CASINO WALK king=", king.global_position.snapped(Vector3.ONE * 0.1), " guards=", guards[0].global_position.snapped(Vector3.ONE * 0.1), guards[1].global_position.snapped(Vector3.ONE * 0.1))
+	if not quick:
+		lights_on = false
+		_casino_power(false)
+		await wait(0.6)
+		await shot("cv_7_blackout")
+		await _set_lights(true)
+		# the walk back up to the throne (stairs ramp) works?
+		king.global_position = KING_MEET + Vector3(0, 0.05, 0)
+		for i in 2:
+			guards[i].global_position = KING_MEET + Vector3(-1.5 + 3.0 * i, 0.05, 0.5)
+		await _return_to_throne()
+		print("CASINO WALK king=", king.global_position.snapped(Vector3.ONE * 0.1), " guards=", guards[0].global_position.snapped(Vector3.ONE * 0.1), guards[1].global_position.snapped(Vector3.ONE * 0.1))
+	# round 3 (Asar 11/29): the doorway, the booth, the shop, the wheel, then the arena + a Fight Club run (dev autowin)
+	for v in [["cv_10_door", ARENA_DOOR + Vector3(-5.0, 0, 3.0)], ["cv_11_booth", POD_C + Vector3(1.0, 0, 7.5)],
+			["cv_12_shop", STALL + Vector3(0, 0, 4.0)], ["cv_13_wheel", WHEEL_RAT + Vector3(-3.0, 0, 2.5)]]:
+		place_party(v[1], Vector3(0, 0, -1))
+		await wait(1.4)
+		await shot(v[0])
+	place_party(ARENA_IN, Vector3(0, 0, -1))
+	await wait(1.5)
+	await shot("cv_14_arena_top")
+	var top_y := leader.global_position.y
+	await walk_to(leader, Vector3(ARENA.x, 0, ARENA.z + ARENA_PIT_HALF - 0.8), 1.0, 8.0)
+	await wait(0.5)
+	await shot("cv_15_arena_pit")
+	print("CASINO ARENA top_y=", snappedf(top_y, 0.01), " after stairs=", leader.global_position.snapped(Vector3.ONE * 0.1), " fighters=", fighters.size(), " crowd=", arena_crowd.size())
+	Game.dev_autowin = true
+	var gold0 := Game.gold
+	var fc_done := [false]
+	var go := func():
+		await _fight_club()
+		fc_done[0] = true
+	go.call()
+	for k in 120:
+		if fc_done[0]:
+			break
+		await advance(1, 0.3)
+	Game.dev_autowin = false
+	print("CASINO FIGHT CLUB done=", Game.flag("fightClubDone"), " gold+", Game.gold - gold0, " belt=", Game.gear_owned.has("championship_belt"))
 	print("CASINO VIEWS done, interactables near the Cage: ", current_interactables().size())
 	get_tree().quit()
 

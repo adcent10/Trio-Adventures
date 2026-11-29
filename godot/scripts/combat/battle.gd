@@ -378,7 +378,7 @@ func _drop_plan(e: Dictionary) -> void:
 # ---- the Deloye Lore Neuralink (DELOYE_PLAN.md): gear perks Game.gear_stats() doesn't add up (game.gd), so they're
 # read straight from the equipped gear here. gv = Game.gear_stats() dict (the game) or one gear id (the balance sim).
 func _gear_perks(id: String, gv, g: Dictionary) -> Dictionary:
-	if g.has("dodge") or g.has("foresee"):
+	if g.has("dodge") or g.has("foresee") or g.has("crit"):
 		return g
 	var ids: Array = []
 	if gv is String:
@@ -395,6 +395,8 @@ func _gear_perks(id: String, gv, g: Dictionary) -> Dictionary:
 			out["dodge"] = float(out.get("dodge", 0.0)) + X["dodge"]
 		if X.get("foresee", false):
 			out["foresee"] = true
+		if X.get("crit", 0.0) > 0.0:   # the Championship Belt (Fight Club, Asar 11/29)
+			out["crit"] = float(out.get("crit", 0.0)) + X["crit"]
 	return out
 
 # Foresee: at the start of a party turn, plan the next enemy's move early and say what it is. enemy_plan() hands that
@@ -570,6 +572,9 @@ func party_act(m: Dictionary, a: Dictionary, o: Dictionary = {}) -> Array:
 	var crit := 2.0 if m["tripping"] and rnd() < 0.2 else 1.0
 	if crit > 1.0:
 		ev.append({ "t": "float", "u": m, "text": "TWEAK CRIT!", "color": "#ff6bd5", "sound": "crit" })
+	elif float(m.get("gear", {}).get("crit", 0.0)) > 0.0 and rnd() < float(m["gear"]["crit"]):   # Championship Belt
+		crit = 2.0
+		ev.append({ "t": "float", "u": m, "text": "CHAMPION CRIT!", "color": "#ffd24a", "sound": "crit" })
 	var timing: String = o.get("timing", "")
 	if timing != "":
 		stats["timed"] += 1
@@ -1290,6 +1295,22 @@ func enemy_plan(e: Dictionary) -> Dictionary:
 	if e["ai"] == "employee":   # Dulbers' adds at the Mart (11/26). Texts: # DRAFT
 		var t := target(e, "random")
 		return { "kind": "hit", "name": "Mop Swing", "power": 6, "targets": [t], "text": "%s swings a mop at %s! \"Cleanup on aisle YOU.\"" % [e["name"], t["name"]], "sound": "bonk" }
+
+	# Fight Club fighters (casino step 5, Asar 11/29): their own moves from the fight def. [name, power, text, aoe?]
+	if e["ai"] == "fighter":
+		var mv: Array = e["E"].get("moves", [])
+		var pals := alive(enemies).filter(func(x): return not is_same(x, e) and not x["st"].has("hyped"))
+		if not pals.is_empty() and rnd() < 0.12:
+			return { "kind": "hype", "other": pick(pals), "text": "%s hypes up the crowd. The crowd hypes up %s." % [e["name"], pick(pals)["name"]], "bark": "hype" }
+		if mv.is_empty():
+			var tf := target(e)
+			return { "kind": "hit", "name": "Haymaker", "power": 12, "targets": [tf], "text": "%s swings on %s!" % [e["name"], tf["name"]], "sound": "slap" }
+		var mo: Array = pick(mv)
+		var txt: String = str(mo[2]).replace("{e}", e["name"])
+		if mo.size() > 3 and mo[3]:
+			return all.merged({ "kind": "hit", "name": mo[0], "power": mo[1], "text": txt, "sound": "roar" })
+		var tg := target(e)
+		return { "kind": "hit", "name": mo[0], "power": mo[1], "targets": [tg], "text": txt.replace("{t}", tg["name"]), "sound": "slap" }
 
 	# the rat cave (RUINS_PLAN.md). Move names/texts: # DRAFT
 	if e["ai"] == "rat":

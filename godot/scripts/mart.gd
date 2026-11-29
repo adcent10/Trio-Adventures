@@ -39,7 +39,10 @@ func _configure() -> void:
 	light_dir = Vector3(0.5, 0.25, -0.8)
 	clear_center = Vector2(0, -2)
 	clear_radius = 7.0
-	path_pts = PackedVector2Array([Vector2(0, 16), Vector2(0, 6), Vector2(-1.5, -4), Vector2(-2.9, -11), Vector2(0, -1), Vector2(8, 0), Vector2(16, 0)])
+	# the maps' path (Asar 11/29: + the side path west to the Old Ruins); it doubles back on itself
+	# (the ground shader takes at most 12 points)
+	path_pts = PackedVector2Array([Vector2(0, 16), Vector2(0, RUINS_Z), Vector2(-18.0, RUINS_Z), Vector2(0, RUINS_Z), Vector2(0, 6), Vector2(-1.5, -4),
+		Vector2(-2.9, -11), Vector2(0, -1), Vector2(8, 0), Vector2(16, 0)])
 	path_width = 1.8
 	subtitle = "Scene 3 — Metocy Mart"
 	party_ids = ["xylo", "lykor"] if Game.flag("skornKing") and not Game.flag("martDone") else ["xylo", "lykor", "skorn"]
@@ -107,7 +110,13 @@ func _walls(c: Vector3, half_x: float, back_z: float, front_z: float, east_gap: 
 		Util.static_box(self, c + Vector3(half_x, 1, (back_z - 2.2) / 2.0), Vector3(0.5, 2, -2.2 - back_z))
 		Util.static_box(self, c + Vector3(half_x, 1, (front_z + 2.2) / 2.0), Vector3(0.5, 2, front_z - 2.2))
 		Util.static_box(self, c + Vector3(18, 1, 0), Vector3(0.5, 2, 8))
-		Util.static_box(self, c + Vector3(13.5, 1, -2.4), Vector3(9, 2, 0.5))
+		# (Asar 11/29) the east road's north side opens onto Charis's driveway so you can walk right up to the F80
+		var dx0 := CharisProps.DRIVE_X - CharisProps.DRIVE_W / 2.0 - 0.15
+		var dx1 := CharisProps.DRIVE_X + CharisProps.DRIVE_W / 2.0 + 0.15
+		Util.static_box(self, c + Vector3((9.0 + dx0) / 2.0, 1, -2.4), Vector3(dx0 - 9.0, 2, 0.5))
+		Util.static_box(self, c + Vector3((dx1 + 18.0) / 2.0, 1, -2.4), Vector3(18.0 - dx1, 2, 0.5))
+		Util.static_box(self, c + Vector3(dx1 + 0.25, 1, (CharisProps.DRIVE_Z0 - 2.4) / 2.0), Vector3(0.5, 2, -2.4 - CharisProps.DRIVE_Z0))   # driveway's far side
+		Util.static_box(self, c + Vector3(CharisProps.DRIVE_X, 1, CharisProps.DRIVE_Z0 - 0.3), Vector3(CharisProps.DRIVE_W + 1.0, 2, 0.5))   # its top end
 		Util.static_box(self, c + Vector3(13.5, 1, 2.4), Vector3(9, 2, 0.5))
 		Util.static_box(self, c + Vector3(0, 1, front_z), Vector3(half_x * 2, 2, 0.5))
 		return
@@ -565,7 +574,7 @@ func _to_pass() -> void:
 
 # maps: the shop is the one building; inside it (built off to the side at INT) the maps say so
 func map_buildings() -> Array:
-	return [{ "pos": Vector3(SHOP_X, 0, SHOP_FRONT - 3.0), "name": "Metocy Mart" }]
+	return [{ "pos": Vector3(SHOP_X, 0, SHOP_FRONT - 3.0), "name": "Metocy Mart" }, { "pos": Vector3(-17.5, 0, RUINS_Z), "name": "To the Old Ruins" }]
 
 func map_place() -> String:
 	if leader and leader.global_position.x > 320.0:

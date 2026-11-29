@@ -207,6 +207,7 @@ const GEAR := {
 	"thimble_helm": { "slot": "helmet", "name": "Thimble Helm", "desc": "A rat's helmet. On you it's more of a hat. +2 armor, +1 speed.", "armor": 2, "spd": 1 }, # DRAFT
 	"toothpick_spear": { "slot": "weapon", "name": "Toothpick Spear", "desc": "Sharpened by a professional (a rat). +15% damage.", "power": 0.15 }, # DRAFT
 	"bottlecap_mail": { "slot": "armor", "name": "Bottle-Cap Mail", "desc": "Forty bottle caps and a dream. +4 armor and +10 max HP.", "armor": 4, "hp": 10 }, # DRAFT
+	"championship_belt": { "slot": "trinket", "name": "Championship Belt", "desc": "Won at the Rat Hawk Fight Club. Way too big. +12% crit chance (hits do double), +5% damage.", "crit": 0.12, "power": 0.05 }, # Asar 11/29 (crit) · desc DRAFT
 	"lucky_crumb": { "slot": "trinket", "name": "Lucky Crumb", "desc": "The rats say it's blessed. It's a crumb. +10% meter gain.", "meter": 1.1 }, # DRAFT
 	# the secret Deloye Lore library (DELOYE_PLAN.md): Deloye's gift to Xylo. Ebain picked the name + the first two perks;
 	# the third (start with 20 meter) is a DRAFT. "foresee" and "dodge" are read by battle.gd _gear_perks()
@@ -358,6 +359,36 @@ const FIGHTS := {
 			{ "name": "Plague Rat", "tag": "(Royal Snack Taster)", "gold": 8, "hp": 60, "spd": 6, "tex": "rat_fat", "h": 1.05, "ai": "plague_rat", "tint": "#c8ff9a" },
 		],
 		"talk": ["cheese_bribe"],
+	},
+	# ---- the Fight Club (casino step 5, Asar 11/29): four rounds back to back in the arena. Fighter art: art_refs/casino.
+	#   "ai": "fighter" uses each fighter's own "moves" ([name, power, text with {e}/{t}, aoe?]). Names/texts # DRAFT
+	"fc_round1": {
+		"title": "Fight Club · Round 1", "party": ["skorn", "lykor", "xylo"], "xp": 60, "story": true, "lvl": 3,
+		"enemies": [
+			{ "name": "Possum", "tag": "(Plays Dead) (Professionally)", "gold": 0, "hp": 150, "spd": 9, "tex": "casino_fighter_possum", "portrait": "casino_fighter_possum", "h": 0.95, "ai": "fighter", "moves": [["Fake Death", 14, "{e} falls over dead. ...Then bites {t} on the way back up."], ["Tail Whip", 12, "{e} whips {t} with a nasty tail."]] },
+			{ "name": "Hamster", "tag": "(Cardio Merchant)", "gold": 0, "hp": 120, "spd": 14, "tex": "casino_fighter_hamster", "portrait": "casino_fighter_hamster", "h": 0.85, "ai": "fighter", "moves": [["Wheel Rush", 11, "{e} sprints in circles and slams into {t}!"], ["Cheek Stash Spit", 9, "{e} spits a cheekful of seeds at {t}."]] },
+		],
+	},
+	"fc_round2": {
+		"title": "Fight Club · Round 2", "party": ["skorn", "lykor", "xylo"], "xp": 80, "story": true, "lvl": 3,
+		"enemies": [
+			{ "name": "Mole Rat", "tag": "(Naked) (Unashamed)", "gold": 0, "hp": 170, "spd": 10, "tex": "casino_fighter_mole_rat", "portrait": "casino_fighter_mole_rat", "h": 0.85, "ai": "fighter", "moves": [["Ankle Bite", 14, "{e} goes for {t}'s ankles. (Aiming higher.)"], ["Tunnel Ambush", 16, "{e} digs under the mat and pops up under {t}!"]] },
+			{ "name": "Squirrel", "tag": "(Nut Enthusiast)", "gold": 0, "hp": 130, "spd": 15, "tex": "casino_fighter_squirrel", "portrait": "casino_fighter_squirrel", "h": 0.9, "ai": "fighter", "moves": [["Nut Barrage", 9, "{e} throws a whole stash of nuts at everybody!", true], ["Acorn Bonk", 12, "{e} bonks {t} with an acorn."]] },
+			{ "name": "Capybara", "tag": "(Too Chill to Lose)", "gold": 0, "hp": 240, "spd": 6, "tex": "casino_fighter_capybara", "portrait": "casino_fighter_capybara", "h": 1.05, "ai": "fighter", "moves": [["Lean On You", 13, "{e} just... leans on {t}. It's heavy."], ["Hot Spring Splash", 10, "{e} splashes warm water on everyone. Weirdly relaxing. Still hurts.", true]] },
+		],
+	},
+	"fc_round3": {
+		"title": "Fight Club · Semifinal", "party": ["skorn", "lykor", "xylo"], "xp": 100, "story": true, "lvl": 4,
+		"enemies": [
+			{ "name": "Raccoon", "tag": "(Trash Panda) (Pickpocket)", "gold": 0, "hp": 230, "spd": 13, "tex": "casino_fighter_raccoon", "portrait": "casino_fighter_raccoon", "h": 1.1, "ai": "fighter", "moves": [["Pickpocket Jab", 17, "{e} jabs {t} and steals their dignity."], ["Trash Can Slam", 20, "{e} slams a trash can lid on {t}!"]] },
+			{ "name": "Beaver", "tag": "(Dam Good)", "gold": 0, "hp": 270, "spd": 8, "tex": "casino_fighter_beaver", "portrait": "casino_fighter_beaver", "h": 1.1, "ai": "fighter", "moves": [["Tail Slap", 19, "{e} tail-slaps {t}. The whole arena hears it."], ["Log Toss", 14, "{e} tosses a log at everybody!", true]] },
+		],
+	},
+	"fc_final": {
+		"title": "Fight Club · The Main Event", "party": ["skorn", "lykor", "xylo"], "xp": 160, "story": true, "boss": true, "lvl": 4,
+		"enemies": [
+			{ "name": "Rat (Big Back), The Champ", "tag": "(Undefeated)", "gold": 0, "hp": 900, "spd": 9, "tex": "casino_fighter_big_back", "portrait": "casino_fighter_big_back", "h": 1.6, "ai": "fighter", "moves": [["Big Back Body Slam", 30, "{e} body-slams {t}. The ring bends."], ["Belly Bump", 22, "{e} bumps {t} with the belly of a champion."], ["Champion's Roar", 18, "{e} roars. The crowd roars. Everybody's ears bleed.", true]], "boss": true },
+		],
 	},
 	# ---- roaming (optional) fights
 	"goblin_patrol": {

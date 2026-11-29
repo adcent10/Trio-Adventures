@@ -62,6 +62,38 @@ const ENTRIES := [
 	  "tag": "(Rat King) (Musty)",
 	  "text": "Runs the Rat Hawk Casino from his VIP balcony, in more gold chains than his customers. Thinks he knows lore. He does not know lore. When he calls a STAMPEDE, get out of the way. What happened to Nibsworths I and II: nobody asks.",
 	  "cite": "Deloye Lore Vol. 515, sec. III" },
+	{ "id": "fc_possum", "name": "Possum", "match": ["Possum"], "tex": "casino_fighter_possum", "group": "The Rat Cave",
+	  "tag": "(Plays Dead) (Professionally)",
+	  "text": "Fight Club undercard. Has died on stage 212 times. Has never once been dead.",
+	  "cite": "Rat Hawk Fight Club program, undercard" },   # DRAFT (Asar 11/29)
+	{ "id": "fc_hamster", "name": "Hamster", "match": ["Hamster"], "tex": "casino_fighter_hamster", "group": "The Rat Cave",
+	  "tag": "(Cardio Merchant)",
+	  "text": "Six years on a wheel. Can run forever. Cannot stop running, actually. Please help him.",
+	  "cite": "Rat Hawk Fight Club program, undercard" },   # DRAFT (Asar 11/29)
+	{ "id": "fc_mole_rat", "name": "Mole Rat", "match": ["Mole Rat"], "tex": "casino_fighter_mole_rat", "group": "The Rat Cave",
+	  "tag": "(Naked) (Unashamed)",
+	  "text": "Fights naked. Lives naked. Bites low. The ref has stopped asking.",
+	  "cite": "Rat Hawk Fight Club program, undercard" },   # DRAFT (Asar 11/29)
+	{ "id": "fc_squirrel", "name": "Squirrel", "match": ["Squirrel"], "tex": "casino_fighter_squirrel", "group": "The Rat Cave",
+	  "tag": "(Nut Enthusiast)",
+	  "text": "Only fights for nuts. Has never been paid in nuts. Keeps signing up anyway.",
+	  "cite": "Rat Hawk Fight Club program, undercard" },   # DRAFT (Asar 11/29)
+	{ "id": "fc_capybara", "name": "Capybara", "match": ["Capybara"], "tex": "casino_fighter_capybara", "group": "The Rat Cave",
+	  "tag": "(Too Chill to Lose)",
+	  "text": "Everybody's friend, including the people he's fighting. Wins mostly by being heavy.",
+	  "cite": "Rat Hawk Fight Club program, undercard" },   # DRAFT (Asar 11/29)
+	{ "id": "fc_raccoon", "name": "Raccoon", "match": ["Raccoon"], "tex": "casino_fighter_raccoon", "group": "The Rat Cave",
+	  "tag": "(Trash Panda) (Pickpocket)",
+	  "text": "Semifinal regular. Leaves every fight with more jewelry than he came with.",
+	  "cite": "Rat Hawk Fight Club program, undercard" },   # DRAFT (Asar 11/29)
+	{ "id": "fc_beaver", "name": "Beaver", "match": ["Beaver"], "tex": "casino_fighter_beaver", "group": "The Rat Cave",
+	  "tag": "(Dam Good)",
+	  "text": "Builds a dam in the corner between rounds. Nobody knows why. Nobody stops him.",
+	  "cite": "Rat Hawk Fight Club program, undercard" },   # DRAFT (Asar 11/29)
+	{ "id": "fc_big_back", "name": "Rat (Big Back), The Champ", "match": ["Rat (Big Back), The Champ"], "tex": "casino_fighter_big_back", "group": "The Rat Cave",
+	  "tag": "(Undefeated) (Big Back)",
+	  "text": "The Fight Club champion. Undefeated, mostly because nobody can get around him.",
+	  "cite": "Rat Hawk Fight Club program, main event" },   # DRAFT (Asar 11/29)
 	{ "id": "bouncer_rat", "name": "Bouncer Rat", "match": ["Bouncer Rat"], "tex": "casino_staff_bouncer", "group": "The Rat Cave",
 	  "tag": "(Security) (No Outside Cheese)",
 	  "text": "Rat Hawk Casino security. Arms crossed since birth. Will fight you over one cracker, and has.",
