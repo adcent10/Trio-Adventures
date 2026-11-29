@@ -577,11 +577,15 @@ func map_place_door() -> Vector3:
 
 func _level_interactables() -> Array:
 	if in_house:   # Charis's house: open before the Mart scene and after it (Ebain 11/24)
-		return [
+		var f80_list: Array = F80.interactables(self)
+		var quest_shelf := f80_list.any(func(i): return i["id"] == "f80_shelf")   # the questline's shelf step wins
+		var list: Array = [
 			{ "id": "house_exit", "label": "outside", "verb": "Go", "pos": HOUSE + Vector3(0, 0, 3.6), "h": 2.2, "r": 1.8, "steps": [{ "do": "house_out" }] },
 			{ "id": "pc", "label": "Charis's PC", "verb": "Use", "pos": PC_SPOT, "h": 1.5, "r": 1.6, "steps": [{ "do": "charis_pc" }] },   # Asar 11/28: his desktop (charis_inspect.gd)
-			{ "id": "charis_shelf", "label": "Charis's collector shelf", "verb": "Look at", "pos": HOUSE + Vector3(-4.2, 0, -3.2), "h": 2.2, "r": 1.6, "steps": [{ "do": "charis_shelf" }] },   # Asar 11/28
-		] + F80.interactables(self)   # (Charis's questline 11/28: he's outside by his car now, not in here)
+		]
+		if not quest_shelf:
+			list.append({ "id": "charis_shelf", "label": "Charis's collector shelf", "verb": "Look at", "pos": HOUSE + Vector3(-4.2, 0, -3.2), "h": 2.2, "r": 1.6, "steps": [{ "do": "charis_shelf" }] })   # Asar 11/28
+		return list + f80_list   # (Charis's questline 11/28: he's outside by his car now, not in here)
 	var house_door := { "id": "house_door", "label": "Charis's house", "verb": "Go inside" if Game.flag("f80Started") else "Knock on", "pos": HOUSE_DOOR + Vector3(0, 0, 0.9), "h": 2.4, "r": 1.8, "steps": F80.door_steps() }   # locked until Charis's quest starts (Ebain 11/28)
 	if stage == "after":
 		if inside:
