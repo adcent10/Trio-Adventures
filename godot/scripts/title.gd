@@ -162,6 +162,13 @@ func _open_menu() -> void:
 			Game.load_game(Game.latest_slot()),
 		  "note": _continue_note(latest) },
 		{ "text": "New Game", "pick": func(): _new_game() },
+	]
+	if Boolage.unlocked():   # (Ebain 11/28) unlocked by finishing Charis's F80 questline on any run
+		rows.append({ "text": "Boolage Mode", "pick": func():
+			await _fade_music()
+			Boolage.enter_mode(),
+		  "note": "Chill mode: the F80, every song you've heard, a campfire and a TV with every cutscene you've seen. No fights, no saves." })
+	rows += [
 		{ "text": "Load Game", "enabled": latest != "", "pick": func(): await _sub(MenuUI.open_slots(ui, "load")) },
 		{ "text": "Library", "pick": func(): await _sub_lib(),
 		  "note": "Soundtrack: %d / %d songs found. Hear the rest in the game." % [LibraryUI.heard_count(), LibraryUI.SONGS.size()] },
@@ -170,7 +177,7 @@ func _open_menu() -> void:
 		{ "text": "Settings", "pick": func(): await _sub(MenuUI.open_settings(ui)) },
 		{ "text": "Quit", "pick": func(): get_tree().quit() },
 	]
-	menu = MenuUI.open(ui, "", rows, { "w": 420, "anchor_x": 0.2, "anchor_y": 0.66, "dim": false, "panel_alpha": 0.82,
+	menu = MenuUI.open(ui, "", rows, { "w": 420, "anchor_x": 0.2, "anchor_y": 0.66 - 0.09 * maxi(0, rows.size() - 7),   # (more rows: sit higher, clear of the Outcomes line) "dim": false, "panel_alpha": 0.82,
 		"font": 28, "hint": "E / Enter / A to pick · mouse works too", "silent": true })
 	menu.on_back = func(): pass   # Esc does nothing on the title
 

@@ -382,6 +382,7 @@ func _love_and_light() -> void:
 		layer.move_child(ring, -1)   # the skip ring stays on top
 		var vp := VideoStreamPlayer.new()
 		vp.stream = load(LOVE_VIDEO)
+		Boolage.mark_seen(LOVE_VIDEO)   # Boolage Mode's TV
 		vp.expand = true
 		vp.bus = &"SFX"
 		frame.add_child(vp)

@@ -2207,6 +2207,7 @@ func _strike_cutscene() -> ColorRect:
 	var stream = load(STRIKE_VIDEO)
 	if stream == null:
 		return null
+	Boolage.mark_seen(STRIKE_VIDEO)   # Boolage Mode's TV
 	var cover := ColorRect.new()
 	cover.color = Color.BLACK
 	cover.set_anchors_preset(Control.PRESET_FULL_RECT)

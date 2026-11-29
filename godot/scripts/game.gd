@@ -357,6 +357,9 @@ func travel(path: String, from_key: String, leader_id: String) -> void:
 func goto(path: String) -> void:
 	if changing:
 		return
+	if boolage and not Boolage.can_go(path):   # Boolage Mode: places your run hasn't opened → back to the spot
+		set_meta("boolage_back", "That spot's not open in Boolage Mode. Back to the fire.")   # DRAFT
+		path = Boolage.SCENE
 	changing = true
 	_ensure_loading_ui()
 	_load_tip.text = LOADING_TIPS[randi() % LOADING_TIPS.size()]
@@ -692,6 +695,8 @@ func area_entered(lv: Node) -> void:
 	save_game("auto", lv)
 
 func save_game(slot: String, lv: Node) -> bool:
+	if boolage:   # Boolage Mode never saves (Ebain 11/28)
+		return false
 	var resume := {}
 	if lv.has_method("can_resume") and lv.can_resume():
 		resume = { "pos": lv.leader.global_position, "leader": lv.leader.id, "yaw": lv.target_yaw }
@@ -711,6 +716,7 @@ func save_game(slot: String, lv: Node) -> bool:
 	if f == null:
 		return false
 	f.store_var(data)
+	Boolage.remember(data["state"])   # the furthest F80-done run is Boolage Mode's world
 	return true
 
 func read_save(slot: String) -> Dictionary:
@@ -739,6 +745,7 @@ func load_game(slot: String) -> bool:
 		return false
 	recap_pending = title_mode   # coming back from the title: "Previously on Trio Adventures" (recap.gd)
 	title_mode = false
+	boolage = false
 	apply_state(d["state"])
 	play_time = float(d.get("play_time", 0.0))   # kept outside "state" so rewinding to an area snapshot doesn't rewind it
 	area_snapshot = d.get("snapshot", d["state"]).duplicate(true)
@@ -748,6 +755,7 @@ func load_game(slot: String) -> bool:
 
 func new_game() -> void:
 	title_mode = false
+	boolage = false
 	reset()
 	area_snapshot = {}
 	pending_resume = {}
