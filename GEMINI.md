@@ -89,3 +89,18 @@ You can't run Godot or the tests from the web app, so every change is untested u
 He's usually on his phone and dictates, so names come through misspelled (Lycor = Lykor, Keras/Karis = Charis, Bih = bih).
 Short answers, answer first. Give him 2–3 options and say which you'd pick. Ask when a term isn't in HANDOFF.md.
 When something is decided, write it down (HANDOFF.md for canon, BRAINSTORM.md for ideas) so the next AI knows.
+
+## 8. Extra tips from Claude (11/29)
+- **Open items right now:** Cave Cable TV eps 1+2 (`tv_cooking.ogv`, `tv_father.ogv`) are in the repo but not in
+  `cave.gd TV_EPISODES` until Ebain okays them. Episodes 3–7 still need scripts (lineup in HANDOFF.md §2). Good first job:
+  draft those in BRAINSTORM.md using the TV episode format.
+- **What makes Ebain laugh:** a character calmly committing to something stupid (Skorn's "burn it"), deadpan callbacks,
+  Lykor's vanity, Xylo citing Deloye Lore wrong, the goblins being unemployed. One joke per line; the punchline last.
+- **Check before you write a character:** search HANDOFF.md for their name. Personalities, catchphrases and canon
+  decisions are there, and contradicting them is the most common AI mistake.
+- **Episode budget:** ~30–45 lines, 2–3 min. Every speaking character needs a voice clone (refs exist for Skorn, Lykor,
+  Xylo, Dulbers, Mattias, Dulbmeethus, Charis, Deloye, goblins, troll, rats) and their own still; silent walk-ons are free.
+- **When unsure, ask Ebain one short question** instead of guessing. Never invent what a slang term means.
+- **Don't** reformat or "clean up" existing docs wholesale, reorder the COLLAB Log, or remove other people's notes.
+  Add, don't rewrite.
+- **Hand-off habit:** end every session by updating BRAINSTORM.md (ideas + Gemini branches) so Claude can pick up cold.
