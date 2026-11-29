@@ -248,6 +248,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] Installing global npm tools (e.g. gltfpack) gets blocked in the sandbox. Do mesh work in Godot or with Python.
 
 ## Code conventions worth knowing
+- [asar] MenuUI `_row_click`: for a ‹ › row, left/right is decided by the mouse x vs the value label's centre (`_rows_ui[i]["val"]`), not the row's middle. The arrows sit at the right end, so a mid-row split sends ‹ the wrong way.
 - [asar] **Inventory is per character** (Asar). Never touch bags directly. Use `Game.add_item(id, n, who)` (who "" = the
   character you're controlling, `Game.active_fighter`), `Game.take_item(id, n, who)` (who "" = whole party, controlled
   character first), `Game.count(id, who)` (who "" = party total), `Game.give_item(from, to, id, n)`. When a story line

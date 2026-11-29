@@ -331,7 +331,11 @@ func _row_click(i: int, row: Control, ev: InputEvent) -> void:
 		return
 	sel = i
 	if rows[i].has("change") and not rows[i].has("pick"):
-		_change(-1 if ev.position.x < row.size.x * 0.5 else 1)
+		# (Asar 11/29) split at the value, not the row's middle: the ‹ › sit at the right end, so clicking ‹ used to
+		# land in the right half and go UP
+		var val: Label = _rows_ui[i]["val"]
+		var split := val.global_position.x + val.size.x * 0.5
+		_change(-1 if ev.global_position.x < split else 1)
 	else:
 		_pick()
 	accept_event()

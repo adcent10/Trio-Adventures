@@ -32,7 +32,7 @@ const CAGE := Vector3(19.4, 0, -57.2)         # the cash-out Cage: top-right cor
 const CAGE_H := 3.8                           # the Cage booth model's height (Ebain's WanGP model)
 const STALL := Vector3(13.2, 0, -57.4)        # Scrounge's shop, next to the Cage, flush with the back wall (Asar 11/29)
 const CRACKER_POS := Vector3(3.6, 0, -43.6)   # the Cracker Rat, by the King's stairs
-const WHEEL_RAT := Vector3(CX - 1.25, 0, -46.5)  # runs the power, flush against the east wall. Sometimes stops.
+const WHEEL_RAT := Vector3(CX - 1.0, 0, -53.2)   # runs the power: east wall, right of the Cage (Asar 11/29). Sometimes stops.
 const TV_SPOT := Vector3(-CX + 0.9, 0, -41.5)    # Cave Cable TV on the west wall, next to the bar (Asar 11/28)
 const BAR_C := Vector3(-11.6, 0, -54.0)       # the Crumb Bar (shifted right: Asar 11/29)
 const POD_C := Vector3(-19.4, 0, -55.6)       # the podcast booth, left of the bar against the back wall (Asar 11/29)
@@ -821,7 +821,7 @@ func _casino_polish() -> void:
 	_neon_label(mq, Color(1.0, 0.82, 0.3), 2.8)
 	_neon_frame(Vector3(0, 6.0, back + 0.02), Vector3.RIGHT, 15.5, 1.4, pink, 3.2)
 	_neon_frame(Vector3(0, 4.45, back + 0.02), Vector3.RIGHT, 3.2, 1.0, cyan, 3.0)         # VIP
-	_neon_frame(Vector3(-16.0, 3.0, back + 0.02), Vector3.RIGHT, 6.0, 1.0, pink, 2.6)        # THE CRUMB BAR
+	_neon_frame(Vector3(BAR_C.x, 3.0, back + 0.02), Vector3.RIGHT, 6.0, 1.0, pink, 2.6)        # THE CRUMB BAR (lined up with the bar: Asar 11/29)
 	_neon_frame(Vector3(CX - 0.56, 3.4, -17.4), Vector3.FORWARD, 8.0, 1.2, pink, 3.0)        # CHEDDAR SLOTS
 	_neon_frame(Vector3(CX - 0.56, 5.2, WHEEL_C.z), Vector3.FORWARD, 5.0, 1.3, cyan, 2.6)        # CHEESE WHEEL
 	# a neon strip along the top of the walls (pink west, cyan east, gold at the back) + a little color spill
@@ -1138,7 +1138,7 @@ func _build_casino() -> void:
 	_podcast_booth(dark_wood)
 	_wheel_rig()
 	# the Wheel Rat's breaker box, on the wall above him (no cables: Asar 11/28)
-	Models.block(self, Vector3(CX - 0.62, 2.55, WHEEL_RAT.z - 1.3), Vector3(0.25, 0.8, 0.6), Util.mat(Color(0.3, 0.32, 0.3), 0.5))
+	Models.block(self, Vector3(CX - 0.62, 2.55, WHEEL_RAT.z + 1.4), Vector3(0.25, 0.8, 0.6), Util.mat(Color(0.3, 0.32, 0.3), 0.5))
 	var pw := Label3D.new()
 	pw.text = "POWER"   # DRAFT
 	pw.font_size = 30
@@ -1146,7 +1146,7 @@ func _build_casino() -> void:
 	pw.outline_size = 6
 	pw.modulate = Color("#ffe14a")
 	pw.rotation.y = -PI / 2
-	pw.position = Vector3(CX - 0.48, 3.15, WHEEL_RAT.z - 1.3)
+	pw.position = Vector3(CX - 0.48, 3.15, WHEEL_RAT.z + 1.4)
 	add_child(pw)
 	# --- decor: chandeliers (polish pass builds them), gold globe lamps along the carpet, plants, wall sconces
 	for z in [-27.0, -35.0, -42.5]:
@@ -1179,7 +1179,7 @@ func _build_casino() -> void:
 	day.position = Vector3(-CX - 1.0, 3.3, TUNNEL_OUT.z)   # daylight spilling out of the hole
 	add_child(day)
 	add_glow(TUNNEL_OUT + Vector3(-0.5, 1, 0), Color(1.0, 0.95, 0.85), 4.5, func(): return 0.8, true)
-	wood_sign("sign_casino_exit", "EXIT\n(UP TO THE RUINS)", TUNNEL_OUT + Vector3(1.4, 1.2, 1.6), PI / 2, 1.6, 0.5, true)   # DRAFT
+	wood_sign("sign_casino_exit", "EXIT\n(UP TO THE RUINS)", TUNNEL_OUT + Vector3(1.6, 1.2, -2.4), 0.0, 1.6, 0.5, true)   # DRAFT (Asar 11/29: by the stairs, facing the camera)
 	shortcut_node = Node3D.new()
 	add_child(shortcut_node)
 	var dark := Util.mat(Color(0, 0, 0))
@@ -1594,7 +1594,7 @@ func _glass_mat() -> StandardMaterial3D:
 	return g
 
 # Scrounge's Junk Emporium: flush with the back wall, shelves of junk behind him, a counter between you and him,
-# a striped awning, barrels + crates spilling out the sides, price tags. He stands behind the counter.
+# a striped awning, barrels + crates spilling out the sides. He stands behind the counter.
 func _scrounge_shop(wood: Material) -> void:
 	var c := STALL
 	var back := CZ_BACK + 0.5   # the wall's face
@@ -1617,22 +1617,13 @@ func _scrounge_shop(wood: Material) -> void:
 			_prop(j[0], p, randf() * TAU, j[1])
 		else:
 			Models.place(self, j[0], p, randf() * TAU, j[2] if j[2] > 0.0 else 1.0)
-	# the counter, junk on top, price tags
+	# the counter, junk on top
 	_bx(self, Vector3(c.x, 0.5, c.z + 0.55), Vector3(w - 0.6, 1.0, 0.7), wood)
 	_bx(self, Vector3(c.x, 1.02, c.z + 0.55), Vector3(w - 0.4, 0.06, 0.85), plank)
 	Util.static_box(self, Vector3(c.x, 0.6, c.z + 0.55), Vector3(w - 0.6, 1.2, 0.7))
 	_prop("CheeseBox_01", Vector3(c.x - 1.4, 1.05, c.z + 0.5), 0.4, 0.3)
 	Models.place(self, "wooden_lantern_01", Vector3(c.x + 1.5, 1.05, c.z + 0.5), 0.0, 0.6)
 	_prop("brass_vase_04", Vector3(c.x - 0.5, 1.05, c.z + 0.55), 0.0, 0.32)
-	for k in 4:
-		var tag := Label3D.new()
-		tag.text = ["3g", "7g", "!!SALE!!", "ASK"][k]   # DRAFT
-		tag.font_size = 28
-		tag.pixel_size = 0.004
-		tag.outline_size = 6
-		tag.modulate = Color("#fff3c4") if k != 2 else Color("#ff6a5a")
-		tag.position = Vector3(c.x - 1.8 + k * 1.2, 1.25, c.z + 0.95)
-		add_child(tag)
 	# sides: you can't walk round behind him
 	for sx in [-1.0, 1.0]:
 		Util.static_box(self, Vector3(c.x + sx * (w / 2.0 - 0.1), 1.0, (back + c.z + 0.9) / 2.0), Vector3(0.3, 2.0, c.z + 0.9 - back))
@@ -1755,16 +1746,22 @@ func _podcast_booth(wood: Material) -> void:
 var wheel_spin: Node3D
 var wheel_runner: Node3D
 func _wheel_rig() -> void:
-	var c := WHEEL_RAT + Vector3(0, 0, 0)
+	# (Asar 11/29) turned 90° so the wheel sits flat against the east wall (axle along X, out of the wall); the rat
+	# runs facing south, toward the arena doorway.
+	var c := WHEEL_RAT
 	var r := 0.95
+	var yaw := PI / 2
+	var L := func(v: Vector3) -> Vector3: return c + v.rotated(Vector3.UP, yaw)   # rig-local → world
 	var root := Node3D.new()
 	root.position = c + Vector3(0, r + 0.25, 0)
+	root.rotation.y = yaw
 	add_child(root)
+	var hub: Vector3 = Vector3(0, r + 0.25, 0)
 	var stand := Models.mat("rusty_metal_02", 0.6, Color(0.7, 0.6, 0.45))
-	for sz in [-1.0, 1.0]:   # A-frame legs either side, axle along Z (you see the wheel from the side)
+	for sz in [-1.0, 1.0]:   # A-frame legs either side, axle along the rig's Z
 		for sx in [-1.0, 1.0]:
-			_tube(c + Vector3(sx * 0.55, 0, sz * 0.42), root.position + Vector3(0, 0, sz * 0.42), stand, 0.035)
-	_tube(root.position + Vector3(0, 0, -0.45), root.position + Vector3(0, 0, 0.45), stand, 0.04)
+			_tube(L.call(Vector3(sx * 0.55, 0, sz * 0.42)), L.call(hub + Vector3(0, 0, sz * 0.42)), stand, 0.035)
+	_tube(L.call(hub + Vector3(0, 0, -0.45)), L.call(hub + Vector3(0, 0, 0.45)), stand, 0.04)
 	wheel_spin = Node3D.new()
 	root.add_child(wheel_spin)
 	var rim := _gold
@@ -1788,7 +1785,7 @@ func _wheel_rig() -> void:
 	var axle := Models.cylinder(wheel_spin, Vector3(0, 0, -0.32), 0.09, 0.09, 0.64, rim, 12)
 	axle.rotation.x = PI / 2
 	axle.position = Vector3.ZERO
-	Util.static_box(self, root.position, Vector3(1.4, 2.3, 1.0))
+	Util.static_box(self, root.position, Vector3(1.0, 2.3, 1.4))
 	var glb := "res://assets/props/wheel_rat.glb"
 	if ResourceLoader.exists(glb):
 		wheel_runner = (load(glb) as PackedScene).instantiate()
@@ -1797,7 +1794,7 @@ func _wheel_rig() -> void:
 		var sc := 0.62 / maxf(0.01, box.size.y)
 		wheel_runner.scale = Vector3.ONE * sc
 		wheel_runner.position = Vector3(0, -r + 0.03 - box.position.y * sc, 0)
-		wheel_runner.rotation.y = -PI / 2   # faces -X: the rungs move +X under him (the wheel turns CCW)
+		wheel_runner.rotation.y = -PI / 2   # faces the rig's -X = world +Z (south, the arena doorway); the rungs move north under him
 		var ap: AnimationPlayer = wheel_runner.find_child("AnimationPlayer", true, false)
 		if ap:
 			var pick := ""
@@ -1819,7 +1816,7 @@ func _wheel_rig() -> void:
 		sp.position = Vector3(0, -r + 0.33, 0)
 		root.add_child(sp)
 		wheel_runner = sp
-	_clight(root.position + Vector3(-1.2, 0.8, 0.6), Color(1.0, 0.85, 0.5), 1.2, 4.0, 3.5)
+	_clight(root.position + Vector3(-1.4, 0.8, 0.0), Color(1.0, 0.85, 0.5), 1.2, 4.0, 3.5)
 
 func _wheel_tick(delta: float) -> void:
 	if wheel_spin:
