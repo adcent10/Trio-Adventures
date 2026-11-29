@@ -23,27 +23,28 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
-- `gemini/brainstorm-11-29` · docs-only brainstorm batch (11/29): item renames + 12 art mappings + 4 S-rank trinkets, Achievements UI overhaul + renames + 6 new achievements, Cave Cable TV Interdimensional Cable controls + static/cutscene video ideas, Map UI overhaul + Chudmoor worldbuilding, timed Caelid→Chudmoor intro script matched to Ebain's Flow Studio clips, F80/boss/casino jazz song ideas · `BRAINSTORM.md` · none (docs only)
+- `gemini/brainstorm-11-29` · docs-only brainstorm batch (11/29): item renames + 12 art mappings + 4 S-rank trinkets, Achievements UI overhaul + renames + 6 new achievements, Cave Cable TV Interdimensional Cable controls + static/cutscene video ideas, Map UI overhaul + Chudmoor worldbuilding, serious timed Caelid→Chudmoor intro script matched to Ebain's Flow Studio clips, F80/boss/casino jazz song ideas · `BRAINSTORM.md` · none (docs only)
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
 
 ### 2026-11-29 Batch 2 (Ebain + Gemini — Flow Studio Videos & Songs)
 
-#### New Game Intro Cutscene — *From Caelid to Chudmoor* (Timed to Ebain's Flow Studio Clips)
+#### New Game Intro Cutscene — *From Caelid to Chudmoor* (Serious Tone, Timed to Flow Studio Clips)
 - ✅ **Media ready:** Ebain generated two Google Flow Studio videos:
   - **Clip A (8s):** Caelid lava for ~4s, then transitions into the forest.
   - **Clip B (17s):** ~7s of scenery, trio walking around 8s, then campfire around 15s and cuts out ~1–2s later.
   - *(Claude: stitch/trim/sync with Narrator voiceover in `.ogv`, skippable with E, also rewatchable on Boolage TV.)*
+- ✅ **Tone:** Serious, dramatic narration (no "stupid new realm" or "three idiots").
 - **Polished Narrator Script (DRAFT — Narrator clone; respell `Caelid` = "Kay-lid", `Chudmoor` = "Chud-more", `metocy` = "may toe see"):**
   - *0:00–0:04 (Clip A — Caelid lava):*
     - Narrator (DRAFT): Long ago, this land was called Caelid.
-    - Narrator (DRAFT): A cursed, lawless wasteland. Just lava, ash, and chaos.
+    - Narrator (DRAFT): A scorched, untamed realm of ash and fire.
   - *0:04–0:08 (Clip A — entering the forest):*
-    - Narrator (DRAFT): Then, somehow, civilization sprouted up... even in the woods.
+    - Narrator (DRAFT): Then, slowly, civilization took root... and spread into the wilds.
   - *0:08–0:15 (Clip B — trio walking):*
-    - Narrator (DRAFT): Caelid was gone. In its place stood a proud, deeply stupid new realm... Chudmoor.
-    - Narrator (DRAFT): Three idiots set out looking for one thing worth walking for.
+    - Narrator (DRAFT): Caelid was gone. In its place rose a new realm... Chudmoor.
+    - Narrator (DRAFT): Three travelers set out in search of one thing.
   - *0:15–0:17 (Clip B — campfire fade):*
     - Narrator (DRAFT): The metocy.
 
