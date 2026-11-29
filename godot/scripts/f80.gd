@@ -88,7 +88,7 @@ static func interactables(lv: Node) -> Array:
 			var have := Game.flag("f80Product") and Game.flag("f80Tool")
 			list.append({ "id": "f80_hub", "label": "the crank hub", "verb": "Grab" if have else "Look at", "pos": TABLE, "h": 1.3, "r": 1.6,
 				"steps": [{ "do": "f80_grab_hub" }] if have else FS.HUB_TOO_EARLY })
-		if Game.flag("f80Met"):
+		if Game.flag("f80Met") and not Game.flag("f80Done") and not Game.flag("f80ShelfWarned"):
 			list.append({ "id": "f80_shelf", "label": "the collector shelf", "verb": "Look at", "pos": SHELF, "h": 1.8, "r": 1.4, "steps": FS.SHELF_TOUCH })
 		return list
 	if lv.inside or not (lv.stage == "after" or lv.stage == "arrived"):   # before AND after the Mart scene (Ebain 11/29)
@@ -133,18 +133,15 @@ static func place_charis(lv: Node) -> void:
 
 # ---------------------------------------------------------------- per frame (Lykor's bubble)
 static func process(lv: Node) -> void:
-	if lv.busy or lv.inside or lv.in_house or Game.flag("f80Done") or lv.leader == null:
+	if lv.busy or lv.inside or lv.in_house or Game.flag("f80Done") or Game.flag("f80BubblePlayed") or lv.leader == null:
 		return
 	var car: Node = lv.get_meta("car_drive") if lv.has_meta("car_drive") else null
 	if car and car.get("driving"):
 		return
 	var d: float = lv.leader.global_position.distance_to(CAR_POS)
-	var armed: bool = lv.get_meta("f80_bubble_armed", true)
-	if armed and d < 5.5:
-		lv.set_meta("f80_bubble_armed", false)
+	if d < 5.5:
+		Game.set_flag("f80BubblePlayed")
 		bubble(lv, FS.LYKOR_APPROACH["who"], FS.LYKOR_APPROACH["line"])
-	elif not armed and d > 10.0:
-		lv.set_meta("f80_bubble_armed", true)   # every time you walk up (Ebain)
 
 # A line over someone's head that doesn't stop the game (with their voice). Like deloye_library.gd _bubble().
 static func bubble(lv: Node, who: String, line: String) -> void:
@@ -186,7 +183,9 @@ static func action(lv: Node, n: String) -> void:
 			refresh_note()
 		"f80_parts_check":
 			var steps: Array
-			if Game.flag("f80Hub"):
+			if Game.flag("f80Fixed"):
+				steps = [{ "who": "charis", "line": "Bro. Get my keys back from that cat." }] # DRAFT
+			elif Game.flag("f80Hub"):
 				steps = FS.HUB_IN_HAND
 			elif Game.flag("f80Product") and Game.flag("f80Tool"):
 				steps = FS.ALL_PARTS
@@ -210,10 +209,13 @@ static func action(lv: Node, n: String) -> void:
 			c.global_position = Vector3(340, 0, 3.4)
 			c.visible = true
 			lv.shake = 0.25
-			await _walk(lv, c, lv.leader.global_position + Vector3(0.9, 0, 0.9), 2.2, 1.5)
+			await _walk(lv, c, Vector3(340.4, 0, -0.8), 2.4, 1.2)
+			await _walk(lv, c, Vector3(336.9, 0, -2.5), 2.4, 1.2)
 		"f80_storm_out":
 			var c: Unit = lv.charis
-			await _walk(lv, c, Vector3(340, 0, 3.6), 2.0, 1.5)
+			Game.set_flag("f80ShelfWarned")
+			await _walk(lv, c, Vector3(340.4, 0, -0.8), 2.2, 1.2)
+			await _walk(lv, c, Vector3(340, 0, 3.6), 2.2, 1.2)
 			c.global_position = lv.get_meta("f80_charis_back", CHARIS_SPOT)
 			c.visible = Game.flag("f80Met") and not Game.flag("f80Done")
 		"f80_fix":
@@ -278,6 +280,9 @@ static func _walk(lv: Node, u: Unit, target: Vector3, speed: float, timeout: flo
 
 # ---- the fix: black screen, tool sounds, Charis yelling, the narrator, engine starts
 static func _fix(lv: Node) -> void:
+	if Game.flag("f80Fixed"):
+		return
+	Game.set_flag("f80Fixed")
 	await lv.fade_out(0.8)
 	lv.dialogue.hide_box()
 	for s in [["f80_ratchet", 1.1], ["f80_drill", 1.5], ["f80_ratchet", 0.9], ["f80_clank", 0.7]]:

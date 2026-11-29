@@ -23,9 +23,15 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
+- `gemini/f80-pc-crystal-fixes` · Fixes Charis's PC camera (moves inside chair to monitor, stops world-cam scroll zoom, replaces "Feels Like We Only Go Backwards" with "Mind Mischief", loads real images from `godot/assets/images/f80_pics/`), lets Charis's shelf open after first warning / `f80Done` & routes Charis around the table so he doesn't snag, makes Lykor's F80 bubble and the 3-part fix cutscene trigger once, allows walking back to Goblin Village from Mart before beating Mart, hardens `CarDrive` scene-transition cleanup/spawning, and makes Shaman Wuzzle's Crystal Ball cycle fortunes even when Skorn is away. · `godot/scripts/charis_inspect.gd`, `godot/scripts/f80.gd`, `godot/scripts/mart.gd`, `godot/scripts/car_drive.gd`, `godot/scripts/village_rooms_script.gd`, `godot/scripts/village_buildings.gd`, `godot/assets/images/f80_pics/README.txt` · Unsure about: live GUI visual check of PC camera distance (`0.92`) & reproducing the live Mart/Ruins F80 exit crash with graphics/audio on Windows (sandbox only tests headless).
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
+
+### Claude handoff specs (11/29, from Ebain)
+- **F80 `"Pull Up"` (`combat/battle.gd`, `combat/battle_view.gd` — hot spot, for Claude) ✅:** Make the F80 actually ram through walls and destroy whatever comes in its path (walls, cover/barriers, props, regular enemies/obstacles on impact) instead of ghosting cleanly through `mid` with a flash.
+- **Rat Casino (`cave.gd` — steps 3, 4, 6) ✅:** Overhaul Rat Race visuals + make it a real playable race/betting minigame; make all casino table/slot/wheel games playable with chips; make the Fighting Arena replayable/wagerable beyond the one-time Fight Club bracket (verify exact rules with Ebain).
+- **Charis's PC assets reminder:** Upload F80 M3 photos into `godot/assets/images/f80_pics/` (`.png`/`.jpg`/`.webp`) and `"Mind Mischief"` audio into `godot/assets/music/charis_pc/`.
 
 ### Cave Cable TV — still to make (from HANDOFF lineup)
 - 3 Mog-Condish™ by Lykor · 4 Goblin Tank · 5 Dulbers Home Shopping Network · 6 Deloye Lore: The Movie trailer · 7 Diddy Chud Sleep Sounds

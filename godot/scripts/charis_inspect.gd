@@ -85,7 +85,7 @@ void fragment() {
 const TRACKS := [
 	["The Less I Know the Better", "Currents", "the_less_i_know_the_better"],
 	["Let It Happen", "Currents", "let_it_happen"],
-	["Feels Like We Only Go Backwards", "Lonerism", "feels_like_we_only_go_backwards"],
+	["Mind Mischief", "Lonerism", "mind_mischief"],
 	["Borderline", "The Slow Rush", "borderline"],
 	["Eventually", "Currents", "eventually"],
 	["New Person, Same Old Mistakes", "Currents", "new_person_same_old_mistakes"],
@@ -95,6 +95,7 @@ const TRACKS := [
 	["Apocalypse Dreams", "Lonerism", "apocalypse_dreams"],
 ]
 const MUSIC_DIR := "res://assets/music/charis_pc/"
+const PICS_DIR := "res://assets/images/f80_pics/"
 const FAKE_LEN := 210.0   # seconds shown for a track whose file isn't there
 
 var lv: Level
@@ -180,6 +181,7 @@ func _begin(focus: Vector3, zoom: float, look_h: float, height: float, radius: V
 	tw.tween_property(lv, "zoom", zoom, 1.0)
 	tw.tween_property(lv, "cam_look_h", look_h, 1.0)
 	tw.tween_property(lv, "cam_height", height, 1.0)
+	tw.tween_property(lv, "target_yaw", 0.0, 1.0)
 	tw.tween_method(func(v): blur_mat.set_shader_parameter("amount", v), 0.0, 1.0, 1.0).set_delay(0.3)
 	tw.tween_property(hint, "modulate:a", 1.0, 0.5).set_delay(0.8)
 	await tw.finished
@@ -299,6 +301,8 @@ func _input(ev: InputEvent) -> void:
 					_close_window(_windows.get_child(_windows.get_child_count() - 1))
 				else:
 					_done = true
+				get_viewport().set_input_as_handled()
+			elif ev is InputEventMouseMotion and (ev.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0:
 				get_viewport().set_input_as_handled()
 
 # which item's on-screen box is the mouse in (the smallest one wins)
@@ -475,7 +479,7 @@ func _close_item() -> void:
 # ---------------------------------------------------------------- the PC
 
 func pc(screen_at: Vector3) -> void:
-	await _begin(screen_at, 2.0, 1.15, 0.1, Vector2(0.42, 0.42))
+	await _begin(screen_at, 0.92, 1.21, 1.32, Vector2(0.42, 0.42))
 	blur_mat.set_shader_parameter("dim", 0.0)
 	hint.text = "Double-click to open  ·  Esc to close a window / step back"
 	_build_desktop()
@@ -506,6 +510,11 @@ func _build_desktop() -> void:
 	_desk = Control.new()
 	_desk.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_desk.mouse_filter = Control.MOUSE_FILTER_STOP
+	_desk.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and (ev.button_index == MOUSE_BUTTON_WHEEL_UP or ev.button_index == MOUSE_BUTTON_WHEEL_DOWN or ev.button_index == MOUSE_BUTTON_WHEEL_LEFT or ev.button_index == MOUSE_BUTTON_WHEEL_RIGHT or ev.button_index == MOUSE_BUTTON_RIGHT):
+			_desk.accept_event()
+		elif ev is InputEventMouseMotion and (ev.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0:
+			_desk.accept_event())
 	layer.add_child(_desk)
 	layer.move_child(hint, -1)
 	var vs := lv.get_viewport().get_visible_rect().size
@@ -853,16 +862,76 @@ func _open_bin() -> void:
 	if w:
 		_text_body(w, RS.CHARIS_BIN)
 
+func _f80_pic_files() -> Array[String]:
+	var files: Array[String] = []
+	var da := DirAccess.open(PICS_DIR)
+	if da == null:
+		return files
+	da.list_dir_begin()
+	var name := da.get_next()
+	while name != "":
+		var low := name.to_lower()
+		if not da.current_is_dir() and (low.ends_with(".png") or low.ends_with(".jpg") or low.ends_with(".jpeg") or low.ends_with(".webp")):
+			files.append(name)
+		name = da.get_next()
+	files.sort()
+	return files
+
+func _open_f80_pic_viewer(file_name: String, tex: Texture2D) -> void:
+	var vw := _window(file_name, Vector2(560, 380), "f80_view_" + file_name)
+	if vw == null:
+		return
+	var tr := TextureRect.new()
+	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.texture = tex
+	vw.get_node("Body").add_child(tr)
+
 func _open_f80_pics() -> void:
-	var w := _window("F80 pics", Vector2(520, 320), "f80")
+	var w := _window("F80 pics", Vector2(520, 340), "f80")
 	if w == null:
 		return
 	var sc := _screen.size.y / 720.0
+	var root_box := VBoxContainer.new()
+	root_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	w.get_node("Body").add_child(root_box)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_box.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", int(10 * sc))
 	grid.add_theme_constant_override("v_separation", int(10 * sc))
-	w.get_node("Body").add_child(grid)
+	scroll.add_child(grid)
+	var files := _f80_pic_files()
+	if not files.is_empty():
+		for fname in files:
+			var path := PICS_DIR + fname
+			var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+			var cell := VBoxContainer.new()
+			if tex:
+				var tr := TextureRect.new()
+				tr.custom_minimum_size = Vector2(108, 66) * sc
+				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+				tr.texture = tex
+				tr.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				tr.gui_input.connect(func(ev):
+					if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+						_open_f80_pic_viewer(fname, tex))
+				cell.add_child(tr)
+			else:
+				var th := ColorRect.new()
+				th.custom_minimum_size = Vector2(108, 66) * sc
+				th.color = Color(0.55, 0.2, 0.15)
+				cell.add_child(th)
+			var l := Label.new()
+			l.text = fname
+			l.add_theme_font_size_override("font_size", int(11 * sc))
+			cell.add_child(l)
+			grid.add_child(cell)
+		return
 	var names := ["IMG_0412.jpg", "IMG_0413.jpg", "IMG_0414.jpg", "rims.jpg", "night.jpg", "IMG_0420.jpg", "dyno.jpg", "IMG_0421.jpg"]
 	for k in names.size():
 		var cell := VBoxContainer.new()
@@ -875,6 +944,11 @@ func _open_f80_pics() -> void:
 		l.add_theme_font_size_override("font_size", int(11 * sc))
 		cell.add_child(l)
 		grid.add_child(cell)
+	var note := Label.new()
+	note.text = "Drop F80 M3 photos in godot/assets/images/f80_pics/ to replace placeholders."
+	note.add_theme_font_size_override("font_size", int(11 * sc))
+	note.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+	root_box.add_child(note)
 
 # ---- the music app
 func _open_player() -> void:
