@@ -6,6 +6,24 @@ extends RefCounted
 
 const TEXT := {
 	# Ebain
+	"od_off_that_metocy": """O D off that may toe see,
+O D off that may toe see,
+O D off that may toe see,
+I'm so chuddy
+
+[gets even more groovy, instrumental break]
+O D off that may toe see,
+O D off that may toe see,
+O D off that may toe see,
+I'm so chuddy
+
+
+
+O D off that may toe see,
+O D off that may toe see,
+O D off that may toe see,
+I'm so chuddy""",
+	# Ebain
 	"prophecy_of_metocy": """[Intro]
 Me... to... cy...
 

@@ -24,6 +24,10 @@ const SONGS := [
 	{ "id": "boss_diddy_chud_2", "title": "Diddy Chud (Boss, Phase 2)", "by": "Ebain", "where": "Diddy Chud's last stand" },
 	{ "id": "boss_mattias_1", "title": "Metocin Mattias (Boss, Phase 1)", "by": "Ebain", "where": "the Mattias fight" },
 	{ "id": "boss_mattias_2", "title": "Metocin Mattias (Boss, Phase 2)", "by": "Ebain", "where": "Mattias's last stand" },
+	# F80-exclusive (Ebain 11/28): only on the car stereo, unlocked by finishing Charis's questline (CarDrive.attach
+	# marks every "car" song heard, which also puts them in the Library). Titles DRAFT until Ebain names them.
+	{ "id": "od_off_that_metocy", "title": "OD Off That Metocy", "by": "Ebain", "where": "the F80's stereo", "car": true },
+	{ "id": "skorn_song", "title": "Skorn's Song", "by": "Ebain", "where": "the F80's stereo", "car": true },
 ]
 const CFG := "user://library.cfg"
 
@@ -48,6 +52,14 @@ static func song(id: String) -> Dictionary:
 static func is_heard(id: String) -> bool:
 	_load()
 	return song(id).get("always", false) or _heard.has(id)
+
+# the F80-exclusive songs (see SONGS "car"): call once the car is the party's. Returns true if any were new.
+static func unlock_car_songs() -> bool:
+	var any := false
+	for s in SONGS:
+		if s.get("car", false) and mark_heard(s["id"]):
+			any = true
+	return any
 
 static func heard_count() -> int:
 	var n := 0
