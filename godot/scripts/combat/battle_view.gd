@@ -1978,7 +1978,8 @@ func _pullup_run() -> String:
 	_say(F80.FS.PULL_UP_SHOUT)
 	await _banner("CHARIS PULLED UP", Color("#ff9a3a"), 0.9) # DRAFT
 	sfx("whoosh", 0.7)
-	if lv.play_sound("f80_skrrt", -2.0) == null:
+	lv.play_sound("f80_rev", -2.0)   # Ebain's F80 launch recording
+	if lv.play_sound("f80_skrrt", -6.0) == null:
 		sfx("whoosh", 0.6)
 	lv.play_sound("f80_horn", -4.0)
 	var tw := create_tween()

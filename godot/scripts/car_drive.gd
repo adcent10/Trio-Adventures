@@ -20,7 +20,11 @@ var body: StaticBody3D         # the parked car's collision (off while driving)
 var driving := false
 var radio: AudioStreamPlayer
 var radio_song := ""
-var engine: AudioStreamPlayer
+var engine: AudioStreamPlayer   # cruise loop (Ebain's F80 recordings, 11/28)
+var idle: AudioStreamPlayer     # idle loop; the two crossfade + pitch up with speed ("rpm")
+var _rpm := 0.0                 # smoothed 0..1
+var _rev_cd := 0.0
+var _startup_t := 0.0           # the startup clip is playing: the loops wait under it
 var _saved := {}               # leader speeds, zoom
 var _yaw := 0.0
 
@@ -54,7 +58,7 @@ func _setup() -> void:
 		p = lv.leader.global_position + _side() * 2.8
 	_spawn(p, float(Game.flags.get("car_yaw", 0.0)))
 	if Game.flag("inCar"):
-		enter()
+		enter(true)
 	if arrive:
 		Game.set_flag("f80RideArrive", false)
 		await _wait_free()
@@ -105,7 +109,7 @@ func interactables() -> Array:
 func driving_interactables() -> Array:
 	return [{ "id": "car_exit", "label": "of the F80", "verb": "Get out", "pos": lv.leader.global_position, "h": 2.2, "r": 99.0, "steps": [{ "do": "car_exit" }] }]
 
-func enter() -> void:
+func enter(carry := false) -> void:
 	if car == null or driving:
 		return
 	driving = true
@@ -124,9 +128,16 @@ func enter() -> void:
 			u.set_meta("car_layers", [u.collision_layer, u.collision_mask])
 			u.collision_layer = 0
 			u.collision_mask = 0
-	if engine == null:
-		engine = lv.play_sound("f80_engine_loop", -14.0, 1.0, true)
-	lv.play_sound("f80_engine_start", -6.0)
+	if engine == null:   # both loops start silent; _engine_mix() fades them in after the startup
+		engine = lv.play_sound("f80_engine_loop", -60.0, 1.0, true)
+		idle = lv.play_sound("f80_engine_idle", -60.0, 1.0, true)
+		_rpm = 0.0
+	if carry:   # drove in from the last area: already running
+		_startup_t = 0.0
+	else:
+		_startup_t = 5.6   # the startup clip (crank, flare, settle) plays out unless you drive off
+		_rev_cd = 2.2
+		lv.play_sound("f80_engine_start", -4.0)
 	if not Game.flag("f80Drove"):
 		Game.set_flag("f80Drove")
 		lv.show_toast(F80.FS.CAR_GET_IN + "  [E] get out · [R] stereo · hold Run to floor it", 3.5)
@@ -155,9 +166,13 @@ func exit() -> void:
 		u.global_position = Vector3(out.x, u.global_position.y, out.z) + car.global_transform.basis.z.normalized() * (k - 1) * 0.9
 		u.trail.clear()
 		k += 1
-	if is_instance_valid(engine):
-		engine.queue_free()
+	for p in [engine, idle]:
+		if is_instance_valid(p):
+			var tw: Tween = p.create_tween()   # engine off: a quick fade, not a hard cut
+			tw.tween_property(p, "volume_db", -60.0, 0.35)
+			tw.tween_callback(p.queue_free)
 	engine = null
+	idle = null
 	_radio_stop()
 	_park_save()
 
@@ -187,13 +202,43 @@ func _process(delta: float) -> void:
 		_yaw = lerp_angle(_yaw, want, clampf(delta * 7.0, 0.0, 1.0))
 	car.rotation.y = _yaw
 	car.global_position = Vector3(L.global_position.x, 0, L.global_position.z)
-	if is_instance_valid(engine):
-		engine.pitch_scale = 0.8 + clampf(v.length() / BOOST_SPEED, 0.0, 1.0) * 0.9
+	_engine_mix(v.length(), delta)
 	Game.flags["car_area"] = lv.area_key()   # leave the area while driving and the car comes with you
 	Game.flags["car_pos"] = car.global_position
 	Game.flags["car_yaw"] = _yaw
 	if not lv.busy and Input.is_action_just_pressed("radio"):
 		open_stereo()
+
+# Engine sound design: idle loop at a stop, cruise loop on the move, equal-power crossfade on a smoothed "rpm"
+# (speed / boost speed). Both pitch up with rpm (the cruise loop more). Flooring it (Run) from slow fires the
+# launch/rev one-shot; a tap of movement from a stop gives a throttle blip. Startup: the loops wait under the clip.
+func _engine_mix(speed: float, delta: float) -> void:
+	if not is_instance_valid(engine) or not is_instance_valid(idle):
+		return
+	_rev_cd = maxf(0.0, _rev_cd - delta)
+	var want := clampf(speed / BOOST_SPEED, 0.0, 1.0)
+	var was := _rpm
+	_rpm = lerpf(_rpm, want, clampf(delta * (3.5 if want > _rpm else 1.8), 0.0, 1.0))   # revs up faster than it drops
+	if _rev_cd <= 0.0:
+		if Input.is_action_just_pressed("run") and _rpm < 0.75 and speed > 1.0:
+			lv.play_sound("f80_rev", -5.0)
+			_rev_cd = 3.0
+		elif was < 0.05 and want > 0.3:
+			lv.play_sound("f80_blip", -9.0)
+			_rev_cd = 2.0
+	_startup_t = maxf(0.0, _startup_t - delta)
+	var startup := _startup_t > 0.0 and want < 0.1   # moving off cuts the wait short
+	var x := _rpm
+	var g_idle := cos(x * PI / 2.0)
+	var g_drive := sin(x * PI / 2.0)
+	var base := -60.0 if startup else 0.0
+	idle.volume_db = maxf(-60.0, base + linear_to_db(maxf(g_idle, 0.001)) - 7.0)
+	engine.volume_db = maxf(-60.0, base + linear_to_db(maxf(g_drive, 0.001)) - 6.0 + x * 3.0)
+	idle.pitch_scale = 1.0 + x * 0.25
+	engine.pitch_scale = 0.78 + x * 0.6
+	if lv.busy:   # dialogue / menus: sit under it
+		idle.volume_db -= 10.0
+		engine.volume_db -= 10.0
 
 # ---------------------------------------------------------------- the stereo (Ebain: any song you've unlocked)
 func open_stereo() -> void:
