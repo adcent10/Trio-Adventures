@@ -9,7 +9,7 @@ class_name VoiceLines
 
 const DIR := "res://assets/voices/"
 
-# Voice lines generated with the Emberstage studio (github.com/aydenit247/Voice-actor-generation) go here.
+# Voice lines generated with the Emberstage studio (github.com/adcent10/Voice-actor-generation) go here.
 # Asar's 37 goblin/Chief recordings were removed on 2026-11-21 (Ebain's call: every voice will be AI-generated).
 # Narrator, Lykor and Xylo: Asar's own recordings (2026-11-22). Their lines without a recording were removed (his call).
 const LINES := {

@@ -1,7 +1,7 @@
 # Voice lines
 
 **Every character's voice is now AI-generated** with Ebain's Emberstage voice studio:
-https://github.com/aydenit247/Voice-actor-generation (Gemini text-to-speech). The studio loads every line from the
+https://github.com/adcent10/Voice-actor-generation (Gemini text-to-speech). The studio loads every line from the
 game scripts, Ebain (and Asar) set each character's voice and each line's delivery, generate takes, and approve them.
 
 - **Lines without a generated voice** still use the robot TTS as a fallback. That's on purpose, so new lines always talk.

@@ -13,7 +13,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 ## Answers from our people (don't re-ask these)
 - [ebain] Ebain's character art comes from **Gemini** (not Grok). Realistic style, green screen.
 - [ebain] The target is a **Windows download**. The web build (`play3d/`) is frozen. Don't re-export it.
-- [ebain] **All voices will be AI-generated** with Ebain's Emberstage studio (Gemini TTS, repo aydenit247/Voice-actor-generation).
+- [ebain] **All voices will be AI-generated** with Ebain's Emberstage studio (Gemini TTS, repo adcent10/Voice-actor-generation).
   Asar's recordings were removed (Ebain's call, 2026-11-21). Robot TTS stays as the fallback for lines without a voice.
   Voice calls (who sounds like what) live in that repo's `src/data/trio/cast.ts`. Ebain approves every take himself.
 - [ebain] Camp has no choice on purpose. Every other main event needs a 5-way choice with at least one combat option.
@@ -240,11 +240,12 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] **Cutting a moving part out of a one-piece scan:** a small Node script with `@gltf-transform/core`: split the triangles by centroid (the Cheese Wheel: inside r 0.283 of the axle and in front of z -0.075), give each half its own accessors, put the moving half in its own node with its origin on the axle. The rim edge is jagged and the stand behind it was never modelled, so it only looks right unturned or spinning fast.
 
 ## Git / workflow
+- [asar] The repo is **adcent10/Trio-Adventures** (renamed from aydenit247, 11/29). Pushes to the old URL still work via redirect, but the session's GitHub API (CI checks, add_repo) needs the new name: start chats with adcent10/Trio-Adventures attached.
 - [ebain] The remote has no remote-tracking refs: use `git fetch -q origin foundation && git rebase -q FETCH_HEAD`.
 - [ebain] Push with `git -c push.negotiate=true push -q origin foundation`, then `git push -q origin foundation:main`.
   The "repository moved" message is harmless.
 - [ebain] Pushing to `main` triggers the Windows build (GitHub Actions → Releases `latest-windows`). Check it went green:
-  `gh api repos/aydenit247/Trio-Adventures/actions/runs?per_page=3`.
+  `gh api repos/adcent10/Trio-Adventures/actions/runs?per_page=3`.
 - [ebain] Installing global npm tools (e.g. gltfpack) gets blocked in the sandbox. Do mesh work in Godot or with Python.
 
 ## Code conventions worth knowing

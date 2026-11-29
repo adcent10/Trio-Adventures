@@ -4,8 +4,8 @@
 
 All design decisions live in **[DESIGN.md](DESIGN.md)**.
 
-- **Play the game:** https://aydenit247.github.io/Trio-Adventures/
-- **Play the 2.5D test (Godot):** https://aydenit247.github.io/Trio-Adventures/play3d/ — Scene 1 as a walkable camp.
+- **Play the game:** https://adcent10.github.io/Trio-Adventures/
+- **Play the 2.5D test (Godot):** https://adcent10.github.io/Trio-Adventures/play3d/ — Scene 1 as a walkable camp.
   Source in [`godot/`](godot/). Rebuild with Godot 4.7: `godot --headless --path godot --export-release "Web" ../play3d/index.html`
 
 ## Play it locally
@@ -27,7 +27,7 @@ extension also works.
 1. On GitHub, open the repo → **Settings** → **Pages**.
 2. Under **Build and deployment**, set **Source** to *Deploy from a branch*, branch **main**,
    folder **/ (root)**, and save.
-3. After a minute the game is live at **https://aydenit247.github.io/Trio-Adventures/**.
+3. After a minute the game is live at **https://adcent10.github.io/Trio-Adventures/**.
 
 Every push to `main` updates the live site.
 

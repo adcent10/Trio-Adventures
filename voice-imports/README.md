@@ -10,7 +10,7 @@ To put voices from the Emberstage voice studio into the game:
    - links each file to its line (`godot/scripts/voice_index.gd`); a line you voiced again replaces its old file
    - deletes the zip from this folder
    - rebuilds the Windows game, so the new voices are in the download at
-     https://github.com/aydenit247/Trio-Adventures/releases/tag/latest-windows
+     https://github.com/adcent10/Trio-Adventures/releases/tag/latest-windows
 
 Progress and results are on the **Actions** tab ("Voice import"). The result page lists how many lines went in and any
 lines that weren't found in the game's script (usually because the line was reworded after it was voiced: regenerate

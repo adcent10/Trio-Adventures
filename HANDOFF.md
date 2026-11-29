@@ -279,7 +279,7 @@ too stupid if it's played straight. **Lykor is pronounced LIE-core** (spell it "
 ## 3. Working in this repo (technical setup)
 
 ### Getting started in a fresh workspace
-1. Attach the repo (`aydenit247/Trio-Adventures`, push access) and clone it. Work from the **`foundation`** branch;
+1. Attach the repo (`adcent10/Trio-Adventures`, push access) and clone it. Work from the **`foundation`** branch;
    **`main`** is what GitHub Pages serves. Follow `CLAUDE.md`: pull → read `COLLAB.md` → claim → work on
    `<yourtag>/<task>` → merge into `foundation` → push `foundation` and `foundation:main`.
    (GitHub may print a "repository moved" notice about letter case. Harmless.)
@@ -360,7 +360,7 @@ Balance sim for combat: `godot --headless --path godot --script res://tools/sim_
 - **Windows (the real target) builds itself.** `.github/workflows/windows-build.yml` runs on every push to `main`
   that touches `godot/` (or by hand: GitHub → Actions → "Windows build" → Run workflow). It exports the game and posts
   **TrioAdventures-Windows.zip** to the Releases page under the `latest-windows` tag:
-  https://github.com/aydenit247/Trio-Adventures/releases/tag/latest-windows — that link always has the newest build,
+  https://github.com/adcent10/Trio-Adventures/releases/tag/latest-windows — that link always has the newest build,
   for Ebain and Asar alike. Takes a few minutes after the push. If it fails, check the Actions tab log.
 - **Voice packs import themselves too.** `.github/workflows/voice-import.yml`: a studio export zip uploaded to
   `voice-imports/` (either branch) gets imported with `tools/import_voices.py`, committed to `foundation`, mirrored to
@@ -369,7 +369,7 @@ Balance sim for combat: `godot --headless --path godot --script res://tools/sim_
   ../build/windows/TrioAdventures.exe` → `TrioAdventures.exe` (engine, never changes) + `TrioAdventures.pck` (the
   game). `build/` is gitignored (too big for git) — zip it and hand it to your person as a file. Updates usually only
   need the new `.pck`. Windows SmartScreen will warn ("More info → Run anyway").
-- **Web build** (`play3d/`, live at https://aydenit247.github.io/Trio-Adventures/play3d/) is **frozen** at the
+- **Web build** (`play3d/`, live at https://adcent10.github.io/Trio-Adventures/play3d/) is **frozen** at the
   Nov 21 village version. Don't re-export it unless Ebain asks.
 
 ### Commits

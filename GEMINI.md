@@ -9,7 +9,7 @@ Ebain uses the **Gemini web app** with a GitHub MCP connector. That connector re
 - **For brainstorming you rarely need code.** Story, characters, slang, quests and the code map are all in the `.md`
   files (HANDOFF.md first). Work from those.
 - **When you do need code:** ask Ebain to paste the raw link into the chat, or open it yourself if your tools can fetch
-  URLs: `https://raw.githubusercontent.com/aydenit247/Trio-Adventures/foundation/<path>`
+  URLs: `https://raw.githubusercontent.com/adcent10/Trio-Adventures/foundation/<path>`
   (e.g. `.../foundation/godot/scripts/cave.gd`). The repo is public, so these links work without a login.
 - Lines the characters say mostly live in `*_script.gd` files (e.g. `godot/scripts/f80_script.gd`); HANDOFF.md §4 says
   which file holds which scene.

@@ -11,7 +11,7 @@ extends Node
 signal checked(available: bool)
 signal progress(frac: float)
 
-const REPO := "aydenit247/Trio-Adventures"
+const REPO := "adcent10/Trio-Adventures"
 const BASE := "https://github.com/" + REPO + "/releases/download/latest-windows/"
 const PAGE := "https://github.com/" + REPO + "/releases/tag/latest-windows"
 
