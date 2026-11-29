@@ -2525,6 +2525,50 @@ func _outro(res: String) -> void:
 
 # ---- victory screen bits
 var loot_icons: Array = []
+func _xp_frac() -> float:   # 0..1 through the current level
+	var L: Array = Game.LEVELS
+	if Game.level + 1 >= L.size():
+		return 1.0
+	var lo := float(L[Game.level])
+	return clampf((float(Game.xp) - lo) / maxf(1.0, float(L[Game.level + 1]) - lo), 0.0, 1.0)
+
+func _meter(c: Color, h: int) -> ProgressBar:   # thin rounded bar (results card)
+	var bar := ProgressBar.new()
+	bar.min_value = 0.0; bar.max_value = 1.0; bar.step = 0.0
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, h)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(1, 1, 1, 0.08) if not _parch() else Color(0, 0, 0, 0.12)
+	bg.set_corner_radius_all(h)
+	var fg := StyleBoxFlat.new()
+	fg.bg_color = _ink(c)
+	fg.set_corner_radius_all(h)
+	bar.add_theme_stylebox_override("background", bg)
+	bar.add_theme_stylebox_override("fill", fg)
+	bar.mouse_filter = Control.MOUSE_FILTER_PASS
+	return bar
+
+func _rule() -> Control:   # a faint centered divider
+	var r := ColorRect.new()
+	r.color = Color(UITheme.c("edge2", _th()), 0.35)
+	r.custom_minimum_size = Vector2(0, 1)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+func _pill(text: String, c: Color) -> Control:   # a highlighted callout line (level up, S-rank reward)
+	var pc := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(_ink(c), 0.12)
+	sb.border_color = Color(_ink(c), 0.5)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = 14; sb.content_margin_right = 14; sb.content_margin_top = 6; sb.content_margin_bottom = 6
+	pc.add_theme_stylebox_override("panel", sb)
+	var l := _pl(text, 17, c, 3)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pc.add_child(l)
+	return pc
 func _row() -> HBoxContainer:
 	var r := HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2614,6 +2658,7 @@ static func fight_gold(def: Dictionary, res: String) -> int:
 func _results(res: String) -> void:
 	var gr: Dictionary = b.grade() if res == "win" else {}   # victory grade (11/26): better grade, more gold and XP
 	var xp: int = int(round(fdef["xp"] * (1.0 if res == "win" else 0.5) * gr.get("xp", 1.0)))
+	var xp_frac0 := _xp_frac()   # the XP bar fills from here
 	var ups := Game.add_xp(xp)
 	if not ups.is_empty(): knocked_out.clear()   # level up refilled everyone
 	var gold := int(round(fight_gold(fdef, res) * gr.get("gold", 1.0)))
@@ -2625,71 +2670,159 @@ func _results(res: String) -> void:
 			if Game.give_gear(g):
 				found.append(g)
 	sfx("ready", 0.9)
+	# Results screen v2 (Ebain 11/28: "too cluttered, make it look nicer"): the fight UI fades away behind a soft dim,
+	# then one clean card: a grade badge on the left, gold / XP bar / loot on the right, the score as 4 small meters.
+	for n in [timeline, enemy_box, party_box, hint, banner, log_lbl, overhead, menu_panel]:
+		if n != null and is_instance_valid(n):
+			create_tween().tween_property(n, "modulate:a", 0.0, 0.25)
+	var dimr := ColorRect.new()
+	dimr.color = Color(0, 0, 0, 0.0)
+	dimr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(dimr)
+	dimr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	create_tween().tween_property(dimr, "color:a", 0.42, 0.3)
+	var win := res == "win"
+	var pw := 600.0
 	var panel := PanelContainer.new()
 	panel.anchor_left = 0.5; panel.anchor_right = 0.5; panel.anchor_top = 0.5; panel.anchor_bottom = 0.5
-	var ph := 190 if gr.is_empty() else 240
-	panel.offset_left = -330; panel.offset_right = 330; panel.offset_top = -ph; panel.offset_bottom = ph
-	panel.add_theme_stylebox_override("panel", UITheme.panel(0.96, _th()))
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.offset_left = -pw / 2; panel.offset_right = pw / 2
+	panel.add_theme_stylebox_override("panel", UITheme.panel(0.97, _th()))
 	root.add_child(panel)
+	var pad := MarginContainer.new()
+	for side in ["left", "right"]:
+		pad.add_theme_constant_override("margin_" + side, 34)
+	pad.add_theme_constant_override("margin_top", 22)
+	pad.add_theme_constant_override("margin_bottom", 18)
+	panel.add_child(pad)
 	var col := VBoxContainer.new()
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 8)
-	panel.add_child(col)
-	var line := func(text: String, size: int, color: Color) -> void:
-		var l := _pl(text, size, color, 5)
+	col.add_theme_constant_override("separation", 12)
+	pad.add_child(col)
+	var center_lbl := func(text: String, size: int, color: Color, outline := 4) -> Label:
+		var l := _pl(text, size, color, outline)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(620, 0)
 		col.add_child(l)
-	if res == "win":
-		line.call("VICTORY!!!", 44, GOLD)
-		var grow := _row()   # GRADE  A   +25% gold · +10% XP
-		grow.add_child(_row_label("GRADE ", 24, Color.WHITE))
-		var glet := _row_label(gr["letter"], 50, Color(gr["color"]))
-		grow.add_child(glet)
-		_slam_in(glet)
+		return l
+	center_lbl.call("VICTORY" if win else "TALKED IT OUT", 42, GOLD if win else GREEN, 6)
+	if not win:
+		center_lbl.call("Half XP and gold for being reasonable", 16, Color(1, 1, 1, 0.6), 3)
+	col.add_child(_rule())
+	var main := HBoxContainer.new()
+	main.add_theme_constant_override("separation", 28)
+	main.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(main)
+	if win:   # the grade badge
+		var gc := Color(gr["color"])
+		var badge := VBoxContainer.new()
+		badge.add_theme_constant_override("separation", 6)
+		badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		main.add_child(badge)
+		var ring := Panel.new()
+		ring.custom_minimum_size = Vector2(128, 128)
+		var rs := StyleBoxFlat.new()
+		rs.bg_color = Color(gc, 0.10)
+		rs.border_color = Color(gc, 0.85)
+		rs.set_border_width_all(4)
+		rs.set_corner_radius_all(64)
+		rs.shadow_color = Color(gc, 0.25); rs.shadow_size = 14
+		ring.add_theme_stylebox_override("panel", rs)
+		badge.add_child(ring)
+		var glet := _pl(gr["letter"], 78, gc, 6)
+		glet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		glet.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		ring.add_child(glet)
+		glet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_slam_in(ring)
 		if gr["letter"] == "S":   # 11/27 sound batch 4: the S-grade fanfare
 			get_tree().create_timer(0.45).timeout.connect(func(): _sting("sting_s_grade"))
 		var bonus := []
 		if gr["gold"] > 1.0: bonus.append("+%d%% gold" % int(round((gr["gold"] - 1.0) * 100)))
 		if gr["xp"] > 1.0: bonus.append("+%d%% XP" % int(round((gr["xp"] - 1.0) * 100)))
-		grow.add_child(_row_label("    " + (" · ".join(bonus) if not bonus.is_empty() else "(no bonus)"), 20, Color(gr["color"])))
-		col.add_child(grow)
-		var st: Dictionary = b.stats
+		var bl := _pl("GRADE" if bonus.is_empty() else "  ·  ".join(bonus), 15, Color(gc, 0.9) if not bonus.is_empty() else Color(1, 1, 1, 0.55), 3)
+		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.add_child(bl)
+	var rew := VBoxContainer.new()   # rewards
+	rew.add_theme_constant_override("separation", 14)
+	rew.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rew.custom_minimum_size = Vector2(320 if win else 380, 0)
+	main.add_child(rew)
+	var grow := HBoxContainer.new()   # gold
+	grow.add_theme_constant_override("separation", 10)
+	grow.add_child(_coin_icon(30))
+	grow.add_child(_row_label("+%d" % gold if gold > 0 else "+0", 30, GOLD))
+	grow.add_child(_row_label("gold   (%d total)" % Game.gold, 16, Color(1, 1, 1, 0.55)))
+	rew.add_child(grow)
+	var xcol := VBoxContainer.new()   # XP + a bar that fills to where you are now
+	xcol.add_theme_constant_override("separation", 4)
+	var xtop := HBoxContainer.new()
+	xtop.add_child(_row_label("+%d XP" % xp, 22, Color.WHITE))
+	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; xtop.add_child(sp)
+	xtop.add_child(_row_label("Lv %d   ·   %s" % [Game.level, "%d to next" % Game.xp_to_next() if Game.xp_to_next() > 0 else "max level"], 15, Color(1, 1, 1, 0.6)))
+	xcol.add_child(xtop)
+	var xbar := _meter(Color("#8ad8ff"), 10)
+	xbar.value = 0.0 if not ups.is_empty() else xp_frac0
+	xcol.add_child(xbar)
+	create_tween().tween_property(xbar, "value", _xp_frac(), 0.9).set_delay(0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	rew.add_child(xcol)
+	if not found.is_empty():   # Found: [icon] [icon]  (hover for details)
+		var frow := HBoxContainer.new()
+		frow.add_theme_constant_override("separation", 8)
+		frow.add_child(_row_label("Found", 18, Color("#8ad8ff")))
+		for g in found:
+			var ic := _loot_icon(g)
+			frow.add_child(ic)
+			loot_icons.append(ic)
+		rew.add_child(frow)
+	var callouts := []   # [text, color]: the big news, each in its own pill
+	for lvn in ups:
+		callouts.append(["LEVEL UP!  The trio is now Level %d  ·  everyone healed" % lvn, GREEN])   # (the level-up jingle plays from Game.leveled_up)
+		if lvn == 3:
+			callouts.append(["New moves: Bussy Mist · Jean Paul Gaultier · Gust of Wind", Color("#fff07a")])
+	if win:
 		var srank: String = D.S_RANK_LOOT.get(key, "")   # 11/26: first S on a boss gives its trinket
 		if gr["letter"] == "S" and srank != "" and not Game.flag("srank_" + key):
 			Game.set_flag("srank_" + key)
 			if Game.give_gear(srank):
-				line.call("S-RANK REWARD: %s (check your inventory)" % D.GEAR[srank]["name"], 20, Color("#ffd84a"))
-		line.call("HP left %d/40 · Timing %d/25 · No knockouts %d/15 · Style %d/20  (%d team-ups, %d breaks, %d combos, %d weak-spot hits)" % [gr["hp"], gr["timing"], gr["kos"], gr["style"], st["combos"], st["breaks"], st["payoffs"], st["weak_hits"]], 14, Color(1, 1, 1, 0.65))
-	else:
-		line.call("TALKED IT OUT", 40, GREEN)
-		line.call("(Half XP and gold for being reasonable)", 18, Color(1, 1, 1, 0.7))
-	if gold > 0:   # +20 (coin)   ·   Total Gold: 67 (coin)
-		var row := _row()
-		row.add_child(_row_label("+%d" % gold, 24, GOLD))
-		row.add_child(_coin_icon(24))
-		row.add_child(_row_label("     ·     Total Gold: %d" % Game.gold, 20, Color(1, 1, 1, 0.85)))
-		row.add_child(_coin_icon(20))
-		col.add_child(row)
-	line.call("+%d XP   ·   Level %d   (%s)" % [xp, Game.level, "%d to next" % Game.xp_to_next() if Game.xp_to_next() > 0 else "max"], 20, Color.WHITE)
-	for lvn in ups:
-		line.call("LEVEL UP! The trio is now Level %d. (+10%% HP and damage, everyone fully healed)" % lvn, 20, GREEN)   # (the level-up jingle plays from Game.leveled_up)
-		if lvn == 3:
-			line.call("New moves: Bussy Mist · Jean Paul Gaultier · Gust of Wind", 18, Color("#fff07a"))
-	if not found.is_empty():   # Found: [icon] [icon]  (hover for details)
-		var row := _row()
-		row.add_child(_row_label("Found:", 22, Color("#8ad8ff")))
-		for g in found:
-			var ic := _loot_icon(g)
-			row.add_child(ic)
-			loot_icons.append(ic)
-		col.add_child(row)
-	line.call("", 8, Color.WHITE)
-	line.call("Press E to continue", 16, Color(1, 1, 1, 0.6))
-	panel.scale = Vector2(0.8, 0.8)
-	panel.pivot_offset = Vector2(330, ph)
-	create_tween().tween_property(panel, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				callouts.append(["S-RANK REWARD: %s  (in your inventory)" % D.GEAR[srank]["name"], Color("#ffd84a")])
+	for c in callouts:
+		col.add_child(_pill(c[0], c[1]))
+	if win:   # the score, as 4 small meters (was one long sentence)
+		col.add_child(_rule())
+		var st: Dictionary = b.stats
+		var meters := HBoxContainer.new()
+		meters.add_theme_constant_override("separation", 18)
+		meters.alignment = BoxContainer.ALIGNMENT_CENTER
+		meters.mouse_filter = Control.MOUSE_FILTER_PASS
+		meters.tooltip_text = "%d team-ups · %d breaks · %d combos · %d weak-spot hits" % [st["combos"], st["breaks"], st["payoffs"], st["weak_hits"]]
+		for m in [["HP left", gr["hp"], 40], ["Timing", gr["timing"], 25], ["No KOs", gr["kos"], 15], ["Style", gr["style"], 20]]:
+			var mc := VBoxContainer.new()
+			mc.add_theme_constant_override("separation", 3)
+			mc.custom_minimum_size = Vector2(112, 0)
+			mc.mouse_filter = Control.MOUSE_FILTER_PASS
+			var mt := HBoxContainer.new()
+			mt.add_child(_row_label(m[0], 13, Color(1, 1, 1, 0.6)))
+			var sp2 := Control.new(); sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mt.add_child(sp2)
+			mt.add_child(_row_label("%d/%d" % [m[1], m[2]], 13, Color(1, 1, 1, 0.85)))
+			mc.add_child(mt)
+			var mb := _meter(Color(gr["color"]), 5)
+			mb.value = 0.0
+			mc.add_child(mb)
+			create_tween().tween_property(mb, "value", float(m[1]) / float(m[2]), 0.6).set_delay(0.6)
+			meters.add_child(mc)
+		col.add_child(meters)
+	var foot := center_lbl.call("E  ·  Continue", 15, Color(1, 1, 1, 0.45), 2) as Label
+	foot.add_theme_constant_override("line_spacing", 0)
+	await get_tree().process_frame   # let the card size itself, then center it
+	var ph := panel.get_combined_minimum_size().y
+	panel.offset_top = -ph / 2; panel.offset_bottom = ph / 2
+	panel.pivot_offset = Vector2(pw / 2, ph / 2)
+	panel.scale = Vector2(0.9, 0.9)
+	panel.modulate.a = 0.0
+	var ptw := create_tween()
+	ptw.tween_property(panel, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	ptw.parallel().tween_property(panel, "modulate:a", 1.0, 0.18)
 	for p in b.alive(b.party):
 		lv.hop(nodes[p["key"]], 0.5)
 	await lv.wait(0.8)
