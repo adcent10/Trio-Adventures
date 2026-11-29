@@ -476,14 +476,13 @@
   "line": "Intruders *squeak*",
   "src": "godot/scripts/ruins_script.gd",
   "tag": "Asar",
-  "ref": "rat.wav"
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat_king",
   "line": "Who dares enter the court of King Nibsworth the Third? This is a Rodent only club..",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar",
-  "ref": "rat.wav"
+  "tag": "Asar"
  },
  {
   "who": "skorn",
@@ -500,8 +499,7 @@
   "who": "rat_king",
   "line": "Yo dumbahh fell for the chest shi, aint you?",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar",
-  "ref": "rat.wav"
+  "tag": "Asar"
  },
  {
   "who": "skorn",
@@ -518,15 +516,13 @@
   "who": "rat_trader",
   "line": "Yall had said pull up n buy some shi? I got a wife and kidz I need to feed.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar",
-  "ref": "rat.wav"
+  "tag": "Asar"
  },
  {
   "who": "rat_king",
   "line": "Silence Scrounge. Strangers.. you stand in my Kingdom. Explain yourselves.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar (11/28)",
-  "ref": "rat.wav"
+  "tag": "Asar (11/28)"
  },
  {
   "who": "skorn",
@@ -543,15 +539,13 @@
   "who": "rat_king",
   "line": "GUARDS. NIBBLE THEM.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar",
-  "ref": "rat.wav"
+  "tag": "Asar"
  },
  {
   "who": "rat_king",
   "line": "Aight, aight! Y'all can stay. Just stop hitting the staff and go lose some money like everybody else.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT",
-  "ref": "rat.wav"
+  "tag": "DRAFT"
  },
  {
   "who": "skorn",
@@ -567,20 +561,21 @@
   "who": "rat",
   "line": "Your holy nibbleness.. Great-Value Thanos just stole my cracker.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar"
+  "tag": "Asar",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat_king",
   "line": "GUARDS. GET THAT CRACKER!!!",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar",
-  "ref": "rat.wav"
+  "tag": "Asar"
  },
  {
   "who": "rat",
   "line": "…Can I at least get my cracker back?",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "skorn",
@@ -604,15 +599,13 @@
   "who": "rat_trader",
   "line": "FINALLY. Men of commerce.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar",
-  "ref": "rat.wav"
+  "tag": "Asar"
  },
  {
   "who": "rat_king",
   "line": "Fine. Scrounge, show em' around, they look loaded.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar",
-  "ref": "rat.wav"
+  "tag": "Asar"
  },
  {
   "who": "xylo",
@@ -624,8 +617,7 @@
   "who": "rat_king",
   "line": "Uh.... Cheese? Wait no.. uh... Ion even know folk.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar",
-  "ref": "rat.wav"
+  "tag": "Asar"
  },
  {
   "who": "xylo",
@@ -637,8 +629,7 @@
   "who": "rat_king",
   "line": "Not even gon' hold you.. I been shmokin' straight crackers n lint for years.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar",
-  "ref": "rat.wav"
+  "tag": "Asar"
  },
  {
   "who": "xylo",
@@ -650,8 +641,7 @@
   "who": "rat_king",
   "line": "Yall.. He knows the deep texts. Dis mf got aura, don't do nun stupid.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "Asar",
-  "ref": "rat.wav"
+  "tag": "Asar"
  },
  {
   "who": "lykor",
@@ -669,20 +659,20 @@
   "line": "…He's so beautiful.",
   "src": "godot/scripts/ruins_script.gd",
   "tag": "DRAFT",
-  "ref": "rat.wav"
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat_king",
   "line": "I have never felt so ugly. And I am a rat.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT",
-  "ref": "rat.wav"
+  "tag": "DRAFT"
  },
  {
   "who": "rat",
   "line": "I will follow you forever.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "lykor",
@@ -699,91 +689,93 @@
   "who": "rat_king",
   "line": "Y'all still here? Go lose some money. Quietly.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT",
-  "ref": "rat.wav"
+  "tag": "DRAFT"
  },
  {
   "who": "rat_king",
   "line": "That was his only cracker. Y'all are monsters. Welcome to the casino.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT",
-  "ref": "rat.wav"
+  "tag": "DRAFT"
  },
  {
   "who": "rat_king",
   "line": "Former king, current advisor. Long live King Skorn.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT (old saves)",
-  "ref": "rat.wav"
+  "tag": "DRAFT (old saves)"
  },
  {
   "who": "rat_king",
   "line": "Business is good. Lose something. Scrounge has a wife and kidz.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT",
-  "ref": "rat.wav"
+  "tag": "DRAFT"
  },
  {
   "who": "rat_king",
   "line": "The secret way's in the back, lore master. Neuralink Nugs… I gotta find me some.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT",
-  "ref": "rat.wav"
+  "tag": "DRAFT"
  },
  {
   "who": "rat_king",
   "line": "Please stop looking at me. I'm insecure now.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT",
-  "ref": "rat.wav"
+  "tag": "DRAFT"
  },
  {
   "who": "rat",
   "line": "This my cracker. Don't look at it.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "I'm not over it.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "Place your bets. No sniffing the cards.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "Gold in, chips out…",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "No outside cheese.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "I put my whole tail on black once.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "Free bottle-cap drink?",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "One more spin. ONE more.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
@@ -801,50 +793,56 @@
   "who": "rat",
   "line": "Spin the Cheese Wheel! Opening soon.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "LADIES, GENTLEMEN AND RODENTS!",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "My bad.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "VIP balcony. Royals only.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat_trader",
   "line": "Gold buys junk. Chips buy PRIZES. Same junk, nicer shelf.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT",
-  "ref": "rat.wav"
+  "tag": "DRAFT"
  },
  {
   "who": "rat",
   "line": "Ever eaten a crumb so good you cried? Me neither. Still looking.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "The hole upstairs? That's marketing.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "rat",
   "line": "Lykor is so pretty. I have never seen a pretty before.",
   "src": "godot/scripts/ruins_script.gd",
-  "tag": "DRAFT"
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
  },
  {
   "who": "xylo",
