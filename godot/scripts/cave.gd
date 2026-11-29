@@ -2309,6 +2309,8 @@ func _on_action(n: String) -> void:
 			if amt > 0:
 				Game.add_gold(-amt)
 				Game.add_chips(amt)
+				if Game.ach:
+					Game.ach.bump("chips_exchanged", amt)
 				show_toast("-%d gold → +%d chips" % [amt, amt], 2.2)
 		"tunnel_out":
 			stage = "end"
