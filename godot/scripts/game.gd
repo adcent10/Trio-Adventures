@@ -25,6 +25,8 @@ var map_seen := {}                # area key -> PackedByteArray of explored map 
 var visited: Array = []           # area keys you've been to (world map fog)
 var hurt := {}                    # fighter id -> HP missing. Damage carries between fights (see max_hp/hp/heal)
 var gold := 0                     # currency, dropped by enemies (see "gold" on each enemy in CombatD.FIGHTS)
+var play_time := 0.0              # seconds played on this run (Ebain 11/28): counts while an area is running, not the title or the pause menu
+var clock_paused := false         # level.gd sets it while the pause menu is open
 var chips := 0                    # Rat Hawk Casino chips (bought/cashed at the Cage, cave.gd; 1 gold = 1 chip)
 var used67 := false               # the 6-7 happens once per game
 var forehead := ""                # funny penalty text written on the leader's forehead
@@ -68,6 +70,7 @@ func reset() -> void:
 	visited = []
 	gold = 0
 	chips = 0
+	play_time = 0.0
 	used67 = false
 	forehead = ""
 	quests = {}
@@ -638,6 +641,7 @@ const SLOTS := ["auto", "1", "2", "3"]
 var area_snapshot := {}           # state when the current area began
 var pending_resume := {}          # set by load_game, used once by the next area
 var title_mode := false           # the title screen is showing the camp in the background
+var boolage := false              # Boolage Mode (boolage.gd, Ebain 11/28): the chill sandbox. No saves, no fights, no playtime
 
 func state_dict() -> Dictionary:
 	return {
@@ -698,6 +702,7 @@ func save_game(slot: String, lv: Node) -> bool:
 		"label": lv.subtitle,
 		"time": Time.get_unix_time_from_system(),
 		"level": level,
+		"play_time": play_time,
 		"state": state_dict() if not resume.is_empty() else area_snapshot,
 		"snapshot": area_snapshot,
 		"resume": resume,
@@ -736,6 +741,7 @@ func load_game(slot: String) -> bool:
 	recap_pending = title_mode   # coming back from the title: "Previously on Trio Adventures" (recap.gd)
 	title_mode = false
 	apply_state(d["state"])
+	play_time = float(d.get("play_time", 0.0))   # kept outside "state" so rewinding to an area snapshot doesn't rewind it
 	area_snapshot = d.get("snapshot", d["state"]).duplicate(true)
 	pending_resume = d.get("resume", {})
 	goto(d["scene"])
@@ -747,6 +753,19 @@ func new_game() -> void:
 	area_snapshot = {}
 	pending_resume = {}
 	goto("res://main.tscn")
+
+func _process(delta: float) -> void:
+	if title_mode or changing or clock_paused or boolage:
+		return
+	var sc := get_tree().current_scene
+	if sc != null and sc.get("party") != null:   # an area (Level), not the title
+		play_time += minf(delta, 0.5)
+
+static func play_time_str(t: float) -> String:   # "2h 05m" · "14m 32s"
+	var s := int(t)
+	if s >= 3600:
+		return "%dh %02dm" % [s / 3600, (s % 3600) / 60]
+	return "%dm %02ds" % [s / 60, s % 60]
 
 static func save_when(t: float) -> String:
 	var dt := Time.get_datetime_dict_from_unix_time(int(t) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60)

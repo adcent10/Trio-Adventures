@@ -1817,9 +1817,11 @@ func open_pause_menu() -> void:
 			if await MenuUI.confirm(hud, "Quit the game? Anything since your last save is lost.", "Quit", "Stay"):
 				get_tree().quit() },
 	]
-	pause_menu = MenuUI.open(hud, "PAUSED", rows, { "w": 560 })
+	Game.clock_paused = true
+	pause_menu = MenuUI.open(hud, "PAUSED   ·   Played %s" % Game.play_time_str(Game.play_time), rows, { "w": 560 })
 	pause_menu.set_note("The game autosaves every time you enter a new area.")
 	await pause_menu.closed
+	Game.clock_paused = false
 	pause_menu = null
 	if _menu_kind == "pause":
 		_close_menu()

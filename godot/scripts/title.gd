@@ -179,7 +179,7 @@ func _continue_note(slot: String) -> String:
 		return ""
 	var d := Game.read_save(slot)
 	var where := String(d.get("label", "")).split(" — ")[-1]
-	return "%s · Lv %d · %s" % [where, int(d.get("level", 1)), Game.save_when(float(d["time"]))]
+	return "%s · Lv %d · %s played · %s" % [where, int(d.get("level", 1)), Game.play_time_str(float(d.get("play_time", 0.0))), Game.save_when(float(d["time"]))]
 
 func _new_game() -> void:
 	if Game.latest_slot() != "":
