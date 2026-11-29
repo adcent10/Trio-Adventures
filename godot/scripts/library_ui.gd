@@ -28,6 +28,9 @@ const SONGS := [
 	# marks every "car" song heard, which also puts them in the Library). Titles DRAFT until Ebain names them.
 	{ "id": "od_off_that_metocy", "title": "OD Off That Metocy", "by": "Ebain", "where": "the F80's stereo", "car": true },
 	{ "id": "skorn_song", "title": "Skorn's Song", "by": "Ebain", "where": "the F80's stereo", "car": true },
+	{ "id": "lost_in_chudmore", "title": "Lost In Chudmore", "by": "Ebain", "where": "the F80's stereo", "car": true },
+	{ "id": "on_some_gambling_shi", "title": "On Some Gambling Shi", "by": "Ebain", "where": "Rat Hawk Casino" },
+	{ "id": "fight_night", "title": "Fight Night", "by": "Ebain", "where": "Rat Hawk Fight Club" },
 ]
 const CFG := "user://library.cfg"
 

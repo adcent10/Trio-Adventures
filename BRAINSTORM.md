@@ -23,6 +23,7 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
+- `gemini/assets-and-music` · Converts & wires 3 songs (`lost_in_chudmore.ogg` F80-exclusive in `library_ui.gd`, `on_some_gambling_shi.ogg` Rat Hawk Casino music + mutes `amb_cave` inside casino/arena, `fight_night.ogg` Fight Club Arena + `BattleMusic.BOSS` for `fc_round1..3`/`fc_final`; existing `skorn_song.ogg` verified identical to `Skorn song.wav` and kept F80-exclusive) and keys all 12 item icons from Ebain's Downloads folder into `godot/assets/items/*.png` (`bottlecap_crown`, `bottlecap_mail`, `bubble_wrap`, `cave_cheese`, `championship_belt`, `corncob_scepter`, `energy_drink`, `joint`, `lucky_crumb`, `mouthwash`, `thimble_helm`, `toothpick_spear`). Skipped the 2 intro `.mp4` clips per Ebain until Narrator TTS is done. · `godot/assets/music/*.ogg`, `godot/assets/items/*.png`, `godot/scripts/library_ui.gd`, `godot/scripts/battle_music.gd`, `godot/scripts/cave.gd` · Unsure about: Claude still needs to wire any new item icons/renames in `combat/combat_data.gd` (hot spot), add loop offsets if desired on the 3 `.ogg.import` files, and live-check `cave.gd` music fade levels (`-8`/`-9` dB) in Windows build.
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->

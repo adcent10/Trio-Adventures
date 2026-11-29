@@ -150,6 +150,9 @@ var _glow_base := 1.2
 var cracker_prop: Node3D
 var shortcut_node: Node3D
 var loot_nodes := []
+var cave_amb: Node
+var casino_music: AreaMusic
+var arena_music: AreaMusic
 
 func _configure() -> void:
 	night = true
@@ -1949,7 +1952,23 @@ func _apply_colony_state() -> void:
 
 # ---------------------------------------------------------------- after build
 func _after_build() -> void:
-	amb_loop("amb_cave", -8.0)   # slow drips in the dark (Ebain's sfx pack)
+	cave_amb = amb_loop("amb_cave", -8.0)   # slow drips in the dark (Ebain's sfx pack)
+	casino_music = AreaMusic.new()
+	if ResourceLoader.exists("res://assets/music/on_some_gambling_shi.ogg"):
+		casino_music.track = load("res://assets/music/on_some_gambling_shi.ogg")
+	casino_music.stages = PackedStringArray(["walk"])
+	casino_music.volume_db = -9.0
+	casino_music.duck_db = -20.0
+	casino_music.gain_db = -60.0
+	add_child(casino_music)
+	arena_music = AreaMusic.new()
+	if ResourceLoader.exists("res://assets/music/fight_night.ogg"):
+		arena_music.track = load("res://assets/music/fight_night.ogg")
+	arena_music.stages = PackedStringArray(["walk"])
+	arena_music.volume_db = -8.0
+	arena_music.duck_db = -19.0
+	arena_music.gain_db = -60.0
+	add_child(arena_music)
 	var env: Environment = world_env.environment
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.0, 0.0, 0.0)
@@ -2093,6 +2112,19 @@ func _level_interactables() -> Array:
 		list.append({ "id": "pet", "label": "Lil Nibbs", "verb": "Talk to", "node": pet, "h": 1.0, "r": 1.2, "steps": RS.PET_CHATTER[0] })
 	return list
 
+func _update_cave_audio(delta: float) -> void:
+	if leader == null:
+		return
+	var in_arena := leader.global_position.x >= 100.0
+	var in_casino := not in_arena and leader.global_position.z < -10.5
+	if is_instance_valid(cave_amb):
+		var want_db := -60.0 if (in_casino or in_arena) else -8.0
+		cave_amb.volume_db = move_toward(cave_amb.volume_db, want_db, delta * 35.0)
+	if is_instance_valid(casino_music):
+		casino_music.gain_db = 0.0 if in_casino else -60.0
+	if is_instance_valid(arena_music):
+		arena_music.gain_db = 0.0 if in_arena else -60.0
+
 func _level_process(delta: float) -> void:
 	if seal_cap and leader:
 		seal_cap.visible = leader.global_position.z > -10.9
@@ -2105,6 +2137,7 @@ func _level_process(delta: float) -> void:
 	if near_colony:
 		_casino_fx()
 	_update_chip_hud(delta)
+	_update_cave_audio(delta)
 	# (the Cheese Wheel used to idle-turn here; Ebain's model sits still: its wheel is cut out of one scan, so the
 	# rim edge shows when it's turned. Step 4 can spin get_meta("cheese_wheel") around its local Z for a game.)
 	F80.casino_process(self, charis_slot)   # he switches looks once he's off screen (Ebain 11/28)
