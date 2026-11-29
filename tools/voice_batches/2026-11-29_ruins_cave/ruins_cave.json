@@ -1,0 +1,879 @@
+[
+ {
+  "who": "lykor",
+  "line": "It smells like cheese and bad decisions down here.",
+  "src": "godot/scripts/cave.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/it_smells_like_cheese_and_bad_decisions_down_her.wav",
+  "ref_from": [
+   "You was a god for five minutes, bro. Pipe down.",
+   "Bags is for MAPS, Skorn!"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Rats are mentioned in Deloye Lore exactly once. As a font.",
+  "src": "godot/scripts/cave.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "Best hole I ever fell in.",
+  "src": "godot/scripts/cave.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/best_hole_i_ever_fell_in.wav",
+  "ref_from": [
+   "Best fire starter I ever used.",
+   "Look what was in his pocket.",
+   "Yeah, I just used the paper that was in your bag. I don't know why you said I couldn't use your bag."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "Ruins are just old houses that gave up. Respect.",
+  "src": "godot/scripts/ruins.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/ruins_are_just_old_houses_that_gave_up_respect.wav",
+  "ref_from": [
+   "Damn, you started that up quick. Good shit, dude.",
+   "lykor/mate_get_up_you_are_making_us_look_bad.mp3"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "These carvings predate Deloye Lore volume one. Barely.",
+  "src": "godot/scripts/ruins.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "xylo",
+  "line": "It's caved in. Whatever's down there, you can't get in from this side.",
+  "src": "godot/scripts/ruins.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "Yep, just some old ahh ruins.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/yep_just_some_old_ahh_ruins.wav",
+  "ref_from": [
+   "Bro really just kicked us out of a store.",
+   "skorn/skorn_man_i_m_finna_slap_this_old_head_too.ogg"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Wonder what kind of ancient lore we can find here.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "skorn",
+  "line": "Fuck the lore, I'm tryna get some loot mud.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/fuck_the_lore_i_m_tryna_get_some_loot_mud.wav",
+  "ref_from": [
+   "Bet. I'm keeping this.",
+   "…The dragon did it.",
+   "I'm keeping one of these."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Ayyyy this what im TALM BOUT.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/ayyyy_this_what_im_talm_bout.wav",
+  "ref_from": [
+   "Bet. I'm keeping this.",
+   "Hell yup. And what?",
+   "Look what was in his pocket."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Don't touch that shit bro, it's obviously a trap.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "skorn",
+  "line": "Shut yo overgrown lizard ass up.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/shut_yo_overgrown_lizard_ass_up.wav",
+  "ref_from": [
+   "Aight, fuck allat. WAKE UP, CHUD!",
+   "Bro really just kicked us out of a store."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "Sunlight. Finally. My hair needs sunlight.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/sunlight_finally_my_hair_needs_sunlight.wav",
+  "ref_from": [
+   "Don't touch my bag, doe!",
+   "Why is my bag opened?"
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Mah fault.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/mah_fault.wav",
+  "ref_from": [
+   "Bet, my fault. I'm dumb as hell.",
+   "…Aight, that's lowkey convenient."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "You bout dumb as a muhfucka.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/lykor/you_bout_dumb_as_a_muhfucka.wav",
+  "ref_from": [
+   "You was a god for five minutes, bro. Pipe down.",
+   "Dulbers. What did you give us?"
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "You woulda done the same, shit was mad shiny.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/you_woulda_done_the_same_shit_was_mad_shiny.wav",
+  "ref_from": [
+   "Yeah, I just used the paper that was in your bag. I don't know why you said I couldn't use your bag."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "We chillin' these mfs don't know I got ties with Dulbmeethus",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "skorn",
+  "line": "My fat ahh can't climb up there.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/my_fat_ahh_can_t_climb_up_there.wav",
+  "ref_from": [
+   "Aight, fuck allat. WAKE UP, CHUD!",
+   "skorn/skorn_y_all_back_up.ogg",
+   "Bet, my fault. I'm dumb as hell."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Wish I had some fuckin' wings.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "lykor",
+  "line": "I ain't risking my hair getting stuck on this rope.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/lykor/i_ain_t_risking_my_hair_getting_stuck_on_this_ro.wav",
+  "ref_from": [
+   "The ash is getting in my hair. I can feel it judging me."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Man this puzzle shit OD.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/man_this_puzzle_shit_od.wav",
+  "ref_from": [
+   "Man, I can't believe this jit got the lead now.",
+   "Man, it's hot as hell out here.",
+   "Y'all OD as hell for following us still."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Man this puzzle shit OD.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "lykor",
+  "line": "Man this puzzle shit OD.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/lykor/man_this_puzzle_shit_od.wav",
+  "ref_from": [
+   "Bags is for MAPS, Skorn!",
+   "Bro, I just wanted directions."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "It won't budge. And I'm NOT breaking a nail for a rock.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/it_won_t_budge_and_i_m_not_breaking_a_nail_for_a.wav",
+  "ref_from": [
+   "You was a god for five minutes, bro. Pipe down.",
+   "Bags is for MAPS, Skorn!"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "It does not move. I am a lore guy, not a moving guy.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "It got a book on it. That's Xylo's rock, I don't touch books.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/it_got_a_book_on_it_that_s_xylo_s_rock_i_don_t_t.wav",
+  "ref_from": [
+   "…Aight, that's lowkey convenient.",
+   "I fell asleep too, ngl."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "A rock with homework on it. Xylo. Your rock.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/a_rock_with_homework_on_it_xylo_your_rock.wav",
+  "ref_from": [
+   "I bet your ass can't beat me in a beezy contest, doe.",
+   "Mountain pass it is."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "My hands too greasy now. That's Lykor's rock.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/my_hands_too_greasy_now_that_s_lykor_s_rock.wav",
+  "ref_from": [
+   "…And why the rocks breathing? Oh, that's still the midtocy. My bad.",
+   "Say what now?",
+   "…Aight, that's lowkey convenient."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "That is the moisturized rock. Lykor's department.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "I aint fitting in there mud, im big boned.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/i_aint_fitting_in_there_mud_im_big_boned.wav",
+  "ref_from": [
+   "Man, I can't believe this jit got the lead now.",
+   "I'm a 7'2 Chad Orc (with a cosign from Clavicular) in metal armor, bro."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Crack in the wall? Yall had said I could crack sum?",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "xylo",
+  "line": "Crack in the wall? I did enough crackin' for one day.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar (if he gave the troll what he wanted)"
+ },
+ {
+  "who": "lykor",
+  "line": "Out the way fat fucks, lemme show you how a moisturized mf does it.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/lykor/out_the_way_fat_fucks_lemme_show_you_how_a_moist.wav",
+  "ref_from": [
+   "A store in the middle of nowhere. Totally normal.",
+   "Y'all need to quit being OD and let me dip on a mf, and that's on some type shi. I'll spin the block on y'all and bring u some metocy n shi, trust. Y'all type coo."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "Lemme peep what this lever talm bout.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/lykor/lemme_peep_what_this_lever_talm_bout.wav",
+  "ref_from": [
+   "My WHAT?",
+   "Y'all real for this.",
+   "Ayy. Now THIS a kingdom."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Yep, we just get another rock..",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/yep_we_just_get_another_rock.wav",
+  "ref_from": [
+   "Bro literally chugs bogs and swamps. It's in his NAME, dumbass.",
+   "Man, it's about cold as a motherfucker. We could get the fire going, though."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Chapter 5609, Page 63, Section 8, The lever shall be pulled and out will come another boulder.. Classic Deloye.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "lykor",
+  "line": "Yall welcome.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/lykor/yall_welcome.wav",
+  "ref_from": [
+   "A store in the middle of nowhere. Totally normal.",
+   "Aight, if I'm y'all's god or whatever, then answer me this: where the metocy at?"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Ah.. ancient rat scripture.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "xylo",
+  "line": "It had said to place the lore book west, by the rat scripture. The one only moveable by an orc shall reside in the middle of the arena. The item that makes all shiny and smooth belongs in a corner.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "skorn",
+  "line": "Great.. more squiggly ass lines. Anybody got a light?",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/great_more_squiggly_ass_lines_anybody_got_a_ligh.wav",
+  "ref_from": [
+   "You think they got snacks?",
+   "…Aight, that's lowkey convenient.",
+   "…And why the rocks breathing? Oh, that's still the midtocy. My bad."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "I don't read. I get read about.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/lykor/i_don_t_read_i_get_read_about.wav",
+  "ref_from": [
+   "Map-burners don't get a vote, Skorn.",
+   "Dulbmeethus fw my ahh, I ain't trippin' bout him."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Book goes west by the scripture. The orc rock in the middle. The lotion in a corner. And the plates are glowing now.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "This shit OD as hell, im restarting.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/this_shit_od_as_hell_im_restarting.wav",
+  "ref_from": [
+   "Y'all OD as hell for following us still.",
+   "Man, it's hot as hell out here.",
+   "Hell nah.",
+   "Man, I can't believe this jit got the lead now."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "I'm giving the puzzle a second chance to appreciate my jawline.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/lykor/i_m_giving_the_puzzle_a_second_chance_to_appreci.wav",
+  "ref_from": [
+   "A store in the middle of nowhere. Totally normal.",
+   "Y'all need to quit being OD and let me dip on a mf, and that's on some type shi. I'll spin the block on y'all and bring u some metocy n shi, trust. Y'all type coo."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "I need to read up on my lore. Restart this shit.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "lykor",
+  "line": "They slide till they hit something, folk. Use the pillars. Each of us got our own rock.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/they_slide_till_they_hit_something_folk_use_the.wav",
+  "ref_from": [
+   "What the fuck is y'all doing, folk?",
+   "A store in the middle of nowhere. Totally normal."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "A boulder only stops when something stops it. The pillars are the key. Also: there's a crack in the east wall only a slim man could fit through.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "lykor",
+  "line": "The plates clicked. Then… nothing. The carving's glowing.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/the_plates_clicked_then_nothing_the_carving_s_gl.wav",
+  "ref_from": [
+   "Aight, if I'm y'all's god or whatever, then answer me this: where the metocy at?"
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "I did the heavy lifting.. that was pretty much all me.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/i_did_the_heavy_lifting_that_was_pretty_much_all.wav",
+  "ref_from": [
+   "Yeah, I just used the paper that was in your bag. I don't know why you said I couldn't use your bag."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "Pipe down chud.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/lykor/pipe_down_chud.wav",
+  "ref_from": [
+   "Bro deadahh sleep right where a mf gotta go.. like, yep.",
+   "Bro, not everything is solved by Deloye Lore."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "The bipedal eggplant spitting non-sense.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "rats",
+  "line": "Intruders *squeak*",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "Who dares enter the court of King Nibsworth the Third? This is a Rodent only club..",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "skorn",
+  "line": "We had fell in a hole mud.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/we_had_fell_in_a_hole_mud.wav",
+  "ref_from": [
+   "I fell asleep too, ngl.",
+   "What? What are you talking about, mud?"
+  ]
+ },
+ {
+  "who": "rat_king",
+  "line": "Yo dumbahh fell for the chest shi, aint you?",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "skorn",
+  "line": "I don't wanna talk about it.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/i_don_t_wanna_talk_about_it.wav",
+  "ref_from": [
+   "Bro literally chugs bogs and swamps. It's in his NAME, dumbass.",
+   "What it say about the metocy?"
+  ]
+ },
+ {
+  "who": "rat_trader",
+  "line": "Yall had said pull up n buy some shi? I got a wife and kidz I need to feed.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "Silence Scrounge. Strangers.. you stand in my Kingdom. Explain yourselves.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar (11/28)",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "skorn",
+  "line": "We bouta explain with these hands folk.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/we_bouta_explain_with_these_hands_folk.wav",
+  "ref_from": [
+   "YOU LACED US WITH MIDTOCY?!",
+   "Do it LOOK like we got a light?"
+  ]
+ },
+ {
+  "who": "rat_king",
+  "line": "GUARDS. NIBBLE THEM.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "Aight, aight! Y'all can stay. Just stop hitting the staff and go lose some money like everybody else.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "skorn",
+  "line": "Stole that shit.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "lines/skorn/stole_that_shit.wav",
+  "ref_from": [
+   "Yeah, I just used the paper that was in your bag. I don't know why you said I couldn't use your bag."
+  ]
+ },
+ {
+  "who": "rat",
+  "line": "Your holy nibbleness.. Great-Value Thanos just stole my cracker.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "rat_king",
+  "line": "GUARDS. GET THAT CRACKER!!!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "…Can I at least get my cracker back?",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "No.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/no.wav",
+  "ref_from": [
+   "Make way. Purple god of the goblins, coming through. No big deal.",
+   "Not no more.",
+   "Best fire starter I ever used."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "We are simply here to conduct business.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "rat_trader",
+  "line": "FINALLY. Men of commerce.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "Fine. Scrounge, show em' around, they look loaded.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "xylo",
+  "line": "Yo nibbles, simple question. What does the almighty Deloye smoke on?",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "rat_king",
+  "line": "Uh.... Cheese? Wait no.. uh... Ion even know folk.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "xylo",
+  "line": "Neuralink Nugs. Loads the whole lore straight into your brain. Everybody knows that mud.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "rat_king",
+  "line": "Not even gon' hold you.. I been shmokin' straight crackers n lint for years.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "xylo",
+  "line": "It shows.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "rat_king",
+  "line": "Yall.. He knows the deep texts. Dis mf got aura, don't do nun stupid.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "lykor",
+  "line": "Allow me.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/allow_me.wav",
+  "ref_from": [
+   "lykor/dont_look_directly_at_me_folk.mp3",
+   "I bet your ass can't beat me in a beezy contest, doe."
+  ]
+ },
+ {
+  "who": "rats",
+  "line": "…He's so beautiful.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "I have never felt so ugly. And I am a rat.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "I will follow you forever.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "lykor",
+  "line": "Obviously.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/obviously.wav",
+  "ref_from": [
+   "Ayy. Now THIS a kingdom.",
+   "Dat metocy gon be gah tomorrow, on the absolute."
+  ]
+ },
+ {
+  "who": "rat_king",
+  "line": "Y'all still here? Go lose some money. Quietly.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "That was his only cracker. Y'all are monsters. Welcome to the casino.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "Former king, current advisor. Long live King Skorn.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT (old saves)",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "Business is good. Lose something. Scrounge has a wife and kidz.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "The secret way's in the back, lore master. Neuralink Nugs… I gotta find me some.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "Please stop looking at me. I'm insecure now.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "This my cracker. Don't look at it.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "I'm not over it.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "Place your bets. No sniffing the cards.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "Gold in, chips out…",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "No outside cheese.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "I put my whole tail on black once.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "Free bottle-cap drink?",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "One more spin. ONE more.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "Yo, y'all tryna record a podcast?",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "Episode 412 is doing NUMBERS. Four listeners.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "Spin the Cheese Wheel! Opening soon.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "LADIES, GENTLEMEN AND RODENTS!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "My bad.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "VIP balcony. Royals only.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat_trader",
+  "line": "Gold buys junk. Chips buy PRIZES. Same junk, nicer shelf.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "Ever eaten a crumb so good you cried? Me neither. Still looking.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "The hole upstairs? That's marketing.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat",
+  "line": "Lykor is so pretty. I have never seen a pretty before.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "xylo",
+  "line": "A tunnel going up. Daylight at the end.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "xylo",
+  "line": "The secret lore tunnel. Straight back to the Metocy Mart road.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Oh, y'all actually found my house. Come in. Don't touch nothing.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT (Ebain writes Charis's dialogue)"
+ },
+ {
+  "who": "charis",
+  "line": "Don't touch my setup. I'm mid-match.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "charis",
+  "line": "Still here. Still don't touch nothing.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ }
+]
