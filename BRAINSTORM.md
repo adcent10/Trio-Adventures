@@ -23,12 +23,48 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
-- `gemini/brainstorm-11-29` · docs-only brainstorm batch (11/29): item renames + 12 art mappings + 4 S-rank trinkets, Achievements UI overhaul + renames + 6 new achievements, Cave Cable TV Interdimensional Cable controls, Map UI overhaul + Chudmoor worldbuilding, 3-shot Caelid→Chudmoor intro cutscene · `BRAINSTORM.md` · none (docs only)
+- `gemini/brainstorm-11-29` · docs-only brainstorm batch (11/29): item renames + 12 art mappings + 4 S-rank trinkets, Achievements UI overhaul + renames + 6 new achievements, Cave Cable TV Interdimensional Cable controls + static/cutscene video ideas, Map UI overhaul + Chudmoor worldbuilding, timed Caelid→Chudmoor intro script matched to Ebain's Flow Studio clips, F80/boss/casino jazz song ideas · `BRAINSTORM.md` · none (docs only)
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
 
-### 2026-11-29 Batch (Ebain + Gemini)
+### 2026-11-29 Batch 2 (Ebain + Gemini — Flow Studio Videos & Songs)
+
+#### New Game Intro Cutscene — *From Caelid to Chudmoor* (Timed to Ebain's Flow Studio Clips)
+- ✅ **Media ready:** Ebain generated two Google Flow Studio videos:
+  - **Clip A (8s):** Caelid lava for ~4s, then transitions into the forest.
+  - **Clip B (17s):** ~7s of scenery, trio walking around 8s, then campfire around 15s and cuts out ~1–2s later.
+  - *(Claude: stitch/trim/sync with Narrator voiceover in `.ogv`, skippable with E, also rewatchable on Boolage TV.)*
+- **Polished Narrator Script (DRAFT — Narrator clone; respell `Caelid` = "Kay-lid", `Chudmoor` = "Chud-more", `metocy` = "may toe see"):**
+  - *0:00–0:04 (Clip A — Caelid lava):*
+    - Narrator (DRAFT): Long ago, this land was called Caelid.
+    - Narrator (DRAFT): A cursed, lawless wasteland. Just lava, ash, and chaos.
+  - *0:04–0:08 (Clip A — entering the forest):*
+    - Narrator (DRAFT): Then, somehow, civilization sprouted up... even in the woods.
+  - *0:08–0:15 (Clip B — trio walking):*
+    - Narrator (DRAFT): Caelid was gone. In its place stood a proud, deeply stupid new realm... Chudmoor.
+    - Narrator (DRAFT): Three idiots set out looking for one thing worth walking for.
+  - *0:15–0:17 (Clip B — campfire fade):*
+    - Narrator (DRAFT): The metocy.
+
+#### Google Flow Studio Video Ideas (Beyond TV Static)
+- ✅ **Workflow:** Ebain likes Google Flow Studio for quick non-lip-sync / atmospheric clips.
+- `?` **Ideas to pick/cut:**
+  - **CRT static / channel-flip bursts** for Cave Cable TV channel surfing.
+  - **Rat Hawk Casino big-screen / background loops** (e.g., fake slot/wheel/race hype reels or VIP lounge mood loops).
+  - **Enchanted / cursed item or landmark previews** (e.g., glowing metocy / midtocy / Neuralink / F80 rev teaser).
+  - **Status / event cutscenes** (e.g., short Faded/tripping haze or chapter/area transitions).
+
+#### Songs to Make in Google Flow Music (F80, Bosses & Rat Hawk Jazz)
+- ✅ **F80 Car Stereo (more `"car": true` songs for `LibraryUI.SONGS` + `unlock_car_songs()`):**
+  - More cruising/hype tracks to join *OD Off That Metocy* and *Skorn's Song* (DRAFT titles until Ebain names them).
+- ✅ **Missing Boss Themes (`BattleMusic.BOSS`):**
+  - **Dulbers Frint** boss theme (plus an optional revenge/ambush variant).
+  - **King Nibsworth III** boss theme (Rat Hawk Casino / Rat Colony).
+- ✅ **Rat Hawk Casino — Smooth Jazz Loop:**
+  - Smooth, pleasant late-night / lounge jazz track for the Rat Hawk Casino floor or VIP/bar vibe (plus `_full.ogg` for the Library if desired).
+
+### 2026-11-29 Batch 1 (Ebain + Gemini)
 
 #### Items — Renames, Icons & S-Rank Boss Trinkets
 - ✅ **Item renames (`combat_data.gd`):**
