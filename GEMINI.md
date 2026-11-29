@@ -4,13 +4,17 @@ Ebain (Ayden, the creator) added you on 11/29 for **brainstorming, scripts, song
 weekly limit. You have read/write access to this repo. Read this whole file before doing anything.
 
 ## 0. Can't read `.gd` files? (the GitHub MCP shows only a SHA)
-The GitHub MCP returns some file types as a blob reference instead of text. Two fixes, best first:
-1. **Clone the repo locally in Antigravity** and work on files on disk:
-   `git clone https://github.com/aydenit247/Trio-Adventures.git && cd Trio-Adventures && git checkout foundation`.
-   Then every `.gd`, `.md`, `.json` file reads normally. This is the real way to work here.
-2. **Raw URLs** (the repo is public), for reading only:
-   `https://raw.githubusercontent.com/aydenit247/Trio-Adventures/foundation/<path>`
-   e.g. `.../foundation/godot/scripts/combat/combat_data.gd`. Fetch these instead of the MCP for code.
+Ebain uses the **Gemini web app** with a GitHub MCP connector. That connector returns file types it doesn't know
+(`.gd`, `.tscn`) as a blob reference instead of text, while `.md` and `.json` read fine. So:
+- **For brainstorming you rarely need code.** Story, characters, slang, quests and the code map are all in the `.md`
+  files (HANDOFF.md first). Work from those.
+- **When you do need code:** ask Ebain to paste the raw link into the chat, or open it yourself if your tools can fetch
+  URLs: `https://raw.githubusercontent.com/aydenit247/Trio-Adventures/foundation/<path>`
+  (e.g. `.../foundation/godot/scripts/cave.gd`). The repo is public, so these links work without a login.
+- Lines the characters say mostly live in `*_script.gd` files (e.g. `godot/scripts/f80_script.gd`); HANDOFF.md §4 says
+  which file holds which scene.
+- **Writing:** only write `.md` files through the connector (BRAINSTORM.md, docs). Leave `.gd` and scene files to
+  Claude, since you can't read them back to check your edit.
 
 ## 1. The rules (short version of `CLAUDE.md`, which wins if they disagree)
 - **Read first, every session:** `git pull` on `foundation`, then `COLLAB.md` (Log + "Up next"), `TIPS.md`, `HANDOFF.md`
