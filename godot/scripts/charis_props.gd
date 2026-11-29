@@ -83,7 +83,14 @@ static func _collector_shelf(lv: Node3D, at: Vector3, yaw: float) -> void:
 	# top shelf: the figures (one Meshy model of four on a shared base)
 	var figs := _model(root, FIGURES, 0.5, Vector3(0, 1.245, 0.02), 0.0, true, true)   # 0.5 m tall: fits under the top board
 	# middle shelf: the card on its stand, manga either side
-	_card(root, Vector3(0, 0.64, 0.03))
+	var card := _card(root, Vector3(0, 0.64, 0.03))
+	# what charis_inspect.gd lets you pick up (Asar 11/28): [node, id, title]. The manga stay put.
+	var items: Array = []
+	if figs:
+		items.append([figs, "figures", "Charis's Anime Girls"])   # DRAFT title
+	items.append([card, "card", "The $700 Card"])   # DRAFT title
+	root.set_meta("inspect_items", items)
+	lv.set_meta("charis_shelf", root)
 	_manga_row(root, Vector3(-W / 2.0 + 0.06, 0.64, -0.02), 10, 1)
 	_manga_row(root, Vector3(0.28, 0.64, -0.02), 10, 11)
 	# bottom shelf: the rest of the run
@@ -92,7 +99,7 @@ static func _collector_shelf(lv: Node3D, at: Vector3, yaw: float) -> void:
 		_manga_row(root, Vector3(-0.3, 1.24, -0.02), 6, 51)
 
 # His prized card (original art, no real card image): a holo card in a thick clear extended-art case, on a stand.
-static func _card(parent: Node3D, at: Vector3) -> void:
+static func _card(parent: Node3D, at: Vector3) -> Node3D:
 	var stand := StandardMaterial3D.new()
 	stand.albedo_color = Color(0.05, 0.05, 0.06)
 	stand.metallic = 0.4
@@ -128,6 +135,7 @@ static func _card(parent: Node3D, at: Vector3) -> void:
 	glow.omni_range = 0.8
 	glow.position = Vector3(0, 0, 0.2)
 	holder.add_child(glow)
+	return holder
 
 # A row of `n` manga volumes standing spine-out, numbered from `first` (plain spines: no real covers or logos).
 static func _manga_row(parent: Node3D, from: Vector3, n: int, first: int) -> void:

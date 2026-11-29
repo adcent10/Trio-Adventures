@@ -266,6 +266,13 @@ const CHARIS_HI := [
 const CHARIS_PC := [   # her gaming setup (Ebain 11/24). All DRAFT until Ebain writes them
 	{ "who": "charis", "line": "Don't touch my setup. I'm mid-match." }, # DRAFT
 ]
+# Charis's shelf + PC up close (Asar 11/28; charis_inspect.gd). His lines verbatim (# Asar).
+const CHARIS_CARD_LINE := "Bro can you believe I paid $700 for that?" # Asar
+const CHARIS_FIGURES_LINE := "BRO!! Them's my anime girls." # Asar
+const CHARIS_FOLDER_LINE := "yoo.. don't open that mud." # Asar
+const CHARIS_NOTES := "to do:\n- wash the F80\n- stage 2 tune (don't tell nobody)\n- preorder vol 61\n- feed Morgana (Bahgoots)\n- feed Morgana AGAIN she lying\n- find out who keeps knocking" # DRAFT
+const CHARIS_THIS_PC := "Local Disk (C:)\n1.97 TB used of 2 TB\n\nMost of it is manga scans and 4,000 pictures of the same car." # DRAFT
+const CHARIS_BIN := "The Recycle Bin is empty.\n\nCharis has never thrown anything away in his life." # DRAFT
 const CHARIS_AGAIN := [
 	{ "who": "charis", "line": "Still here. Still don't touch nothing." }, # DRAFT
 ]

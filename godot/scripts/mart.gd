@@ -579,7 +579,8 @@ func _level_interactables() -> Array:
 	if in_house:   # Charis's house: open before the Mart scene and after it (Ebain 11/24)
 		return [
 			{ "id": "house_exit", "label": "outside", "verb": "Go", "pos": HOUSE + Vector3(0, 0, 3.6), "h": 2.2, "r": 1.8, "steps": [{ "do": "house_out" }] },
-			{ "id": "pc", "label": "Charis's gaming setup", "verb": "Look at", "pos": PC_SPOT, "h": 1.5, "r": 1.6, "steps": RS.CHARIS_PC },
+			{ "id": "pc", "label": "Charis's PC", "verb": "Use", "pos": PC_SPOT, "h": 1.5, "r": 1.6, "steps": [{ "do": "charis_pc" }] },   # Asar 11/28: his desktop (charis_inspect.gd)
+			{ "id": "charis_shelf", "label": "Charis's collector shelf", "verb": "Look at", "pos": HOUSE + Vector3(-4.2, 0, -3.2), "h": 2.2, "r": 1.6, "steps": [{ "do": "charis_shelf" }] },   # Asar 11/28
 		] + F80.interactables(self)   # (Charis's questline 11/28: he's outside by his car now, not in here)
 	var house_door := { "id": "house_door", "label": "Charis's house", "verb": "Go inside" if Game.flag("f80Started") else "Knock on", "pos": HOUSE_DOOR + Vector3(0, 0, 0.9), "h": 2.4, "r": 1.8, "steps": F80.door_steps() }   # locked until Charis's quest starts (Ebain 11/28)
 	if stage == "after":
@@ -719,6 +720,14 @@ func _on_action(n: String) -> void:
 				g.visible = false
 		"leave":
 			await _leave()
+		"charis_shelf", "charis_pc":   # Asar 11/28: look at his shelf up close / use his PC (charis_inspect.gd)
+			var ci := CharisInspect.new(self)
+			add_child(ci)
+			if n == "charis_shelf":
+				await ci.shelf()
+			else:
+				await ci.pc(HOUSE + Vector3(-1.8, 1.15, -3.95))
+			ci.queue_free()
 		_:
 			if n.begins_with("f80_"):   # Charis's F80 questline (f80.gd)
 				await F80.action(self, n)
@@ -1232,6 +1241,28 @@ func _shot_tour() -> void:
 		if OS.get_environment("F80_BEFORE") != "":
 			stage = "arrived"
 		await _f80_tour()
+		get_tree().quit()
+		return
+	if OS.get_environment("MART_TOUR") == "charis":   # Asar 11/28: the shelf + PC close-ups in Charis's house
+		fade.color.a = 0.0
+		busy = false
+		Game.set_flag("martDone")
+		Game.set_flag("f80Started")
+		await _resume({ "pos": Vector3(0, 0, 6), "from": "", "leader": "xylo" })
+		await _house_in()
+		await wait(0.5)
+		var ids: Array = current_interactables().map(func(i): return i["id"])
+		print("CHARIS TOUR ids=", ids)
+		var ci := CharisInspect.new(self)
+		add_child(ci)
+		await ci.shelf()
+		print("CHARIS TOUR shelf items=", ci._items.size(), " busy_after=", busy)
+		ci.queue_free()
+		ci = CharisInspect.new(self)
+		add_child(ci)
+		await ci.pc(HOUSE + Vector3(-1.8, 1.15, -3.95))
+		ci.queue_free()
+		print("CHARIS TOUR: ALL OK" if not busy else "CHARIS TOUR: stuck busy")
 		get_tree().quit()
 		return
 	var choice := int(OS.get_environment("MART_CHOICE")) if OS.get_environment("MART_CHOICE") != "" else 0
