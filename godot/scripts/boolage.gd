@@ -74,6 +74,7 @@ static func enter_mode() -> void:
 	Game.title_mode = false
 	Game.apply_state(st)
 	Game.boolage = true
+	Game.achieve("just_booling")   # Ebain 11/29
 	Game.heal_all()
 	Game.forehead = ""
 	Game.flags["inCar"] = false
