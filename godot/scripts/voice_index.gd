@@ -6,6 +6,7 @@ const LINES := {
 	"andiboughtthisnewdetailingsprayrightleftwatermarksallovermyhoodivebeenscrubbingallafternoon": "charis/charis_clone_and_i_bought_this_new_detailing_spray_right_left.ogg",  # AND I bought this new detailing spray, right? Left watermarks all over my hood. I've been scrubbing all afternoon.
 	"bethagglesgottheproductthetoolidontknowsomebodybiganduglywithachestfullofjunk": "charis/charis_clone_bet_haggle_s_got_the_product_the_tool_i_don_t_kn.ogg",  # Bet. Haggle's got the product. The tool, I don't know. Somebody big and ugly with a chest full of junk.
 	"bro": "charis/charis_clone_bro.ogg",  # BRO.
+	"brogetmykeysbackfromthatcat": "charis/charis_clone_bro_get_my_keys_back_from_that_cat.ogg",  # Bro. Get my keys back from that cat.
 	"crankhubitsaknownthingdontworryaboutititwontstart": "charis/charis_clone_crank_hub_it_s_a_known_thing_don_t_worry_about_i.ogg",  # Crank hub. It's a known thing, don't worry about it. It won't start.
 	"dontlookatitseriouslydontlookatit": "charis/charis_clone_don_t_look_at_it_seriously_don_t_look_at_it.ogg",  # Don't look at it. Seriously, don't look at it.
 	"donttalktomeiminthezone": "charis/charis_clone_don_t_talk_to_me_i_m_in_the_zone.ogg",  # Don't talk to me. I'm in the zone.

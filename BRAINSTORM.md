@@ -23,7 +23,7 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
-- `gemini/f80-voices` · Imports all 46 generated Charis F80 questline voice clones (`out_charis`, including the 6 `charis_redo` takes) into `godot/assets/voices/` and `godot/scripts/voice_index.gd` via `tools/tts_batch.py pack` + `tools/import_voices.py`. · `godot/scripts/voice_index.gd`, 46 new `.ogg` files under `godot/assets/voices/{charis,dulbers,lykor,narrator,skorn,xylo}/`, `COLLAB.md`, `BRAINSTORM.md` · Unsure about: `godot --headless --path godot --import` was not run here (`.import` files left for Claude/CI); 1 line in `f80.gd:106` ("Bro. Get my keys back from that cat.") has no WAV in `out_charis`, and `f80_script.gd:67` ("On some type shit") is `"voice": "none"`.
+- `gemini/f80-voices` · Imports all 47 Charis F80 questline voice clones (`out_charis`, incl. the 6 `charis_redo` takes + `f80.gd:106`) into `godot/assets/voices/` and `godot/scripts/voice_index.gd` via `tools/tts_batch.py pack` + `tools/import_voices.py`. · `godot/scripts/voice_index.gd`, 47 new `.ogg` files under `godot/assets/voices/{charis,dulbers,lykor,narrator,skorn,xylo}/`, `COLLAB.md`, `BRAINSTORM.md` · Unsure about: `godot --headless --path godot --import` was not run here (`.import` files left for Claude/CI); `f80_script.gd:67` ("On some type shit") is `"voice": "none"`.
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
