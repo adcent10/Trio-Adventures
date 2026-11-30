@@ -543,11 +543,18 @@ func _level_process(_delta: float) -> void:
 		for u in party:
 			if u.has_meta("tripping"):
 				u.sprite.modulate = Color.from_hsv(fmod(t * 0.1 + u.global_position.x * 0.05, 1.0), 0.35, 1.0)
+	if (stage == "outside" or stage == "arrived") and not inside and not in_house:
+		_check_early_village_exit()
+	elif has_meta("early_back_sign"):
+		(get_meta("early_back_sign") as Label3D).visible = false
 	if busy:
 		return
 	if (stage == "outside" or stage == "after") and not inside and not in_house and leader.global_position.x < RUINS_EXIT_X:
 		stage = "end"
 		_to_ruins()
+	elif (stage == "outside" or stage == "arrived") and not inside and not in_house and Vector2(leader.global_position.x, leader.global_position.z - 13.0).length() < 2.2:
+		stage = "end"
+		_to_village()
 	elif stage == "outside" and not in_house and leader.global_position.z < 1.5:
 		stage = "arrived"
 		_arrive()
@@ -555,8 +562,30 @@ func _level_process(_delta: float) -> void:
 		stage = "end"
 		_to_pass()
 
+func _check_early_village_exit() -> void:
+	var sign: Label3D = get_meta("early_back_sign") if has_meta("early_back_sign") else null
+	if sign == null:
+		sign = Label3D.new()
+		sign.text = "Back to Goblin Village"
+		sign.font_size = 40
+		sign.pixel_size = 0.008
+		sign.outline_size = 12
+		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sign.modulate = Color("#ffdf8a")
+		sign.position = Vector3(0, 1.6, 13.0)
+		add_child(sign)
+		set_meta("early_back_sign", sign)
+	sign.visible = not busy and not Game.changing
+
+func _to_village() -> void:
+	busy = true
+	freeze_all(true)
+	await fade_out(0.6)
+	Game.travel("res://village.tscn", "mart", leader.id)
+
 func _to_ruins() -> void:
 	busy = true
+	freeze_all(true)
 	await fade_out(0.7)
 	if Game.flag("ruinsStarted"):
 		Game.travel("res://ruins.tscn", "mart", leader.id)
@@ -565,6 +594,7 @@ func _to_ruins() -> void:
 
 func _to_pass() -> void:
 	busy = true
+	freeze_all(true)
 	if Game.flag("giantDone"):   # the giant's already handled: walk straight back into the pass
 		await fade_out(0.6)
 		Game.travel("res://pass.tscn", "mart", leader.id)
