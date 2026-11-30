@@ -1014,7 +1014,7 @@ func free_roam() -> bool:
 	return stage == "after"
 
 func can_resume_saved() -> bool:
-	return Game.flag("martDone")
+	return Game.flag("martDone") or Game.pending_resume.get("dev", "") == "charis_house"   # dev menu: Charis's House
 
 func _resume(r: Dictionary) -> void:
 	inside = false
@@ -1035,6 +1035,8 @@ func _resume(r: Dictionary) -> void:
 	await super._resume(r)
 	for i in allies.size():
 		allies[i].global_position = leader.global_position + Vector3(-1.2 + i * 0.8, 0, 1.6)
+	if r.get("dev", "") == "charis_house":   # dev menu (Alt+F1): straight inside Charis's house, no flags changed
+		await _house_in()
 
 func back_exit() -> Dictionary:
 	if stage == "after" and not inside and not in_house:

@@ -28,7 +28,7 @@ const SCRIPTS := {
 	"The Pass (Scene 4)": "res://scripts/pass_script.gd",
 	"Summit Path + Wizard's Lair (Scene 5)": "res://scripts/summit_script.gd",
 }
-const SCENES := [["Camp (Scene 1)", "res://main.tscn"], ["Goblin Woods Trail", "res://trail.tscn"], ["Goblin Village (Scene 2)", "res://village.tscn"], ["Metocy Mart (Scene 3)", "res://mart.tscn"], ["Old Ruins (side path)", "res://ruins.tscn"], ["Rat Cave (side path)", "res://cave.tscn"], ["The Pass (Scene 4)", "res://pass.tscn"], ["Summit Path + Wizard's Lair (Scene 5)", "res://summit.tscn"], ["Deloye Lore Library (secret)", "res://deloye_library.tscn"]]
+const SCENES := [["Camp (Scene 1)", "res://main.tscn"], ["Goblin Woods Trail", "res://trail.tscn"], ["Goblin Village (Scene 2)", "res://village.tscn"], ["Metocy Mart (Scene 3)", "res://mart.tscn"], ["Charis's House (inside)", "res://mart.tscn", "charis_house"], ["Old Ruins (side path)", "res://ruins.tscn"], ["Rat Cave (side path)", "res://cave.tscn"], ["The Pass (Scene 4)", "res://pass.tscn"], ["Summit Path + Wizard's Lair (Scene 5)", "res://summit.tscn"], ["Deloye Lore Library (secret)", "res://deloye_library.tscn"]]
 
 # ================================================================ dialogue filtering (used by Level.run_dialogue)
 static func active() -> bool:
@@ -172,6 +172,8 @@ func _do() -> void:
 		2: _open_viewer()
 		3:
 			close()
+			if SCENES[scene_i].size() > 2:   # a spot inside a scene (Asar 11/29): the scene's _resume() reads "dev"
+				Game.pending_resume = { "pos": Vector3(0, 0, 6), "from": "", "leader": lv.leader.id if lv.leader else "xylo", "dev": SCENES[scene_i][2] }
 			Game.goto(SCENES[scene_i][1])
 		6:
 			var ups: Array = Game.add_xp(100)
