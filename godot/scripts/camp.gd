@@ -517,7 +517,8 @@ func _chapter_card() -> void:
 	cz.variation_embolden = 0.8
 	var a := _label("CHAPTER 1", Vector2.ZERO, 30, Color("#c9c0e8"), 6)
 	var b := _label("The Quest for the Metocy", Vector2.ZERO, 56, Color("#e8b923"), 10)
-	for l in [a, b]:
+	var c := _label("CHUDMOOR", Vector2.ZERO, 20, Color("#a59cc8"), 5)   # Ebain 11/29 (brainstorm): the land's name on the card
+	for l in [a, b, c]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_font_override("font", cz)
 		l.modulate.a = 0.0
@@ -525,10 +526,12 @@ func _chapter_card() -> void:
 	var tw := create_tween()
 	tw.tween_property(a, "modulate:a", 1.0, 0.6)
 	tw.tween_property(b, "modulate:a", 1.0, 0.8)
+	tw.tween_property(c, "modulate:a", 1.0, 0.5)
 	tw.tween_interval(1.8 if not shots_mode else 0.2)
 	tw.set_parallel(true)
 	tw.tween_property(a, "modulate:a", 0.0, 0.7)
 	tw.tween_property(b, "modulate:a", 0.0, 0.7)
+	tw.tween_property(c, "modulate:a", 0.0, 0.7)
 	await tw.finished
 	box.queue_free()
 	title_box.visible = true

@@ -861,7 +861,7 @@ func use_item(m: Dictionary, k: String, t: Dictionary) -> Array:
 		if t["hp"] <= 0:
 			return ev + [{ "t": "say", "text": "%s is Downed. That won't help right now." % t["name"], "ms": 900 }]
 		t["st"]["wrapped"] = it["wrap"]
-		ev.append({ "t": "status", "u": t, "name": "wrapped", "text": "%s is wrapped in Bubble Wrap. Soaks the next %d damage." % [t["name"], it["wrap"]] }) # DRAFT
+		ev.append({ "t": "status", "u": t, "name": "wrapped", "text": "%s is wrapped in bootleg bubble wrap. Soaks the next %d damage." % [t["name"], it["wrap"]] }) # DRAFT
 		return ev
 	ev += _heal_member(m, t, it["heal"], "%s has a %s." % [t["name"], it["name"]])
 	if k == "beer" and t["hp"] > 0:
@@ -1330,11 +1330,11 @@ func enemy_plan(e: Dictionary) -> Dictionary:
 			return st
 		if e["phase"] == 2 and e.get("corn", 0) < 2 and e["hp"] < e["max_hp"] * 0.4 and rnd() < 0.35:
 			e["corn"] = e.get("corn", 0) + 1
-			return { "kind": "eat", "amt": 45, "text": "King Nibsworth III gnaws on the Corncob Scepter. Royal snack. (+45)" }
+			return { "kind": "eat", "amt": 45, "text": "King Nibsworth III gnaws on his Pimp Cane. Royal snack. (+45)" }
 		if rnd() < 0.3:
 			return all.merged({ "kind": "hit", "name": "Royal Decree", "power": 19, "text": "King Nibsworth III: \"By royal decree… y'all are MID.\" It hurts everyone's feelings.", "sound": "roar" })
 		var t := target(e)
-		return { "kind": "hit", "name": "Corncob Bonk", "power": 32, "targets": [t], "text": "King Nibsworth III bonks %s with the Corncob Scepter!" % t["name"], "sound": "slap" }
+		return { "kind": "hit", "name": "Cane Bonk", "power": 32, "targets": [t], "text": "King Nibsworth III bonks %s with his Pimp Cane!" % t["name"], "sound": "slap" }
 
 	if e["ai"] == "dulbers":
 		var sale := _telegraph(e, "sale", D.SALE, all,
@@ -1586,7 +1586,7 @@ func hurt(p: Dictionary, dmg: int, block: String, aoe: bool) -> Array:
 		dmg -= ab
 		if p["st"]["wrapped"] <= 0:
 			p["st"].erase("wrapped")
-		ev.append({ "t": "say", "text": "The Bubble Wrap soaks %d.%s" % [ab, "" if p["st"].has("wrapped") else " *pop pop pop*"], "sound": "sparkle", "ms": 700 }) # DRAFT
+		ev.append({ "t": "say", "text": "The bubble wrap soaks %d.%s" % [ab, "" if p["st"].has("wrapped") else " *pop pop pop*"], "sound": "sparkle", "ms": 700 }) # DRAFT
 	p["hp"] = maxi(0, p["hp"] - dmg)
 	stats["dmg_taken"] += dmg
 	ev.append({ "t": "hurt", "u": p, "amt": dmg, "hp": p["hp"], "block": block, "quick": aoe })

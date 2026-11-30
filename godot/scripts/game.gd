@@ -341,6 +341,9 @@ const LOADING_TIPS := [   # DRAFT — Ebain can rewrite these
 	"Tip: If you lose a fight you wake up with something on your forehead.",
 	"Tip: Press F1 if you're a developer. Press nothing if you're a legend.",
 	"Tip: The giant's eyes are open. He is still asleep. Don't think about it.",
+	"Tip: Chudmoor used to be called Caelid. Nobody misses Caelid.",   # Chudmoor tips: Ebain 11/29 brainstorm, wording DRAFT
+	"Tip: Everything in Chudmoor is for sale. Ask Dulbers. No refunds.",
+	"Tip: Chudmoor has exactly one bridge troll. Be polite to him.",
 ]
 var _load_layer: CanvasLayer
 var _load_bg: ColorRect

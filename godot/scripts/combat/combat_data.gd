@@ -166,9 +166,9 @@ const ITEMS := {
 	"bowl": { "name": "Chipotle Bowl", "heal": 60, "desc": "Heals 60 (or revives at 60)." },
 	# the Deloye library (Ebain 11/25): you keep it if you tell Deloye "Bad." Smoking it = Faded for that fight
 	# 11/26 fight items (Haggle's Stall). Names/descs: DRAFT
-	"energy": { "name": "Gas Station Energy Drink", "heal": 0, "meter": 50, "desc": "+50 meter for one fighter. Tastes like a battery." },
-	"mouthwash": { "name": "Mouthwash", "heal": 10, "cleanse": true, "desc": "Clears Price Gouged, Bricked, Buzzed, Flattened and Poisoned, heals 10." },
-	"bubble": { "name": "Bubble Wrap", "heal": 0, "wrap": 30, "desc": "Wraps one fighter: soaks the next 30 damage. Popping it is half the fun." },
+	"energy": { "name": "Rhino Pill", "heal": 0, "meter": 50, "desc": "+50 meter for one fighter. From behind a gas station counter." },   # Ebain 11/29 (name), DRAFT (desc)
+	"mouthwash": { "name": "Gas Station Listerine", "heal": 10, "cleanse": true, "desc": "Clears Price Gouged, Bricked, Buzzed, Flattened and Poisoned, heals 10." },
+	"bubble": { "name": "Dulbers' Bootleg Forcefield", "heal": 0, "wrap": 30, "desc": "Bubble wrap with a \"$29.99 NO REFUNDS\" sticker. Wraps one fighter: soaks the next 30 damage." },   # Ebain 11/29 (name), DRAFT (desc)
 	"joint": { "name": "Joint", "heal": 0, "faded": true, "desc": "From the Deloye library. Spark it mid-fight: the whole party is Faded for the rest of the fight." }, # DRAFT (desc)
 }
 # Faded (Ebain 11/25, "chill healing"): puff puff pass with Deloye = the next 3 fights, or the joint item = one fight
@@ -191,10 +191,10 @@ const GEAR := {
 	"pot_lid": { "slot": "shield", "name": "Pot Lid Shield", "desc": "Somebody's pot is missing a lid. +2 armor.", "armor": 2 }, # DRAFT desc
 	"jordan9s": { "slot": "shoes", "name": "Jordan 9's", "desc": "Fresh out the box. Don't step in anything. +1 speed.", "spd": 1 }, # DRAFT desc
 	# S-rank trinkets (11/26): the first S grade on each boss. Names/descs: DRAFT
-	"clearance_tag": { "slot": "trinket", "name": "Clearance Tag", "desc": "Pulled off Dulbers mid-fight. EVERYTHING MUST GO. +8% damage, +5 armor.", "power": 0.08, "armor": 5 },
-	"giant_crumb": { "slot": "trinket", "name": "Giant's Chipotle Crumb", "desc": "A crumb the size of your head. +20 max HP.", "hp": 20 },
-	"crown_shard": { "slot": "trinket", "name": "Rat Crown Shard", "desc": "Musty, but royal. +2 speed, +5% damage.", "spd": 2, "power": 0.05 },
-	"manager_badge": { "slot": "trinket", "name": "Dulbers' Manager Badge", "desc": "He pinned it on for a reason. +10% damage, +10 starting meter.", "power": 0.1, "start": 10 },
+	"clearance_tag": { "slot": "trinket", "name": "Dulbers' \"Employee of the Month\" Lanyard", "desc": "He's the only employee. +8% damage, +5 armor.", "power": 0.08, "armor": 5 },
+	"giant_crumb": { "slot": "trinket", "name": "Giant's Half-Eaten Chipotle Burrito", "desc": "Still warm. Somehow. +20 max HP.", "hp": 20 },
+	"crown_shard": { "slot": "trinket", "name": "King Nibsworth's Solid Gold VIP Chip", "desc": "Can't spend it. Won't spend it. +2 speed, +5% damage.", "spd": 2, "power": 0.05 },
+	"manager_badge": { "slot": "trinket", "name": "Dulbers' Snapped Demon Horn", "desc": "He'll want that back. +10% damage, +10 starting meter.", "power": 0.1, "start": 10 },
 	"goblin_tooth": { "slot": "trinket", "name": "Lucky Goblin Tooth", "desc": "The goblin wasn't using it anymore. +5% damage.", "power": 0.05 }, # DRAFT desc
 	"rock": { "slot": "trinket", "name": "A Rock (Pre-Owned)", "desc": "It's a rock. It does nothing. You paid for it." }, # DRAFT desc
 	# Haggle's top shelf (Ebain 11/24: "really expensive gear that makes you wanna go back"). Names/descs: # DRAFT
@@ -205,15 +205,15 @@ const GEAR := {
 	"golden_ladle": { "slot": "weapon", "name": "The Golden Ladle", "desc": "Haggle's prized possession. He cried a little. +25% damage, +20% meter gain.", "power": 0.25, "meter": 1.2 }, # DRAFT
 	# the rat colony (RUINS_PLAN.md): Scrounge's stall + rat choice rewards. Names/descs: # DRAFT
 	"thimble_helm": { "slot": "helmet", "name": "Thimble Helm", "desc": "A rat's helmet. On you it's more of a hat. +2 armor, +1 speed.", "armor": 2, "spd": 1 }, # DRAFT
-	"toothpick_spear": { "slot": "weapon", "name": "Toothpick Spear", "desc": "Sharpened by a professional (a rat). +15% damage.", "power": 0.15 }, # DRAFT
+	"toothpick_spear": { "slot": "weapon", "name": "Cocktail Olive Sword", "desc": "A frilly cocktail toothpick. The olive stays on. +15% damage.", "power": 0.15 }, # DRAFT
 	"bottlecap_mail": { "slot": "armor", "name": "Bottle-Cap Mail", "desc": "Forty bottle caps and a dream. +4 armor and +10 max HP.", "armor": 4, "hp": 10 }, # DRAFT
-	"championship_belt": { "slot": "trinket", "name": "Championship Belt", "desc": "Won at the Rat Hawk Fight Club. Way too big. +12% crit chance (hits do double), +5% damage.", "crit": 0.12, "power": 0.05 }, # Asar 11/29 (crit) · desc DRAFT
-	"lucky_crumb": { "slot": "trinket", "name": "Lucky Crumb", "desc": "The rats say it's blessed. It's a crumb. +10% meter gain.", "meter": 1.1 }, # DRAFT
+	"championship_belt": { "slot": "trinket", "name": "Rat Hawk Fight Club Championship Belt", "desc": "Way too big. +12% crit chance (hits do double), +5% damage.", "crit": 0.12, "power": 0.05 }, # Asar 11/29 (crit) · desc DRAFT
+	"lucky_crumb": { "slot": "trinket", "name": "Half-Eaten Casino Cracker", "desc": "Somebody's lucky cracker. Half of it. +10% meter gain.", "meter": 1.1 }, # DRAFT
 	# the secret Deloye Lore library (DELOYE_PLAN.md): Deloye's gift to Xylo. Ebain picked the name + the first two perks;
 	# the third (start with 20 meter) is a DRAFT. "foresee" and "dodge" are read by battle.gd _gear_perks()
 	"neuralink": { "slot": "trinket", "name": "Deloye Lore Neuralink", "desc": "Deloye's gift. Plug it in and you just know. Shows what the next enemy is about to do, 15% chance to dodge a hit, and the lore pre-downloads: start fights with 20 meter.", "foresee": true, "dodge": 0.15, "start": 20 }, # DRAFT (desc + the meter perk)
 	"bottlecap_crown": { "slot": "helmet", "name": "Bottle-Cap Crown", "desc": "Crown of the Rat King. Smells like the Rat King. +3 armor, +10% damage.", "armor": 3, "power": 0.10 }, # DRAFT
-	"corncob_scepter": { "slot": "weapon", "name": "Corncob Scepter", "desc": "Half-eaten. Fully royal. +20% damage and +15 max HP.", "power": 0.20, "hp": 15 }, # DRAFT
+	"corncob_scepter": { "slot": "weapon", "name": "King Nibsworth's Pimp Cane", "desc": "Still a little sticky. Fully royal. +20% damage and +15 max HP.", "power": 0.20, "hp": 15 }, # DRAFT
 	"receipt": { "slot": "trinket", "name": "Metocy Mart Receipt", "desc": "NO REFUNDS. Start every fight with 25 meter, and Price Gouge can't touch you.", "start": 25, "gouge_proof": true },
 }
 
@@ -221,7 +221,7 @@ const GEAR := {
 # Kept in each fighter's bag (Game.add_item / count). Same stat keys as GEAR.
 const BOOSTS := {
 	"conditioner": { "name": "Backup Conditioner", "desc": "Lykor's emergency bottle. Use it on someone for +15 max HP, for good. Lykor wants it back.", "hp": 15 },
-	"cave_cheese": { "name": "Aged Cave Cheese", "desc": "Aged in a cave. By rats. Eat it for +10 max HP, for good. Do not ask what it's aged in.", "hp": 10 }, # DRAFT
+	"cave_cheese": { "name": "Rat Hawk Buffet Floor Cheese", "desc": "Off the buffet floor. Five-second rule (it was longer). Eat it for +10 max HP, for good.", "hp": 10 }, # DRAFT
 	"vol9": { "name": "Deloye Lore Vol. 9 (Signed)", "desc": "Signed by nobody. Read it to someone for +15% meter gain, for good.", "meter": 1.15 },
 }
 

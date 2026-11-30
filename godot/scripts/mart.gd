@@ -10,7 +10,9 @@ const INT := Vector3(300, 0, 0)                    # the shop room is built off 
 const DOOR_OUT := Vector3(-2.9, 0, -10.5)          # in front of the painted door
 const COUNTER := INT + Vector3(0, 0, -3.0)
 const DOOR_IN := INT + Vector3(5.2, 0, 2.8)
-const EXIT_POS := Vector3(14, 0, 0)
+const EXIT_POS := Vector3(44, 0, 0)               # end of the trail to the Giant's Pass (Ebain 11/29: was x 14, right by Charis's driveway)
+const TRAIL := [Vector2(18, 0), Vector2(24, 1.6), Vector2(34, -1.6), Vector2(44, 0)]   # the trail's centre line (x, z)
+const TRAIL_HALF := 6.0                            # its walls sit at z ±6 past x 20
 const RS = preload("res://scripts/ruins_script.gd")
 const RUINS_Z := 6.2                               # the side path west to the Old Ruins (RUINS_PLAN.md)
 const RUINS_EXIT_X := -15.5
@@ -42,7 +44,7 @@ func _configure() -> void:
 	# the maps' path (Asar 11/29: + the side path west to the Old Ruins); it doubles back on itself
 	# (the ground shader takes at most 12 points)
 	path_pts = PackedVector2Array([Vector2(0, 16), Vector2(0, RUINS_Z), Vector2(-18.0, RUINS_Z), Vector2(0, RUINS_Z), Vector2(0, 6), Vector2(-1.5, -4),
-		Vector2(-2.9, -11), Vector2(0, -1), Vector2(8, 0), Vector2(16, 0)])
+		Vector2(-2.9, -11), Vector2(0, -1), Vector2(8, 0), Vector2(24, 1.6), Vector2(34, -1.6), Vector2(45, 0)])
 	path_width = 1.8
 	subtitle = "Scene 3 — Metocy Mart"
 	party_ids = ["xylo", "lykor"] if Game.flag("skornKing") and not Game.flag("martDone") else ["xylo", "lykor", "skorn"]
@@ -79,6 +81,7 @@ func _build_level() -> void:
 	_mart_props()
 	_ruins_path()
 	_charis_house()
+	_pass_trail()
 	# ---- inside: the shop room
 	_build_room()
 	dulbers = spawn_npc("dulbers", "Dulbers Frint", "dulbers", 1.3, DOOR_OUT + Vector3(0, 0, -0.5))
@@ -109,15 +112,21 @@ func _walls(c: Vector3, half_x: float, back_z: float, front_z: float, east_gap: 
 		Util.static_box(self, c + Vector3(half_x, 1, back_z - 1.4), Vector3(0.5, 2, 2.8))
 		Util.static_box(self, c + Vector3(half_x, 1, (back_z - 2.2) / 2.0), Vector3(0.5, 2, -2.2 - back_z))
 		Util.static_box(self, c + Vector3(half_x, 1, (front_z + 2.2) / 2.0), Vector3(0.5, 2, front_z - 2.2))
-		Util.static_box(self, c + Vector3(18, 1, 0), Vector3(0.5, 2, 8))
+		# (Ebain 11/29) the east road runs on into the trail to the Giant's Pass (_pass_trail): walls widen to ±TRAIL_HALF past x 20
+		var tx1 := EXIT_POS.x + 3.0
+		Util.static_box(self, c + Vector3(20.0, 1, -(2.4 + TRAIL_HALF) / 2.0), Vector3(0.5, 2, TRAIL_HALF - 2.4))
+		Util.static_box(self, c + Vector3(20.0, 1, (2.4 + TRAIL_HALF) / 2.0), Vector3(0.5, 2, TRAIL_HALF - 2.4))
+		Util.static_box(self, c + Vector3((20.0 + tx1) / 2.0, 1, -TRAIL_HALF), Vector3(tx1 - 20.0, 2, 0.5))
+		Util.static_box(self, c + Vector3((20.0 + tx1) / 2.0, 1, TRAIL_HALF), Vector3(tx1 - 20.0, 2, 0.5))
+		Util.static_box(self, c + Vector3(tx1, 1, 0), Vector3(0.5, 2, TRAIL_HALF * 2.0))
 		# (Asar 11/29) the east road's north side opens onto Charis's driveway so you can walk right up to the F80
 		var dx0 := CharisProps.DRIVE_X - CharisProps.DRIVE_W / 2.0 - 0.15
 		var dx1 := CharisProps.DRIVE_X + CharisProps.DRIVE_W / 2.0 + 0.15
 		Util.static_box(self, c + Vector3((9.0 + dx0) / 2.0, 1, -2.4), Vector3(dx0 - 9.0, 2, 0.5))
-		Util.static_box(self, c + Vector3((dx1 + 18.0) / 2.0, 1, -2.4), Vector3(18.0 - dx1, 2, 0.5))
+		Util.static_box(self, c + Vector3((dx1 + 20.0) / 2.0, 1, -2.4), Vector3(20.0 - dx1, 2, 0.5))
 		Util.static_box(self, c + Vector3(dx1 + 0.25, 1, (CharisProps.DRIVE_Z0 - 2.4) / 2.0), Vector3(0.5, 2, -2.4 - CharisProps.DRIVE_Z0))   # driveway's far side
 		Util.static_box(self, c + Vector3(CharisProps.DRIVE_X, 1, CharisProps.DRIVE_Z0 - 0.3), Vector3(CharisProps.DRIVE_W + 1.0, 2, 0.5))   # its top end
-		Util.static_box(self, c + Vector3(13.5, 1, 2.4), Vector3(9, 2, 0.5))
+		Util.static_box(self, c + Vector3(14.75, 1, 2.4), Vector3(10.5, 2, 0.5))
 		Util.static_box(self, c + Vector3(0, 1, front_z), Vector3(half_x * 2, 2, 0.5))
 		return
 	Util.static_box(self, c + Vector3(-half_x, 1, (back_z + front_z) / 2.0), Vector3(0.5, 2, front_z - back_z))
@@ -543,11 +552,18 @@ func _level_process(_delta: float) -> void:
 		for u in party:
 			if u.has_meta("tripping"):
 				u.sprite.modulate = Color.from_hsv(fmod(t * 0.1 + u.global_position.x * 0.05, 1.0), 0.35, 1.0)
+	if (stage == "outside" or stage == "arrived") and not inside and not in_house:
+		_check_early_village_exit()
+	elif has_meta("early_back_sign"):
+		(get_meta("early_back_sign") as Label3D).visible = false
 	if busy:
 		return
 	if (stage == "outside" or stage == "after") and not inside and not in_house and leader.global_position.x < RUINS_EXIT_X:
 		stage = "end"
 		_to_ruins()
+	elif (stage == "outside" or stage == "arrived") and not inside and not in_house and Vector2(leader.global_position.x, leader.global_position.z - 13.0).length() < 2.2:
+		stage = "end"
+		_to_village()
 	elif stage == "outside" and not in_house and leader.global_position.z < 1.5:
 		stage = "arrived"
 		_arrive()
@@ -555,8 +571,30 @@ func _level_process(_delta: float) -> void:
 		stage = "end"
 		_to_pass()
 
+func _check_early_village_exit() -> void:
+	var sign: Label3D = get_meta("early_back_sign") if has_meta("early_back_sign") else null
+	if sign == null:
+		sign = Label3D.new()
+		sign.text = "Back to Goblin Village"
+		sign.font_size = 40
+		sign.pixel_size = 0.008
+		sign.outline_size = 12
+		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sign.modulate = Color("#ffdf8a")
+		sign.position = Vector3(0, 1.6, 13.0)
+		add_child(sign)
+		set_meta("early_back_sign", sign)
+	sign.visible = not busy and not Game.changing
+
+func _to_village() -> void:
+	busy = true
+	freeze_all(true)
+	await fade_out(0.6)
+	Game.travel("res://village.tscn", "mart", leader.id)
+
 func _to_ruins() -> void:
 	busy = true
+	freeze_all(true)
 	await fade_out(0.7)
 	if Game.flag("ruinsStarted"):
 		Game.travel("res://ruins.tscn", "mart", leader.id)
@@ -565,6 +603,7 @@ func _to_ruins() -> void:
 
 func _to_pass() -> void:
 	busy = true
+	freeze_all(true)
 	if Game.flag("giantDone"):   # the giant's already handled: walk straight back into the pass
 		await fade_out(0.6)
 		Game.travel("res://pass.tscn", "mart", leader.id)
@@ -1071,6 +1110,167 @@ func _ruins_path() -> void:
 		card("bush_%d" % (1 + (k + 1) % 3), rng.randf_range(1.1, 1.6), Vector3(x - 0.6, 0, RUINS_Z - 2.6), k % 2 == 1, true)
 	for k in 5:
 		card("tree_%d" % (1 + k % 4), rng.randf_range(7.0, 9.0), Vector3(-18.5 + rng.randf_range(-1, 1), 0, RUINS_Z - 4.0 + k * 2.0), k % 2 == 0, true)
+
+# ---------------------------------------------------------------- the trail to the Giant's Pass (Ebain 11/29)
+# The east road used to end at x 14, right at the mouth of Charis's driveway. Now it runs on ~26 m east through a
+# lantern-lit wood: a winding dirt trail (TRAIL, painted by path_pts), mossy rocks and ferns on its edges, a fence on
+# the outer bend, a bench by a stump, fireflies, and a timber gate at the end with the Pass's lava glowing behind it.
+func _trail_z(x: float) -> float:
+	for i in TRAIL.size() - 1:
+		var a: Vector2 = TRAIL[i]
+		var b: Vector2 = TRAIL[i + 1]
+		if x <= b.x:
+			var t := clampf((x - a.x) / maxf(0.01, b.x - a.x), 0.0, 1.0)
+			return lerpf(a.y, b.y, smoothstep(0.0, 1.0, t))
+	return TRAIL[TRAIL.size() - 1].y
+
+func _pass_trail() -> void:
+	var trng := RandomNumberGenerator.new()
+	trng.seed = 8044   # same trail every time
+	var post := Models.mat("weathered_planks", 1.0, Color(0.6, 0.5, 0.42))
+	var warm := Color(1.0, 0.7, 0.4)
+	# --- lantern posts, alternating sides of the trail
+	var lamp_x := [21.5, 26.0, 30.5, 35.0, 39.5]
+	for i in lamp_x.size():
+		var x: float = lamp_x[i]
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var p := Vector3(x, 0, _trail_z(x) + side * 2.1)
+		Models.block(self, p + Vector3(0, 1.1, 0), Vector3(0.16, 2.2, 0.16), post, 0.0, true)
+		Models.block(self, p + Vector3(0, 2.15, -side * 0.25), Vector3(0.1, 0.1, 0.6), post)
+		Models.place(self, "wooden_lantern_01", p + Vector3(0, 1.65, -side * 0.5), 0.0, 0.9)
+		var l := OmniLight3D.new()
+		l.light_color = warm
+		l.light_energy = 1.9
+		l.omni_range = 7.5
+		l.position = p + Vector3(0, 1.9, -side * 0.5)
+		add_child(l)
+		add_glow(l.position, warm, 4.0, func(): return 0.8)
+	# --- the edges: little stones lining both sides, ferns, bushes and mossy rocks a step further out
+	for k in 34:
+		var x := 19.0 + k * 0.75
+		for side in [-1.0, 1.0]:
+			if trng.randf() < 0.35:
+				continue
+			var z: float = _trail_z(x) + side * trng.randf_range(1.35, 1.6)
+			Models.place(self, "rock_07" if trng.randf() < 0.5 else "rock_09", Vector3(x, 0, z), trng.randf() * TAU, trng.randf_range(0.04, 0.07), false, Color(0.62, 0.62, 0.68))
+	for k in 18:
+		var x := 19.5 + k * 1.4 + trng.randf_range(-0.4, 0.4)
+		var side := -1.0 if k % 2 == 0 else 1.0
+		var z: float = _trail_z(x) + side * trng.randf_range(2.6, 3.6)
+		var r := trng.randf()
+		if r < 0.4:
+			Models.place(self, "fern_02", Vector3(x, 0, z), trng.randf() * TAU, trng.randf_range(0.9, 1.3))
+		elif r < 0.75:
+			card("bush_%d" % (trng.randi() % 3 + 1), trng.randf_range(1.1, 1.8), Vector3(x, 0, z), trng.randf() < 0.5, true)
+		else:
+			Models.place(self, "rock_moss_set_01" if trng.randf() < 0.5 else "rock_moss_set_02", Vector3(x, 0, z), trng.randf() * TAU, trng.randf_range(0.7, 1.0))
+	for k in 8:   # flowers (iceplant) in clumps along the inside of the bends
+		var x := 22.0 + k * 2.6
+		Models.place(self, "crystalline_iceplant", Vector3(x, 0, _trail_z(x) + (2.0 if k % 2 == 0 else -2.0) * 1.15), trng.randf() * TAU, trng.randf_range(1.0, 1.5))
+	# --- the wood: tall trees past the walls on both sides, a few closer in, boulders between them
+	# (tall trees only on the far side: the camera looks from the south, so trees on the near side hide the trail)
+	for k in 20:
+		var x := 20.5 + k * 1.35 + trng.randf_range(-0.5, 0.5)
+		card("tree_%d" % (trng.randi() % 4 + 1), trng.randf_range(7.0, 10.0), Vector3(x, 0, -trng.randf_range(TRAIL_HALF + 0.3, TRAIL_HALF + 4.5)), trng.randf() < 0.5, true)
+	for k in 6:
+		var x := 22.0 + k * 3.9 + trng.randf_range(-0.8, 0.8)
+		card("tree_%d" % (trng.randi() % 4 + 1), trng.randf_range(6.0, 8.0), Vector3(x, 0, _trail_z(x) - trng.randf_range(4.0, 5.0)), trng.randf() < 0.5, true, 0.45)
+	for k in 12:   # the near side: low bushes along the wall
+		var x := 20.5 + k * 2.2 + trng.randf_range(-0.5, 0.5)
+		card("bush_%d" % (trng.randi() % 3 + 1), trng.randf_range(1.0, 1.6), Vector3(x, 0, TRAIL_HALF - trng.randf_range(0.3, 1.2)), trng.randf() < 0.5, true)
+	for k in 6:
+		var x := 23.0 + k * 3.8
+		var side := -1.0 if k % 2 == 0 else 1.0
+		Models.place(self, "namaqualand_boulder_05" if k % 2 == 0 else "namaqualand_boulder_03", Vector3(x, 0, side * trng.randf_range(4.8, 5.6)), trng.randf() * TAU, trng.randf_range(1.0, 1.5) if side < 0 else trng.randf_range(0.6, 0.9), true, Color(0.6, 0.62, 0.7))
+	# --- a split-rail fence on the outer edge of the first bend (z +)
+	var fence := Models.mat("weathered_planks", 1.0, Color(0.5, 0.42, 0.36))
+	var fx := 22.5
+	while fx < 29.5:
+		var z0 := _trail_z(fx) + 2.4
+		var z1 := _trail_z(fx + 1.4) + 2.4
+		Models.block(self, Vector3(fx, 0.5, z0), Vector3(0.12, 1.0, 0.12), fence)
+		var mid := Vector3(fx + 0.7, 0, (z0 + z1) / 2.0)
+		var yaw := atan2(1.4, z1 - z0)
+		for h in [0.45, 0.85]:
+			Models.block(self, mid + Vector3(0, h, 0), Vector3(0.06, 0.07, Vector2(1.4, z1 - z0).length() + 0.1), fence, yaw)
+		fx += 1.4
+	# --- a rest stop on the second bend: a bench, a stump and its own lantern on the ground
+	var bench_p := Vector3(33.0, 0, _trail_z(33.0) - 3.1)
+	Models.place(self, "painted_wooden_bench", bench_p, PI, 1.0, true, Color(0.7, 0.6, 0.5))
+	Models.place(self, "tree_stump_01", bench_p + Vector3(1.5, 0, -0.2), 0.7, 1.0, true)
+	Models.place(self, "Lantern_01", bench_p + Vector3(1.5, 0.55, -0.2), 0.0, 0.8)
+	var bl := OmniLight3D.new()
+	bl.light_color = warm
+	bl.light_energy = 0.8
+	bl.omni_range = 3.5
+	bl.position = bench_p + Vector3(1.5, 0.9, -0.2)
+	add_child(bl)
+	add_glow(bl.position, warm, 2.5, func(): return 0.7)
+	wood_sign("sign_trail_nap", "GIANT'S PASS  →\n(HE'S NAPPING. KEEP IT DOWN.)", Vector3(37.5, 1.25, _trail_z(37.5) + 2.6), -0.3, 1.9, 0.62, true)   # DRAFT
+	# --- the gate at the end: two timber posts, a beam, lanterns, cliffs either side, the Pass's lava glowing behind
+	var gx := EXIT_POS.x + 1.2
+	var dark := Models.mat("dark_wooden_planks", 0.8, Color(0.45, 0.34, 0.28))
+	for side in [-1.0, 1.0]:
+		Models.block(self, Vector3(gx, 1.6, side * 1.9), Vector3(0.32, 3.2, 0.32), dark, 0.0, true)
+		Models.place(self, "wooden_lantern_01", Vector3(gx - 0.3, 2.3, side * 1.9), 0.0, 0.9)
+		var gl := OmniLight3D.new()
+		gl.light_color = warm
+		gl.light_energy = 1.2
+		gl.omni_range = 5.0
+		gl.position = Vector3(gx - 0.4, 2.5, side * 1.9)
+		add_child(gl)
+	Models.block(self, Vector3(gx, 3.3, 0), Vector3(0.36, 0.34, 4.6), dark)
+	wood_sign("sign_trail_gate", "GIANT'S PASS", Vector3(gx - 0.1, 2.75, 2.25), 0.0, 1.8, 0.5)   # on the front post, facing the camera
+	# the ridge past the gate: big boulders stacked into cliffs on both sides, a gap in the middle the trail goes through,
+	# trees on top and behind, so the world doesn't just end at the gate
+	for k in 9:
+		var z := 3.2 + k * 1.6
+		for side in [-1.0, 1.0]:
+			var near: bool = side > 0.0   # the camera's side: lower and further back so the gate stays in view
+			var bz: float = side * (z + (2.5 if near else 0.0) + trng.randf_range(-0.3, 0.3))
+			var bx: float = gx + (5.5 if near else 3.0) + trng.randf_range(-0.6, 1.2) + k * 0.35
+			var bs: float = (trng.randf_range(1.6, 2.2) if near else trng.randf_range(2.6, 3.6)) + k * 0.25
+			Models.place(self, "namaqualand_boulder_05" if (k + int(side)) % 2 == 0 else "namaqualand_boulder_03", Vector3(bx, -0.3, bz), trng.randf() * TAU, bs, false, Color(0.42, 0.38, 0.4))
+	for k in 14:
+		var side := -1.0 if k % 2 == 0 else 1.0
+		card("tree_%d" % (trng.randi() % 4 + 1), trng.randf_range(8.0, 11.0), Vector3(gx + trng.randf_range(6.0, 12.0), 0, side * trng.randf_range(4.0, 16.0)), trng.randf() < 0.5, false)
+	var lava := OmniLight3D.new()   # the Pass is lava: an orange glow over the hill past the gate
+	lava.light_color = Color(1.0, 0.42, 0.15)
+	lava.light_energy = 2.2
+	lava.omni_range = 11.0
+	lava.position = Vector3(gx + 5.0, 3.0, 0)
+	add_child(lava)
+	add_glow(Vector3(gx + 3.0, 1.5, 0), Color(1.0, 0.45, 0.2), 6.0, func(): return 0.55 + 0.1 * sin(t * 1.3))
+	if Game.ambient_fx:
+		var em := CPUParticles3D.new()   # embers drifting up past the gate
+		em.amount = 22
+		em.lifetime = 4.0
+		em.mesh = Fx.quad(0.05, true)
+		em.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		em.emission_box_extents = Vector3(1.5, 0.2, 3.5)
+		em.position = Vector3(gx + 2.5, 0.5, 0)
+		em.gravity = Vector3(-0.1, 0.35, 0)
+		em.direction = Vector3.UP
+		em.spread = 25.0
+		em.initial_velocity_min = 0.3
+		em.initial_velocity_max = 0.8
+		em.color_ramp = Fx.ramp([[0.0, Color(1, 0.75, 0.3, 0)], [0.15, Color(1, 0.8, 0.4, 1)], [1.0, Color(1, 0.35, 0.1, 0)]])
+		add_child(em)
+		var ff := CPUParticles3D.new()   # fireflies over the trail
+		ff.amount = 40
+		ff.lifetime = 7.0
+		ff.mesh = Fx.quad(0.07, true)
+		ff.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		ff.emission_box_extents = Vector3(12.0, 1.0, 5.0)
+		ff.position = Vector3(31.0, 1.3, 0)
+		ff.gravity = Vector3.ZERO
+		ff.direction = Vector3.UP
+		ff.spread = 180.0
+		ff.initial_velocity_min = 0.08
+		ff.initial_velocity_max = 0.3
+		var fc := Color(0.85, 1.0, 0.45)
+		ff.color_ramp = Fx.ramp([[0.0, Color(fc, 0)], [0.2, fc], [0.35, Color(fc, 0.2)], [0.5, fc], [0.8, Color(fc, 0.9)], [1.0, Color(fc, 0)]])
+		add_child(ff)
 
 func _charis_house() -> void:
 	# a door + sign on the front of the house right of the Mart (mart.gd _house at 9.5, -17)

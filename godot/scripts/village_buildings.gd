@@ -689,6 +689,13 @@ func on_action(n: String) -> void:
 			Game.start_quest("lore_off", R.QUESTS["lore_off"][0], R.QUESTS["lore_off"][1])
 		"fortune":
 			await run_lines([{ "who": "goblin", "name": R.WUZZLE, "line": R.FORTUNES[randi() % R.FORTUNES.size()] }])
+		"crystal_ball":
+			var steps: Array = []
+			if not Game.flag("skornAway") and not Game.flag("crystalBallSeen"):
+				Game.set_flag("crystalBallSeen")
+				steps.append({ "who": "skorn", "mood": "confused", "line": "Bro it's just a mirror ball." }) # DRAFT
+			steps.append({ "who": "goblin", "name": R.WUZZLE, "line": "The glass swirls… %s" % R.FORTUNES[randi() % R.FORTUNES.size()] }) # DRAFT
+			await run_lines(steps)
 		"lore_off":
 			await run_lines(R.LORE_OFF)
 		"lore_reset":

@@ -109,6 +109,7 @@ func _build_level() -> void:
 	chest_node = Models.place(self, "treasure_chest", CHEST_POS, atan2(dir.x, dir.z), 0.7)
 	wood_sign("sign_trail_village", "GOBLIN VILLAGE\n(NO TROLLS)", Vector3(2.6, 1.3, -50.0), 0.0, 1.6, 0.6, true)
 	wood_sign("sign_trail_camp", "BACK TO CAMP", Vector3(-2.8, 1.2, 46.0), 0.25, 1.4, 0.4, true)
+	wood_sign("sign_trail_chudmoor", "WELCOME TO CHUDMOOR\nMIND THE TROLL", Vector3(2.9, 1.3, 42.5), -0.25, 1.7, 0.55, true)   # Ebain 11/29 brainstorm, DRAFT
 	# loot spots, each with a little sparkle until it's searched
 	for i in LOOT.size():
 		var L: Array = LOOT[i]

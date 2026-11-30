@@ -102,7 +102,6 @@ const CARVING := Vector3(-7.0, 0, -4.0)    # west wall
 const ROPE := Vector3(-6.4, 0, 1.8)        # reset rope
 const DOOR := Vector3(0, 0, -10.4)
 
-var tv_ep := 0              # which Cave Cable TV episode plays next (cycles TV_EPISODES)
 var stage := "walk"        # walk / busy / end
 var boulders := {}         # sym -> { node, cell, big }
 var plate_marks := {}      # sym -> Node3D (glowing symbol, shown after reading)
@@ -126,8 +125,8 @@ var in_side_room := false
 var king: Unit
 var trader: Unit
 const SQUEAK_EASY_VIDEO := "res://assets/video/squeak_easy.ogv"
-# Cave Cable TV episodes (Ebain 11/28: lip-synced videos, made like The Squeak Easy). Asar's TV build (channel flipping,
-# static, live-cable timing) can take over this list; until then E on the TV plays the latest episode full-screen.
+# Cave Cable TV episodes (Ebain 11/28: lip-synced videos, made like The Squeak Easy). E on the TV opens the cable
+# player (cave_tv.gd CaveTV: live channels, flip with static, guide); its CHANNELS list names them.
 const TV_EPISODES := [   # Ebain okayed eps 1+2 going live 11/29 (titles stay his)
 	"res://assets/video/tv_weather.ogv",   # Ch 67 Dulbmeethus Weather (2:01)
 	"res://assets/video/tv_cooking.ogv",   # 1 Cookin' in de Bih with Skorn (1:10)
@@ -1563,7 +1562,7 @@ func _fight_club() -> void:
 	Game.give_gear("championship_belt")
 	Game.set_flag("fightClubDone")
 	await run_nested(RS.FC_WIN)
-	show_toast("+%d Gold · Championship Belt (trinket: +12%% crit chance)" % FC_PRIZE, 3.5)
+	show_toast("+%d Gold · Rat Hawk Fight Club Championship Belt (trinket: +12%% crit chance)" % FC_PRIZE, 3.5)
 	await _fc_reset()
 
 func _fc_reset() -> void:
@@ -2280,24 +2279,8 @@ func _on_action(n: String) -> void:
 			if cover:
 				cover.queue_free()
 				await fade_in(0.6)
-		"tv_watch":   # Cave Cable TV (Ebain 11/28): plays the episode full-screen; skip with E/Esc like any video cutscene
-			var ep: String = TV_EPISODES[tv_ep % TV_EPISODES.size()]
-			tv_ep += 1
-			var tv_cover: ColorRect = null
-			if not shots_mode and ResourceLoader.exists(ep):
-				await fade_out(0.3)
-				tv_cover = await VideoCutscene.play(hud, ep, Color.BLACK, 400.0)
-			Game.set_flag("tvWatched")
-			if tv_ep > 1:   # Watch again = the next channel
-				Game.achieve("channel_surfing")
-			var seen: Dictionary = Game.flags.get("tvSeen", {})   # Couch Chud: every episode watched
-			seen[ep] = true
-			Game.flags["tvSeen"] = seen
-			if TV_EPISODES.all(func(e): return seen.has(e)):
-				Game.achieve("couch_chud")
-			if tv_cover:
-				tv_cover.queue_free()
-				await fade_in(0.5)
+		"tv_watch":   # Cave Cable TV overhaul (cave_tv.gd): channel surfing, live airing + restart, CRT toggle, guide
+			await CaveTV.watch(self)
 		"arena_in":   # through the doorway → the top of the arena's grand staircase
 			await fade_out(0.5)
 			place_party(ARENA_IN, Vector3(0, 0, -1))

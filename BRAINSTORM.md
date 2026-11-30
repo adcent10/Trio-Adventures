@@ -23,17 +23,19 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
-- **Status 11/29 (asar, Ebain's calls):** ✅ MERGED + live: `brainstorm-11-29`, `achievements-batch`, `assets-and-music` (fixes on merge: bubble/energy icons mapped in `level.gd ITEM_ICON_FILES`; song shown as "Lost In Chudmoor"; the 11/29 brainstorm achievements added too, "F80" folded into On some M3 shit). ❌ `casino-games` superseded (Asar's casino games went live 11/29 in their own `casino_games.gd`). Still waiting: `f80-pc-crystal-fixes` (its Lykor-bubble-once part is already in), `ui-and-tv` (TV eps 1+2 are already live; keep Ebain's episode titles, not "Skorn's Kitchen"/"Who's My Pops?").
+- **Status 11/29 (asar, Ebain's calls):** ✅ MERGED + live: `brainstorm-11-29`, `achievements-batch`, `assets-and-music` (fixes on merge: bubble/energy icons mapped in `level.gd ITEM_ICON_FILES`; song shown as "Lost In Chudmoor"; the 11/29 brainstorm achievements added too, "F80" folded into On some M3 shit). ❌ `casino-games` superseded (Asar's casino games went live 11/29 in their own `casino_games.gd`). ✅ Later the same night (asar, Ebain: "take over for gemini"): `f80-pc-crystal-fixes` and `ui-and-tv` merged too (Ebain's episode titles kept). **No Gemini branches are waiting.**
 - `gemini/brainstorm-11-29` · docs-only brainstorm batch (11/29): item renames + 12 art mappings + 4 S-rank trinkets, Achievements UI overhaul + renames + 6 new achievements, Cave Cable TV Interdimensional Cable controls + static/cutscene video ideas, Map UI overhaul + Chudmoor worldbuilding + Camp opening line fix + Casino music swap (no cave SFX/drips in casino, smooth saxophone jazz on entry), serious timed Caelid→Chudmoor intro script matched to Ebain's Flow Studio clips, F80/boss/casino jazz song drafts · `BRAINSTORM.md` · none (docs only)
 - **`gemini/achievements-batch`** · Ebain's 11/28 achievement batch: renames `slopbowl` → **Big Back** and `tactical_retreat` → **pussy** (IDs kept so `tools/test_achievements.gd` stays green); adds 11 achievements (**Get Dug In** [hidden], **Puff Puff Pass** [hidden], **Deloye Lore Initiate**, **Deloye Lore Scholar**, **Overdressed**, **Rat Hawk Addict**, **Broke ahh jit**, **Couch Chud**, **Fentocy** [hidden], **Bahgoots** [hidden], **On some M3 shit** [hidden]). Hooks wired for 9 of 11; **Broke ahh jit** (`manual`, Casino step 3) and **Couch Chud** (`manual`, Casino step 7) stay `manual` for Asar/Claude to call when those steps land. · Files: `godot/scripts/achievements.gd`, `trail.gd`, `deloye_library.gd`, `book_ui.gd`, `bestiary.gd`, `inventory_ui.gd`, `cave.gd`, `mart.gd`, `HANDOFF.md`, `COLLAB.md`, `BRAINSTORM.md` · Notes for Claude: (1) couldn't run Godot locally — run `tools/test_achievements.tscn`, `tools/test_aaa.tscn`, and `MART_TOUR=charis` (check `Pet Morgana` at `HOUSE + (0.5, 0, -2.3)` doesn't collide with `charis_cat.glb` bounds); (2) `Overdressed` checks `Game.slots_of(to).size() >= Game.GEAR_SLOTS.size()` inside `inventory_ui.gd` because `game.gd` is off limits to Gemini; (3) `Deloye Lore Scholar` uses `Engine.get_main_loop()` to look up `Game` so `bestiary.gd` stays autoload-safe.
 - `gemini/assets-and-music` · Converts & wires 3 songs (`lost_in_chudmore.ogg` F80-exclusive in `library_ui.gd`, `on_some_gambling_shi.ogg` Rat Hawk Casino music + mutes `amb_cave` inside casino/arena, `fight_night.ogg` Fight Club Arena + `BattleMusic.BOSS` for `fc_round1..3`/`fc_final`; existing `skorn_song.ogg` verified identical to `Skorn song.wav` and kept F80-exclusive) and keys all 12 item icons from Ebain's Downloads folder into `godot/assets/items/*.png` (`bottlecap_crown`, `bottlecap_mail`, `bubble_wrap`, `cave_cheese`, `championship_belt`, `corncob_scepter`, `energy_drink`, `joint`, `lucky_crumb`, `mouthwash`, `thimble_helm`, `toothpick_spear`). Skipped the 2 intro `.mp4` clips per Ebain until Narrator TTS is done. · `godot/assets/music/*.ogg`, `godot/assets/items/*.png`, `godot/scripts/library_ui.gd`, `godot/scripts/battle_music.gd`, `godot/scripts/cave.gd` · Unsure about: Claude still needs to wire any new item icons/renames in `combat/combat_data.gd` (hot spot), add loop offsets if desired on the 3 `.ogg.import` files, and live-check `cave.gd` music fade levels (`-8`/`-9` dB) in Windows build.
+- `gemini/f80-pc-crystal-fixes` · Fixes Charis's PC camera (moves inside chair to monitor, stops world-cam scroll zoom, replaces "Feels Like We Only Go Backwards" with "Mind Mischief", loads real images from `godot/assets/images/f80_pics/`), lets Charis's shelf open after first warning / `f80Done` & routes Charis around the table so he doesn't snag, makes Lykor's F80 bubble and the 3-part fix cutscene trigger once, allows walking back to Goblin Village from Mart before beating Mart, hardens `CarDrive` scene-transition cleanup/spawning, and makes Shaman Wuzzle's Crystal Ball cycle fortunes even when Skorn is away. · `godot/scripts/charis_inspect.gd`, `godot/scripts/f80.gd`, `godot/scripts/mart.gd`, `godot/scripts/car_drive.gd`, `godot/scripts/village_rooms_script.gd`, `godot/scripts/village_buildings.gd`, `godot/assets/images/f80_pics/README.txt` · Unsure about: live GUI visual check of PC camera distance (`0.92`) & reproducing the live Mart/Ruins F80 exit crash with graphics/audio on Windows (sandbox only tests headless).
+- `gemini/ui-and-tv` · Implements Cave Cable TV Interdimensional Cable overhaul (`CaveTV`: airs `tv_weather.ogv`, `tv_cooking.ogv`, `tv_father.ogv`, live-clock seeking, A/D/Left/Right surf + static snow shader burst, R restart, C CRT toggle, F fullscreen toggle, G channel guide, M mute, H HUD toggle, unlocks `couch_chud` when all channels tuned), Achievements UI 2-column card overhaul (`AchievementsUI`: progress bar, All/Unlocked/Locked filter tabs, live progress tags, `???` sorted to bottom), and Map UI Chudmoor polish (`WORLD MAP — CHUDMOOR`, cartography grid + compass `N`, themed legend/title colors). · `godot/scripts/cave_tv.gd` (new), `godot/scripts/achievements_ui.gd` (new), `godot/scripts/cave.gd`, `godot/scripts/title.gd`, `godot/scripts/map_ui.gd` · Unsure about: live GUI testing of video channel playback/CRT shader & AchievementsUI scrolling; `couch_chud` waits on `gemini/achievements-batch` merge into `Achievements.LIST`.
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
 
 ### 2026-11-29 Batch 3 (Ebain + Gemini — Casino Audio, Opening Line & Songs)
 
-#### Rat Hawk Casino Music & Audio Split (`cave.gd` / `AreaMusic`)
+#### Rat Hawk Casino Music & Audio Split (`cave.gd` / `AreaMusic`) *(done 11/29: Ebain's On Some Gambling Shi)*
 - ✅ **Keep cave SFX/drips in the cave & puzzle**, and **drop cave ambience/drips inside Rat Hawk Casino** (use a dedicated casino music track once you enter the casino instead of cave/drip ambience).
 - ✅ **Vibe pick:** Smooth, pleasant **saxophone jazz** for Rat Hawk Casino.
 
@@ -162,7 +164,7 @@ stills needed (one per talking character/angle) · sound gags.
 ### 2026-11-29 Batch 1 (Ebain + Gemini)
 
 #### Items — Renames, Icons & S-Rank Boss Trinkets
-- ✅ **Item renames (`combat_data.gd`):**
+- ✅ **Item renames (`combat_data.gd`):** *(done 11/29)*
   - `bubble_wrap` → **Dulbers' Bootleg Forcefield** (soaks 30 dmg; bubble wrap with "$29.99 NO REFUNDS" sticker)
   - `energy_drink` → **Rhino Pill** (+50 meter)
   - `mouthwash` → **Gas Station Listerine** (cures Cooked/Poisoned + 10 HP)
@@ -172,14 +174,14 @@ stills needed (one per talking character/angle) · sound gags.
   - **King Nibsworth's Pimp Cane** (`corncob_scepter`)
   - **Rat Hawk Fight Club Championship Belt** (`championship_belt`)
 - ✅ **12 item images generated by Ebain** (flat light-grey backdrop, ready for `tools/key_grey.py` → `godot/assets/items/<id>.png`; Ebain will hand over the folder next session): `bubble_wrap`, `energy_drink`, `mouthwash`, `cave_cheese`, `toothpick_spear`, `lucky_crumb`, `corncob_scepter`, `championship_belt`, `thimble_helm`, `bottlecap_mail`, `bottlecap_crown`, `joint`. *(Note: `bottlecap_mail` has small enclosed grey gaps between caps to key cleanly.)*
-- ✅ **4 S-Rank Boss Trinkets (`D.S_RANK_LOOT`, names + art concepts):**
+- ✅ **4 S-Rank Boss Trinkets (`D.S_RANK_LOOT`, names + art concepts):** *(names done 11/29 on the existing trinkets; art still to make)*
   - Mart Dulbers → **Dulbers' "Employee of the Month" Lanyard**
   - Diddy Chud Giant → **Giant's Half-Eaten Chipotle Burrito**
   - Rat Colony (King Nibsworth III) → **King Nibsworth's Solid Gold VIP Chip**
   - Summit Dulbers (Ambush) → **Dulbers' Snapped Demon Horn**
 
 #### Achievements — UI Overhaul, Renames & New Entries
-- ✅ **Achievements UI Overhaul:** Replace the long flat `MenuUI` list with a dedicated `UITheme`-styled `AchievementsUI` screen: compact 2-column card grid inside a fixed-height `ScrollContainer` (`MOUSE_FILTER_PASS` on cards), `Unlocked X / N` progress bar, **All · Unlocked · Locked** filter tabs, live progress on `count:`/`all:` cards (e.g. `2/3 Bowls`), hidden `???` achievements sorted to the bottom.
+- ✅ **Achievements UI Overhaul:** *(done 11/29)* Replace the long flat `MenuUI` list with a dedicated `UITheme`-styled `AchievementsUI` screen: compact 2-column card grid inside a fixed-height `ScrollContainer` (`MOUSE_FILTER_PASS` on cards), `Unlocked X / N` progress bar, **All · Unlocked · Locked** filter tabs, live progress on `count:`/`all:` cards (e.g. `2/3 Bowls`), hidden `???` achievements sorted to the bottom.
 - ✅ **Existing `# DRAFT` renames (`achievements.gd`):** *(done 11/29)*
   - `first_fire` → **Map? What Map?**
   - `chug_king` → **Beezy Champion**
@@ -195,12 +197,12 @@ stills needed (one per talking character/angle) · sound gags.
 - `?` **Unpicked achievement pitches (ask Ebain if wanted later):** Don't Open That Mud (Charis's PC Homework folder), My Bad. (Wheel Rat blackout), Dis Shi Was Ahh (inspect OG Metocy), I Got Da Plug On The Way (tell Deloye "Bad."), Digging In Me, Folk (Bridge Troll "It's good"), Certified Crashout (S-rank a boss), Back From The Dead (Nat 20 death save).
 
 #### Cave Cable TV — Interdimensional Cable Overhaul
-- ✅ **Seamless channel surfing:** Flip channels manually (A/D or ←/→) with a brief static burst; drops into live-airing episodes without auto-skipping unless the player flips manually.
+- ✅ **Seamless channel surfing:** *(done 11/29, cave_tv.gd)* Flip channels manually (A/D or ←/→) with a brief static burst; drops into live-airing episodes without auto-skipping unless the player flips manually.
 - ✅ **Configurable & clear controls:** On-screen controls overlay (channel up/down, restart episode from start, volume/mute, fullscreen toggle, exit) plus configurable options (CRT filter toggle, channel guide).
 
 #### Map UI Overhaul & Chudmoor Worldbuilding
 - ✅ **Prettier Map UI (`map_ui.gd` + `minimap.gd`):** Visual polish pass on both the big map and minimap (nicer fantasy/parchment styling, clearer landmark icons & legend, cleaner fast-travel highlights and tab switcher).
-- ✅ **Chudmoor worldbuilding (minimal effort, zero new voice takes):**
+- ✅ **Chudmoor worldbuilding (minimal effort, zero new voice takes):** *(done 11/29)*
   - World Map tab header → `WORLD MAP — CHUDMOOR`
   - New Game Chapter 1 card subtitle mentioning Chudmoor
   - 3–4 loading screen tips (`game.gd`) referencing Chudmoor / Caelid
@@ -221,6 +223,10 @@ stills needed (one per talking character/angle) · sound gags.
 
 #### Combat Direction
 - ✅ **Keep Chapter 1 combat as-is:** No overhaul to real-time/Overwatch-style, and don't shorten fights in a way that makes combat items useless.
+### Claude handoff specs (11/29, from Ebain)
+- **F80 `"Pull Up"` (`combat/battle.gd`, `combat/battle_view.gd` — hot spot, for Claude) ✅:** Make the F80 actually ram through walls and destroy whatever comes in its path (walls, cover/barriers, props, regular enemies/obstacles on impact) instead of ghosting cleanly through `mid` with a flash.
+- **Rat Casino (`cave.gd` — steps 3, 4, 6) ✅:** Overhaul Rat Race visuals + make it a real playable race/betting minigame; make all casino table/slot/wheel games playable with chips; make the Fighting Arena replayable/wagerable beyond the one-time Fight Club bracket (verify exact rules with Ebain).
+- **Charis's PC assets reminder:** Upload F80 M3 photos into `godot/assets/images/f80_pics/` (`.png`/`.jpg`/`.webp`) and `"Mind Mischief"` audio into `godot/assets/music/charis_pc/`.
 
 ### Cave Cable TV — still to make (from HANDOFF lineup)
 - 3 Mog-Condish™ by Lykor · 4 Goblin Tank · 5 Dulbers Home Shopping Network · 6 Deloye Lore: The Movie trailer · 7 Diddy Chud Sleep Sounds

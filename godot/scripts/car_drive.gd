@@ -55,23 +55,33 @@ func _setup() -> void:
 	if str(Game.flags.get("car_area", "mart")) != here:
 		return
 	await _wait_free()
+	if not is_inside_tree() or not is_instance_valid(lv) or lv.leader == null:
+		return
 	var p: Vector3 = Game.flags.get("car_pos", Vector3.INF)
-	if not p.is_finite():   # just arrived: park it right by the party
-		p = lv.leader.global_position + _side() * 2.8
+	if not p.is_finite():
+		p = lv.leader.global_position if Game.flag("inCar") else (lv.leader.global_position + _side() * 2.8)
 	_spawn(p, float(Game.flags.get("car_yaw", 0.0)))
 	if Game.flag("inCar"):
 		enter(true)
 	if arrive:
 		Game.set_flag("f80RideArrive", false)
 		await _wait_free()
+		if not is_inside_tree() or not is_instance_valid(lv):
+			return
 		await lv.wait(0.6)
 		await lv.run_dialogue(F80.FS.RIDE_ARRIVE)
 		lv.show_toast("The F80 is yours to drive. [E] at the car to get in, [R] in the car for the stereo.", 4.0)
 
 func _wait_free() -> void:
-	await lv.get_tree().process_frame
-	while lv.busy or lv.dialogue.active or lv.leader == null:
-		await lv.get_tree().create_timer(0.3).timeout
+	var tree := get_tree()
+	if tree == null:
+		return
+	await tree.process_frame
+	while is_inside_tree() and is_instance_valid(lv) and (lv.busy or lv.dialogue.active or lv.leader == null):
+		tree = get_tree()
+		if tree == null:
+			return
+		await tree.create_timer(0.3).timeout
 
 func _side() -> Vector3:
 	var r: Vector3 = lv.cam.global_transform.basis.x
@@ -197,13 +207,13 @@ func _park_save() -> void:
 
 # ---------------------------------------------------------------- per frame
 func _process(delta: float) -> void:
+	if Game.changing or not is_instance_valid(lv) or not is_instance_valid(lv.leader):
+		return
 	if driving and is_instance_valid(radio):   # driving into the next area keeps the song going from here (11/28)
 		Game.set_meta("car_radio", [radio_song, radio.get_playback_position()])
-	if not driving or car == null:
+	if not driving or car == null or not is_instance_valid(car):
 		return
 	var L: Unit = lv.leader
-	if L == null:
-		return
 	for u in lv.party:   # the others ride along
 		if u != L:
 			u.global_position = L.global_position

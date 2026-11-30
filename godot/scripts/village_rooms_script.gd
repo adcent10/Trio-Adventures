@@ -180,7 +180,7 @@ const FORTUNES := [
 	"A voice will call to you. It will say \"You had called?\" You did not call.",
 ]
 const CRYSTAL_BALL := [
-	{ "if_not": "skornAway", "steps": [{ "who": "skorn", "mood": "confused", "line": "Bro it's just a mirror ball." }] }, # DRAFT
+	{ "do": "crystal_ball" },
 ]
 const WUZZLE_DONE := [
 	{ "who": "goblin", "name": WUZZLE, "line": "Go away, lore dragon. I'm writing new prophecies. They're about how you cheated." }, # DRAFT
