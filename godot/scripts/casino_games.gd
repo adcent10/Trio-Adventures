@@ -21,6 +21,10 @@ const RED := Color("#d8332f")
 const BLK := Color("#1d1b22")
 const CHIP_VALUES := [5, 10, 25, 50, 100]
 const CHIP_COLORS := { 5: Color("#d8332f"), 10: Color("#2f6fd8"), 25: Color("#2fa65a"), 50: Color("#e08a1e"), 100: Color("#22222a") }
+# the bet rack grows with your stack (Batch 4, 11/30): richer rats get bigger chips
+const CHIP_TIERS := [[0, [5, 10, 25, 50, 100]], [500, [10, 50, 100, 250, 500]], [5000, [100, 500, 1000, 2500, 5000]],
+	[50000, [1000, 5000, 10000, 25000, 50000]]]
+const TIER_COLORS := [Color("#d8332f"), Color("#2f6fd8"), Color("#2fa65a"), Color("#e08a1e"), Color("#22222a")]
 
 const GAMES := {
 	"squeakjack": { "title": "SQUEAKJACK", "felt": Color("#1d6b45"), "dealer": "casino_staff_dealer", "who": "Rat (Dealer)",
@@ -242,12 +246,7 @@ func _build() -> void:
 	rack.position = Vector2(96, 540); rack.size = Vector2(330, 60)
 	rack.add_theme_constant_override("separation", 6)
 	root.add_child(rack)
-	for v in CHIP_VALUES:
-		rack.add_child(_chip_button(v))
-	var clr := _btn("CLEAR", Color("#5a4a3a"), 13)
-	clr.custom_minimum_size = Vector2(62, 44)
-	clr.pressed.connect(func(): if not round_on: bet = mini(1, Game.chips); _refresh(); UITheme.play("back"))
-	rack.add_child(clr)
+	_build_rack()
 	bet_lbl = _lbl("", 22, INK, _font, 5)
 	bet_lbl.position = Vector2(46, 600); bet_lbl.size = Vector2(380, 30)
 	root.add_child(bet_lbl)
@@ -346,9 +345,15 @@ func _show_actions(keys: Array) -> void:
 
 func _refresh() -> void:
 	bet = clampi(bet, 0, Game.chips) if not round_on else bet
-	bet_lbl.text = "Bet: %d chips" % bet
+	if not round_on and _chip_tier() != _rack_tier:
+		_build_rack()
+	bet_lbl.text = "Bet: %d chips" % bet + ("  (ALL IN)" if bet > 0 and bet == Game.chips and not round_on else "")
 	for b in rack.get_children():
-		b.disabled = round_on
+		if b is Button:
+			b.disabled = round_on
+		else:
+			for bb in b.get_children():
+				bb.disabled = round_on
 	match game:
 		"squeakjack":
 			if round_on:
@@ -554,25 +559,71 @@ func _btn(text: String, col: Color, size: int) -> Button:
 	b.mouse_entered.connect(func(): if not b.disabled: UITheme.play("move"); UITheme.bounce(b, 0.04))
 	return b
 
+var _rack_tier := -1
+func _chip_tier() -> int:
+	var ti := 0
+	for i in CHIP_TIERS.size():
+		if Game.chips >= int(CHIP_TIERS[i][0]):
+			ti = i
+	return ti
+
+func _build_rack() -> void:
+	for c in rack.get_children():
+		rack.remove_child(c)
+		c.queue_free()
+	_rack_tier = _chip_tier()
+	var vals: Array = CHIP_TIERS[_rack_tier][1]
+	for v in vals:
+		rack.add_child(_chip_button(v))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	rack.add_child(col)
+	var allin := _btn("ALL IN", Color("#8a1d1d"), 12)
+	allin.custom_minimum_size = Vector2(62, 22)
+	allin.set_meta("allin", true)
+	allin.pressed.connect(func():
+		if round_on:
+			return
+		bet = Game.chips
+		UITheme.play("open", 0.8)
+		_say(["ALL of it?! Respect.", "Big Back energy. Every chip's on it.", "Pushing it all in. The rats are WATCHING."].pick_random())   # DRAFT
+		_refresh())
+	col.add_child(allin)
+	var clr := _btn("CLEAR", Color("#5a4a3a"), 12)
+	clr.custom_minimum_size = Vector2(62, 22)
+	clr.pressed.connect(func(): if not round_on: bet = 0; _refresh(); UITheme.play("back"))
+	col.add_child(clr)
+
+func _chip_col(v: int) -> Color:
+	var vals: Array = CHIP_TIERS[maxi(_rack_tier, 0)][1]
+	var i := vals.find(v)
+	if i == -1:
+		return CHIP_COLORS.get(v, Color("#22222a"))
+	return TIER_COLORS[i]
+
+func _chip_text(v: int) -> String:
+	return "%dK" % (v / 1000) if v >= 1000 and v % 1000 == 0 else ("%.1fK" % (v / 1000.0) if v >= 1000 else str(v))
+
 func _chip_button(v: int) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(48, 48)
 	b.focus_mode = Control.FOCUS_NONE
 	b.flat = true
 	b.tooltip_text = "+%d" % v
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.draw.connect(func():
 		var hov := b.is_hovered() and not b.disabled
-		var c: Color = CHIP_COLORS[v]
+		var c: Color = _chip_col(v)
 		if b.disabled:
 			c = c.darkened(0.5)
-		_draw_chip(b, Vector2(24, 24 - (3.0 if hov else 0.0)), 22.0, c, str(v)))
+		_draw_chip(b, Vector2(24, 24 - (3.0 if hov else 0.0)), 22.0, c, _chip_text(v)))
 	b.mouse_entered.connect(func(): b.queue_redraw(); UITheme.play("move", 1.2))
 	b.mouse_exited.connect(b.queue_redraw)
 	b.pressed.connect(func():
 		if round_on:
 			return
 		bet = mini(bet + v, Game.chips)
-		UITheme.play("pick", 1.0 + CHIP_VALUES.find(v) * 0.08)
+		UITheme.play("pick", 1.0 + maxi(0, (CHIP_TIERS[_rack_tier][1] as Array).find(v)) * 0.08)
 		_refresh())
 	return b
 
@@ -1672,6 +1723,22 @@ func _race_start() -> void:
 	await _wait(0.3)
 	var won := race_pick == race_winner
 	_pay(b0 * (RACERS[race_pick][2] + 1) if won else 0, b0, "%s wins it by a whisker!" % RACERS[race_winner][0])   # DRAFT
+	# reset the track right away so the next race is one click (Batch 4): racers trot back to the gate
+	await _wait(1.4)
+	if round_on or not is_inside_tree():
+		return
+	var from: Array = race_x.duplicate()
+	var rt := 0.0
+	while rt < 0.6 and not round_on:
+		await get_tree().process_frame
+		rt += get_process_delta_time()
+		for i in race_x.size():
+			race_x[i] = lerpf(float(from[i]), 0.0, clampf(rt / 0.6, 0.0, 1.0))
+	if not round_on:
+		for i in race_x.size():
+			race_x[i] = 0.0
+		race_winner = -1
+	stage.queue_redraw()
 
 func _race_commentary() -> void:
 	var lead := 0

@@ -303,27 +303,171 @@ func _draw_gear() -> void:
 	info_hint = _txt("", Vector2(12, 146), 13, Color("#ffd27a"), serif_bold, card2)
 	info_hint.size = Vector2(204, 44); info_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-func _draw_quests() -> void:
-	var pw: float = pagebox.size.x
-	var head := _txt("QUESTS", Vector2(0, 86), 26, INK, serif_bold)
-	head.size = Vector2(pw, 32); head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var txt := ""
-	if Game.quests.is_empty():
-		txt = "No quests yet. Talk to people. Somebody always needs a spoon found."
+# Quests page (Batch 4, 11/30 overhaul): a scrolling list on the left (still going first, then done), the picked
+# quest on a parchment card on the right. Up/Down or the mouse picks; rows pass the wheel to the scroll so it never jams.
+var q_sel := 0
+var _q_rows: Array = []      # PanelContainer per quest row
+var _q_list: Array = []      # [{ title, note, state }] in row order
+var _q_scroll: ScrollContainer
+var _q_card: Control
+
+func _quest_entries() -> Array:
+	var act := []
+	var done := []
 	for q in Game.quests.values():
-		if q["state"] == "done":
-			txt += "✓  %s  (done)\n\n" % q["title"]
-		else:
-			txt += "•  %s\n     %s\n\n" % [q["title"], q["note"]]
+		(done if q["state"] == "done" else act).append(q)
 	var pages := LostPages.quest_text()   # secret Deloye Lore library: only shows once you've found a page
 	if pages != "":
-		txt = (txt if not Game.quests.is_empty() else "") + "•  " + pages
-	var body := _txt(txt.strip_edges(), Vector2(120, 132), 17, INK, serif)
-	body.size = Vector2(pw - 240, 400)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var back := _txt("J or click GEAR to go back · Tab to close", Vector2(40, pagebox.size.y - 34), 15, INK_SOFT, serif)
-	back.size = Vector2(400, 24)
+		var lines := pages.strip_edges().split("\n")
+		var note := ""
+		for k in range(1, lines.size()):
+			note += String(lines[k]).strip_edges() + "\n"
+		act.append({ "title": String(lines[0]).strip_edges(), "note": note.strip_edges(), "state": "active" })
+	return act + done
+
+func _draw_quests() -> void:
+	var pw: float = pagebox.size.x
+	var ph: float = pagebox.size.y
+	var P := UITheme.PARCHMENT
+	_q_list = _quest_entries()
+	_q_rows = []
+	q_sel = clampi(q_sel, 0, maxi(0, _q_list.size() - 1))
+	var n_act := _q_list.filter(func(q): return q["state"] != "done").size()
+	var head := _txt("QUESTS", Vector2(0, 76), 26, INK, serif_bold)
+	head.size = Vector2(pw, 32); head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var sub := _txt("%d on the list  ·  %d done" % [n_act, _q_list.size() - n_act], Vector2(0, 106), 14, INK_SOFT, serif)
+	sub.size = Vector2(pw, 20); sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info_lbl = null
+	var back := _txt("Up/Down or the mouse picks  ·  J or GEAR goes back  ·  Tab closes", Vector2(40, ph - 34), 14, INK_SOFT, serif)
+	back.size = Vector2(560, 24)
+	if _q_list.is_empty():
+		var none := _txt("No quests yet. Talk to people. Somebody always needs a spoon found.", Vector2(0, 250), 19, INK, serif)
+		none.size = Vector2(pw, 30); none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		return
+	# left: the list
+	var lp := PanelContainer.new()
+	lp.position = Vector2(52, 138); lp.size = Vector2(400, ph - 196)
+	lp.add_theme_stylebox_override("panel", UITheme.panel(0.55, P))
+	pagebox.add_child(lp)
+	_q_scroll = ScrollContainer.new()
+	_q_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_q_scroll.custom_minimum_size = lp.size - Vector2(28, 28)
+	lp.add_child(_q_scroll)
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override("separation", 4)
+	_q_scroll.add_child(vb)
+	var last_state := ""
+	for i in _q_list.size():
+		var q: Dictionary = _q_list[i]
+		var st: String = "done" if q["state"] == "done" else "active"
+		if st != last_state:
+			last_state = st
+			var gh := UITheme.lbl("ON THE LIST" if st == "active" else "DONE", 13, "accent", UITheme.head_font(), P)
+			gh.mouse_filter = Control.MOUSE_FILTER_PASS
+			vb.add_child(gh)
+		var row := PanelContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_PASS   # the wheel still scrolls the list
+		row.custom_minimum_size = Vector2(0, 38)
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 10)
+		hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(hb)
+		var mark := UITheme.lbl("✓" if st == "done" else "•", 15, "dim" if st == "done" else "accent", null, P)
+		mark.custom_minimum_size = Vector2(18, 0)
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hb.add_child(mark)
+		var tl := UITheme.lbl(String(q["title"]), 16, "dim" if st == "done" else "text", UITheme.row_font(), P)
+		tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hb.add_child(tl)
+		var idx := i
+		row.gui_input.connect(func(ev: InputEvent):
+			if UITheme.hover_moved(ev) and q_sel != idx:
+				q_sel = idx
+				UITheme.play("move")
+				_q_render(false)
+			elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and q_sel != idx:
+				q_sel = idx
+				UITheme.play("pick")
+				_q_render(false))
+		vb.add_child(row)
+		_q_rows.append(row)
+	# right: the picked quest
+	var cp := PanelContainer.new()
+	cp.position = Vector2(476, 138); cp.size = Vector2(pw - 528, ph - 196)
+	cp.add_theme_stylebox_override("panel", UITheme.panel(0.9, P))
+	cp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pagebox.add_child(cp)
+	_q_card = VBoxContainer.new()
+	_q_card.add_theme_constant_override("separation", 10)
+	cp.add_child(_q_card)
+	_q_render(true)
+	_q_resettle([lp, cp], [lp.position, cp.position], [lp.size, cp.size])
+
+# Containers grow to fit long text a frame later; put the two panels back where they belong so the list keeps
+# scrolling instead of the panel stretching (like scrapbook_ui._resettle)
+func _q_resettle(nodes: Array, pos: Array, sizes: Array) -> void:
+	for k in 2:
+		await get_tree().process_frame
+	for i in nodes.size():
+		var c: Control = nodes[i]
+		if is_instance_valid(c):
+			c.position = pos[i]
+			c.size = sizes[i]
+
+func _q_render(scroll_to: bool) -> void:
+	var P := UITheme.PARCHMENT
+	for i in _q_rows.size():
+		(_q_rows[i] as Control).add_theme_stylebox_override("panel", UITheme.row(i == q_sel, P))
+	if q_sel < _q_rows.size() and is_instance_valid(_q_scroll) and scroll_to:
+		_q_follow.call_deferred()
+	if not is_instance_valid(_q_card):
+		return
+	for c in _q_card.get_children():
+		c.queue_free()
+	if q_sel >= _q_list.size():
+		return
+	var q: Dictionary = _q_list[q_sel]
+	var done: bool = q["state"] == "done"
+	var t := UITheme.lbl(String(q["title"]), 22, "text", UITheme.head_font(), P)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_q_card.add_child(t)
+	var chip := UITheme.lbl("COMPLETED" if done else "IN PROGRESS", 12, "dim" if done else "accent", UITheme.head_font(), P)
+	_q_card.add_child(chip)
+	var rule := ColorRect.new()
+	rule.color = Color(UITheme.c("edge2", P), 0.7)
+	rule.custom_minimum_size = Vector2(0, 2)
+	_q_card.add_child(rule)
+	var note: String = String(q.get("note", ""))
+	if done:
+		note = (note + "\n\n" if note != "" else "") + "Done and dusted. Xylo already wrote it down wrong in the lore."   # DRAFT
+	var body := UITheme.lbl(note if note != "" else "No notes. Just vibes.", 17, "note", null, P)   # DRAFT
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(380, 0)
+	_q_card.add_child(body)
+
+func _q_follow() -> void:   # keep the picked row in view (by hand: ensure_control_visible missed it here)
+	if not is_instance_valid(_q_scroll) or q_sel >= _q_rows.size():
+		return
+	var r: Control = _q_rows[q_sel]
+	var top := r.position.y - 26.0   # room for a group header above it
+	var bot := r.position.y + r.size.y + 6.0
+	if top < _q_scroll.scroll_vertical:
+		_q_scroll.scroll_vertical = int(maxf(0.0, top))
+	elif bot > _q_scroll.scroll_vertical + _q_scroll.size.y:
+		_q_scroll.scroll_vertical = int(bot - _q_scroll.size.y)
+
+func _quest_move(d: int) -> void:
+	if _q_list.is_empty():
+		return
+	var ns := clampi(q_sel + d, 0, _q_list.size() - 1)
+	if ns != q_sel:
+		q_sel = ns
+		UITheme.key_nav()
+		UITheme.play("move")
+		_q_render(true)
 
 # a gear slot or bag cell. style 0 = big gear slot, 1 = bag cell.
 func _slot_box(r: Rect2, gear_id: String, style: int, item := {}) -> Panel:
@@ -709,6 +853,10 @@ func _input(ev: InputEvent) -> void:
 			_give_to(sel, fighters[ev.physical_keycode - KEY_1])
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_J:
 		_set_page("quests" if page == "gear" else "gear")
+	elif page == "quests" and (ev.is_action_pressed("move_forward") or ev.is_action_pressed("ui_up")):
+		_quest_move(-1)
+	elif page == "quests" and (ev.is_action_pressed("move_back") or ev.is_action_pressed("ui_down")):
+		_quest_move(1)
 	elif ev.is_action_pressed("move_forward") or ev.is_action_pressed("ui_up"):
 		_move(Vector2.UP)
 	elif ev.is_action_pressed("move_back") or ev.is_action_pressed("ui_down"):

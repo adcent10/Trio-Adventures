@@ -390,6 +390,32 @@ const FIGHTS := {
 			{ "name": "Rat (Big Back), The Champ", "tag": "(Undefeated)", "gold": 0, "hp": 900, "spd": 9, "tex": "casino_fighter_big_back", "portrait": "casino_fighter_big_back", "h": 1.6, "ai": "fighter", "moves": [["Big Back Body Slam", 30, "{e} body-slams {t}. The ring bends."], ["Belly Bump", 22, "{e} bumps {t} with the belly of a champion."], ["Champion's Roar", 18, "{e} roars. The crowd roars. Everybody's ears bleed.", true]], "boss": true },
 		],
 	},
+	# ---- Fight Club 1v1 Solo (Batch 4, 11/30): one of the trio takes the Possum's spot in the bracket, every match 1v1.
+	#   Same fighters and moves as the team rounds, HP trimmed for one-on-one. "party" is set by cave.gd per signup.
+	"fc_solo_qf": {
+		"title": "Fight Club 1v1 · Quarterfinal", "party": ["skorn"], "xp": 60, "story": true, "lvl": 3,
+		"enemies": [
+			{ "name": "Hamster", "tag": "(Cardio Merchant)", "gold": 0, "hp": 95, "spd": 14, "tex": "casino_fighter_hamster", "portrait": "casino_fighter_hamster", "h": 0.85, "ai": "fighter", "moves": [["Wheel Rush", 10, "{e} sprints in circles and slams into {t}!"], ["Cheek Stash Spit", 8, "{e} spits a cheekful of seeds at {t}."]] },
+		],
+	},
+	"fc_solo_sf_mole_rat": {
+		"title": "Fight Club 1v1 · Semifinal", "party": ["skorn"], "xp": 80, "story": true, "lvl": 3,
+		"enemies": [
+			{ "name": "Mole Rat", "tag": "(Naked) (Unashamed)", "gold": 0, "hp": 140, "spd": 10, "tex": "casino_fighter_mole_rat", "portrait": "casino_fighter_mole_rat", "h": 0.85, "ai": "fighter", "moves": [["Ankle Bite", 12, "{e} goes for {t}'s ankles. (Aiming higher.)"], ["Tunnel Ambush", 14, "{e} digs under the mat and pops up under {t}!"]] },
+		],
+	},
+	"fc_solo_sf_squirrel": {
+		"title": "Fight Club 1v1 · Semifinal", "party": ["skorn"], "xp": 80, "story": true, "lvl": 3,
+		"enemies": [
+			{ "name": "Squirrel", "tag": "(Nut Enthusiast)", "gold": 0, "hp": 115, "spd": 15, "tex": "casino_fighter_squirrel", "portrait": "casino_fighter_squirrel", "h": 0.9, "ai": "fighter", "moves": [["Nut Barrage", 10, "{e} throws a whole stash of nuts at {t}!"], ["Acorn Bonk", 12, "{e} bonks {t} with an acorn."]] },
+		],
+	},
+	"fc_solo_final": {
+		"title": "Fight Club 1v1 · The Main Event", "party": ["skorn"], "xp": 160, "story": true, "boss": true, "lvl": 4,
+		"enemies": [
+			{ "name": "Rat (Big Back), The Champ", "tag": "(Undefeated)", "gold": 0, "hp": 420, "spd": 9, "tex": "casino_fighter_big_back", "portrait": "casino_fighter_big_back", "h": 1.6, "ai": "fighter", "moves": [["Big Back Body Slam", 22, "{e} body-slams {t}. The ring bends."], ["Belly Bump", 16, "{e} bumps {t} with the belly of a champion."], ["Champion's Roar", 12, "{e} roars. The crowd roars. {t}'s ears bleed."]], "boss": true },
+		],
+	},
 	# ---- roaming (optional) fights
 	"goblin_patrol": {
 		"title": "Goblin Patrol", "xp": 50,

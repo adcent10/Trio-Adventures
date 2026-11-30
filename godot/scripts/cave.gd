@@ -99,7 +99,7 @@ const CRACK := Vector3(7.0, 0, -0.6)       # in the east wall
 const SIDE_IN := Vector3(11.0, 0, -0.6)    # the little room behind it
 const LEVER_POS := Vector3(14.2, 0, -2.4)
 const CARVING := Vector3(-7.0, 0, -4.0)    # west wall
-const ROPE := Vector3(-6.4, 0, 1.8)        # reset rope
+const ROPE := Vector3(-6.7, 0, 2.3)        # reset rope (Batch 4: further from the grid's edge)
 const DOOR := Vector3(0, 0, -10.4)
 
 var stage := "walk"        # walk / busy / end
@@ -129,9 +129,9 @@ const SQUEAK_EASY_VIDEO := "res://assets/video/squeak_easy.ogv"
 # player (cave_tv.gd CaveTV: live channels, flip with static, guide); its CHANNELS list names them.
 const TV_EPISODES := [   # every Cave Cable TV video (CaveTV.CHANNELS names + numbers them). Ebain okayed all of these 11/29-30
 	"res://assets/video/tv_weather.ogv",               # Ch 67 Dulbmeethus Weather (2:01)
-	"res://assets/video/tv_cooking.ogv",               # Cookin' in de Bih with Skorn (1:10)
-	"res://assets/video/tv_father.ogv",                # Metocin Mattias: You ARE the Father (2:32)
-	"res://assets/video/tv_goblin_tank.ogv",           # Goblin Tank (3:49, incl. Ep 3 Mog-Condish commercial break)
+	"res://assets/video/tv_cooking.ogv",               # Ch 23 Cookin' in de Bih with Skorn (1:10)
+	"res://assets/video/tv_father.ogv",                # Ch 51 Metocin Mattias: You ARE the Father (2:32)
+	"res://assets/video/tv_goblin_tank.ogv",           # Ch 76 Goblin Tank (3:49, incl. Ep 3 Mog-Condish commercial break)
 	"res://assets/video/tv_rise_of_dulbmeethus.ogv",   # Ch 14 Rise of Dulbmeethus (4:24)
 	"res://assets/video/tv_camp_days.ogv",             # Ch 29 The Camp Days (3:41)
 	"res://assets/video/tv_chud_house_reckoning.ogv",  # Ch 42 The Chud House Reckoning (8:37)
@@ -588,15 +588,66 @@ func push(sym: String, dir: Vector2i) -> bool:
 	progress_t = 0.0
 	hint_level = mini(hint_level, 1)   # progress: next hint is about the new state
 	not_read_said = false
-	play_sound("sfx_door", -6.0, 0.45)
+	var from_pos: Vector3 = b["node"].global_position
+	play_sound("sfx_door", -6.0, 0.45)   # the grind
+	play_sound("sfx_door", -9.0, 0.3)    # + a deeper rumble under it (Batch 4)
+	_puzzle_burst(from_pos, Color(0.62, 0.55, 0.45), 18, false)
 	var tw := create_tween()
 	tw.tween_property(b["node"], "global_position", cell_pos(to), 0.13 * steps).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await tw.finished
-	shake = 0.15
+	shake = 0.22
+	play_sound("cmb_hit_big", -5.0, 0.55)   # THUD
+	_puzzle_burst(cell_pos(to), Color(0.66, 0.58, 0.48), 34, false)
+	if to == PLATES[sym]:   # on its own plate: the rune chimes and sparks
+		play_sound("sfx_bell", -6.0, 1.5 if Game.flag("sealsRead") else 1.2)
+		_puzzle_burst(cell_pos(to) + Vector3(0, 0.3, 0), Color(1.0, 0.82, 0.4), 26, true)
+		if plate_marks.has(sym) and plate_marks[sym].visible:
+			hop(plate_marks[sym], 0.25)
 	for u in party:   # nobody gets stuck inside a boulder
 		if Vector2(u.global_position.x - b["node"].global_position.x, u.global_position.z - b["node"].global_position.z).length() < 0.95:
 			u.global_position = leader.global_position if u != leader else leader.global_position - Vector3(dir.x, 0, dir.y) * 1.2
 	return true
+
+# Dust (a boulder grinding off / thudding down) or sparks (a rune lighting up). One-shot, frees itself.
+func _puzzle_burst(at: Vector3, col: Color, amount: int, sparks: bool) -> void:
+	var p := CPUParticles3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2.ONE * (0.07 if sparks else 0.28)   # size the mesh itself (scale_amount is ignored on some renderers)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	if sparks:
+		m.emission_enabled = true
+		m.emission = col
+		m.emission_energy_multiplier = 3.0
+	qm.material = m
+	p.mesh = qm
+	p.amount = amount
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.lifetime = 0.7 if sparks else 1.3
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_radius = 0.7
+	p.emission_ring_inner_radius = 0.4
+	p.emission_ring_height = 0.1
+	p.emission_ring_axis = Vector3.UP
+	p.direction = Vector3.UP
+	p.spread = 70.0 if sparks else 85.0
+	p.initial_velocity_min = 2.5 if sparks else 0.4
+	p.initial_velocity_max = 4.5 if sparks else 1.3
+	p.gravity = Vector3(0, -7.0, 0) if sparks else Vector3(0, 0.15, 0)
+	p.damping_min = 0.0 if sparks else 0.6
+	p.damping_max = 0.5 if sparks else 1.2
+	var g := Gradient.new()
+	g.set_color(0, Color(col.r, col.g, col.b, 0.85))
+	g.set_color(1, Color(col.r, col.g, col.b, 0.0))
+	p.color_ramp = g
+	add_child(p)
+	p.global_position = at + Vector3(0, 0.1, 0)
+	p.emitting = true
+	get_tree().create_timer(p.lifetime + 0.4).timeout.connect(p.queue_free)
 
 func all_on_plates() -> bool:
 	for s in boulders:
@@ -796,6 +847,8 @@ func _casino_polish() -> void:
 		l.light_volumetric_fog_energy = 1.6
 		pivot.add_child(l)
 		casino_lights.append([l, l.light_energy])
+		pivot.set_meta("body", Vector3(spots[k].x, bottom + hgt * 0.5, spots[k].z))
+		pivot.set_meta("rad", rad + 0.5)
 		add_glow(Vector3(spots[k].x, 1.0, spots[k].z), Color(1.0, 0.86, 0.62), 8.0 if big else 6.0, func(): return 0.75 if lights_on else 0.02, true)
 		chandeliers.append(pivot)
 	# --- pools of light on the gaming tables + the Cage counter (spotlights from the dark ceiling)
@@ -873,6 +926,7 @@ func _casino_polish() -> void:
 
 # Neon + bulbs + chandeliers come alive (called every frame while you're near the casino).
 func _casino_fx() -> void:
+	_chandelier_clear()
 	if not lights_on:
 		return
 	var step := int(t * 6.0) % 3
@@ -888,6 +942,22 @@ func _casino_fx() -> void:
 	if buzz_sign:
 		var c := Color(1.0, 0.88, 0.29) * 2.2
 		buzz_sign.modulate = Color(c.r * buzz, c.g * buzz, c.b * buzz, 1.0)
+
+# A chandelier that the camera sits in, or that hangs between the camera and what it looks at (the King meeting on
+# the carpet: Batch 4), hides its body + chain; its light keeps shining.
+func _chandelier_clear() -> void:
+	if cam == null:
+		return
+	var a: Vector3 = cam.global_position
+	var b: Vector3 = cam_target + Vector3(0, cam_look_h, 0)
+	for pv in chandeliers:
+		var c: Vector3 = (pv as Node3D).get_meta("body", Vector3.ZERO)
+		var ab := b - a
+		var u := clampf((c - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+		var hide: bool = (a + ab * u).distance_to(c) < float(pv.get_meta("rad", 1.2))
+		for ch in (pv as Node3D).get_children():
+			if ch is Node3D and not ch is Light3D:
+				(ch as Node3D).visible = not hide
 
 # Blackout: every light, emissive and neon sign on/off.
 func _casino_power(on: bool) -> void:
@@ -1010,7 +1080,13 @@ func _build_casino() -> void:
 	# the Cage (cash-out window) in the top-right corner (Asar 11/28), facing the room. Ebain's WanGP model (11/28)
 	var cage := Models.wangp(self, "the_cage", CAGE + Vector3(0, 0, -0.4), 0.0, CAGE_H)
 	var cage_sz: Vector3 = cage.get_meta("size")
-	Util.static_box(self, CAGE + Vector3(0, CAGE_H * 0.5, -0.4), Vector3(cage_sz.x, CAGE_H, cage_sz.z))
+	# hollow colliders (Batch 4, 11/30): the Cashier stands INSIDE behind the bars, you talk to him through the window.
+	# The model's open middle is ~0.9m wide, ~0.4-1.1m behind its front face; the counter is the front wall.
+	var cz0 := CAGE.z - 0.4   # model centre
+	Util.static_box(self, Vector3(CAGE.x, CAGE_H * 0.5, cz0 + cage_sz.z * 0.5 - 0.12), Vector3(cage_sz.x, CAGE_H, 0.3))    # front + counter
+	Util.static_box(self, Vector3(CAGE.x, CAGE_H * 0.5, cz0 - cage_sz.z * 0.5 + 0.12), Vector3(cage_sz.x, CAGE_H, 0.3))    # back
+	for sxc in [-1.0, 1.0]:
+		Util.static_box(self, Vector3(CAGE.x + sxc * (cage_sz.x * 0.5 - 0.42), CAGE_H * 0.5, cz0), Vector3(0.84, CAGE_H, cage_sz.z))   # sides
 	var cage_sign := Label3D.new()
 	cage_sign.text = "THE CAGE\n(CASH OUT)"   # DRAFT
 	cage_sign.font_size = 46
@@ -1225,7 +1301,7 @@ func _build_casino() -> void:
 		["cracker", "Rat (Has a Cracker)", "casino_staff_cracker", 0.95, KING_MEET + Vector3(3.0, 0, 0.6) if first else CRACKER_POS],
 		["bouncer", "Rat (Bouncer) (Security)", "casino_staff_bouncer", 1.3, Vector3(-2.7, 0, -16.5)],
 		["bouncer", "Rat (Bouncer) (Also Security)", "casino_staff_bouncer", 1.3, Vector3(2.7, 0, -16.5)],
-		["cashier", "Rat (Cashier) (The Cage)", "casino_staff_cashier", 1.0, CAGE + Vector3(-1.75, 0, 1.0)],
+		["cashier", "Rat (Cashier) (The Cage)", "casino_staff_cashier", 1.0, CAGE + Vector3(0, 0, -0.72)],   # inside the Cage (Batch 4)
 		["dealer", "Rat (Dealer)", "casino_staff_dealer", 1.05, TABLES[0][1] + Vector3(0, 0, -1.9)],
 		["dealer", "Rat (Dealer)", "casino_staff_dealer", 1.05, TABLES[1][1] + Vector3(0, 0, -1.9)],
 		["croupier", "Rat (Croupier)", "casino_staff_croupier", 1.05, TABLES[2][1] + Vector3(0, 0, -1.9)],
@@ -1571,6 +1647,211 @@ func _fight_club() -> void:
 	await run_nested(RS.FC_WIN)
 	show_toast("+%d Gold · Rat Hawk Fight Club Championship Belt (trinket: +12%% crit chance)" % FC_PRIZE, 3.5)
 	await _fc_reset()
+
+# 1v1 Solo (Batch 4, 11/30): one of the trio takes the Possum's spot in the bracket; three 1v1 matches
+# (Hamster, the winner of Mole Rat vs Squirrel, then Big Back). Same prize as the team run, once.
+func _fight_club_solo(id: String) -> void:
+	var rc := Vector3(ARENA.x, ARENA_PIT + 0.5, ARENA.z - 1.0)
+	var me: Unit = null
+	for u in party:
+		if u.id == id:
+			me = u
+	if me == null:
+		return
+	var nm: String = CHAR_NAME.get(id, id.capitalize())
+	fighters_busy = true
+	set_meta("fc_cheer", true)
+	Game.heal_all()
+	await run_nested(_fc_fill(RS.FC_SOLO_INTRO, { "name": nm }))
+	var sf: String = ["mole_rat", "squirrel"].pick_random()
+	var bracket := [["fc_solo_qf", "hamster"], ["fc_solo_sf_" + sf, sf], ["fc_solo_final", "big_back"]]
+	for r in bracket.size():
+		var key: String = bracket[r][0]
+		var foe: Unit = fighters[bracket[r][1]]
+		await fade_out(0.4)
+		unknock(foe)
+		foe.visible = true
+		foe.global_position = rc + Vector3(0, 0.05, -1.6)
+		me.global_position = rc + Vector3(0, 0.05, 1.8)
+		var side := -1.0
+		for u in party:   # the other two watch from the ring ropes
+			if u != me:
+				u.global_position = rc + Vector3(4.2 * side, 0.05, 3.2)
+				side = 1.0
+		focus_override = rc
+		await wait(0.2)
+		fade_in(0.4)
+		await run_nested(_fc_fill(RS.FC_SOLO_ROUND[r], { "name": nm }))
+		await run_nested(RS.FC_LINES[bracket[r][1]])
+		var res := await fight(key, { "enemies": [foe], "center": rc, "lose_ends": true, "party": [id] })
+		if res != "win":
+			await run_nested(_fc_fill(RS.FC_SOLO_LOST, { "name": nm.to_upper() }))
+			Game.heal_all()
+			await _fc_reset()
+			return
+		foe.visible = false
+		if r < bracket.size() - 1:
+			Game.heal_all()
+			await run_nested(RS.FC_BETWEEN)
+	if not Game.flag("fightClubDone"):
+		Game.add_gold(FC_PRIZE)
+		Game.give_gear("championship_belt")
+		Game.set_flag("fightClubDone")
+		await run_nested(_fc_fill(RS.FC_SOLO_WIN, { "name": nm.to_upper() }))
+		show_toast("+%d Gold · Rat Hawk Fight Club Championship Belt (trinket: +12%% crit chance)" % FC_PRIZE, 3.5)
+	await _fc_reset()
+
+func _fc_fill(steps: Array, vals: Dictionary) -> Array:
+	var out := []
+	for st in steps:
+		var d: Dictionary = (st as Dictionary).duplicate(true)
+		if d.has("line"):
+			d["line"] = String(d["line"]).format(vals)
+		out.append(d)
+	return out
+
+# Spectate & bet (Batch 4): an undercard match between two pit fighters. Pick a side, bet chips (scales with your
+# stack, ALL IN included), watch it play out in the ring. Odds follow how tough each fighter is.
+const FC_RATING := { "possum": 1.0, "hamster": 0.9, "mole_rat": 1.2, "squirrel": 1.0, "capybara": 1.4, "raccoon": 1.6, "beaver": 1.7, "big_back": 3.2 }
+
+func _fc_moves(id: String) -> Array:
+	for k in ["fc_round1", "fc_round2", "fc_round3", "fc_final"]:
+		for E in CombatD.FIGHTS[k]["enemies"]:
+			if E["tex"] == "casino_fighter_" + id:
+				return E["moves"]
+	return [["Haymaker", 10, "{e} swings at {t}."]]
+
+func _fc_spectate() -> void:
+	var ann := { "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer" }
+	var pool := FC_ORDER.duplicate()
+	if randf() > 0.15:
+		pool.erase("big_back")   # the Champ only shows up on the undercard now and then
+	pool.shuffle()
+	var a: String = pool[0]
+	var b: String = pool[1]
+	var ra: float = FC_RATING[a]
+	var rb: float = FC_RATING[b]
+	var pa := ra / (ra + rb)
+	var mult_a := maxf(1.2, snappedf(0.92 / pa, 0.1))
+	var mult_b := maxf(1.2, snappedf(0.92 / (1.0 - pa), 0.1))
+	var na: String = FC_FIGHTERS[a][0]
+	var nb: String = FC_FIGHTERS[b][0]
+	set_meta("fc_pick", "none")
+	set_meta("fc_bet", 0)
+	var intro := ann.duplicate()
+	intro["line"] = "UNDERCARD! In this corner: %s! In THAT corner: %s! Place your bets, rodents!" % [na, nb]   # DRAFT
+	var steps: Array = [intro]
+	if Game.chips <= 0:
+		steps.append_array(RS.FC_SPEC_BROKE)
+		steps.append({ "choice": [{ "text": "Just watch", "steps": [] }, { "text": "Leave", "steps": [{ "do": "fc_pick_none" }] }] })   # DRAFT
+		set_meta("fc_pick", "watch")
+	else:
+		steps.append({ "choice": [
+			{ "text": "Bet on %s (pays %.1fx)" % [na, mult_a], "steps": [{ "do": "fc_pick_a" }] },   # DRAFT
+			{ "text": "Bet on %s (pays %.1fx)" % [nb, mult_b], "steps": [{ "do": "fc_pick_b" }] },   # DRAFT
+			{ "text": "Just watch", "steps": [] },   # DRAFT
+		] })
+		set_meta("fc_pick", "watch")
+	await run_nested(steps)
+	var pick: String = get_meta("fc_pick", "none")
+	if pick == "none":
+		return
+	var bet := 0
+	if pick == "a" or pick == "b":
+		var c := Game.chips
+		var opts: Array = [maxi(1, c / 10), maxi(1, c / 4), maxi(1, c / 2), c]
+		set_meta("fc_bet_opts", opts)
+		var q := ann.duplicate()
+		q["line"] = "How much on %s?" % (na if pick == "a" else nb)   # DRAFT
+		await run_nested([q, { "choice": [
+			{ "text": "%d chips" % opts[0], "steps": [{ "do": "fc_bet_0" }] },
+			{ "text": "%d chips" % opts[1], "steps": [{ "do": "fc_bet_1" }] },
+			{ "text": "%d chips" % opts[2], "steps": [{ "do": "fc_bet_2" }] },
+			{ "text": "ALL IN (%d chips)" % opts[3], "steps": [{ "do": "fc_bet_3" }] },   # DRAFT
+		] }])
+		bet = clampi(int(get_meta("fc_bet", 0)), 0, Game.chips)
+		if bet > 0:
+			Game.add_chips(-bet)
+	var a_wins := randf() < pa
+	await _fc_bout(a, b, a_wins)
+	var won_id := a if a_wins else b
+	if bet > 0:
+		var mine := (pick == "a" and a_wins) or (pick == "b" and not a_wins)
+		var wn: String = FC_FIGHTERS[won_id][0]
+		var mn: String = (na if pick == "a" else nb)
+		if mine:
+			var pay := int(round(bet * (mult_a if pick == "a" else mult_b)))
+			Game.add_chips(pay)
+			show_toast(RS.FC_SPEC_WIN.format({ "fighter": wn, "chips": pay - bet }), 3.0)
+			play_sound("sfx_pop")
+		else:
+			show_toast(RS.FC_SPEC_LOSE.format({ "fighter": mn, "chips": bet }), 3.0)
+			if Game.chips <= 0:
+				Game.achieve("broke_ahh_jit")
+	await _fc_reset()
+
+# The undercard bout itself: two pit fighters trade their real moves in the ring until the loser drops
+func _fc_bout(a: String, b: String, a_wins: bool) -> void:
+	var rc := Vector3(ARENA.x, ARENA_PIT + 0.5, ARENA.z - 1.0)
+	var ua: Unit = fighters[a]
+	var ub: Unit = fighters[b]
+	fighters_busy = true
+	set_meta("fc_cheer", true)
+	await fade_out(0.4)
+	for u in [ua, ub]:
+		unknock(u)
+		u.visible = true
+	ua.global_position = rc + Vector3(-1.6, 0.05, -0.6)
+	ub.global_position = rc + Vector3(1.6, 0.05, -0.6)
+	for i in party.size():
+		party[i].global_position = rc + Vector3(-3.0 + i * 3.0, 0.05, 3.6)
+	focus_override = rc
+	await wait(0.2)
+	fade_in(0.4)
+	await wait(0.6)
+	var hp := { a: 100.0, b: 100.0 }
+	var win_id := a if a_wins else b
+	var lose_id := b if a_wins else a
+	var swings := randi_range(6, 8)   # the loser drops on the last swing
+	var turn := a if randf() < 0.5 else b
+	for k in swings:
+		if k == swings - 1:
+			turn = win_id
+		var att: Unit = fighters[turn]
+		var tgt_id: String = b if turn == a else a
+		var tgt: Unit = fighters[tgt_id]
+		var mv: Array = _fc_moves(turn).pick_random()
+		var dmg: float
+		if tgt_id == lose_id:
+			dmg = hp[tgt_id] if k == swings - 1 else randf_range(14.0, 24.0)
+		else:
+			dmg = randf_range(8.0, 16.0)
+		hp[tgt_id] = maxf(1.0 if tgt_id == win_id else 0.0, hp[tgt_id] - dmg)
+		var home := att.global_position
+		var tw := create_tween()
+		tw.tween_property(att, "global_position", home.lerp(tgt.global_position, 0.45), 0.16)
+		tw.tween_property(att, "global_position", home, 0.22)
+		hop(att, 0.35)
+		char_label(att, String(mv[0]) + "!", 1.1, att.height_m + 0.5, Color("#ffd27a"))
+		await wait(0.18)
+		play_sound("sfx_punch")
+		shake = 0.18
+		var tl := char_label(tgt, "-%d" % int(dmg), 0.9, tgt.height_m + 0.15, Color("#ff6a5a"))
+		tl.font_size = 34
+		knock(tgt, 12.0 * (1.0 if tgt_id == b else -1.0), 0.1)
+		await wait(0.35)
+		if hp[tgt_id] > 0.0:
+			unknock(tgt)
+		await wait(0.45)
+		turn = tgt_id
+	var loser: Unit = fighters[lose_id]
+	knock(loser, 90.0 * (1.0 if lose_id == b else -1.0), 0.35)
+	var winner: Unit = fighters[win_id]
+	unknock(winner)
+	hop(winner, 0.6)
+	char_label(winner, "WINNER!", 2.0, winner.height_m + 0.6, Color("#7dff9a"))   # DRAFT
+	show_toast("%s wins the undercard!" % FC_FIGHTERS[win_id][0], 2.2)   # DRAFT
+	await wait(1.8)
 
 func _fc_reset() -> void:
 	await fade_out(0.4)
@@ -2122,7 +2403,7 @@ func _level_interactables() -> Array:
 				key = "podcast_done"
 			var st_steps: Array = _cage_steps() if key == "cashier" else RS.STAFF[key]
 			list.append({ "id": "staff_" + str(u.get_meta("staff")) + str(crowd.find(u)), "label": u.display_name, "verb": "Talk to", "node": u,
-				"h": u.height_m + 0.4, "r": 3.0 if key == "guard" else 1.8, "steps": st_steps })
+				"h": u.height_m + 0.4, "r": 3.0 if key == "guard" else (2.7 if key == "cashier" else 1.8), "steps": st_steps })
 		# the games (Asar 11/29, casino_games.gd): every table, slot machine, the Cheese Wheel and the Rat Race
 		for k in TABLES.size():
 			var gid: String = { "SQUEAKJACK": "squeakjack", "BRIE-CARAT": "baccarat", "RAT-OULETTE": "roulette" }[TABLES[k][0]]
@@ -2304,6 +2585,16 @@ func _on_action(n: String) -> void:
 			fade_in(0.6)
 		"fc_signup":
 			await _fight_club()
+		"fc_solo_pick":
+			await run_nested(RS.FC_SOLO_PICK)
+		"fc_solo_skorn", "fc_solo_lykor", "fc_solo_xylo":
+			await _fight_club_solo(n.trim_prefix("fc_solo_"))
+		"fc_spectate":
+			await _fc_spectate()
+		"fc_pick_a", "fc_pick_b", "fc_pick_none":
+			set_meta("fc_pick", n.trim_prefix("fc_pick_"))
+		"fc_bet_0", "fc_bet_1", "fc_bet_2", "fc_bet_3":
+			set_meta("fc_bet", int((get_meta("fc_bet_opts", [0, 0, 0, 0]) as Array)[int(n.trim_prefix("fc_bet_"))]))
 		"lights_out":
 			await _set_lights(false)
 		"lights_on":
@@ -2420,7 +2711,7 @@ func _solved() -> void:
 
 # ---- puzzle help (Ebain 11/24: "honestly couldn't figure out the boulder puzzle")
 # Followers wait by the entrance while you're in the chamber, so they're not in the way of the boulders.
-const WAIT_SPOTS := [Vector3(-5.6, 0, 2.3), Vector3(5.6, 0, 2.3)]
+const WAIT_SPOTS := [Vector3(-6.6, 0, -9.5), Vector3(-5.5, 0, -9.8)]   # (Batch 4) the back-left corner: clear of the rope + the crack
 func _followers_wait(on: bool) -> void:
 	var i := 0
 	for u in party:
@@ -2430,7 +2721,11 @@ func _followers_wait(on: bool) -> void:
 			continue
 		if on:
 			u.set_meta("waiting", true)
-			u.set_meta("goal", WAIT_SPOTS[i % 2])
+			var spot: Vector3 = WAIT_SPOTS[i % 2]
+			var up := u.global_position
+			if up.x > -5.9 and up.z > -8.9:   # walk round the grid's west edge, never across it (boulders, pillars)
+				spot = Vector3(-6.05, 0, clampf(up.z - 1.5, -9.4, 1.6))
+			u.set_meta("goal", spot)
 			u.set_meta("goal_speed", 0.8)
 		elif u.has_meta("waiting"):
 			u.remove_meta("waiting"); u.remove_meta("goal")
@@ -2982,7 +3277,7 @@ func _shot_tour() -> void:
 	for u in crowd:
 		if u.get_meta("staff") == "cashier":
 			cashier = u
-	place_party(cashier.global_position + Vector3(0, 0, 1.4), Vector3(0, 0, -1))
+	place_party(cashier.global_position + Vector3(0, 0, 2.1), Vector3(0, 0, -1))
 	await wait(0.8)
 	var g0 := Game.gold
 	await _tour_use("staff_cashier" + str(crowd.find(cashier)), 0)
@@ -3027,6 +3322,18 @@ func _casino_views() -> void:
 		for u in g["units"]: u.visible = false
 	stage = "walk"
 	busy = false
+	if OS.get_environment("CASINO_VIEW") == "cage":   # Batch 4: the Cashier inside the Cage, reachable from the window
+		place_party(CAGE + Vector3(0, 0, 1.3), Vector3(0, 0, -1))
+		await wait(1.5)
+		var near := _nearest_interactable()
+		var cashier_u: Unit = null
+		for u in crowd:
+			if u.get_meta("staff") == "cashier":
+				cashier_u = u
+		print("CASINO CAGE nearest=", near.get("id", ""), " leader=", leader.global_position.snapped(Vector3.ONE * 0.1), " cashier=", cashier_u.global_position.snapped(Vector3.ONE * 0.1))
+		await shot("cage_window")
+		get_tree().quit()
+		return
 	if OS.get_environment("CASINO_LOOK") != "":   # CASINO_LOOK="x,y,z>lx,ly,lz;..." → free-camera close-ups only
 		place_party(Vector3(0, 0, -14.0), Vector3(0, 0, -1))
 		var lc := Camera3D.new()
@@ -3089,8 +3396,12 @@ func _casino_views() -> void:
 	Game.dev_autowin = true
 	var gold0 := Game.gold
 	var fc_done := [false]
+	var solo := OS.get_environment("FC_MODE") == "solo"   # FC_MODE=solo: the 1v1 bracket with Lykor instead
 	var go := func():
-		await _fight_club()
+		if solo:
+			await _fight_club_solo("lykor")
+		else:
+			await _fight_club()
 		fc_done[0] = true
 	go.call()
 	for k in 120:
@@ -3098,7 +3409,31 @@ func _casino_views() -> void:
 			break
 		await advance(1, 0.3)
 	Game.dev_autowin = false
-	print("CASINO FIGHT CLUB done=", Game.flag("fightClubDone"), " gold+", Game.gold - gold0, " belt=", Game.gear_owned.has("championship_belt"))
+	print("CASINO FIGHT CLUB done=", Game.flag("fightClubDone"), " gold+", Game.gold - gold0, " belt=", Game.gear_owned.has("championship_belt"), " solo=", solo)
+	# Spectate & bet (Batch 4): bet on the first fighter, first amount, watch the bout
+	Game.add_chips(100)
+	var chips0 := Game.chips
+	var sp_done := [false]
+	var go2 := func():
+		await _on_action("fc_spectate")
+		sp_done[0] = true
+	go2.call()
+	var shot_taken := false
+	for k in 200:
+		if sp_done[0]:
+			break
+		if dialogue.active and not dialogue._choices.is_empty():
+			dialogue._picked.emit(0)
+			await wait(0.3)
+		elif dialogue.active:
+			await advance(1, 0.3)
+		else:
+			await wait(0.3)
+			if not shot_taken and fighters_busy:
+				await wait(2.0)
+				await shot("cv_16_undercard")
+				shot_taken = true
+	print("CASINO SPECTATE done=", sp_done[0], " chips ", chips0, " -> ", Game.chips, " bet=", get_meta("fc_bet", -1), " busy=", fighters_busy)
 	print("CASINO VIEWS done, interactables near the Cage: ", current_interactables().size())
 	get_tree().quit()
 

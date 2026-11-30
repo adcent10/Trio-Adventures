@@ -122,6 +122,30 @@ func _ready() -> void:
 	ok(sb.page.get_child_count() > 3, "unlocked page shows the moment")
 	sb.queue_free()
 	Game.progress.erase("village_speech")
+	# Quests page (Batch 4 overhaul): list + card, keyboard picks, scroll survives a long list
+	var lscr := GDScript.new()
+	lscr.source_code = "extends Node\nvar leader = null\nvar ui_sfx = null\nfunc party_ids_for_menu() -> Array:\n\treturn [\"skorn\", \"lykor\", \"xylo\"]\nfunc item_icon(_id) -> Texture2D:\n\treturn null\nfunc play_sound(_a, _b := 0.0, _c := 1.0) -> void:\n\tpass\n"
+	lscr.reload()
+	var fake_lv := Node.new()
+	fake_lv.set_script(lscr)
+	add_child(fake_lv)
+	var q_saved: Dictionary = Game.quests.duplicate(true)
+	for k in 14:
+		Game.quests["t%d" % k] = { "title": "Test quest number %d with a long-ish title" % k, "note": "Do the thing. " .repeat(k + 1), "state": "done" if k % 3 == 0 else "active" }
+	var inv := InventoryUI.open(ui, fake_lv)
+	inv._set_page("quests")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ok(inv._q_rows.size() >= 14 and inv._q_list[0]["state"] == "active" and inv._q_list.back()["state"] == "done", "quests page lists active first, then done")
+	for k in 13:
+		inv._quest_move(1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ok(inv.q_sel == 13 and inv._q_scroll.scroll_vertical > 0, "quest list scrolls to the picked row")
+	ok(inv._q_card.get_child_count() >= 3 and (inv._q_scroll.get_parent() as Control).size.y < 500.0, "quest card shows + list panel stays its size")
+	inv.close()
+	Game.quests = q_saved
 	lib.hub.close()
 	await get_tree().process_frame
 	ok(not is_instance_valid(lib), "library closes")
