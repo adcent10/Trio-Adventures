@@ -10,6 +10,7 @@ const CHANNELS := [
 	{ "ch": 67, "name": "Dulbmeethus Weather", "path": "res://assets/video/tv_weather.ogv" },
 	{ "ch": 1, "name": "Cookin' in de Bih with Skorn", "path": "res://assets/video/tv_cooking.ogv" },   # Ebain's titles (don't rename)
 	{ "ch": 2, "name": "Metocin Mattias: You ARE the Father", "path": "res://assets/video/tv_father.ogv" },
+	{ "ch": 4, "name": "Goblin Tank", "path": "res://assets/video/tv_goblin_tank.ogv" },
 ]
 
 const CRT_SHADER := """
