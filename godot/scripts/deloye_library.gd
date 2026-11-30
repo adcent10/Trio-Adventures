@@ -1266,6 +1266,7 @@ func _on_action(n: String) -> void:
 			await _smoke()
 		"faded":
 			Game.flags["fadedFights"] = 3
+			Game.achieve("puff_puff_pass")
 			play_sound("sfx_reward", -4.0)
 			show_toast("Everyone is FADED: heal a little every turn and take 10% less damage, next 3 fights", 3.5)
 			await wait(0.6)

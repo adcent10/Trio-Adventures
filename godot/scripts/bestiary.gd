@@ -164,6 +164,7 @@ static func saw(enemies: Array) -> void:
 			changed = true
 	if changed:
 		_save()
+		_check_scholar()
 
 static func beat(enemies: Array) -> void:
 	_load()
@@ -173,6 +174,14 @@ static func beat(enemies: Array) -> void:
 			_seen[id] = true
 			_beaten[id] = int(_beaten.get(id, 0)) + 1
 	_save()
+	_check_scholar()
+
+static func _check_scholar() -> void:
+	if seen_count() < ENTRIES.size():
+		return
+	var loop := Engine.get_main_loop()
+	if loop and loop is SceneTree and loop.root.has_node("Game"):
+		loop.root.get_node("Game").achieve("lore_scholar")
 
 static func is_seen(id: String) -> bool:
 	_load()

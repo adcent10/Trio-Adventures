@@ -45,9 +45,21 @@ static func read(level: Node, id: String) -> void:
 		await level.shot("book_%s_end" % id)
 		ui.close()
 	else:
+		_mark_read(id)
 		await ui.closed
 	level.freeze_all(false)
 	level.busy = false
+
+static func _mark_read(id: String) -> void:
+	if Game.title_mode or Game.ach == null:
+		return
+	var key := "book_" + id
+	if not Game.ach.counts.has(key):
+		Game.ach.bump(key)
+	for k in LB.BOOKS:
+		if not Game.ach.counts.has("book_" + k):
+			return
+	Game.achieve("lore_initiate")
 
 func _last_spread() -> int:
 	return int((pages.size() - 1) / 2)

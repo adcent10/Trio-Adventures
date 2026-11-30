@@ -591,6 +591,7 @@ func _level_interactables() -> Array:
 		var list: Array = [
 			{ "id": "house_exit", "label": "outside", "verb": "Go", "pos": HOUSE + Vector3(0, 0, 3.6), "h": 2.2, "r": 1.8, "steps": [{ "do": "house_out" }] },
 			{ "id": "pc", "label": "Charis's PC", "verb": "Use", "pos": PC_SPOT, "h": 1.5, "r": 1.6, "steps": [{ "do": "charis_pc" }] },   # Asar 11/28: his desktop (charis_inspect.gd)
+			{ "id": "charis_cat", "label": "Morgana", "verb": "Pet", "pos": HOUSE + Vector3(0.5, 0.0, -2.3), "h": 0.9, "r": 1.6, "steps": [{ "do": "pet_morgana" }] },
 		]
 		if not quest_shelf:
 			list.append({ "id": "charis_shelf", "label": "Charis's collector shelf", "verb": "Look at", "pos": HOUSE + Vector3(-4.2, 0, -3.2), "h": 2.2, "r": 1.6, "steps": [{ "do": "charis_shelf" }] })   # Asar 11/28
@@ -741,6 +742,10 @@ func _on_action(n: String) -> void:
 			else:
 				await ci.pc(HOUSE + Vector3(-1.8, 1.15, -3.95))
 			ci.queue_free()
+		"pet_morgana":
+			play_sound("f80_meow", -4.0)
+			show_toast("Morgana purrs. (Bahgoots.)", 2.2)
+			Game.achieve("bahgoots")
 		_:
 			if n.begins_with("f80_"):   # Charis's F80 questline (f80.gd)
 				await F80.action(self, n)
