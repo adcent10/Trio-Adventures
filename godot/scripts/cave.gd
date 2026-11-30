@@ -131,6 +131,7 @@ const TV_EPISODES := [   # Ebain okayed eps 1+2 going live 11/29 (titles stay hi
 	"res://assets/video/tv_weather.ogv",   # Ch 67 Dulbmeethus Weather (2:01)
 	"res://assets/video/tv_cooking.ogv",   # 1 Cookin' in de Bih with Skorn (1:10)
 	"res://assets/video/tv_father.ogv",    # 2 Metocin Mattias: You ARE the Father (2:32)
+	"live:goblin_tank",                    # Ch 77 LIVE: Goblin Tank (Chudmoor Edition) (tv_goblin_tank.gd)
 ]
 var charis_slot: Unit            # Charis on a Cheddar Slot after his questline (f80.gd)
 var crowd: Array[Unit] = []      # casino staff + guards (Units with meta "staff" = key in RS.STAFF)
@@ -2888,6 +2889,9 @@ func map_skip(u: Unit) -> bool:
 # RUINS_CHOICE=0..4 picks the casino choice (fight / cracker / trade / lore / mog).
 # Solves the puzzle with scripted pushes, the way a player would (switching to Skorn / Lykor / Xylo).
 func _shot_tour() -> void:
+	if OS.get_environment("TV_GOBLIN_TANK_TOUR") != "":
+		await TvGoblinTank.play(self)
+		return
 	if OS.get_environment("CASINO_VIEW") != "":
 		await _casino_views()
 		return
