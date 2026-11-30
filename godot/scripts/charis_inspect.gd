@@ -450,7 +450,7 @@ func _open_item(i: int) -> void:
 	set_process(true)
 	var line := ""
 	match it[1]:
-		"card": line = RS.CHARIS_CARD_LINE
+		"opcar_mini": line = RS.CHARIS_CARD_LINE
 		"figures": line = RS.CHARIS_FIGURES_LINE
 	if line != "" and not _said.has(it[1]) and not lv.shots_mode:
 		_said[it[1]] = true
