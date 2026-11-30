@@ -224,7 +224,7 @@ stills needed (one per talking character/angle) · sound gags.
 #### Combat Direction
 - ✅ **Keep Chapter 1 combat as-is:** No overhaul to real-time/Overwatch-style, and don't shorten fights in a way that makes combat items useless.
 ### Claude handoff specs (11/29, from Ebain)
-- **F80 `"Pull Up"` (`combat/battle.gd`, `combat/battle_view.gd` — hot spot, for Claude) ✅:** Make the F80 actually ram through walls and destroy whatever comes in its path (walls, cover/barriers, props, regular enemies/obstacles on impact) instead of ghosting cleanly through `mid` with a flash.
+- **F80 `"Pull Up"` (`combat/battle.gd`, `combat/battle_view.gd` — hot spot, for Claude) ✅ *(done 11/29)*:** Make the F80 actually ram through walls and destroy whatever comes in its path (walls, cover/barriers, props, regular enemies/obstacles on impact) instead of ghosting cleanly through `mid` with a flash.
 - **Rat Casino (`cave.gd` — steps 3, 4, 6) ✅:** Overhaul Rat Race visuals + make it a real playable race/betting minigame; make all casino table/slot/wheel games playable with chips; make the Fighting Arena replayable/wagerable beyond the one-time Fight Club bracket (verify exact rules with Ebain).
 - **Charis's PC assets reminder:** Upload F80 M3 photos into `godot/assets/images/f80_pics/` (`.png`/`.jpg`/`.webp`) and `"Mind Mischief"` audio into `godot/assets/music/charis_pc/`.
 
