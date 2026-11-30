@@ -140,6 +140,11 @@ const TV_EPISODES := [   # Ebain okayed eps 1+2 going live 11/29 (titles stay hi
 	"res://assets/video/tv_camp_days.ogv",             # Ch 29 The Camp Days (3:41)
 	"res://assets/video/tv_chud_house_reckoning.ogv",  # Ch 42 The Chud House Reckoning (8:37)
 	"res://assets/video/tv_on_some_rashaad_shi.ogv",   # Ch 88 On Some Rashaad Shi (1:08)
+	"res://assets/video/tv_weather.ogv",       # Ch 67 Dulbmeethus Weather (2:01)
+	"res://assets/video/tv_cooking.ogv",       # 1 Cookin' in de Bih with Skorn (1:10)
+	"res://assets/video/tv_father.ogv",        # 2 Metocin Mattias: You ARE the Father (2:32)
+	"res://assets/video/tv_deloye_movie.ogv",  # Ch 19 Deloye Lore: The Movie (1:26)
+	"res://assets/video/tv_sleep_sounds.ogv",  # Ch 99 Diddy Chud Sleep Sounds (1:31)
 ]
 var charis_slot: Unit            # Charis on a Cheddar Slot after his questline (f80.gd)
 var crowd: Array[Unit] = []      # casino staff + guards (Units with meta "staff" = key in RS.STAFF)

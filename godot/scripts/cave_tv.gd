@@ -15,6 +15,8 @@ const CHANNELS := [
 	{ "ch": 29, "name": "The Camp Days", "path": "res://assets/video/tv_camp_days.ogv" },
 	{ "ch": 42, "name": "The Chud House Reckoning", "path": "res://assets/video/tv_chud_house_reckoning.ogv" },
 	{ "ch": 88, "name": "On Some Rashaad Shi", "path": "res://assets/video/tv_on_some_rashaad_shi.ogv" },
+	{ "ch": 19, "name": "Deloye Lore: The Movie", "path": "res://assets/video/tv_deloye_movie.ogv" },
+	{ "ch": 99, "name": "Diddy Chud Sleep Sounds", "path": "res://assets/video/tv_sleep_sounds.ogv" },
 ]
 
 const CRT_SHADER := """
