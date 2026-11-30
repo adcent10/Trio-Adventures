@@ -37,6 +37,7 @@ const LINES := {
 	"dumbassskornburningouronlymaptothemetocyfuckyouskornyouonsomebullshitiputthatontheset": "lykor/lykor_clone_dumbass_skorn_burning_our_only_map_to_the_metocy.ogg",  # Dumbass Skorn burning our only map to the metocy, fuck you Skorn, you on some bullshit, I put that on the set.
 	"ialwaysknewyouwereonthattypetiming": "lykor/lykor_clone_i_always_knew_you_were_on_that_type_timing.ogg",  # I always knew you were on that type timing
 	"itsgoodfolkletstakealookaround": "lykor/lykor_clone_it_s_good_folk_let_s_take_a_look_around.ogg",  # It's good folk, let's take a look around.
+	"lookdown": "lykor/lykor_clone_look_down.ogg",  # Look down.
 	"shlooksfolk": "lykor/lykor_clone_shlooks_folk.ogg",  # Shlooks folk.
 	"whatthefuckfolktsismassivelikethelowtaperfadememe": "lykor/lykor_clone_what_the_fuck_folk_t_s_is_massive_like_the_low_t.ogg",  # What the fuck folk? T S is massive like the low taper fade meme
 	"echoingimpressivemybelovedtriocomecloser": "mattias/mattias_impressive_my_beloved_trio_come_closer.ogg",  # *echoing* Impressive, my beloved trio. Come closer…
@@ -76,6 +77,34 @@ const LINES := {
 	"whendulbmeethusgrewboredwhichwasoftenhewouldreachdownthroughthesmokeandmakethingsmountainsriversafrogwithopinionsoneafternoonhefoundnothingonhistablebutasinglesilverspoonhebreathedonithenameditandthespoonstoodupblinkedtwiceandaskedforasnackthatwasthefirstgoblinitschildrenwerebornsmallhungryandloyalandtheyneverforgotwheretheycamefromthatiswhyineverygoblinvillagethemostsacredtreasuresarealways": "narrator/narrator_clone_when_dulbmeethus_grew_bored_which_was_often_he_w.ogg",  # When Dulbmeethus grew bored — which was often — he would reach down through the smoke and make things. Mountains. Rivers. A frog with opinions. One afternoon he found nothing on his table but a single silver spoon. He breathed on it. He named it. And the spoon stood up, blinked twice, and asked for a snack. That was the first goblin. Its children were born small, hungry and loyal, and they never forgot where they came from. That is why, in every goblin village, the most sacred treasures are always…
 	"whendulbmeethusmademetocyheknewsomeoneinthisrealityhadtoholditnotownitholdithechoseawizardhegavethewizardthemetocyspellsthewordsthatcallitkeepitandknowitthewizardhaswieldediteversinceforalmost500yearsandkeepsitfromtheunworthynobodyknowsexactlywhatmakessomeoneunworthythewizardsaysyoucantellthewizardsaysyoujustknowfolk": "narrator/narrator_clone_when_dulbmeethus_made_metocy_he_knew_someone_in.ogg",  # When Dulbmeethus made metocy, he knew someone in this reality had to hold it. Not own it. Hold it.  He chose a wizard. He gave the wizard the metocy spells: the words that call it, keep it and know it. The wizard has wielded it ever since, for almost 500 years, and keeps it from the unworthy.  Nobody knows exactly what makes someone unworthy. The wizard says you can tell. The wizard says "you just know, folk."
 	"whenhedoeswakehealwayssaysthesametwowordsslowlyasifhehasbeensavingthemaightbetscholarshavearguedforcenturiesaboutwhathemeanssomesayitisawarningsomesayitisagreetingmostagreehesaysitrightbeforesomethinghitsyou": "narrator/narrator_clone_when_he_does_wake_he_always_says_the_same_two_wo.ogg",  # When he does wake, he always says the same two words, slowly, as if he has been saving them:  "Aight. Bet."  Scholars have argued for centuries about what he means. Some say it is a warning. Some say it is a greeting. Most agree he says it right before something hits you.
+	"andtheyredowndragemoutyallcansignupagainwheneverweloverepeatcustomers": "rat/rat_clone_and_they_re_down_drag_em_out_y_all_can_sign_up_a.ogg",  # AND THEY'RE DOWN! Drag 'em out! ...Y'all can sign up again whenever. We love repeat customers.
+	"backtothewheelalwaysbacktothewheel": "rat/rat_clone_back_to_the_wheel_always_back_to_the_wheel.ogg",  # Back to the wheel. Always back to the wheel.
+	"checkyourpocketsjustsaying": "rat/rat_clone_check_your_pockets_just_saying.ogg",  # Check your pockets. Just saying.
+	"didntevengetthenutsworstnightofmylife": "rat/rat_clone_didn_t_even_get_the_nuts_worst_night_of_my_life.ogg",  # Didn't even get the nuts. Worst night of my life.
+	"fallsoverpsychbetyouthoughtiwasdead": "rat/rat_clone_falls_over_psych_bet_you_thought_i_was_dead.ogg",  # *falls over* ...Psych. Bet you thought I was dead.
+	"freshmeatfourroundsnobreaksnorefundsbeatthechampandwalkoutwith350goldandthebelt": "rat/rat_clone_fresh_meat_four_rounds_no_breaks_no_refunds_beat.ogg",  # Fresh meat! Four rounds, no breaks, no refunds. Beat the Champ and walk out with 350 gold AND the belt.
+	"imfinnabuildadamouttayourbones": "rat/rat_clone_i_m_finna_build_a_dam_outta_your_bones.ogg",  # I'm finna build a dam outta your bones.
+	"imjustherecauseeverybodylikesme": "rat/rat_clone_i_m_just_here_cause_everybody_likes_me.ogg",  # ...I'm just here 'cause everybody likes me.
+	"imnothurtimplayingdeadtheresadifference": "rat/rat_clone_i_m_not_hurt_i_m_playing_dead_there_s_a_differen.ogg",  # I'm not hurt. I'm playing dead. There's a difference.
+	"imonlyhereforthenuts": "rat/rat_clone_i_m_only_here_for_the_nuts.ogg",  # I'm only here for the nuts.
+	"imightbiteyodickoff": "rat/rat_clone_i_might_bite_yo_dick_off.ogg",  # I might bite yo dick off.
+	"ladiesgentlemenandrodentstonightthreeidiotsfromupstairsversustheentirefightclub": "rat/rat_clone_ladies_gentlemen_and_rodents_tonight_three_idiot.ogg",  # LADIES, GENTLEMEN AND RODENTS! TONIGHT! THREE IDIOTS FROM UPSTAIRS VERSUS THE ENTIRE FIGHT CLUB!
+	"losingsfineeverybodystilllikesme": "rat/rat_clone_losing_s_fine_everybody_still_likes_me.ogg",  # Losing's fine. Everybody still likes me.
+	"nicejewelrywouldbeashameifyoulostit": "rat/rat_clone_nice_jewelry_would_be_a_shame_if_you_lost_it.ogg",  # Nice jewelry. Would be a shame if you lost it.
+	"rematchsametimenextweekillstillbenaked": "rat/rat_clone_rematch_same_time_next_week_i_ll_still_be_naked.ogg",  # Rematch. Same time next week. I'll still be naked.
+	"roundoneinthiscornerapossumwhosbeendeadfourtimesthisweekandahamsterwhoneverstopsrunning": "rat/rat_clone_round_one_in_this_corner_a_possum_who_s_been_dea.ogg",  # ROUND ONE! In this corner: a possum who's been dead four times this week, and a hamster who never stops running!
+	"roundtwoamoleratwithnoshameasquirrelwithnochillandacapybarawithnoideawhereheis": "rat/rat_clone_round_two_a_mole_rat_with_no_shame_a_squirrel_wi.ogg",  # ROUND TWO! A mole rat with no shame, a squirrel with no chill, and a capybara with no idea where he is!
+	"scaredmoneydontmakemoneycomebackwhenyourehungry": "rat/rat_clone_scared_money_don_t_make_money_come_back_when_you.ogg",  # Scared money don't make money. Come back when you're hungry.
+	"sixyearsonawheelmycardioisunholy": "rat/rat_clone_six_years_on_a_wheel_my_cardio_is_unholy.ogg",  # Six years on a wheel. My cardio is UNHOLY.
+	"spinthecheesewheeleverywedgeawinnerexceptthemoldyones": "rat/rat_clone_spin_the_cheese_wheel_every_wedge_a_winner_excep.ogg",  # Spin the Cheese Wheel! Every wedge a winner! (Except the moldy ones.)
+	"thechampionssigningautographsnoaight": "rat/rat_clone_the_champions_signing_autographs_no_aight.ogg",  # THE CHAMPIONS! Signing autographs? No? Aight.
+	"thedamwasgonnabebeautiful": "rat/rat_clone_the_dam_was_gonna_be_beautiful.ogg",  # The dam was gonna be beautiful.
+	"themaineventundefeatedunbotheredunfathomablylargeratbigbaaaaack": "rat/rat_clone_the_main_event_undefeated_unbothered_unfathomabl.ogg",  # THE MAIN EVENT! Undefeated! Unbothered! Unfathomably large! RAT. BIG. BAAAAACK!
+	"thesemifinalaraccoonwhollrobyoublindandabeaverwhollbuildyouacoffin": "rat/rat_clone_the_semifinal_a_raccoon_who_ll_rob_you_blind_and.ogg",  # THE SEMIFINAL! A raccoon who'll rob you blind and a beaver who'll build you a coffin!
+	"theyrestillstandingcornerratspatchemupnextround": "rat/rat_clone_they_re_still_standing_corner_rats_patch_em_up_n.ogg",  # THEY'RE STILL STANDING! Corner rats, patch 'em up! NEXT ROUND!
+	"unbelievablethechampisdownyournewchampionstheidiotsfromupstairs": "rat/rat_clone_unbelievable_the_champ_is_down_your_new_champion.ogg",  # UNBELIEVABLE! THE CHAMP IS DOWN! YOUR NEW CHAMPIONS: THE IDIOTS FROM UPSTAIRS!
+	"wearthatbeltwithprideandmaybeabiggershirt": "rat/rat_clone_wear_that_belt_with_pride_and_maybe_a_bigger_shi.ogg",  # Wear that belt with pride. And maybe a bigger shirt.
+	"yallcameallthewaydownheretoloseinfrontofmyfansrespect": "rat/rat_clone_y_all_came_all_the_way_down_here_to_lose_in_fron.ogg",  # Y'all came all the way down here to lose in front of my fans? Respect.
 	"actnatural": "skorn/skorn_act_natural.ogg",  # Act natural.
 	"aightfuckallatwakeupchud": "skorn/skorn_aight_fuck_allat_wake_up_chud.ogg",  # Aight, fuck allat. WAKE UP, CHUD!
 	"aightnowimmad": "skorn/skorn_aight_now_i_m_mad.ogg",  # Aight now I'm mad.
@@ -113,11 +142,13 @@ const LINES := {
 	"moresquigglyasslinesanybodygotalighter": "skorn/skorn_clone_more_squiggly_ass_lines_anybody_got_a_lighter.ogg",  # More squiggly ass lines. Anybody got a lighter?
 	"nailedthelandingthattime": "skorn/skorn_clone_nailed_the_landing_that_time.ogg",  # Nailed the landing that time.
 	"oldruinsyouknowwhatthatmean": "skorn/skorn_clone_old_ruins_you_know_what_that_mean.ogg",  # Old ruins. You know what that mean.
+	"putthatonthejumbotron": "skorn/skorn_clone_put_that_on_the_jumbotron.ogg",  # Put that on the jumbotron.
 	"secondthronethisweekimonaroll": "skorn/skorn_clone_second_throne_this_week_i_m_on_a_roll.ogg",  # Second throne this week. I'm on a roll.
 	"shopsclosedguessbeatingupthelandlordwasbadforbusiness": "skorn/skorn_clone_shop_s_closed_guess_beating_up_the_landlord_was.ogg",  # Shop's closed. Guess beating up the landlord was bad for business.
 	"somebodygottareaditnotit": "skorn/skorn_clone_somebody_gotta_read_it_not_it.ogg",  # Somebody gotta READ it. Not it.
 	"thechestwasemptyanyway": "skorn/skorn_clone_the_chest_was_empty_anyway.ogg",  # The chest was empty anyway.
 	"thenwhyitssoshinymud": "skorn/skorn_clone_then_why_it_s_so_shiny_mud.ogg",  # Then why it's so shiny, mud?
+	"threeidiotswhosthethirdone": "skorn/skorn_clone_three_idiots_who_s_the_third_one.ogg",  # Three idiots? Who's the third one?
 	"wedidthat": "skorn/skorn_clone_we_did_that.ogg",  # WE DID THAT.
 	"weexplainwithourhands": "skorn/skorn_clone_we_explain_with_our_hands.ogg",  # We explain with our hands.
 	"wefellinahole": "skorn/skorn_clone_we_fell_in_a_hole.ogg",  # We fell in a hole.
@@ -194,6 +225,7 @@ const LINES := {
 	"chudout": "xylo/xylo_clone_chud_out.ogg",  # CHUD. OUT.
 	"damnhewasdigginginmefolk": "xylo/xylo_clone_damn_he_was_digging_in_me_folk.ogg",  # Damn he was digging in me, folk
 	"damnthatwasodtogetheremywingshurtandidontevenusethem": "xylo/xylo_clone_damn_that_was_od_to_get_here_my_wings_hurt_and_i.ogg",  # Damn that was OD to get here, my wings hurt and I don't even use them.
+	"deloyelorevol88hewhotakesthebeltkeepsthebeltimadethatup": "xylo/xylo_clone_deloye_lore_vol_88_he_who_takes_the_belt_keeps_t.ogg",  # Deloye Lore Vol. 88: "He who takes the belt, keeps the belt." I made that up.
 	"deloyelorevolume4saysthenightbeforeaquestissacred": "xylo/xylo_clone_deloye_lore_volume_4_says_the_night_before_a_que.ogg",  # Deloye Lore, Volume 4, says the night before a quest is sacred.
 	"deloyewasright": "xylo/xylo_clone_deloye_was_right.ogg",  # Deloye was right.
 	"guarditfromwhat": "xylo/xylo_clone_guard_it_from_what.ogg",  # Guard it from what.
