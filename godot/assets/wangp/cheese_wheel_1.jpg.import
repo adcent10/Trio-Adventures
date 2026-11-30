@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dw3brqx5vapdl"
-path="res://.godot/imported/cheese_wheel_1.jpg-590ecd3b08201f583e31328ba9bf8fb1.ctex"
+path.s3tc="res://.godot/imported/cheese_wheel_1.jpg-590ecd3b08201f583e31328ba9bf8fb1.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "90ed7f512eb44134069e70fe656ffefa"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/wangp/cheese_wheel_1.jpg"
-dest_files=["res://.godot/imported/cheese_wheel_1.jpg-590ecd3b08201f583e31328ba9bf8fb1.ctex"]
+dest_files=["res://.godot/imported/cheese_wheel_1.jpg-590ecd3b08201f583e31328ba9bf8fb1.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dl5pnab6nhqpt"
-path="res://.godot/imported/wheel_rat_texture_0.png-e82d0911c6e6f50d824693c2a39d7f3e.ctex"
+path.s3tc="res://.godot/imported/wheel_rat_texture_0.png-e82d0911c6e6f50d824693c2a39d7f3e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d97397f145ade00fcf75a8c1626ebe70"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/props/wheel_rat_texture_0.png"
-dest_files=["res://.godot/imported/wheel_rat_texture_0.png-e82d0911c6e6f50d824693c2a39d7f3e.ctex"]
+dest_files=["res://.godot/imported/wheel_rat_texture_0.png-e82d0911c6e6f50d824693c2a39d7f3e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

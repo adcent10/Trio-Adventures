@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d35wgt3rjyxsi"
-path="res://.godot/imported/rat_oulette_0.jpg-34c3d2defa880186700523aceb8d5bdb.ctex"
+path.s3tc="res://.godot/imported/rat_oulette_0.jpg-34c3d2defa880186700523aceb8d5bdb.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "318406ed4f367b9e99210f718594aff8"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/wangp/rat_oulette_0.jpg"
-dest_files=["res://.godot/imported/rat_oulette_0.jpg-34c3d2defa880186700523aceb8d5bdb.ctex"]
+dest_files=["res://.godot/imported/rat_oulette_0.jpg-34c3d2defa880186700523aceb8d5bdb.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

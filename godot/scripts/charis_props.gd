@@ -9,6 +9,7 @@ extends RefCounted
 const CAR := "res://assets/props/charis_car.glb"
 const CAT := "res://assets/props/charis_cat.glb"
 const FIGURES := "res://assets/props/anime_figures.glb"
+const OPCARD := "res://assets/props/charis_opcar_mini.glb"
 
 const DRIVE_X := 11.8                 # driveway centre line (right of the front door, clear of the cobbles)
 const DRIVE_Z0 := -14.2               # starts at the house front...
@@ -83,12 +84,13 @@ static func _collector_shelf(lv: Node3D, at: Vector3, yaw: float) -> void:
 	# top shelf: the figures (one Meshy model of four on a shared base)
 	var figs := _model(root, FIGURES, 0.5, Vector3(0, 1.245, 0.02), 0.0, true, true)   # 0.5 m tall: fits under the top board
 	# middle shelf: the card on its stand, manga either side
-	var card := _card(root, Vector3(0, 0.64, 0.03))
+	var mini := _model(root, OPCARD, 0.25, Vector3(0, 0.64, 0.03), 0.6, false, true)
 	# what charis_inspect.gd lets you pick up (Asar 11/28): [node, id, title]. The manga stay put.
 	var items: Array = []
 	if figs:
 		items.append([figs, "figures", "Charis's Anime Girls"])   # DRAFT title
-	items.append([card, "card", "The $700 Card"])   # DRAFT title
+	if mini:
+		items.append([mini, "opcar_mini", "Gear 2 Luffy Manga"])
 	root.set_meta("inspect_items", items)
 	lv.set_meta("charis_shelf", root)
 	_manga_row(root, Vector3(-W / 2.0 + 0.06, 0.64, -0.02), 10, 1)
