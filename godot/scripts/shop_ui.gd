@@ -164,6 +164,8 @@ func _build() -> void:
 		pr.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		r.add_child(pr)
 		rows.append({ "panel": r, "icon": ic, "name": nm, "price": pr })
+		if stock[i][0] in QUEST_ITEMS:
+			_quest_marks(r)
 	# details (right)
 	var det := Panel.new()
 	det.position = Vector2(480, 128); det.size = Vector2(390, 380)
@@ -210,6 +212,58 @@ func _build() -> void:
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(keys)
 	_refresh()
+
+# ---- quest items (Asar 11/29): a flashing gold border round the row + a red "!" that says "Quest item" on hover
+const QUEST_ITEMS := ["f80_product"]
+var _quest_borders: Array = []
+
+func _quest_marks(r: Panel) -> void:
+	var border := Panel.new()
+	border.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	border.offset_left = -2; border.offset_top = -2; border.offset_right = 2; border.offset_bottom = 2
+	var sb := _box(Color(1, 0.8, 0.25, 0.08), GOLD, 3, 6)
+	sb.shadow_color = Color(1, 0.78, 0.2, 0.45); sb.shadow_size = 6
+	border.add_theme_stylebox_override("panel", sb)
+	border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_child(border)
+	_quest_borders.append(border)
+	var bang := Control.new()
+	bang.position = Vector2(36, -6); bang.size = Vector2(28, 28)   # on the icon's corner (the name is long)
+	bang.mouse_filter = Control.MOUSE_FILTER_STOP
+	bang.draw.connect(func():
+		bang.draw_circle(Vector2(14, 15), 12, Color(0, 0, 0, 0.35))
+		bang.draw_circle(Vector2(14, 14), 12, Color("#d8282a"))
+		bang.draw_arc(Vector2(14, 14), 12, 0, TAU, 24, Color("#ffd0c8"), 1.5, true)
+		var f := ThemeDB.fallback_font
+		var w := f.get_string_size("!", HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		bang.draw_string(f, Vector2(14 - w / 2, 21), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE))
+	r.add_child(bang)
+	var tip := Label.new()
+	tip.text = "Quest item"
+	tip.add_theme_font_override("font", _font)
+	tip.add_theme_font_size_override("font_size", 15)
+	tip.add_theme_color_override("font_color", Color.WHITE)
+	var tsb := _box(Color("#a81e20"), Color("#ffd0c8"), 2, 6)
+	tsb.content_margin_left = 8; tsb.content_margin_right = 8; tsb.content_margin_top = 2; tsb.content_margin_bottom = 2
+	tip.add_theme_stylebox_override("normal", tsb)
+	tip.visible = false
+	tip.z_index = 10
+	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(tip)
+	bang.mouse_entered.connect(func():
+		tip.reset_size()
+		tip.global_position = bang.global_position + Vector2(32, 14 - tip.size.y / 2)   # to the right of the "!"
+		tip.visible = true)
+	bang.mouse_exited.connect(func(): tip.visible = false)
+	bang.gui_input.connect(func(ev): r.gui_input.emit(ev))   # clicking the "!" still picks the row
+
+func _process(_dt: float) -> void:
+	if _quest_borders.is_empty():
+		return
+	var a := 0.55 + 0.45 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
+	for b in _quest_borders:
+		if is_instance_valid(b):
+			b.modulate.a = a
 
 # ---- data
 func _price(i: int) -> int:
