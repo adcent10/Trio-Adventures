@@ -128,9 +128,13 @@ const SQUEAK_EASY_VIDEO := "res://assets/video/squeak_easy.ogv"
 # Cave Cable TV episodes (Ebain 11/28: lip-synced videos, made like The Squeak Easy). E on the TV opens the cable
 # player (cave_tv.gd CaveTV: live channels, flip with static, guide); its CHANNELS list names them.
 const TV_EPISODES := [   # Ebain okayed eps 1+2 going live 11/29 (titles stay his)
-	"res://assets/video/tv_weather.ogv",   # Ch 67 Dulbmeethus Weather (2:01)
-	"res://assets/video/tv_cooking.ogv",   # 1 Cookin' in de Bih with Skorn (1:10)
-	"res://assets/video/tv_father.ogv",    # 2 Metocin Mattias: You ARE the Father (2:32)
+	"res://assets/video/tv_weather.ogv",               # Ch 67 Dulbmeethus Weather (2:01)
+	"res://assets/video/tv_cooking.ogv",               # 1 Cookin' in de Bih with Skorn (1:10)
+	"res://assets/video/tv_father.ogv",                # 2 Metocin Mattias: You ARE the Father (2:32)
+	"res://assets/video/tv_rise_of_dulbmeethus.ogv",   # Ch 14 Rise of Dulbmeethus (4:24)
+	"res://assets/video/tv_camp_days.ogv",             # Ch 29 The Camp Days (3:41)
+	"res://assets/video/tv_chud_house_reckoning.ogv",  # Ch 42 The Chud House Reckoning (8:37)
+	"res://assets/video/tv_on_some_rashaad_shi.ogv",   # Ch 88 On Some Rashaad Shi (1:08)
 ]
 var charis_slot: Unit            # Charis on a Cheddar Slot after his questline (f80.gd)
 var crowd: Array[Unit] = []      # casino staff + guards (Units with meta "staff" = key in RS.STAFF)
