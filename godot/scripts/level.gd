@@ -73,6 +73,7 @@ var cam_height := 0.6           # camera height as a fraction of zoom (lower = f
 var cam_look_h := 1.1           # how high above the leader the camera aims
 var _tex_cache := {}
 var world_env: WorldEnvironment
+var use_ground := true          # false = the area makes its own ground (hills.gd: Terrain3D)
 var bounds := Rect2()           # walkable area in x/z (position = min x,z). Zero size = no limit. Set in _configure.
 var _bounds_toast_t := 0.0
 const BOUNDS_LINES := [   # DRAFT
@@ -92,7 +93,8 @@ func _ready() -> void:
 	_configure()
 	_setup_input()
 	_build_environment()
-	_build_ground()
+	if use_ground:
+		_build_ground()
 	_build_level()
 	_build_party()
 	_build_ui()
@@ -1893,7 +1895,7 @@ func open_map() -> void:   # M: big map (area + world tabs)
 
 # ---------------------------------------------------------------- maps (Minimap top-left, MapUI on M)
 # Areas override these: map_buildings() (blue dots + names), map_extra() (e.g. the giant), map_place() (inside a building).
-const AREA_KEYS := { "boolage": "boolage", "main": "camp", "trail": "trail", "village": "village", "mart": "mart", "pass": "pass", "summit": "summit", "ruins": "ruins", "cave": "cave", "deloye_library": "library" }
+const AREA_KEYS := { "boolage": "boolage", "main": "camp", "trail": "trail", "village": "village", "mart": "mart", "pass": "pass", "summit": "summit", "ruins": "ruins", "cave": "cave", "deloye_library": "library", "hills": "hills" }
 func area_key() -> String:
 	return AREA_KEYS.get(scene_file_path.get_file().get_basename(), scene_file_path.get_file().get_basename())
 
@@ -1901,7 +1903,7 @@ func area_key() -> String:
 # ---------------------------------------------------------------- walking between areas (Game.travel)
 # Areas override: back_exit() = where to walk to go to the previous area (only once this area is finished, in free roam),
 # arrival(from) = where you appear when you walk in from area `from`.
-func back_exit() -> Dictionary: return {}   # { "pos": Vector3, "r": float, "scene": "res://x.tscn", "name": "Goblin Village" }
+func back_exit() -> Dictionary: return {}   # { "pos": Vector3, "r": float, "scene": "res://x.tscn", "name": "Goblin Village", "label": optional sign text }
 func arrival(_from: String) -> Array: return [party_start[0], Vector3(0, 0, -1)]
 var _back_sign: Label3D
 
@@ -1921,7 +1923,7 @@ func _check_back_exit() -> void:
 		_back_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_back_sign.modulate = Color("#ffdf8a")
 		add_child(_back_sign)
-	_back_sign.text = "Back to %s" % ex["name"]
+	_back_sign.text = ex.get("label", "Back to %s" % ex["name"])
 	_back_sign.global_position = ex["pos"] + Vector3(0, 1.6, 0)
 	_back_sign.visible = true
 	var d := Vector2(leader.global_position.x - ex["pos"].x, leader.global_position.z - ex["pos"].z).length()
