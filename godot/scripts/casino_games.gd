@@ -24,7 +24,7 @@ const CHIP_COLORS := { 5: Color("#d8332f"), 10: Color("#2f6fd8"), 25: Color("#2f
 
 const GAMES := {
 	"squeakjack": { "title": "SQUEAKJACK", "felt": Color("#1d6b45"), "dealer": "casino_staff_dealer", "who": "Rat (Dealer)",
-		"hi": "Twenty-one wins. Twenty-two is a cry for help.", "rules": "Beat the dealer without going over 21. Squeakjack pays 3 to 2. Dealer stands on 17." },
+		"hi": "Twenty-one wins. Twenty-two is a cry for help.", "rules": "Beat the dealer without going over 21. Squeakjack pays 3 to 2. Split pairs up to 4 times; double after splits." },
 	"baccarat": { "title": "BRIE-CARAT", "felt": Color("#6b1d2c"), "dealer": "casino_staff_croupier", "who": "Rat (Croupier)",
 		"hi": "Pick a side. Closest to nine wins. Nobody knows why.", "rules": "Bet Player (1:1), Banker (1:1, 5% squeak tax) or Tie (8:1). Closest to 9 wins." },
 	"roulette": { "title": "RAT-OULETTE", "felt": Color("#183f6b"), "dealer": "casino_staff_croupier", "who": "Rat (Croupier)",
@@ -296,6 +296,7 @@ func _setup_game() -> void:
 			_add_action("HIT", Color("#2f6fd8"), _sj_hit, "hit")
 			_add_action("STAND", Color("#2fa65a"), _sj_stand, "stand")
 			_add_action("DOUBLE", Color("#e08a1e"), _sj_double, "double")
+			_add_action("SPLIT", Color("#8a3ad8"), _sj_split, "split")
 		"baccarat":
 			_add_action("PLAYER", Color("#2f6fd8"), func(): _bac_pick("player"), "player")
 			_add_action("BANKER", Color("#c0392b"), func(): _bac_pick("banker"), "banker")
@@ -337,8 +338,7 @@ func _refresh() -> void:
 	match game:
 		"squeakjack":
 			if round_on:
-				var two := (hands["p"] as Array).size() == 2
-				_show_actions(["hit", "stand"] + (["double"] if two and Game.chips >= sj_bet else []))
+				_show_actions(["hit", "stand"] + (["double"] if _sj_can_double() else []) + (["split"] if _sj_can_split() else []))
 			else:
 				_show_actions(["deal"])
 		"baccarat":
@@ -423,7 +423,7 @@ func _pay(amount: int, total_bet: int, line := "") -> void:
 		_say(line if line != "" else QUIPS_PUSH.pick_random())
 		UITheme.play("page")
 	else:
-		_banner("HOUSE WINS", "-%d chips" % total_bet, Color("#ff7a6a"))
+		_banner("HOUSE WINS", "-%d chips" % (total_bet - amount), Color("#ff7a6a"))
 		_say(line if line != "" else QUIPS_LOSE.pick_random())
 		UITheme.play("back", 0.7)
 	round_on = false
@@ -672,6 +672,7 @@ func _deal_card(hand: String, slot: int, base: Vector2, up := true) -> Dictionar
 func _clear_cards() -> void:
 	cards.clear()
 	hands = { "p": [], "d": [] }
+	sj_hands = []
 
 func _rank_text(r: int) -> String:
 	return { 1: "A", 11: "J", 12: "Q", 13: "K" }.get(r, str(r))
@@ -740,6 +741,16 @@ func _draw_shoe(ci: CanvasItem) -> void:
 	_text(ci, SHOE_POS + Vector2(CARD.x / 2, CARD.y + 22), "SHOE", 12, Color(1, 1, 1, 0.6))
 
 # ======================================================================== Squeakjack (blackjack)
+# Splits (Asar 11/29): split any pair (same value, so K + 10 counts) up to 4 times (5 hands), double after a split
+# is fine. A split hand that makes 21 is just 21, not a Squeakjack. Hands play left to right; the dealer plays once.
+const SJ_MAX_SPLITS := 4
+const SJ_Y := 232.0          # player cards' top
+const SJ_X0 := 236.0         # player hands area (left of it: the betting circle)
+const SJ_X1 := 1010.0
+var sj_bet := 0              # all the chips on the table this round (every hand)
+var sj_hands: Array = []     # { cards: [sp], bet: int, done: bool, res: "" }
+var sj_active := 0
+
 func _sj_total(hand: Array, hidden_ok := false) -> int:
 	var total := 0
 	var aces := 0
@@ -754,7 +765,36 @@ func _sj_total(hand: Array, hidden_ok := false) -> int:
 		aces -= 1
 	return total
 
-var sj_bet := 0
+func _sj_val(sp: Dictionary) -> int:
+	return mini(int(sp["c"]["r"]), 10)
+
+func _sj_layout() -> void:
+	var n := maxi(1, sj_hands.size())
+	var slot := (SJ_X1 - SJ_X0) / n
+	for i in sj_hands.size():
+		var hc: Array = sj_hands[i]["cards"]
+		var k := hc.size()
+		var dx := CARD.x * 0.62 if k <= 1 else clampf((slot - 14.0 - CARD.x) / (k - 1), 16.0, CARD.x * 0.62)
+		var w := CARD.x + dx * (k - 1)
+		var x0 := SJ_X0 + slot * i + (slot - w) / 2.0
+		for j in k:
+			hc[j]["tgt"] = Vector2(x0 + dx * j, SJ_Y + j * -3.0 - (10.0 if i == sj_active and round_on and sj_hands.size() > 1 else 0.0))
+
+func _sj_hand_center(i: int) -> float:
+	var slot := (SJ_X1 - SJ_X0) / maxi(1, sj_hands.size())
+	return SJ_X0 + slot * (i + 0.5)
+
+func _sj_give(i: int) -> Dictionary:
+	var sp := { "c": _draw_from_shoe(), "p": SHOE_POS, "tgt": SHOE_POS, "up": true, "f": 0.0 }
+	cards.append(sp)
+	(sj_hands[i]["cards"] as Array).append(sp)
+	_sj_layout()
+	UITheme.play("move", 1.4)
+	await _wait(0.32)
+	return sp
+
+func _sj_cur() -> Array:
+	return sj_hands[sj_active]["cards"] if sj_active < sj_hands.size() else []
 
 func _sj_deal() -> void:
 	if round_on or not _take_bet(bet):
@@ -762,54 +802,112 @@ func _sj_deal() -> void:
 	round_on = true
 	sj_bet = bet
 	_clear_cards()
+	sj_hands = [{ "cards": [], "bet": bet, "done": false, "res": "" }]
+	sj_active = 0
 	_refresh()
 	_show_actions([])
-	var pb := Vector2(400, 236)
 	var db := Vector2(400, 40)
-	await _deal_card("p", 0, pb)
+	await _sj_give(0)
 	await _deal_card("d", 0, db)
-	await _deal_card("p", 1, pb)
+	await _sj_give(0)
 	await _deal_card("d", 1, db, false)
-	var pt := _sj_total(hands["p"])
+	var pt := _sj_total(_sj_cur())
 	var dt := _sj_total(hands["d"], true)
 	if pt == 21 or dt == 21:
 		await _sj_reveal()
 		if pt == 21 and dt == 21:
+			sj_hands[0]["res"] = "PUSH"
 			_pay(sj_bet, sj_bet)
 		elif pt == 21:
+			sj_hands[0]["res"] = "SQUEAKJACK"
 			_pay(sj_bet + int(sj_bet * 1.5), sj_bet, "SQUEAKJACK! ...I hate this job.")   # DRAFT
 			_banner("SQUEAKJACK!", "+%d chips" % int(sj_bet * 1.5), GOLD)
 		else:
+			sj_hands[0]["res"] = "LOSE"
 			_pay(0, sj_bet, "Dealer squeakjack. Sorry. Not sorry.")   # DRAFT
 		return
 	_refresh()
+
+func _sj_can_split() -> bool:
+	var hc := _sj_cur()
+	return round_on and hc.size() == 2 and _sj_val(hc[0]) == _sj_val(hc[1]) and sj_hands.size() <= SJ_MAX_SPLITS \
+		and Game.chips >= int(sj_hands[sj_active]["bet"])
+
+func _sj_can_double() -> bool:
+	return round_on and _sj_cur().size() == 2 and Game.chips >= int(sj_hands[sj_active]["bet"])
+
+func _sj_split() -> void:
+	if not _sj_can_split():
+		return
+	var hb: int = sj_hands[sj_active]["bet"]
+	if not _take_bet(hb):
+		return
+	sj_bet += hb
+	_show_actions([])
+	var moved: Dictionary = (sj_hands[sj_active]["cards"] as Array).pop_back()
+	sj_hands.insert(sj_active + 1, { "cards": [moved], "bet": hb, "done": false, "res": "" })
+	_sj_layout()
+	_say(["Splitting? Bold.", "Two hands. Twice the regret.", "Fine. More cards. More work for me."].pick_random())   # DRAFT
+	await _wait(0.3)
+	await _sj_give(sj_active)
+	await _sj_after_card()
 
 func _sj_hit() -> void:
 	if not round_on:
 		return
 	_show_actions([])
-	await _deal_card("p", (hands["p"] as Array).size(), Vector2(400, 236))
-	var pt := _sj_total(hands["p"])
+	await _sj_give(sj_active)
+	await _sj_after_card()
+
+func _sj_double() -> void:
+	if not _sj_can_double():
+		return
+	var hb: int = sj_hands[sj_active]["bet"]
+	if not _take_bet(hb):
+		return
+	sj_hands[sj_active]["bet"] = hb * 2
+	sj_bet += hb
+	_show_actions([])
+	await _sj_give(sj_active)
+	var t2 := _sj_total(_sj_cur())
+	sj_hands[sj_active]["res"] = "BUST" if t2 > 21 else ""
+	await _sj_next_hand()
+
+# after a card lands on the active hand: bust or 21 ends it, otherwise wait for the player
+func _sj_after_card() -> void:
+	var pt := _sj_total(_sj_cur())
 	if pt > 21:
-		await _wait(0.3)
-		await _sj_reveal()
-		_pay(0, sj_bet, "Bust! Twenty-%d. Ambitious." % (pt - 20))   # DRAFT
+		sj_hands[sj_active]["res"] = "BUST"
+		if sj_hands.size() == 1:
+			_say("Bust! Twenty-%d. Ambitious." % (pt - 20))   # DRAFT
+		await _wait(0.35)
+		await _sj_next_hand()
 	elif pt == 21:
-		await _sj_stand()
+		await _wait(0.2)
+		await _sj_next_hand()
 	else:
 		_refresh()
 
-func _sj_double() -> void:
-	if not round_on or (hands["p"] as Array).size() != 2 or not _take_bet(sj_bet):
+func _sj_stand() -> void:
+	if not round_on:
 		return
-	sj_bet *= 2
 	_show_actions([])
-	await _deal_card("p", 2, Vector2(400, 236))
-	if _sj_total(hands["p"]) > 21:
-		await _sj_reveal()
-		_pay(0, sj_bet, "Doubled down. Fell down.")   # DRAFT
+	await _sj_next_hand()
+
+# the active hand is finished: move to the next one (it gets its second card), or let the dealer play
+func _sj_next_hand() -> void:
+	sj_hands[sj_active]["done"] = true
+	sj_active += 1
+	if sj_active < sj_hands.size():
+		_sj_layout()
+		UITheme.play("page", 1.3)
+		if _sj_cur().size() < 2:
+			await _sj_give(sj_active)
+		await _sj_after_card()
 		return
-	await _sj_stand()
+	sj_active = sj_hands.size()
+	_sj_layout()
+	await _sj_dealer()
 
 func _sj_reveal() -> void:
 	for sp in hands["d"]:
@@ -817,41 +915,76 @@ func _sj_reveal() -> void:
 	UITheme.play("page", 1.2)
 	await _wait(0.45)
 
-func _sj_stand() -> void:
-	if not round_on:
-		return
-	_show_actions([])
+func _sj_dealer() -> void:
 	await _sj_reveal()
-	while _sj_total(hands["d"]) < 17:
-		await _deal_card("d", (hands["d"] as Array).size(), Vector2(400, 40))
-		await _wait(0.2)
-	var pt := _sj_total(hands["p"])
+	var live := sj_hands.any(func(h): return h["res"] != "BUST")
+	if live:
+		while _sj_total(hands["d"]) < 17:
+			await _deal_card("d", (hands["d"] as Array).size(), Vector2(400, 40))
+			await _wait(0.2)
 	var dt := _sj_total(hands["d"])
 	await _wait(0.25)
-	if dt > 21:
-		_pay(sj_bet * 2, sj_bet, "Dealer busts. The cheese gods have spoken.")   # DRAFT
-	elif pt > dt:
-		_pay(sj_bet * 2, sj_bet)
-	elif pt == dt:
-		_pay(sj_bet, sj_bet)
+	var back := 0
+	for h in sj_hands:
+		var pt := _sj_total(h["cards"])
+		var hb: int = h["bet"]
+		if pt > 21:
+			h["res"] = "BUST"
+		elif dt > 21 or pt > dt:
+			h["res"] = "WIN"
+			back += hb * 2
+		elif pt == dt:
+			h["res"] = "PUSH"
+			back += hb
+		else:
+			h["res"] = "LOSE"
+	var line := ""
+	if sj_hands.size() == 1:
+		if sj_hands[0]["res"] == "BUST":
+			line = "Bust! The house thanks you."   # DRAFT
+		elif dt > 21:
+			line = "Dealer busts. The cheese gods have spoken."   # DRAFT
 	else:
-		_pay(0, sj_bet)
+		var wins := sj_hands.filter(func(h): return h["res"] == "WIN").size()
+		line = "%d of %d hands won." % [wins, sj_hands.size()]   # DRAFT
+	_pay(back, sj_bet, line)
 
 func _sj_draw() -> void:
 	_draw_shoe(stage)
 	_text(stage, Vector2(300, 95), "DEALER", 16, GOLD, true, _font)
-	_text(stage, Vector2(300, 291), "YOU", 16, GOLD, true, _font)
 	if not (hands["d"] as Array).is_empty():
 		_badge(Vector2(300, 120), str(_sj_total(hands["d"])) + ("+?" if (hands["d"] as Array).any(func(s): return not s["up"]) else ""), _sj_total(hands["d"]) > 21)
-	if not (hands["p"] as Array).is_empty():
-		var pt := _sj_total(hands["p"])
-		_badge(Vector2(300, 316), str(pt), pt > 21)
 	# the betting circle
-	stage.draw_arc(Vector2(140, 300), 46, 0, TAU, 48, Color(1, 1, 1, 0.35), 3.0, true)
-	_text(stage, Vector2(140, 362), "BET", 12, Color(1, 1, 1, 0.5), true, _font)
-	_chip_stack(Vector2(140, 300), sj_bet if round_on else bet)
-	stage.draw_arc(Vector2(520, 520), 330, PI * 1.13, PI * 1.87, 64, Color(1, 1, 0.8, 0.18), 2.0, true)
-	_text(stage, Vector2(520, 200), "SQUEAKJACK PAYS 3 TO 2  ·  DEALER STANDS ON 17", 13, Color(1, 1, 0.8, 0.35), true, _font, 0)
+	stage.draw_arc(Vector2(130, 290), 46, 0, TAU, 48, Color(1, 1, 1, 0.35), 3.0, true)
+	_text(stage, Vector2(130, 352), "BET", 12, Color(1, 1, 1, 0.5), true, _font)
+	_chip_stack(Vector2(130, 290), sj_bet if round_on or not sj_hands.is_empty() else bet)
+	_text(stage, Vector2(560, 188), "SQUEAKJACK PAYS 3 TO 2  ·  DEALER STANDS ON 17  ·  SPLIT UP TO 4 TIMES", 12, Color(1, 1, 0.8, 0.35), true, _font, 0)
+	if sj_hands.is_empty():
+		_text(stage, Vector2(620, 290), "YOU", 16, GOLD, true, _font)
+	for i in sj_hands.size():
+		var h: Dictionary = sj_hands[i]
+		var cx := _sj_hand_center(i)
+		var hc: Array = h["cards"]
+		if hc.is_empty():
+			continue
+		var on := round_on and i == sj_active and sj_hands.size() > 1
+		if on:   # the hand you're playing: a gold glow under it
+			stage.draw_style_box(_box(Color(1, 0.85, 0.3, 0.12), Color(1, 0.85, 0.3, 0.6 + 0.3 * sin(t * 6.0)), 2, 12),
+				Rect2(Vector2(cx - (SJ_X1 - SJ_X0) / sj_hands.size() / 2.0 + 4, SJ_Y - 20), Vector2((SJ_X1 - SJ_X0) / sj_hands.size() - 8, CARD.y + 34)))
+		var pt := _sj_total(hc)
+		# under each hand: its total, then a chip with what's bet on it ("BET 20")
+		var by := SJ_Y + CARD.y + 18
+		_badge(Vector2(cx - 34, by), str(pt), pt > 21)
+		var hb: int = h["bet"]
+		var bc: Color = CHIP_COLORS[100] if hb >= 100 else (CHIP_COLORS[50] if hb >= 50 else (CHIP_COLORS[25] if hb >= 25 else (CHIP_COLORS[10] if hb >= 10 else CHIP_COLORS[5])))
+		_text(stage, Vector2(cx + 2, by), "BET", 11, GOLD, false, _font, 3)
+		_draw_chip(stage, Vector2(cx + 50, by), 15.0, bc, str(hb))
+		var res: String = h["res"]
+		if res != "":
+			var col := { "WIN": GOLD, "SQUEAKJACK": GOLD, "PUSH": INK, "LOSE": Color("#ff7a6a"), "BUST": Color("#ff7a6a") }.get(res, INK) as Color
+			_text(stage, Vector2(cx, SJ_Y - 30), res, 16, col, true, _font, 4)
+		elif on:
+			_text(stage, Vector2(cx, SJ_Y - 30), "HAND %d" % (i + 1), 14, GOLD, true, _font, 4)
 	for sp in cards:
 		_draw_card(stage, sp)
 
@@ -1543,9 +1676,22 @@ func _auto() -> void:
 	await _wait(0.6)
 	match game:
 		"squeakjack":
+			if OS.get_environment("SJ_SPLIT") != "":   # rig the shoe: 8s for days, so every split + double gets tested
+				_new_shoe()
+				for k in 12:
+					shoe.append({ "r": 8, "s": k % 4 })
+				shoe.append({ "r": 10, "s": 0 }); shoe.append({ "r": 8, "s": 1 }); shoe.append({ "r": 6, "s": 2 }); shoe.append({ "r": 8, "s": 3 })
 			await _sj_deal()
-			if round_on:
-				await _sj_stand()
+			var guard := 0
+			while round_on and guard < 40:
+				guard += 1
+				if _sj_can_split():
+					await _sj_split()
+				elif _sj_can_double() and sj_hands.size() > 1 and sj_active % 2 == 0:
+					await _sj_double()
+				else:
+					await _sj_stand()
+			print("SJ hands=%d bets=%s results=%s total_bet=%d" % [sj_hands.size(), str(sj_hands.map(func(h): return h["bet"])), str(sj_hands.map(func(h): return h["res"])), sj_bet])
 		"baccarat":
 			_bac_pick("banker")
 			await _bac_deal()
