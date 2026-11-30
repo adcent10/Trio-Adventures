@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Cave Cable TV: WanGP clips + line wavs -> Cookin' in de Bih and You ARE the Father (.mp4 preview + .ogv)."""
-import glob, math, os, subprocess, sys, wave
+import argparse, glob, math, os, subprocess, sys, wave
 import numpy as np
 
 FPS, W, H, SR = 25, 960, 540, 48000
+NO_GRAIN = True   # strip film grain by default (~4-6 MB/min OGV); Godot CRT overlay handles scanlines live
 ROOT = "/home/claude/tv"
 SND = "/home/claude/trio-adventures/godot/assets/sounds"
 FONT = "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf"
@@ -194,11 +195,13 @@ def concat(ep, segs, out_name, beds=()):
     raw = f"{B}/{ep}_raw.mkv"
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c:v", "copy", "-c:a", "pcm_s16le", raw])
     mp4 = f"{ROOT}/{out_name}_preview.mp4"
+    grain_vf = ["-vf", "noise=alls=7:allf=t+u"] if not NO_GRAIN else []
     run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-i", bedf, "-filter_complex",
-         "[0:a][1:a]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5[a]", "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-crf", "20",
+         "[0:a][1:a]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5[a]", "-map", "0:v", "-map", "[a]",
+         *grain_vf, "-c:v", "libx264", "-crf", "20",
          "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", mp4])
     ogv = f"{ROOT}/{out_name}.ogv"
-    run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-c:v", "libtheora", "-q:v", "5", "-c:a", "libvorbis", "-q:a", "4", ogv])
+    run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-c:v", "libtheora", "-q:v", "4", "-c:a", "libvorbis", "-q:a", "5", ogv])
     print(ep, f"{frames/FPS:.1f}s", round(os.path.getsize(ogv) / 1e6, 1), "MB ->", ogv)
 
 
@@ -289,6 +292,11 @@ def father():
 
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["skorn", "father"]
-    if "skorn" in which: skorn()
-    if "father" in which: father()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("which", nargs="*", default=["skorn", "father"])
+    ap.add_argument("--no-grain", dest="no_grain", action="store_true", default=True, help="Omit baked film grain (default)")
+    ap.add_argument("--grain", dest="no_grain", action="store_false", help="Bake light film grain into the encode")
+    args = ap.parse_args()
+    NO_GRAIN = args.no_grain
+    if "skorn" in args.which or "all" in args.which: skorn()
+    if "father" in args.which or "all" in args.which: father()
