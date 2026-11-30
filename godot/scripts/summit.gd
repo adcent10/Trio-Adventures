@@ -291,6 +291,7 @@ func _hall_build() -> void:
 	big.size = Vector2(120, 120)
 	Util.add_mesh(self, big, void_m, INT + Vector3(0, -0.02, 0))
 	Util.add_mesh(self, big, void_m, INT + Vector3(0, 16.0, 0), Vector3(PI, 0, 0))   # dark ceiling
+	interior_shell(INT, Vector3(100, 40, 100))   # (11/30) dark all round: the camera turns 360 now
 	var wall := Models.mat("castle_brick_07", 3.0, Color(0.5, 0.46, 0.58))
 	var trim := Models.mat("medieval_blocks_05", 2.0, Color(0.6, 0.56, 0.68))
 	# the round wall: visible on the far side, open toward the camera (still solid all round except the door)
@@ -302,41 +303,29 @@ func _hall_build() -> void:
 		# every segment is solid, the doorway too (Asar 11/24): you come and go with the E prompts, and walking out
 		# through the gap used to drop you off the end of the floor
 		Util.static_box(self, p + Vector3(0, 2, 0), Vector3(4.2, 4, 1.0), rot)
-		if dir.z > 0.35:
-			continue                                   # camera side: no wall mesh, so you can see in
+		# (11/30, 360 camera) the camera side is walled too: walls between the camera and you fade (level.gd)
 		Models.block(self, p + Vector3(0, 7.5, 0), Vector3(4.2, 15, 1.0), wall, rot)
+		if k == 12:   # the doorway (south): a dark arch on the inside face
+			Models.block(self, p + Vector3(0, 2.4, 0) - dir * 0.56, Vector3(2.6, 4.8, 0.08), Util.mat(Color(0.04, 0.03, 0.06)), rot)
+			Models.block(self, p + Vector3(0, 4.9, 0) - dir * 0.6, Vector3(3.0, 0.35, 0.2), trim, rot)
+		if dir.z > 0.35:
+			Models.block(self, p + Vector3(0, 0.4, 0) - dir * 0.4, Vector3(4.3, 0.8, 0.4), trim, rot)
+			Models.block(self, p + Vector3(0, 14.6, 0) - dir * 0.4, Vector3(4.3, 0.8, 0.5), trim, rot)
+			continue
 		Models.block(self, p + Vector3(0, 0.4, 0) - dir * 0.4, Vector3(4.3, 0.8, 0.4), trim, rot)
 		Models.block(self, p + Vector3(0, 14.6, 0) - dir * 0.4, Vector3(4.3, 0.8, 0.5), trim, rot)
 		if abs(dir.x) < 0.75 and k % 2 == 0:       # tall glowing windows on the far wall
 			_glow_window(p + Vector3(0, 8.0, 0) - dir * 0.52, Vector2(1.6, 5.4), Color(0.45, 0.35, 0.95) if k % 4 == 0 else Color(0.3, 0.55, 1.0), rot)
 		elif abs(dir.x) < 0.95:                     # purple banners between them
 			Models.block(self, p + Vector3(0, 9.0, 0) - dir * 0.56, Vector3(1.5, 5.0, 0.06), Models.mat("velour_velvet", 1.0, Color(0.42, 0.18, 0.62)), rot)
-	# (Asar 11/23) straight walls carry on from the round wall toward the camera, so walking to the door you
-	# can't see past the sides; the floor runs on under them. (11/24) They start where the round wall ends and fade
-	# out when the camera is close, so walking along the hall's sides they don't cover the screen or hide you.
-	var wall_far: BaseMaterial3D = wall.duplicate()
-	wall_far.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-	wall_far.distance_fade_min_distance = 2.5
-	wall_far.distance_fade_max_distance = 6.0
-	var trim_far: BaseMaterial3D = trim.duplicate()
-	trim_far.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-	trim_far.distance_fade_min_distance = 2.5
-	trim_far.distance_fade_max_distance = 6.0
-	for sgn in [-1.0, 1.0]:
-		var wp := PlaneMesh.new()
-		wp.size = Vector2(15.0, 20.0)
-		Util.add_mesh(self, wp, wall_far, INT + Vector3(sgn * 14.2, 7.5, 24.0), Vector3(0, 0, sgn * PI / 2.0))   # faces inward
-		Models.block(self, INT + Vector3(sgn * 13.95, 0.4, 24.0), Vector3(0.4, 0.8, 20.0), trim_far)
-		Models.block(self, INT + Vector3(sgn * 13.95, 14.6, 24.0), Vector3(0.5, 0.8, 20.0), trim_far)
+	# (11/30) the straight walls that carried on toward the camera are gone: the hall is closed all round now
 	var floor_more := PlaneMesh.new()
 	floor_more.size = Vector2(28.4, 22)
 	Util.add_mesh(self, floor_more, Models.mat("marble_mosaic_tiles", 3.0, Color(0.62, 0.58, 0.7)), INT + Vector3(0, 0.0015, 27.0))
-	# pillars ringing the hall (none on the camera side)
+	# pillars ringing the hall (all round since 11/30: the ones in the camera's way fade)
 	for k in 10:
 		var a := TAU * k / 10.0 + PI / 10.0
 		var dir := Vector3(sin(a), 0, -cos(a))
-		if dir.z > 0.3:
-			continue
 		var p := INT + dir * 11.6
 		Models.block(self, p + Vector3(0, 0.4, 0), Vector3(2.2, 0.8, 2.2), trim, -a)
 		Models.cylinder(self, p, 0.85, 0.75, 13.4, trim, 14)

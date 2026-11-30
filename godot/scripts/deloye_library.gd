@@ -115,8 +115,7 @@ func _configure() -> void:
 	party_ids = ["lykor", "xylo"] if Game.flag("skornAway") else ["skorn", "lykor", "xylo"]
 	party_start = [START, START + Vector3(-1.2, 0, 1.2), START + Vector3(1.2, 0, 1.2)]
 	leader_id = "xylo"
-	cam_locked = false   # Ebain 11/26: right-drag / arrow keys turn the camera, but only so far (YAW_MAX): the walls are
-	                     # built low on the camera side for a north-facing view
+	cam_locked = false   # (11/30) full 360 camera; every wall is full height and fades when it's in the way
 	zoom = 11.0
 	cam_height = 0.42
 	cam_look_h = 2.0
@@ -180,13 +179,13 @@ func _build_rotunda(r: RandomNumberGenerator) -> void:
 	while a <= 2.3:
 		_shelf_segment(a, SHELF_H, books, wood)
 		a += 0.235
-	# the south: low bookcases (full-height collision) with the Reading Room's opening in the middle
-	for span in [[2.33, PI - 0.29], [PI + 0.29, TAU - 2.33]]:
-		var steps := 3
-		for k in steps:
-			var a0: float = lerpf(span[0], span[1], float(k) / steps)
-			var a1: float = lerpf(span[0], span[1], float(k + 1) / steps)
-			_wall(Vector2(sin(a0) * R, -cos(a0) * R), Vector2(sin(a1) * R, -cos(a1) * R), LOW_H, Vector2.ZERO, true)
+	# the south: tall shelves too now (Ebain 11/30: 360 camera; they fade when they're between the camera and you),
+	# with the Reading Room's opening in the middle
+	for span in [[2.33 + 0.12, PI - 0.29 - 0.12], [PI + 0.29 + 0.12, TAU - 2.33 - 0.12]]:
+		var sa: float = span[0]
+		while sa <= span[1] + 0.001:
+			_shelf_segment(sa, SHELF_H, books, wood)
+			sa += 0.235
 	_build_gate()
 	# the dais in the middle: marble steps + a slowly turning rune circle
 	Models.cylinder(self, CENTER + Vector3(0, 0.12, 0), 2.3, 2.3, 0.24, marble, 40)
@@ -352,16 +351,16 @@ func _build_rooms(r: RandomNumberGenerator) -> void:
 	_wall(Vector2(18, 40), Vector2(18, 52), H, Vector2(1, 0))
 	_wall(Vector2(-12, 46), Vector2(-12, 60), H, Vector2(1, 0))
 	_wall(Vector2(12, 46), Vector2(12, 60), H, Vector2(-1, 0))
-	# ---- low bookcases (anything with floor north of it)
-	_wall(Vector2(-30, 40), Vector2(-27, 40), LOW_H, Vector2.ZERO, true)
-	_wall(Vector2(-21, 40), Vector2(-8, 40), LOW_H, Vector2.ZERO, true)
-	_wall(Vector2(8, 40), Vector2(21, 40), LOW_H, Vector2.ZERO, true)
-	_wall(Vector2(27, 40), Vector2(30, 40), LOW_H, Vector2.ZERO, true)
-	_wall(Vector2(-30, 52), Vector2(-18, 52), LIP_H)
-	_wall(Vector2(18, 52), Vector2(30, 52), LIP_H)
-	_wall(Vector2(-12, 46), Vector2(-5, 46), LOW_H, Vector2.ZERO, true)
-	_wall(Vector2(5, 46), Vector2(12, 46), LOW_H, Vector2.ZERO, true)
-	_wall(Vector2(-12, 60), Vector2(12, 60), LIP_H)
+	# ---- the camera-side walls are full height now (Ebain 11/30: 360 camera, walls fade when they're in the way)
+	_wall(Vector2(-30, 40), Vector2(-27, 40), H, Vector2.ZERO, true)
+	_wall(Vector2(-21, 40), Vector2(-8, 40), H, Vector2.ZERO, true)
+	_wall(Vector2(8, 40), Vector2(21, 40), H, Vector2.ZERO, true)
+	_wall(Vector2(27, 40), Vector2(30, 40), H, Vector2.ZERO, true)
+	_wall(Vector2(-30, 52), Vector2(-18, 52), H, Vector2(0, -1))
+	_wall(Vector2(18, 52), Vector2(30, 52), H, Vector2(0, -1))
+	_wall(Vector2(-12, 46), Vector2(-5, 46), H, Vector2.ZERO, true)
+	_wall(Vector2(5, 46), Vector2(12, 46), H, Vector2.ZERO, true)
+	_wall(Vector2(-12, 60), Vector2(12, 60), H, Vector2(0, -1))
 	# freestanding stacks in the Grand Stacks (north-south, so you look down the aisles)
 	for zz in [[15.0, 22.5], [39.5, 44.0]]:   # kept clear of the wing doorways (z 30–38)
 		for sx in [-1.0, 1.0]:
@@ -892,8 +891,7 @@ func _hide_walls() -> void:
 		for n in w["nodes"]:
 			n.visible = cut == null
 func _level_process(delta: float) -> void:
-	target_yaw = clampf(target_yaw, -YAW_MAX, YAW_MAX)
-	_hide_walls()
+	# (11/30) the camera turns all the way round; walls in the way fade (level.gd _fade_occluders)
 	# Deloye twirls; while he's talking to you he eases round to face front
 	if spin_speed > 0.0:
 		spin = fmod(spin + spin_speed * delta, TAU)
