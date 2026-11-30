@@ -10,6 +10,10 @@ const GENERAL := "battle_general"
 const BOSS := {
 	"giant": ["boss_diddy_chud_1", "boss_diddy_chud_2"],
 	"mattias": ["boss_mattias_1", "boss_mattias_2"],
+	"fc_round1": ["fight_night", "fight_night"],
+	"fc_round2": ["fight_night", "fight_night"],
+	"fc_round3": ["fight_night", "fight_night"],
+	"fc_final": ["fight_night", "fight_night"],
 }
 const FADE_IN := 0.8
 const FADE_OUT := 1.4
