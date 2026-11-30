@@ -864,16 +864,11 @@ func _open_bin() -> void:
 
 func _f80_pic_files() -> Array[String]:
 	var files: Array[String] = []
-	var da := DirAccess.open(PICS_DIR)
-	if da == null:
-		return files
-	da.list_dir_begin()
-	var name := da.get_next()
-	while name != "":
+	# ResourceLoader.list_directory works in exported builds too (DirAccess only sees .import stubs there)
+	for name in ResourceLoader.list_directory(PICS_DIR):
 		var low := name.to_lower()
-		if not da.current_is_dir() and (low.ends_with(".png") or low.ends_with(".jpg") or low.ends_with(".jpeg") or low.ends_with(".webp")):
+		if low.ends_with(".png") or low.ends_with(".jpg") or low.ends_with(".jpeg") or low.ends_with(".webp"):
 			files.append(name)
-		name = da.get_next()
 	files.sort()
 	return files
 
