@@ -2016,7 +2016,7 @@ func open_party_menu() -> void:   # (name kept: the pause menu and tours call it
 		_close_menu()
 
 # Picture for an item or gear id: res://assets/items/<id>.png (a few items use a different file name).
-const ITEM_ICON_FILES := { "beer": "beer", "bowl": "chipotle_bowl", "weighted_d6": "dice" }
+const ITEM_ICON_FILES := { "beer": "beer", "bowl": "chipotle_bowl", "weighted_d6": "dice", "bubble": "bubble_wrap", "energy": "energy_drink" }
 func item_icon(id: String) -> Texture2D:
 	if id == "":
 		return null

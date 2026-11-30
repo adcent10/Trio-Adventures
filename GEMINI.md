@@ -91,8 +91,7 @@ Short answers, answer first. Give him 2–3 options and say which you'd pick. As
 When something is decided, write it down (HANDOFF.md for canon, BRAINSTORM.md for ideas) so the next AI knows.
 
 ## 8. Extra tips from Claude (11/29)
-- **Open items right now:** Cave Cable TV eps 1+2 (`tv_cooking.ogv`, `tv_father.ogv`) are in the repo but not in
-  `cave.gd TV_EPISODES` until Ebain okays them. Episodes 3–7 still need scripts (lineup in HANDOFF.md §2). Good first job:
+- **Open items right now:** Cave Cable TV eps 1+2 are live (11/29). Episodes 3–7 still need scripts (lineup in HANDOFF.md §2). Good first job:
   draft those in BRAINSTORM.md using the TV episode format.
 - **What makes Ebain laugh:** a character calmly committing to something stupid (Skorn's "burn it"), deadpan callbacks,
   Lykor's vanity, Xylo citing Deloye Lore wrong, the goblins being unemployed. One joke per line; the punchline last.

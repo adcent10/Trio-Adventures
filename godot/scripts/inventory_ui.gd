@@ -475,6 +475,8 @@ func _apply(from: int, to: String, slot := "", dry := false) -> String:
 			var used := Game.equip(to, it["id"], slot)
 			if used == "":
 				return ""
+			if Game.slots_of(to).size() >= Game.GEAR_SLOTS.size():
+				Game.achieve("overdressed")
 			if lv and lv.has_method("play_sound"): lv.play_sound("ui_equip_metal" if _metal(it["id"]) else "ui_equip_cloth", -6.0)   # 11/27: clink vs cloth
 			if was != "" and was != to:
 				return "%s handed %s to %s." % [_fname(was), it["name"], _fname(to)]

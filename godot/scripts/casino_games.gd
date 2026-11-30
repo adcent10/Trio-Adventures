@@ -430,6 +430,8 @@ func _pay(amount: int, total_bet: int, line := "") -> void:
 	bet = mini(bet, Game.chips)
 	if Game.chips <= 0:
 		_say("You're out of chips. The Cage is right there. Just saying.")   # DRAFT
+		if total_bet > 0 and not lv.shots_mode:
+			Game.achieve("broke_ahh_jit")   # Ebain: lost all your chips
 	_refresh()
 
 func _banner(big: String, small: String, col: Color) -> void:

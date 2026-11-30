@@ -249,6 +249,9 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] Pushing to `main` triggers the Windows build (GitHub Actions → Releases `latest-windows`). Check it went green:
   `gh api repos/adcent10/Trio-Adventures/actions/runs?per_page=3`.
 - [ebain] Installing global npm tools (e.g. gltfpack) gets blocked in the sandbox. Do mesh work in Godot or with Python.
+- [asar] **Gemini branches (`gemini/*`) are untested** (it can't run Godot). Test-merge them all onto a scratch branch first: they all touch `cave.gd` and append to COLLAB/BRAINSTORM, so doc conflicts are routine (keep both sides). Check their asset file names against the real ids (11/29: `bubble_wrap.png`/`energy_drink.png` vs item ids `bubble`/`energy`, fixed in `level.gd ITEM_ICON_FILES`).
+- [asar] **`godot --script` runs have no autoloads** (`Game` etc.), so a load check that way fails with "Identifier not found: Game" on every game script. Load-check from a throwaway scene instead (a .tscn with a Node script that `load()`s each file).
+- [asar] **Don't pipe a tour through `| head`**: when head closes, Godot dies on its next print (SIGPIPE) and you lose the ALL OK line. Use `grep` alone or write to a log file. The F80 tour takes ~15–20 min with software GL here; don't run two xvfb tours at once on 2 CPUs.
 
 ## Code conventions worth knowing
 - [asar] MenuUI `_row_click`: for a ‹ › row, left/right is decided by the mouse x vs the value label's centre (`_rows_ui[i]["val"]`), not the row's middle. The arrows sit at the right end, so a mid-row split sends ‹ the wrong way.
@@ -429,6 +432,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] Counters ("ate 3 bowls") = `Game.ach.bump("<key>")` + `"when": "count:<key>:<n>"`; saved across playthroughs in achievements.cfg `[counts]`.
   Shops set a flag `bought_<item id>` on every purchase, so "bought X" is one `flag:bought_<id>` line.
 - [ebain] `tools/test_achievements.tscn` tests every trigger type in about 10 s (clears the saved achievements/progress first).
+- [asar] `combat/battle.gd` never touches `Game` (the balance sim runs it bare), so combat achievements go in `battle_view.gd`'s event handler (e.g. the `pullup` event → Charis Third Party), not in battle.gd.
 - [ebain] **Loop-trimmed songs lose their real ending, so keep a `_full.ogg`.** The in-game track is cut at its loop point (`loop_offset` in the .import); put the whole song beside it as `<id>_full.ogg` (loop off) and the Library + Play-once use it (`LibraryUI._song_path`, `AreaMusic`). To rebuild a loop from a new render of the same song: cross-correlate against the old loop to check the timeline still lines up, cut at the old end, blend the last 0.3 s into the audio just before the loop start. Lyrics for the Library go in `lyrics.gd` as triple-quoted strings, verbatim.
 - [asar] Meshy names the sit clip `Chair_Sit_Idle_M` (cut off), and it moves the hips about 0.4 m back and 0.24 m to the side of the feet: offset the sitting body by the clip's hip position, not just the chair's. Measure bones with a SceneTree script after 2 frames (`get_bone_global_pose` needs the node in the tree).
 

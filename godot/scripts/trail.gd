@@ -294,6 +294,7 @@ func _on_action(n: String) -> void:
 				await fade_out(0.6)
 			await _love_and_light()   # (Asar) his three clips, Hold E to skip; over the shaking hut video when it's there
 			Game.set_flag("trollDone", "good")
+			Game.achieve("get_dug_in")
 			_apply_state()
 		"xylo_back_out":   # after the clips: the door opens and Xylo walks back out (Asar 11/28)
 			var xylo := _xylo_out()

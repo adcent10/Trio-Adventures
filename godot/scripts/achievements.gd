@@ -10,7 +10,7 @@
 #   "pct:100"        every progress item found (100% completion)
 # "hidden": true shows "???" in the list until it's unlocked (for spoilers / secret ones).
 #
-# Ebain's batch (11/25): the names marked "# Ebain" are his words; descriptions and the three Pass names are # DRAFT.
+# Ebain's batches (11/25, 11/28, 11/29): the names marked "# Ebain" are his words; descriptions and the three Pass names are # DRAFT.
 # The first six are older # DRAFT examples.
 class_name Achievements
 extends CanvasLayer
@@ -18,16 +18,16 @@ extends CanvasLayer
 const SAVE_PATH := "user://achievements.cfg"
 
 const LIST := [
-	{ "id": "first_fire", "name": "Arsonist (Affectionate)", "desc": "Burned the map to start the fire.", "when": "flag:campLit" }, # DRAFT
-	{ "id": "chug_king", "name": "Steel Liver", "desc": "Challenged the Chief to a chug-off.", "when": "progress:village_chug" }, # DRAFT
+	{ "id": "first_fire", "name": "Map? What Map?", "desc": "Burned the map to start the fire.", "when": "flag:campLit" }, # DRAFT
+	{ "id": "chug_king", "name": "Beezy Champion", "desc": "Challenged the Chief to a chug-off.", "when": "progress:village_chug" }, # DRAFT
 	{ "id": "purple_king", "name": "Long Live the Purple King", "desc": "Crowned Skorn king of the goblins.", "when": "progress:village_skorn_king" }, # DRAFT
-	{ "id": "bar_tab", "name": "Fiscally Responsible", "desc": "Settled the bar tab.", "when": "progress:quest_bar_tab" }, # DRAFT
+	{ "id": "bar_tab", "name": "Tab Settled", "desc": "Settled the bar tab.", "when": "progress:quest_bar_tab" }, # DRAFT
 	{ "id": "chapter1", "name": "On Some Type Shi", "desc": "Finished Chapter 1.", "when": "progress:chapter1", "hidden": true }, # DRAFT
 	{ "id": "lore_accurate", "name": "Lore Accurate", "desc": "Found the Deloye Lore library.", "when": "progress:deloye_found", "hidden": true }, # DRAFT (name)
 	# --- Ebain 11/25
 	{ "id": "sneaky_shi", "name": "On Some Sneaky Shi", "desc": "Snuck past Diddy Chud Giant.", "when": "flag:sneakWon" }, # Ebain (name), DRAFT (desc)
 	{ "id": "good_boy", "name": "Good boy", "desc": "Swore loyalty to Dulbmeethus. Dulbers approves.", "when": "progress:ambush_apologize", "hidden": true }, # Ebain (name), DRAFT (desc)
-	{ "id": "slopbowl", "name": "Slopbowl Consumer", "desc": "Ate 3 Chipotle Bowls.", "when": "count:bowl:3" }, # Ebain (name), DRAFT (desc)
+	{ "id": "slopbowl", "name": "Big Back", "desc": "Ate 3 Chipotle Bowls.", "when": "count:bowl:3" }, # Ebain (name), DRAFT (desc)
 	{ "id": "neuralinked", "name": "Neuralinked", "desc": "Got the Deloye Lore Neuralink.", "when": "flag:deloyeGift", "hidden": true }, # Ebain (name), DRAFT (desc)
 	{ "id": "crunk", "name": "Crunk", "desc": "Drank 3 beezy.", "when": "count:beer:3" }, # Ebain (name), DRAFT (desc)
 	{ "id": "lore_specialist", "name": "Deloye Lore Specialist", "desc": "Found all 5 secret Lost Deloye Lore pages.",
@@ -40,19 +40,36 @@ const LIST := [
 	{ "id": "podcast_shi", "name": "On Some Podcast Shi", "desc": "Watched Lykor on The Squeak Easy.", "when": "flag:podcastWatched", "hidden": true }, # Ebain (name), DRAFT (desc)
 	{ "id": "aight_bet", "name": "Aight. Bet.", "desc": "Woke up Diddy Chud Giant.", "when": "flag:giantWoke" }, # DRAFT (Ebain liked the Pass ones)
 	{ "id": "lore_session", "name": "Lore Session", "desc": "Out-lored a giant.", "when": "flag:loreWon" }, # DRAFT
-	{ "id": "diddy_slap", "name": "The Slap Heard Round the Pass", "desc": "Slapped Diddy Chud awake.", "when": "progress:pass_fight" }, # DRAFT
+	{ "id": "diddy_slap", "name": "The Slap Heard Round Chudmoor", "desc": "Slapped Diddy Chud awake.", "when": "progress:pass_fight" }, # DRAFT
 	{ "id": "geeking", "name": "Geeking off that midtocy", "desc": "Lost to Metocin Mattias.", "when": "flag:endingCooked", "hidden": true }, # Ebain (name), DRAFT (desc)
 	{ "id": "mattias_slayer", "name": "Slayer of Metocin Mattias", "desc": "Beat Mattias.", "when": "flag:mattiasBeaten", "hidden": true }, # Ebain
 	{ "id": "metocy_party", "name": "On some metocy shi", "desc": "Gave every goblin metocy.", "when": "flag:endingParty", "hidden": true }, # Ebain (name), DRAFT (desc)
-	{ "id": "tactical_retreat", "name": "Tactical retreat", "desc": "Ran from 5 fights.", "when": "count:fled:5" }, # Ebain (name), DRAFT (desc)
+	{ "id": "tactical_retreat", "name": "pussy", "desc": "Ran from 5 fights.", "when": "count:fled:5" }, # Ebain (name), DRAFT (desc)
 	{ "id": "hundred", "name": "100%", "desc": "Hit 100% completion. I sincerely thank you for enjoying the game this much.", "when": "pct:100", "hidden": true }, # Ebain (also unlocks the 100% song, not made yet)
 	{ "id": "ladle_shi", "name": "On Some Ladle Shi", "desc": "Bought The Golden Ladle.", "when": "flag:bought_golden_ladle" }, # Ebain (name), DRAFT (desc)
 	{ "id": "drip", "name": "U had said drip?", "desc": "Bought the Jordan 9's.", "when": "flag:bought_jordan9s" }, # Ebain (name), DRAFT (desc)
 	{ "id": "cooked", "name": "You got cooked", "desc": "Lost your first fight.", "when": "manual" }, # Ebain (name), DRAFT (desc)
+	# --- Ebain 11/28
+	{ "id": "get_dug_in", "name": "Get Dug In", "desc": "Told the Bridge Troll it's good.", "when": "manual", "hidden": true }, # Ebain (name), DRAFT (desc)
+	{ "id": "puff_puff_pass", "name": "Puff Puff Pass", "desc": "Smoked with Deloye.", "when": "manual", "hidden": true }, # Ebain (name), DRAFT (desc)
+	{ "id": "lore_initiate", "name": "Deloye Lore Initiate", "desc": "Read all 6 lore books.", "when": "manual" }, # Ebain (name), DRAFT (desc)
+	{ "id": "lore_scholar", "name": "Deloye Lore Scholar", "desc": "Saw every enemy in the Bestiary.", "when": "manual" }, # Ebain (name), DRAFT (desc)
+	{ "id": "overdressed", "name": "Overdressed", "desc": "Equipped all 7 gear slots on one guy.", "when": "manual" }, # Ebain (name), DRAFT (desc)
+	{ "id": "rat_hawk_addict", "name": "Rat Hawk Addict", "desc": "Exchanged 800 chips at the Cage.", "when": "count:chips_exchanged:800" }, # Ebain (name), DRAFT (desc)
+	{ "id": "broke_ahh_jit", "name": "Broke ahh jit", "desc": "Lost all your chips at the casino.", "when": "manual" }, # Ebain (name), DRAFT (desc)
+	{ "id": "couch_chud", "name": "Couch Chud", "desc": "Flipped through and watched all of Cave Cable TV.", "when": "manual" }, # Ebain (name), DRAFT (desc)
+	{ "id": "fentocy", "name": "Fentocy", "desc": "Gave Dulbers fentocy.", "when": "progress:ambush_fentocy", "hidden": true }, # Ebain (name), DRAFT (desc)
+	{ "id": "bahgoots", "name": "Bahgoots", "desc": "Petted Morgana.", "when": "manual", "hidden": true }, # Ebain (name), DRAFT (desc)
+	{ "id": "m3_shit", "name": "On some M3 shit", "desc": "Got in the F80 with Charis.", "when": "flag:f80Done", "hidden": true }, # Ebain (name), DRAFT (desc)
+	# --- Ebain 11/29 (Gemini brainstorm batch; "F80" folded into On some M3 shit, Puff Puff Pass already above)
+	{ "id": "charis_third_party", "name": "Charis Third Party", "desc": "Called in Charis's Pull Up in a fight.", "when": "manual" }, # Ebain (name), DRAFT (desc)
+	{ "id": "just_booling", "name": "Just Booling", "desc": "Went into Boolage Mode.", "when": "manual" }, # Ebain (name), DRAFT (desc)
+	{ "id": "fight_club_shi", "name": "On Some Fight Club Shi", "desc": "Won the Rat Hawk Fight Club.", "when": "flag:fightClubDone" }, # Ebain (name), DRAFT (desc)
+	{ "id": "channel_surfing", "name": "Channel Surfing", "desc": "Flipped the channel on Cave Cable TV.", "when": "manual" }, # Ebain (name), DRAFT (desc)
 ]
 
 var got := {}            # id -> true
-var counts := {}         # counter key -> n (beer, bowl, fled), saved across playthroughs
+var counts := {}         # counter key -> n (beer, bowl, fled, chips_exchanged, book_*), saved across playthroughs
 var _queue: Array = []   # popups waiting their turn
 var _showing := false
 var _sfx: AudioStreamPlayer

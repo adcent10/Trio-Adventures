@@ -128,7 +128,11 @@ var trader: Unit
 const SQUEAK_EASY_VIDEO := "res://assets/video/squeak_easy.ogv"
 # Cave Cable TV episodes (Ebain 11/28: lip-synced videos, made like The Squeak Easy). Asar's TV build (channel flipping,
 # static, live-cable timing) can take over this list; until then E on the TV plays the latest episode full-screen.
-const TV_EPISODES := ["res://assets/video/tv_weather.ogv"]   # Ch 67 Dulbmeethus Weather (2:01)
+const TV_EPISODES := [   # Ebain okayed eps 1+2 going live 11/29 (titles stay his)
+	"res://assets/video/tv_weather.ogv",   # Ch 67 Dulbmeethus Weather (2:01)
+	"res://assets/video/tv_cooking.ogv",   # 1 Cookin' in de Bih with Skorn (1:10)
+	"res://assets/video/tv_father.ogv",    # 2 Metocin Mattias: You ARE the Father (2:32)
+]
 var charis_slot: Unit            # Charis on a Cheddar Slot after his questline (f80.gd)
 var crowd: Array[Unit] = []      # casino staff + guards (Units with meta "staff" = key in RS.STAFF)
 var guards: Array[Unit] = []
@@ -150,6 +154,9 @@ var _glow_base := 1.2
 var cracker_prop: Node3D
 var shortcut_node: Node3D
 var loot_nodes := []
+var cave_amb: Node
+var casino_music: AreaMusic
+var arena_music: AreaMusic
 
 func _configure() -> void:
 	night = true
@@ -1970,7 +1977,23 @@ func _apply_colony_state() -> void:
 
 # ---------------------------------------------------------------- after build
 func _after_build() -> void:
-	amb_loop("amb_cave", -8.0)   # slow drips in the dark (Ebain's sfx pack)
+	cave_amb = amb_loop("amb_cave", -8.0)   # slow drips in the dark (Ebain's sfx pack)
+	casino_music = AreaMusic.new()
+	if ResourceLoader.exists("res://assets/music/on_some_gambling_shi.ogg"):
+		casino_music.track = load("res://assets/music/on_some_gambling_shi.ogg")
+	casino_music.stages = PackedStringArray(["walk"])
+	casino_music.volume_db = -9.0
+	casino_music.duck_db = -20.0
+	casino_music.gain_db = -60.0
+	add_child(casino_music)
+	arena_music = AreaMusic.new()
+	if ResourceLoader.exists("res://assets/music/fight_night.ogg"):
+		arena_music.track = load("res://assets/music/fight_night.ogg")
+	arena_music.stages = PackedStringArray(["walk"])
+	arena_music.volume_db = -8.0
+	arena_music.duck_db = -19.0
+	arena_music.gain_db = -60.0
+	add_child(arena_music)
 	var env: Environment = world_env.environment
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.0, 0.0, 0.0)
@@ -2126,6 +2149,19 @@ func _level_interactables() -> Array:
 		list.append({ "id": "pet", "label": "Lil Nibbs", "verb": "Talk to", "node": pet, "h": 1.0, "r": 1.2, "steps": RS.PET_CHATTER[0] })
 	return list
 
+func _update_cave_audio(delta: float) -> void:
+	if leader == null:
+		return
+	var in_arena := leader.global_position.x >= 100.0
+	var in_casino := not in_arena and leader.global_position.z < -10.5
+	if is_instance_valid(cave_amb):
+		var want_db := -60.0 if (in_casino or in_arena) else -8.0
+		cave_amb.volume_db = move_toward(cave_amb.volume_db, want_db, delta * 35.0)
+	if is_instance_valid(casino_music):
+		casino_music.gain_db = 0.0 if in_casino else -60.0
+	if is_instance_valid(arena_music):
+		arena_music.gain_db = 0.0 if in_arena else -60.0
+
 func _level_process(delta: float) -> void:
 	if seal_cap and leader:
 		seal_cap.visible = leader.global_position.z > -10.9
@@ -2138,6 +2174,7 @@ func _level_process(delta: float) -> void:
 	if near_colony:
 		_casino_fx()
 	_update_chip_hud(delta)
+	_update_cave_audio(delta)
 	# (the Cheese Wheel used to idle-turn here; Ebain's model sits still: its wheel is cut out of one scan, so the
 	# rim edge shows when it's turned. Step 4 can spin get_meta("cheese_wheel") around its local Z for a game.)
 	F80.casino_process(self, charis_slot)   # he switches looks once he's off screen (Ebain 11/28)
@@ -2251,6 +2288,13 @@ func _on_action(n: String) -> void:
 				await fade_out(0.3)
 				tv_cover = await VideoCutscene.play(hud, ep, Color.BLACK, 400.0)
 			Game.set_flag("tvWatched")
+			if tv_ep > 1:   # Watch again = the next channel
+				Game.achieve("channel_surfing")
+			var seen: Dictionary = Game.flags.get("tvSeen", {})   # Couch Chud: every episode watched
+			seen[ep] = true
+			Game.flags["tvSeen"] = seen
+			if TV_EPISODES.all(func(e): return seen.has(e)):
+				Game.achieve("couch_chud")
 			if tv_cover:
 				tv_cover.queue_free()
 				await fade_in(0.5)
@@ -2341,6 +2385,8 @@ func _on_action(n: String) -> void:
 			if amt > 0:
 				Game.add_gold(-amt)
 				Game.add_chips(amt)
+				if Game.ach:
+					Game.ach.bump("chips_exchanged", amt)
 				show_toast("-%d gold → +%d chips" % [amt, amt], 2.2)
 		"tunnel_out":
 			stage = "end"

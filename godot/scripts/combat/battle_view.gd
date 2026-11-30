@@ -1802,6 +1802,7 @@ func _event(ev: Dictionary) -> void:
 			await lv.wait(0.4)
 		"pullup":   # (the car already drove through in _pullup_run)
 			_say(ev["text"])
+			Game.achieve("charis_third_party")   # Ebain 11/29
 			await lv.wait(0.3)
 		"chaos":
 			var c: Dictionary = ev["c"]

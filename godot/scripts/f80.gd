@@ -1,7 +1,7 @@
 # Charis's F80 questline "Stage 0: Shiny Lawn Ornament" (Ebain 11/28). Plan + script: CHARIS_QUEST_PLAN.md,
 # lines: f80_script.gd. Lives at the Metocy Mart (mart.gd calls interactables() / action() / process()).
 #
-# Flow (flags): walk up → Lykor's bubble every time · E on the car → Charis barges out (f80Met) → hub →
+# Flow (flags): walk up → Lykor's bubble once per run (Ebain 11/29, was every time) · E on the car → Charis barges out (f80Met) → hub →
 # "What's wrong with it?" → "We got you." (f80Started, quest + tracker, house unlocked) · parts: product at Haggle's
 # (f80Product, 30 gold), crank locking tool in the troll's chest (f80Tool), crank hub on the table in his house
 # (f80Hub, only once you have the other two) · give it all to Charis → black screen + tool sounds + narrator
@@ -133,18 +133,15 @@ static func place_charis(lv: Node) -> void:
 
 # ---------------------------------------------------------------- per frame (Lykor's bubble)
 static func process(lv: Node) -> void:
-	if lv.busy or lv.inside or lv.in_house or Game.flag("f80Done") or lv.leader == null:
+	if lv.busy or lv.inside or lv.in_house or Game.flag("f80Done") or Game.flag("f80BubblePlayed") or lv.leader == null:
 		return
 	var car: Node = lv.get_meta("car_drive") if lv.has_meta("car_drive") else null
 	if car and car.get("driving"):
 		return
 	var d: float = lv.leader.global_position.distance_to(CAR_POS)
-	var armed: bool = lv.get_meta("f80_bubble_armed", true)
-	if armed and d < 5.5:
-		lv.set_meta("f80_bubble_armed", false)
+	if d < 5.5:
+		Game.set_flag("f80BubblePlayed")
 		bubble(lv, FS.LYKOR_APPROACH["who"], FS.LYKOR_APPROACH["line"])
-	elif not armed and d > 10.0:
-		lv.set_meta("f80_bubble_armed", true)   # every time you walk up (Ebain)
 
 # A line over someone's head that doesn't stop the game (with their voice). Like deloye_library.gd _bubble().
 static func bubble(lv: Node, who: String, line: String) -> void:
