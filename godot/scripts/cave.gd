@@ -1090,23 +1090,8 @@ func _build_casino() -> void:
 	wl.position = Vector3(CX - 0.85, WHEEL_H + 0.6, WHEEL_C.z)
 	add_child(wl)
 	_clight(wc + Vector3(-2.5, 0.5, 0), Color(1.0, 0.8, 0.45), 1.8, 7.0, 5.0)
-	# --- the Rat Race track (step 4) and the Fight Club ring (step 5), on the purple floor
-	var track_c := RACE_C
-	for k in 28:
-		var ang := k * TAU / 28.0
-		var p := track_c + Vector3(cos(ang) * 4.0, 0.04, sin(ang) * 2.2)
-		Models.block(self, p, Vector3(0.9, 0.02, 0.9), Models.mat("rough_linen", 0.5, Color(0.55, 0.42, 0.3)))
-		if k % 2 == 0:
-			Models.block(self, track_c + Vector3(cos(ang) * 4.7, 0.25, sin(ang) * 2.9), Vector3(0.06, 0.5, 0.06), _gold)
-	var rl := Label3D.new()
-	rl.text = "RAT RACE"
-	rl.font_size = 44
-	rl.pixel_size = 0.0065
-	rl.outline_size = 10
-	rl.modulate = Color("#ffd27a")
-	rl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	rl.position = track_c + Vector3(0, 1.6, 0)
-	add_child(rl)
+	# --- the Rat Race track (step 4, upgraded in casino_games.gd) and the Fight Club ring (step 5)
+	CasinoGames.build_race_track(self, RACE_C)
 	# --- the bar (west back), the Cave Cable TV lounge next to it (Asar 11/28), the podcast booth (east)
 	var bar_c := BAR_C
 	Models.block(self, bar_c + Vector3(0, 0.55, 0), Vector3(6.0, 1.1, 0.9), dark_wood)
@@ -1522,7 +1507,7 @@ func _arena_tick(delta: float) -> void:
 
 
 # Fight Club (step 5): four rounds back to back in the ring, healed between rounds, lose = come back any time.
-func _fight_club() -> void:
+func _fight_club(rematch := false) -> void:
 	var rc := Vector3(ARENA.x, ARENA_PIT + 0.5, ARENA.z - 1.0)   # the ring's mat
 	fighters_busy = true
 	set_meta("fc_cheer", true)
@@ -1557,11 +1542,16 @@ func _fight_club() -> void:
 		if r < FC_ROUNDS.size() - 1:
 			Game.heal_all()
 			await run_nested(RS.FC_BETWEEN)
-	Game.add_gold(FC_PRIZE)
-	Game.give_gear("championship_belt")
-	Game.set_flag("fightClubDone")
-	await run_nested(RS.FC_WIN)
-	show_toast("+%d Gold · Championship Belt (trinket: +12%% crit chance)" % FC_PRIZE, 3.5)
+	if rematch:
+		Game.add_chips(75)
+		await run_nested(RS.FC_WIN)
+		show_toast("+75 Chips! Repeat Fight Club Champion!", 3.5)
+	else:
+		Game.add_gold(FC_PRIZE)
+		Game.give_gear("championship_belt")
+		Game.set_flag("fightClubDone")
+		await run_nested(RS.FC_WIN)
+		show_toast("+%d Gold · Championship Belt (trinket: +12%% crit chance)" % FC_PRIZE, 3.5)
 	await _fc_reset()
 
 func _fc_reset() -> void:
@@ -2078,6 +2068,15 @@ func _level_interactables() -> Array:
 			list.append({ "id": "tv", "label": "Cave Cable TV", "verb": "Watch", "node": tvn, "h": 1.0, "r": 2.6, "steps": [{ "do": "tv_watch" }] })   # DRAFT (label)
 		if charis_slot:
 			list.append(F80.casino_interactable(charis_slot))
+		# Playable Casino Games (Step 3 + Step 4: casino_games.gd)
+		for i in TABLES.size():
+			var tb: Array = TABLES[i]
+			var kind: String = { "SQUEAKJACK": "squeakjack", "BRIE-CARAT": "briecarat", "RAT-OULETTE": "roulette" }[tb[0]]
+			list.append({ "id": "tbl_%d" % i, "label": tb[0].capitalize(), "verb": "Play", "pos": tb[1], "h": 1.6, "r": 3.0, "steps": [{ "do": "casino_" + kind }] })
+		for sb_pos in [Vector3(CX - 1.3, 0, -17.3), Vector3(8.6, 0, -17.0), Vector3(15.4, 0, -17.0)]:
+			list.append({ "id": "slots_%d" % int(sb_pos.x * 10), "label": "Cheddar Slots", "verb": "Play", "pos": sb_pos, "h": 1.8, "r": 4.4, "steps": [{ "do": "casino_slots" }] })
+		list.append({ "id": "cheese_wheel", "label": "the Cheese Wheel of Fortune", "verb": "Spin", "pos": Vector3(CX - 1.25, 0, WHEEL_C.z), "h": 2.4, "r": 3.0, "steps": [{ "do": "casino_wheel" }] })
+		list.append({ "id": "rat_race", "label": "the Rat Race", "verb": "Bet on", "pos": RACE_C, "h": 1.8, "r": 5.2, "steps": [{ "do": "casino_race" }] })
 		list.append({ "id": "tunnel_out", "label": "the tunnel up", "verb": "Climb", "pos": TUNNEL_OUT, "h": 2.4, "r": 2.0, "steps": RS.TUNNEL_OUT })
 		# the Fight Club arena (Asar 11/29): through the doorway in the east wall, and back out
 		list.append({ "id": "arena_door", "label": "the Fight Club", "verb": "Go in", "pos": ARENA_DOOR + Vector3(-1.6, 0, 0), "h": 3.0, "r": 2.4, "steps": [{ "do": "arena_in" }] })
@@ -2104,6 +2103,11 @@ func _level_process(delta: float) -> void:
 	_casino_air(delta)
 	if near_colony:
 		_casino_fx()
+		if not busy and has_meta("race_sprites"):
+			var r_sp: Array = get_meta("race_sprites")
+			for i in r_sp.size():
+				var hp: Vector3 = r_sp[i]["home"]
+				(r_sp[i]["node"] as Sprite3D).position.y = hp.y + absf(sin(t * 3.5 + i * 0.9)) * 0.04
 	_update_chip_hud(delta)
 	# (the Cheese Wheel used to idle-turn here; Ebain's model sits still: its wheel is cut out of one scan, so the
 	# rim edge shows when it's turned. Step 4 can spin get_meta("cheese_wheel") around its local Z for a game.)
@@ -2237,6 +2241,20 @@ func _on_action(n: String) -> void:
 			fade_in(0.6)
 		"fc_signup":
 			await _fight_club()
+		"arena_pit":
+			await CasinoGames.open_arena_menu(self)
+		"casino_squeakjack":
+			await CasinoGames.play_squeakjack(self)
+		"casino_briecarat":
+			await CasinoGames.play_briecarat(self)
+		"casino_roulette":
+			await CasinoGames.play_roulette(self)
+		"casino_slots":
+			await CasinoGames.play_slots(self)
+		"casino_wheel":
+			await CasinoGames.play_wheel(self)
+		"casino_race":
+			await CasinoGames.play_rat_race(self)
 		"lights_out":
 			await _set_lights(false)
 		"lights_on":

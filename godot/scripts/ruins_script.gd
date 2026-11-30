@@ -248,7 +248,8 @@ const FC_ANNOUNCER := [
 	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "LADIES, GENTLEMEN AND RODENTS!" }, # DRAFT (staff line, plan doc)
 	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "Fresh meat! Four rounds, no breaks, no refunds. Beat the Champ and walk out with 350 gold AND the belt." }, # DRAFT
 	{ "choice": [
-		{ "text": "Sign us up", "steps": [{ "do": "fc_signup" }] }, # DRAFT
+		{ "text": "Sign us up (4-Round Gauntlet)", "steps": [{ "do": "fc_signup" }] }, # DRAFT
+		{ "text": "Pit Betting (Rat vs. Rat)", "steps": [{ "do": "arena_pit" }] }, # DRAFT
 		{ "text": "Not yet", "steps": [{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "Scared money don't make money. Come back when you're hungry." }] }, # DRAFT
 	] },
 ]
@@ -295,7 +296,11 @@ const FC_WIN := [
 	{ "who": "xylo", "line": "Deloye Lore Vol. 88: \"He who takes the belt, keeps the belt.\" I made that up." }, # DRAFT
 ]
 const FC_DONE := [
-	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "THE CHAMPIONS! Signing autographs? No? Aight." }, # DRAFT
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "THE CHAMPIONS! Back for Pit Betting or a Gauntlet rematch?" }, # DRAFT
+	{ "choice": [
+		{ "text": "Arena Pit Betting / Rematch", "steps": [{ "do": "arena_pit" }] }, # DRAFT
+		{ "text": "Nah, just browsing", "steps": [] }, # DRAFT
+	] },
 ]
 
 const RAT_CHATTER := [   # (old colony chatter, kept for anything still using it)

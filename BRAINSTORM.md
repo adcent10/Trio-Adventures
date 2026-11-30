@@ -23,6 +23,7 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
+- `gemini/casino-games` · Implements playable Rat Hawk Casino games (Steps 3 + 4) + upgraded 3D Rat Race track & Fight Club spectator Pit Betting + Gauntlet rematch (`CasinoGames`): Squeakjack, Brie-carat, Rat-oulette, Cheddar Slots, Cheese Wheel of Fortune (spins the real 3D `cheese_wheel`), Rat Hawk Downs 3D oval dirt/turf track with 6 live `Sprite3D` racers + chip odds + `[Space]` cheer burst, Fight Club Announcer pit betting (`Rat vs. Rat` live 3D bouts in `RING_C` with HP & knockout + 4-round rematch for `+75 chips`), and `"broke_ahh_jit"` trigger guard on hitting `0` chips. · `godot/scripts/casino_games.gd` (new), `godot/scripts/cave.gd`, `godot/scripts/ruins_script.gd` · Unsure about: live UI click playtesting & balance/odds tuning in Windows GUI; `"broke_ahh_jit"` also waits on `gemini/achievements-batch` merge to register in `Achievements.LIST`.
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
