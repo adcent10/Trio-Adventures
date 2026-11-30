@@ -9,6 +9,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
+- [asar] 360° camera everywhere + interior walls fade when they block the view (Ebain Batch 4)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **Rat Casino** (Asar's, Ebain approved): the rat colony becomes the Rat Hawk Casino (was the Grand Cheese Casino; renamed by Ebain 11/28). Plan + Asar's revised script: Asar's doc "Rat Casino: Script & Plan". Build order: ~~1 room + Wheel Rat + new staff + script~~ (11/27) · ~~2 chips/Cage/Scrounge + chip HUD~~ (11/28) · ~~2½ visual polish~~ (11/28) · ~~3–4 tables, Slots, Cheese Wheel, Rat Race~~ (11/29) · ~~5 Fight Club + bracket + belt~~ (11/29) · **6 Royal Cheese Vault + key in the ruins** · ~~7 Cave Cable TV player (`cave_tv.gd`) + eps 1–2~~ (11/29; more TV eps & TV Remote rework in `BRAINSTORM.md`). Step 5: new fighters need a `Bestiary.ENTRIES` entry.
