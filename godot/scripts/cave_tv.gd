@@ -11,6 +11,10 @@ const CHANNELS := [
 	{ "ch": 1, "name": "Cookin' in de Bih with Skorn", "path": "res://assets/video/tv_cooking.ogv" },   # Ebain's titles (don't rename)
 	{ "ch": 2, "name": "Metocin Mattias: You ARE the Father", "path": "res://assets/video/tv_father.ogv" },
 	{ "ch": 4, "name": "Goblin Tank", "path": "res://assets/video/tv_goblin_tank.ogv" },
+	{ "ch": 14, "name": "Rise of Dulbmeethus", "path": "res://assets/video/tv_rise_of_dulbmeethus.ogv" },
+	{ "ch": 29, "name": "The Camp Days", "path": "res://assets/video/tv_camp_days.ogv" },
+	{ "ch": 42, "name": "The Chud House Reckoning", "path": "res://assets/video/tv_chud_house_reckoning.ogv" },
+	{ "ch": 88, "name": "On Some Rashaad Shi", "path": "res://assets/video/tv_on_some_rashaad_shi.ogv" },
 ]
 
 const CRT_SHADER := """
