@@ -72,9 +72,12 @@ jobs:
       - name: Zip + version.json
         run: |
           set -euo pipefail
-          cd build/windows && zip -q -9 ../TrioAdventures-Windows.zip TrioAdventures.exe TrioAdventures.pck
+          # (11/30) GDExtension add-ons (Terrain3D) export a .dll next to the .exe: ship it in the zip, as its own
+          # release file, and list it in version.json so the in-game updater fetches it too
+          cd build/windows && zip -q -9 ../TrioAdventures-Windows.zip TrioAdventures.exe TrioAdventures.pck $(ls *.dll 2>/dev/null || true)
           cd ..
           cp windows/TrioAdventures.pck TrioAdventures.pck
+          cp windows/*.dll . 2>/dev/null || true
           python3 - <<'PY'
           import json, os, subprocess
           msg = subprocess.run(["git", "log", "-1", "--pretty=%s"], capture_output=True, text=True).stdout.strip()
@@ -84,6 +87,7 @@ jobs:
               "msg": msg[:120],
               "engine": os.environ["GODOT_VERSION"] + ".0" if os.environ["GODOT_VERSION"].count(".") == 1 else os.environ["GODOT_VERSION"],
               "pck_size": os.path.getsize("TrioAdventures.pck"),
+              "extras": [{"name": f, "size": os.path.getsize(f)} for f in sorted(os.listdir(".")) if f.endswith(".dll")],
           }, open("version.json", "w"))
           print(open("version.json").read())
           PY
@@ -99,7 +103,7 @@ jobs:
           **Latest automatic Windows build** — ${stamp}, commit ${GITHUB_SHA::7} ("${msg}").
 
           1. Download **TrioAdventures-Windows.zip** below and unzip it anywhere.
-          2. Run **TrioAdventures.exe** (keep it next to TrioAdventures.pck).
+          2. Run **TrioAdventures.exe** (keep it next to TrioAdventures.pck and the .dll files).
           3. If Windows SmartScreen warns: **More info → Run anyway**.
 
           This page updates itself every time new game changes are pushed to main.
@@ -110,4 +114,4 @@ jobs:
           else
             gh release create "$TAG" --title "Trio Adventures — latest Windows build" --notes-file notes.md --latest
           fi
-          gh release upload "$TAG" build/TrioAdventures-Windows.zip build/TrioAdventures.pck build/version.json --clobber
+          gh release upload "$TAG" build/TrioAdventures-Windows.zip build/TrioAdventures.pck build/version.json $(ls build/*.dll 2>/dev/null || true) --clobber
