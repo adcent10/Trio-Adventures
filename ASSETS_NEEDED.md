@@ -24,14 +24,6 @@ about **3:1 wide** (the throne plaque and outhouse sign about 2:1), at least 102
 | `sign_wizard_lair.png` | WIZARD'S LAIR (NO SOLICITORS) | Summit Path, by the plaza |
 | `sign_metocy_mart.png` | METOCY MART → (probably) | signpost at the east road, arrow pointing right |
 
-## Shop item pictures: DONE 2026-11-23
-All 9 of Haggle's items have pictures (Asar's art) in `godot/assets/items/`.
-
-## Rat colony art (RUINS_PLAN.md) — DONE 2026-11-24
-Ebain's 12 rat pictures are in: `characters/rat.png` (+ `_side`, `_back`), `rat_fat.png`, `rat_tiny.png`,
-`rat_king.png` (+ `_side`, `_back`), `rat_trader.png`, portraits `rat_king.png`, `rat_trader.png`, `rat_trader_alt.png`
-(the thimble-helmet trader portrait, unused for now) and `rat.png` (cropped from the front picture, Ebain's call).
-
 ## Charis's F80 questline sounds (2026-11-28, placeholders in)
 **Engine = Ebain's real M3 recordings (11/28):** `f80_engine_start` (crank → flare → settle), `f80_engine_idle` + `f80_engine_loop`
 (seamless loops, crossfaded + pitched by speed in `car_drive.gd _engine_mix`), `f80_rev` (launch, also Pull Up), `f80_blip` (throttle blip).
@@ -40,11 +32,7 @@ Still synthesized stand-ins (same names = drop-in): `f80_skrrt`, `f80_horn`, `f8
 (Morgana), `f80_keys` (jingle). All in `godot/assets/sounds/`.
 Charis's casino look (Ebain's photo) is in: `assets/characters/charis_casino.png`.
 
-## Charis — DONE 2026-11-24
-Ebain's pictures: `characters/charis.png` (front), `charis_side.png`, `charis_back.png` (cut from his 3-view sheet) and
-`portraits/charis.png` (his photo on a warm dark backdrop).
-
-## Summit finale art (Ebain's summit plan, 2026-11-24)
+## Summit finale & remaining art (Ebain's plan, 2026-11-24)
 The finale works with the current art; these would make it look right. Gemini, realistic, green screen, **side views
 face right** (`tools/key_chars.py` cuts them into `godot/assets/characters/`).
 
@@ -53,10 +41,11 @@ face right** (`tools/key_chars.py` cuts them into `godot/assets/characters/`).
 | `dulbers_run_side.png` | regular-size Dulbers running, side view | the ambush sprint (`dulbers.png`) |
 | `dulbers_cry.png` | Dulbers kneeling / crying | "Good boy." exit and crying off after a fight (`dulbers.png` tilted) |
 | `mattias_cast.png`, `mattias_side.png` | Mattias casting (battle pose) and walking side view | fights (`mattias.png`) |
-| `assets/items/metocy.png` (new) | the metocy close-up: glowing blue oval, transparent | the hovering pill + inventory (current `metocy.png`) |
+| `assets/items/metocy.png` | round speckled blue pill scored with a cross (3D render is in) | the hovering pill + inventory |
+| `assets/items/dulbmeethus_slot.png` | Dulbmeethus 100x Cheddar Slots portrait (keyed on `gemini/slots-dulbmeethus`) | Cheddar Slots 100x jackpot |
 | `skorn/lykor/xylo_tweaking.png` (new takes) | eyes wide, floating | tripping on the metocy (the Mart's tweaking art) |
 | `goblin_dance_1..3.png` | goblins dancing, 2–3 poses | the goblin party ending (standing goblins bouncing) |
 | reference only | castle exterior at night | if the tower gets rebuilt |
 | `assets/backdrops/end_of_chapter_1.png` | END OF CHAPTER 1 title card | end cards are plain text today |
 
-Also wanted: a **boss track** for the Mattias fight (there's no battle/boss music yet).
+Still wanted (Google Flow Music): **Dulbers boss** (+ ambush/revenge), **King Nibsworth III boss**, **Camp**, **Mart** (+ warped trip), and the **100% completion song**. (`General Combat`, `Diddy Chud`, `Mattias`, `On Some Gambling Shi`, `Fight Night`, and 3 F80 car tracks are in.)

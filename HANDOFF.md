@@ -675,47 +675,19 @@ in a building they wait by its door. Their replies and joke labels are # DRAFT.
 ## 5. Open items
 
 Grab-able work is on the board in `COLLAB.md` ("Up next"). Longer-running items:
-- **Village extras:** the Goblin Pit (fight arena), personal quests (Lykor's hair contest, Xylo's lore class for
-  goblin kids, Skorn's job interviews).
-- **Character art from Ebain (Gemini):** new named goblins (bartender, bouncer, shaman, smith) — right now
-  they're recolored goblin cutouts. Cut new art with `tools/key_chars.py` into `godot/assets/characters/`.
-  Wishlist: `godot/ASSETS_NEEDED.md`. Top of the list: a **sleeping giant** (lying down) for the Pass. Right now
-  it's his standing art turned on its side.
-- **Voice lines:** all voices will be AI-generated with Ebain's Emberstage studio (see VOICE_LINES.md). Asar's recordings
-  were removed 2026-11-21. Lines without a generated voice use the robot TTS.
-  The rest are numbered in `VOICE_LINES.md`; Asar records them by number. Mattias lines may come later.
-- **Pronunciations:** Lykor = **LIE-core** (Ebain, 2026-11-22). Still unanswered: Xylo, metocy, Deloye, slang like ts/mf/ngl.
-  TTS respellings live in `dialogue.gd`.
-- **100% song:** Ebain will make a song that unlocks with the "100%" achievement (`hundred`, `pct:100`). Not made yet: when it arrives, add it to `LibraryUI.SONGS` and unlock it from `Game.ach.give()` / the achievement.
-- **Achievements waiting on Casino steps 3 & 7 (added in `achievements.gd` on `gemini/achievements-batch`):** `broke_ahh_jit` (**Broke ahh jit**, call `Game.achieve("broke_ahh_jit")` when a Casino step 3 bet leaves `Game.chips == 0`) and `couch_chud` (**Couch Chud**, call `Game.achieve("couch_chud")` once every Cave Cable TV channel is flipped through and watched in step 7).
-- **Music:** title = "Prophecy of Metocy" (title.gd), village free roam = "The Mogging Elf" (AreaMusic node in
-  village.tscn). Ebain makes tracks in Google Flow Music. Loop points go in the track's `.import` (`loop=true`,
-  `loop_offset` = where the loop restarts, so an intro plays once). Still wanted: camp, Mart (+ warped trip version),
-  ~~battle~~ (in), boss (Diddy Chud + Mattias in; Dulbers + revenge version, King Nibsworth III still to make), mountain/pass, victory jingle, "YOU GOT COOKED" sting. A new area track = add an AreaMusic node to
-  that area's .tscn, and add it to `LibraryUI.SONGS` + `Lyrics.TEXT` so it shows in the Library.
-- **Lyrics:** Ebain's lyrics for all four songs (Prophecy of Metocy, The Mogging Elf, The Hymn of Metocin Mattias, Deloye Lore) are in `scripts/lyrics.gd`, as he sent them (`# Ebain`).
-- **Songs with an ending:** `<id>.ogg` is the loop-trimmed in-game track; if `<id>_full.ogg` exists (The Mogging Elf has one, with "On some type shit, you feel me? Hehe."), the Library and Settings → Music: Play once use it instead.
-- **Every song is Ebain's** (Prophecy of Metocy, The Mogging Elf, The Hymn of Metocin Mattias, Deloye Lore, The Tale of Diddy Chud, General Combat, Diddy Chud boss 1+2, Metocin Mattias boss 1+2), OD Off That Metocy, Skorn's Song), made in Google Flow Music.
-- **F80-exclusive songs (Ebain 11/28):** "OD Off That Metocy" (chill groovy house, angelic male vocal, Ebain's lyrics) and Skorn's Atlanta trap song only play on the F80's stereo. `LibraryUI.SONGS` entries with `"car": true`; `CarDrive.attach()` calls `LibraryUI.unlock_car_songs()` once the car is the party's (`f80Done`), which marks them heard, so they show on the stereo (★ F80) and in the Library from then on. More car songs = add a `"car": true` entry + the .ogg. Titles are DRAFT until Ebain names them.
-- **General Combat replaced (Ebain 11/28):** new track, same id (`battle_general.ogg` loop cut, intro to 25.52 s then loops to 121.66 s; `battle_general_full.ogg` in the Library).
-- **Fight soundtrack (11/27):** mostly instrumental, made so Ebain's friend can listen to it outside the game too. General Combat = taiko + groove-metal guitars + funk bass. Each boss's theme matches his own song (Diddy Chud = doom trap metal + monks, Mattias = his dark hymn: organ, harpsichord, choir, 808s) with a phase 2 for the last stand. Loop cuts: `<id>.ogg` (intro once, then `loop_offset`; 40 ms crossfade baked into the seam, see TIPS), untouched songs: `<id>_full.ogg` (Library + Save).
-- **The Tale of Diddy Chud** (`assets/music/the_tale_of_diddy_chud.ogg`, 2:31, doom trap metal with a Gregorian monk choir): plays once as the Pass music video, then lives in the Library. Lyrics not in `lyrics.gd` yet (waiting on Ebain's final version).
-  Older notes that call the hymn "Asar's track" are wrong: Asar wired it into the summit, Ebain made it.
-- **Secret Deloye Lore library (built, see section 1):** the **Deloye Lore song is in** (`godot/assets/music/deloye_lore.ogg`,
-  a phonk house track Ebain made in Google Flow Music; plays from the Reading Corner radio, unlocks in the Library, lyrics in
-  `lyrics.gd`). Still wanted from Ebain: his real lines (all of
-  `deloye_script.gd`, the page snippets and Xylo's barks in `lost_pages.gd` are DRAFT), a voice for Deloye, and whether
-  the shaman should hint at the pages (her tent is Asar's file).
-- **End credits (Ebain 11/26):** one roll for every ending, `scripts/credits.gd` (`Credits.roll(level, {ending, facts})`). Part 1 is this run: END OF CHAPTER 1 + the ending's name (`ENDING_NAMES`, DRAFT), a card per story choice picked this run (`way_<scene>` flags → ProgressData text + the line said after it, its recording plays with the music ducked), an "Also, this run" card (`summit._run_facts()`), and a stats card (level, gold, gear, Lost Pages, achievements, outcomes, %, difficulty). Part 2 is a classic scroll (logo, cast with portraits, crew, music, voices, art, tools/licenses, thanks) timed to end with the song (Prophecy of Metocy, played once; `SONG`) and stop on "Thanks for playing!". E skips a run card / hold E = 4x scroll, Esc twice skips, E at the end → title. **All roll text is DRAFT data in `ROLL`**, not yet updated with Ebain's answers below. The old `end_card` recap screen isn't used by the summit any more (`_end_lines()` is only printed by the finale tour).
-  - **Who did what (Ebain's answers 11/27, NOT in `ROLL` yet: apply when the game is closer to done; credits will need updates as Chapter 2+ lands):**
-    - **Writing:** Ebain wrote the dialogue for the Camp + Goblin Village, Trail + Bridge Troll, Metocy Mart, Mountain Pass, Summit + Wizard's Lair (endings), and the Deloye Library. **Asar wrote the Ruins + Rat Cave dialogue** (plus his `# Asar` lines elsewhere).
-    - **Levels:** Ebain built the levels. Asar made the 3D models. Charis's house was co-created by both.
-    - **Music:** Ebain made and picked every song. **Sound:** "Sound design & mixing: Ebain".
-    - **Voices:** Ebain voices most characters, **narrator included** (some lines are voice clones, but the credit is just his name, no clone mention). **Asar voices the goblins.**
-    - **Art:** Ebain made the 2D characters and poses. Item art is both of them (Asar made some items).
-    - **Design:** combat is Ebain with help from Asar; achievements and the rest are Ebain for now (Asar may help later).
-    - **AI tools:** credit Ebain per section ("Music by Ebain", "Art by Ebain"…), no single "Creative Director" title. Claude, Grok, Gemini, Flow Music, Chatterbox, Meshy are **just listed as tools** in "Made with", no separate thanks section.
-    - **Special thanks:** ask Ebain before finishing the credits.
+- **Village extras:** personal quests (Lykor's hair contest, Xylo's lore class for goblin kids, Skorn's job interviews).
+- **Character & item art:** new named goblins (bartender, bouncer, shaman) still use recolored cutouts; cut new art with `tools/key_chars.py` into `godot/assets/characters/`. Full wishlist: `ASSETS_NEEDED.md`.
+- **Voice lines:** mix of human takes (`voice_lines.gd`) and ChatterboxTTS clones (`voice_index.gd`, via `tools/tts_batch.py`) covering Skorn, Lykor, Xylo, Narrator, Mattias, Dulbers, goblins, troll, Deloye, Charis, and rats. Lines without an audio file fall back to robot TTS; see `VOICE_LINES.md`. *(Pending branches `gemini/f80-voices` + `gemini/ruins-casino-voices` wire 47 F80 lines + 109 Ruins/Casino lines; 31 Fight Club lines in `ruins_script.gd` still need TTS.)*
+- **Pronunciations (`tools/tts_batch.py`):** Lykor = `Lie-core`, Xylo = `Zy-lo`, Deloye = `Duh-loy`, metocy = `may toe see`, midtocy = `mid-toe-see`, Dulbers = `Dull-burrs`, Dulbmeethus = `Dulb-mee-thus`, bussy = `buh-see`, aight/Ight = `ah right`, wassup = `wuh sup`, Bahgoots = `Bah-goots`, Sakhir = `Sah-keer`, F80 = `F eighty`, M3 = `M three`, `$50K` = `fifty K`, compy = `com-pee`, Caelid = `Kay-lid`, Chudmoor = `Chud-more`.
+- **100% song:** unlocks with the `hundred` (`pct:100`) achievement; wire into `LibraryUI.SONGS` + `Game.ach.give()` once recorded.
+- **Music (all Ebain's, Google Flow Music):** in-game loops live in `assets/music/<id>.ogg` (`loop_offset` in `.import`); `<id>_full.ogg` is used by the Library and Play-once mode. Lyrics live in `scripts/lyrics.gd`.
+  - **In game:** `Prophecy of Metocy` (title), `The Mogging Elf` (village), `The Hymn of Metocin Mattias` (summit), `Deloye Lore` (library), `The Tale of Diddy Chud` (Pass music video), `General Combat` (`loop_offset 25.52`), Diddy Chud boss 1+2, Metocin Mattias boss 1+2, `On Some Gambling Shi` (Rat Hawk Casino), `Fight Night` (Fight Club Arena + `BattleMusic.BOSS` for `fc_round1..3`/`fc_final`), and F80 car-exclusive tracks `OD Off That Metocy` *(pending rename → **OD**)*, `Skorn's Song` *(pending rename → **Dead on the Floor**)*, and `Lost In Chudmoor` (`"car": true`, unlocked via `CarDrive.attach()`).
+  - **Still wanted:** Camp, Mart (+ warped trip), Dulbers boss (+ ambush/revenge), King Nibsworth III boss, Mountain/Pass, victory jingle, and "YOU GOT COOKED" sting.
+- **End credits (`scripts/credits.gd`, Ebain 11/26):** `Credits.roll(level, {ending, facts})` replaces the old `end_card`. **All roll text is still `# DRAFT` in `ROLL`**; apply Ebain's 11/27 attribution answers closer to release:
+  - Writing: Ebain = Camp, Goblin Village, Trail + Bridge Troll, Metocy Mart, Mountain Pass, Summit/Lair, Deloye Library; Asar = Ruins + Rat Cave + `# Asar` lines.
+  - Levels: Ebain (levels), Asar (3D models), both (Charis's house). Music & Sound design/mixing: Ebain.
+  - Voices: Ebain = most cast incl. Narrator (no "clone" label in credits); Asar = goblins. Art: Ebain = 2D characters/poses; both = items. Design: Ebain + Asar help.
+  - AI tools: credit Ebain per role ("Music by Ebain", "Art by Ebain"…), no single "Creative Director"; list Claude, Grok, Gemini, Flow Music, Chatterbox, Meshy under "Made with" only; ask Ebain for Special Thanks before finalizing.
 - **Chapter 2+:** Dulbers returns as a villain.
 
 ---
