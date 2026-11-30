@@ -32,6 +32,7 @@ stills needed (one per talking character/angle) · sound gags.
     2. Run `godot --headless --path godot --import` so Godot generates `.import` files for the `156` imported `.ogg` voice assets, run tests, commit the `.import` files, then push `foundation` and `foundation:main` (which triggers `windows-build.yml` + `explorer-bot.yml`).
     3. **Local untracked TV episode:** `godot/assets/video/tv_mog_condish.ogv` (`10.71 MB`, Ep 3 `"Mog-Condish™ by Lykor"`, `31.9s`) is sitting untracked in Ebain's local workspace (preview at `Downloads\trio_tts\tv_episodes_final\tv_mog_condish_preview.mp4`). Wait for Ebain's preview approval, then wire `"res://assets/video/tv_mog_condish.ogv"` into `cave.gd` `TV_EPISODES`, run `godot --headless --path godot --import`, and commit.
     4. **Remaining unvoiced lines (not in those 2 branches):** `31` Fight Club lines in `ruins_script.gd` (no TTS WAVs yet), Skorn's `"That's insane"` (`Downloads\trio_tts\skorn_insane.bat`, unrun), `12` Mattias lines in `Downloads\trio_tts\out_ctts` (need `-3 st` FX + `librosa`), `24` Xylo `# DRAFT` lines in `out_xylo`, `11` Dulbers/goblin lines in `out`, plus `# DRAFT` lines in `deloye_script.gd` / `summit_script.gd` / `village_rooms_script.gd`.
+  - `gemini/slots-dulbmeethus` · Keyed Ebain's new Dulbmeethus `100x` jackpot portrait into `godot/assets/items/dulbmeethus_slot.png` and wired the 3 Cheddar Slots paytable icons (`100x` Dulbmeethus, `10x` `metocy.png`, `5x` `midtocy.png`) in `godot/scripts/casino_games.gd` (keeps 6-row table; fallback if unimported). · Files: `godot/assets/items/dulbmeethus_slot.png`, `godot/scripts/casino_games.gd`. (Needs `godot --headless --path godot --import` before `main`.)
 - `gemini/brainstorm-11-29` · docs-only brainstorm batch (11/29): item renames + 12 art mappings + 4 S-rank trinkets, Achievements UI overhaul + renames + 6 new achievements, Cave Cable TV Interdimensional Cable controls + static/cutscene video ideas, Map UI overhaul + Chudmoor worldbuilding + Camp opening line fix + Casino music swap (no cave SFX/drips in casino, smooth saxophone jazz on entry), serious timed Caelid→Chudmoor intro script matched to Ebain's Flow Studio clips, F80/boss/casino jazz song drafts · `BRAINSTORM.md` · none (docs only)
 - **`gemini/achievements-batch`** · Ebain's 11/28 achievement batch: renames `slopbowl` → **Big Back** and `tactical_retreat` → **pussy** (IDs kept so `tools/test_achievements.gd` stays green); adds 11 achievements (**Get Dug In** [hidden], **Puff Puff Pass** [hidden], **Deloye Lore Initiate**, **Deloye Lore Scholar**, **Overdressed**, **Rat Hawk Addict**, **Broke ahh jit**, **Couch Chud**, **Fentocy** [hidden], **Bahgoots** [hidden], **On some M3 shit** [hidden]). Hooks wired for 9 of 11; **Broke ahh jit** (`manual`, Casino step 3) and **Couch Chud** (`manual`, Casino step 7) stay `manual` for Asar/Claude to call when those steps land. · Files: `godot/scripts/achievements.gd`, `trail.gd`, `deloye_library.gd`, `book_ui.gd`, `bestiary.gd`, `inventory_ui.gd`, `cave.gd`, `mart.gd`, `HANDOFF.md`, `COLLAB.md`, `BRAINSTORM.md` · Notes for Claude: (1) couldn't run Godot locally — run `tools/test_achievements.tscn`, `tools/test_aaa.tscn`, and `MART_TOUR=charis` (check `Pet Morgana` at `HOUSE + (0.5, 0, -2.3)` doesn't collide with `charis_cat.glb` bounds); (2) `Overdressed` checks `Game.slots_of(to).size() >= Game.GEAR_SLOTS.size()` inside `inventory_ui.gd` because `game.gd` is off limits to Gemini; (3) `Deloye Lore Scholar` uses `Engine.get_main_loop()` to look up `Game` so `bestiary.gd` stays autoload-safe.
 - `gemini/assets-and-music` · Converts & wires 3 songs (`lost_in_chudmore.ogg` F80-exclusive in `library_ui.gd`, `on_some_gambling_shi.ogg` Rat Hawk Casino music + mutes `amb_cave` inside casino/arena, `fight_night.ogg` Fight Club Arena + `BattleMusic.BOSS` for `fc_round1..3`/`fc_final`; existing `skorn_song.ogg` verified identical to `Skorn song.wav` and kept F80-exclusive) and keys all 12 item icons from Ebain's Downloads folder into `godot/assets/items/*.png` (`bottlecap_crown`, `bottlecap_mail`, `bubble_wrap`, `cave_cheese`, `championship_belt`, `corncob_scepter`, `energy_drink`, `joint`, `lucky_crumb`, `mouthwash`, `thimble_helm`, `toothpick_spear`). Skipped the 2 intro `.mp4` clips per Ebain until Narrator TTS is done. · `godot/assets/music/*.ogg`, `godot/assets/items/*.png`, `godot/scripts/library_ui.gd`, `godot/scripts/battle_music.gd`, `godot/scripts/cave.gd` · Unsure about: Claude still needs to wire any new item icons/renames in `combat/combat_data.gd` (hot spot), add loop offsets if desired on the 3 `.ogg.import` files, and live-check `cave.gd` music fade levels (`-8`/`-9` dB) in Windows build.
@@ -40,6 +41,43 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
+
+### 2026-11-29 Batch 4 (Ebain — Rat Hawk Casino Polish, Cave Cable TV Remote, Camera/Puzzle/UI)
+
+#### Rat Hawk Casino — Polish, Fixes & Reworks
+- ✅ **King Nibsworth III First-Visit Camera (`cave.gd`):** Fix the chandelier blocking the camera angle during the opening conversation at `KING_MEET`. *(Claude note: verify clear sightline with `CASINO_VIEW=1 CASINO_LOOK=...`.)*
+- ✅ **Cashier Inside 3D Cage (`cave.gd`):** Swap the WanGP Cage's auto-collider for a custom counter collider, place the Cashier behind the bars inside the cage, and keep the `E` cash-out interactable accessible from the front window.
+- ✅ **Cheddar Slots Paytable Icons:** *(wired on `gemini/slots-dulbmeethus`)*
+  - **100x:** New **Dulbmeethus** face icon (`godot/assets/items/dulbmeethus_slot.png`, keyed from grey studio backdrop).
+  - **10x:** Existing **Metocy** icon (`assets/items/metocy.png`).
+  - **5x:** Existing **Midtocy** icon (`assets/items/midtocy.png`).
+- ✅ **Rat Race Fixes:**
+  - Seamlessly auto-reset the track and racers right after a race finishes.
+  - Clicking **Clear** resets the bet to **0 chips** (instead of 1).
+- ✅ **Fight Club Rework (Announcer Options):**
+  - **Spectate & Bet:** Watch NPC bracket fights play out and bet chips on the winners.
+  - **1v1 Solo Signup:** Pick **one** character (Skorn, Lykor, or Xylo) instead of the full trio; all bracket matches are 1v1.
+  - **Even Bracket:** When signing up, your chosen fighter replaces the opossum (the opossum stays in the bracket when spectating/betting).
+- ✅ **Dynamic Betting + All-In (All Casino Games):** Scale bet button amounts as your chip count grows, and add an **All-In** button across every casino game (Rat Race, Fight Club, tables, Cheese Wheel).
+- ✅ **Cave Cable TV Overhaul (`cave.gd` / `cave_tv.gd` / `TV_EPISODES`):**
+  - **Fix TV Guide Layout:** Keep the on-screen TV guide completely inside viewport bounds so every channel and title is cleanly readable (no cut-off text).
+  - **TV Remote UI & Playback Controls:** Style the TV overlay controls like a physical **TV remote** with **Pause/Play**, **Rewind / Scrub Slider** (timeline bar per video), **Slow-Mo**, and **Fast-Forward** buttons.
+  - **Random Channel Numbers:** Assign randomized cable channel numbers to all videos (e.g., Ch. 67, Ch. 14, Ch. 88, Ch. 103) instead of sequential 1, 2, 3 so flipping feels like real channel surfing.
+  - *(Claude note: `VideoStreamPlayer.stream.get_length()` returns `0` for Ogg Theora `.ogv`, so store per-episode durations in `TV_EPISODES` for the scrub slider and verify `stream_position` seeking on `.ogv` in Godot 4.7.2.)*
+
+#### Bugs, Camera, Puzzle & UI
+- ✅ **Metocy Mart Arrival Dialogue Replay Bug (`mart.gd`):** Stop the arrival banter (Xylo: *"I can feel it, the metocy is near"* / Skorn: *"You feel a store?"*) from replaying when returning to the Metocy Mart street. *(Claude note: store the gate flag in `Game.flags`, not a scene-only var, so it survives saves/reloads.)*
+- ✅ **Full 360° Camera + Interior Walls:** Unlock full 360° camera rotation at all times everywhere. Replace low-cut south walls in interiors with full walls + camera-line wall hiding/fade (`Geometry2D.segment_intersects_segment`, matching `deloye_library.gd _hide_walls()`). *(Claude note: keep edge zoom-shrinking in big round rooms like Mattias's hall so the camera doesn't clip outside walls.)*
+- ✅ **Three Seals Rock Puzzle Upgrade (`cave.gd`):** Keep the exact same 7-push grid, mechanics, hints, solver, and skip option, but polish it up:
+  - **Spacing:** Give the crack in the wall and the reset rope more breathing room from the puzzle so nothing crowds or blocks each other.
+  - **Inactive Party Positioning (`_followers_wait`):** Park the two non-active characters neatly in a corner out of the way so they never block each other, the boulders, or interactables when switching characters (`party_talk: true` so they never steal `E`).
+  - **Audio & Visual Juice:** Add boulder-sliding stone rumble, impact thuds, glowing rune chimes, dust/spark particles, smooth slide feel, and nicer lighting. *(Claude note: for `CPUParticles3D` billboards, size the `QuadMesh` directly rather than `scale_amount`.)*
+- ✅ **Quest UI Overhaul:** Redesign the Quests tab (`Tab` → Quests / `J`) for readability, spacing, and visual polish, themed with `UITheme` (including Parchment). *(Claude note: use `MOUSE_FILTER_PASS` on scroll rows, `UITheme.hover_moved(ev)` in `gui_input` instead of `mouse_entered`, and resettle panel height like `scrapbook_ui._resettle` so scrolling never jams.)*
+- ✅ **Dev Mode (`Alt+F1`):** Add a **Give Gold** cheat button.
+
+#### Optional Bonus Tweaks (mark ✅ or ❌)
+- `?` **Dev Mode — Give Chips Button (`Alt+F1`):** Add a companion **Give Chips** button right next to **Give Gold** so testing scaled bets and All-In at Rat Hawk Casino takes one click.
+- `?` **Cheddar Slots 100x Jackpot Juice:** When you hit triple Dulbmeethus (100x), play a quick purple-blue lightning flash and his *"Y'all could hear me doe?"* audio clip.
 
 ### 2026-11-29 Batch 3 (Ebain + Gemini — Casino Audio, Opening Line & Songs)
 
