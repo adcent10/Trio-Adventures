@@ -96,7 +96,7 @@ func _build() -> void:
 		stud.visible = false   # (UI overhaul) the themed frame draws its own corner diamonds
 		root.add_child(stud)
 
-	var title := _lbl("MAP", 30, GOLD, 7)
+	var title := _lbl("MAP", 30, UITheme.c("accent"), 7)
 	title.add_theme_font_override("font", UITheme.head_font())
 	title.position = Vector2(36, 18)
 	root.add_child(title)
@@ -113,7 +113,7 @@ func _build() -> void:
 		b.pressed.connect(func(): _set_tab(k))
 		tb.add_child(b)
 		tabs[k] = b
-	var keys := _lbl("Q/E: switch tab  ·  M / Esc: close", 14, Color(1, 1, 1, 0.6), 4)
+	var keys := _lbl("Q/E: switch tab  ·  M / Esc: close", 14, UITheme.c("dim"), 4)
 	keys.position = Vector2(W - 300, 30)
 	keys.size = Vector2(264, 20)
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -210,7 +210,18 @@ func _draw_area() -> void:
 func _draw_world() -> void:
 	var bs := box.size
 	box.draw_rect(Rect2(Vector2.ZERO, bs), Minimap.GROUND)
+	# Subtle cartography grid lines + compass north marker
+	var grid_col := Color(GOLD, 0.06)
+	for gx in range(48, int(bs.x), 48):
+		box.draw_line(Vector2(gx, 0), Vector2(gx, bs.y), grid_col, 1.0)
+	for gy in range(48, int(bs.y), 48):
+		box.draw_line(Vector2(0, gy), Vector2(bs.x, gy), grid_col, 1.0)
 	var f := ThemeDB.fallback_font
+	var hf := UITheme.head_font()
+	var comp_c := Vector2(bs.x - 32, 32)
+	box.draw_circle(comp_c, 16, Color(0.06, 0.05, 0.08, 0.72))
+	box.draw_arc(comp_c, 16, 0, TAU, 24, GOLD, 1.5, true)
+	box.draw_string(hf, comp_c + Vector2(-7, 6), "N", HORIZONTAL_ALIGNMENT_CENTER, 14, 15, GOLD)
 	var here: String = lv.area_key()
 	var pts := []
 	for w in WORLD:
@@ -276,11 +287,11 @@ func _draw_world() -> void:
 		_hits.append([p, sd[0], "ruins"])
 		if not is_here and can_travel("ruins"):
 			_draw_travel_badge(p, 21.0, "ruins")
-	box.draw_string(f, Vector2(14, 28), "The Journey", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
+	box.draw_string(UITheme.head_font(), Vector2(16, 30), "WORLD MAP — CHUDMOOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
 	if travel_ok():
-		box.draw_string(f, Vector2(14, bs.y - 16), "Fast travel: click an area with a gold ring  ·  ↑/↓ pick · Enter go", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(INK, 0.8))
+		box.draw_string(f, Vector2(14, bs.y - 16), "Fast travel: click an area with a gold ring  ·  ↑/↓ pick · Enter go", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(INK, 0.85))
 	elif not travel_targets().is_empty():
-		box.draw_string(f, Vector2(14, bs.y - 16), "Fast travel works when you're free to walk around.", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(INK, 0.6))
+		box.draw_string(f, Vector2(14, bs.y - 16), "Fast travel works when you're free to walk around.", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(INK, 0.65))
 
 # ---------------------------------------------------------------- fast travel
 func travel_ok() -> bool:
@@ -333,11 +344,11 @@ func _area_name(k: String) -> String:
 func _build_legend() -> void:
 	for c in legend.get_children():
 		c.queue_free()
-	legend.add_child(_lbl("Legend", 20, GOLD, 5))
+	legend.add_child(_lbl("Legend", 20, UITheme.c("accent"), 5))
 	if tab == "world":
-		legend.add_child(_lbl("Areas you've been to\nshow up. The rest is\nstill in the fog.", 15, Color(1, 1, 1, 0.8), 4))
+		legend.add_child(_lbl("Areas you've been to\nshow up. The rest is\nstill in the fog.", 15, UITheme.c("text"), 4))
 		if not travel_targets().is_empty():
-			legend.add_child(_lbl("\nGold ring = you can\nfast travel there.", 15, GOLD, 4))
+			legend.add_child(_lbl("\nGold ring = you can\nfast travel there.", 15, UITheme.c("accent"), 4))
 		return
 	var have := {}
 	for pt in lv.map_points():
