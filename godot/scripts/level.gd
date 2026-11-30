@@ -1054,6 +1054,8 @@ func _process(delta: float) -> void:
 		if not shots_mode:
 			_check_back_exit()
 	_update_camera(delta)
+	_fade_occluders(delta)
+	_update_interior_bg()
 	var cam_right := cam.global_transform.basis.x
 	cam_right.y = 0.0
 	cam_right = cam_right.normalized()
@@ -1171,13 +1173,137 @@ func _keep_in_bounds(delta: float) -> void:
 				_bounds_toast_t = 6.0
 				show_toast(BOUNDS_LINES[randi() % BOUNDS_LINES.size()], 1.8)
 
-# Stage-set areas (cam_locked) still let arrow keys / right-drag turn the camera, but only a little either side
-# of the way the area faces, so the painted backdrops' edges stay out of view (Asar 11/25; like Ebain's library).
-const LOCKED_TURN := 0.5   # radians, ~30 degrees each way
-var cam_lock_yaw := 0.0    # the way a locked area faces (0 = north for every area so far)
+# (Ebain 11/30, Batch 4) The camera turns a full 360 everywhere. Only an area that sets stage_set (a room built around
+# a painted backdrop: none right now, every area is real 3D) keeps the old "a little either side" limit. cam_locked
+# no longer limits anything on its own. Whatever is between the camera and the party fades (see _fade_occluders).
+const LOCKED_TURN := 0.5   # radians, ~30 degrees each way (stage_set areas only)
+var cam_lock_yaw := 0.0    # the way a stage_set area faces
+var stage_set := false
 func _clamp_locked_yaw() -> void:
-	if cam_locked:
+	if stage_set:
 		target_yaw = clampf(target_yaw, cam_lock_yaw - LOCKED_TURN, cam_lock_yaw + LOCKED_TURN)
+
+# ---- walls (and anything else big) between the camera and the party fade see-through, like BG3 (Ebain 11/30).
+# Every MeshInstance3D at least OCC_MIN big is a candidate (not characters, not billboard cards, which have their own
+# fade_near). Each check tests the camera -> look-point segment against each candidate's own box (in its local space,
+# so diagonal walls don't fade by mistake). Faded meshes get GeometryInstance3D.transparency; the Compatibility
+# renderer (tests) doesn't draw that, so there they're hidden instead. A mesh with meta "no_fade" never fades.
+const OCC_MIN := 1.0          # metres: smaller things never fade
+const OCC_FADE := 0.75        # how see-through a blocking wall gets
+const OCC_RANGE := 34.0       # only candidates this close to the camera's target
+var occlude_fade := true      # an area can turn it off
+var _occ: Array = []          # [{ node, inv: Transform3D, box: AABB (local, grown), c: Vector3 (world centre) }]
+var _occ_t := 0.0
+var _occ_collect_t := 0.0
+var _occ_on := {}             # instance id -> node currently faded
+var _occ_hide := false        # Compatibility renderer: hide instead of fade
+
+# A room built off on its own (shop, house, hut rooms, Mattias's hall): while the party is inside its region the sky
+# is swapped for dark, so when the camera swings round and a wall fades there's dark behind it, never sky.
+# (A dark box doesn't work: rooms sit 40 m apart and a box round one ends up between the camera and the next.)
+var _interiors: Array = []   # Rect2 (x/z)
+var _bg_saved := -1
+var _fog_saved := [false, false]
+func interior_shell(center: Vector3, size := Vector3(64, 34, 64)) -> void:
+	_interiors.append(Rect2(center.x - size.x * 0.5, center.z - size.z * 0.5, size.x, size.z))
+
+func _update_interior_bg() -> void:
+	if world_env == null or world_env.environment == null or leader == null or _interiors.is_empty():
+		return
+	var p := Vector2(leader.global_position.x, leader.global_position.z)
+	var inside := false
+	for r in _interiors:
+		if (r as Rect2).has_point(p):
+			inside = true
+			break
+	var env := world_env.environment
+	if inside and _bg_saved < 0:   # (fog off too: it tints the dark round the room blue)
+		_bg_saved = env.background_mode
+		_fog_saved = [env.fog_enabled, env.volumetric_fog_enabled]
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color(0.02, 0.015, 0.012)
+		env.fog_enabled = false
+		env.volumetric_fog_enabled = false
+	elif not inside and _bg_saved >= 0:
+		env.background_mode = _bg_saved
+		env.fog_enabled = _fog_saved[0]
+		env.volumetric_fog_enabled = _fog_saved[1]
+		_bg_saved = -1
+
+func _collect_occluders() -> void:
+	_occ.clear()
+	_occ_hide = RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null or m.has_meta("no_fade") or (not m.is_visible_in_tree() and not _occ_on.has(m.get_instance_id())):
+			continue
+		var mat := m.material_override
+		if mat is BaseMaterial3D and (mat as BaseMaterial3D).billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED:
+			continue   # cards (trees, bushes, cutouts) fade near the camera on their own
+		var box := m.get_aabb()
+		var wb: AABB = m.global_transform * box
+		if maxf(wb.size.x, maxf(wb.size.y, wb.size.z)) < OCC_MIN or wb.size.x > 90.0 or wb.size.z > 90.0:
+			continue
+		var skip := false
+		var p := m.get_parent()
+		while p and p != self:
+			if p is Unit or p.has_meta("no_fade"):
+				skip = true
+				break
+			p = p.get_parent()
+		if skip:
+			continue
+		_occ.append({ "node": m, "inv": m.global_transform.affine_inverse(), "box": box.grow(0.05), "c": wb.get_center(), "r": wb.size.length() * 0.5 })
+
+func _fade_occluders(delta: float) -> void:
+	if not occlude_fade or cam == null or Game.title_mode:
+		return
+	_occ_collect_t -= delta
+	if _occ_collect_t <= 0.0:   # things get built / moved: re-list every few seconds
+		_occ_collect_t = 4.0
+		_collect_occluders()
+	_occ_t -= delta
+	if _occ_t > 0.0:
+		return
+	_occ_t = 0.08
+	var from := cam.global_position
+	var to := cam_target + Vector3(0, cam_look_h, 0)
+	var mid := (from + to) * 0.5
+	var half := from.distance_to(to) * 0.5 + 2.0
+	# three lines (to the look point and ~1.6 m either side of it), so a doorway in front of you doesn't leave the
+	# wall around it standing
+	var side := cam.global_transform.basis.x * 1.6
+	var ends := [to, to + side, to - side]
+	var now := {}
+	for o in _occ:
+		var n = o["node"]
+		if not is_instance_valid(n):
+			continue
+		if (o["c"] as Vector3).distance_to(mid) > half + float(o["r"]) or (o["c"] as Vector3).distance_to(to) > OCC_RANGE + float(o["r"]):
+			continue
+		var inv: Transform3D = o["inv"]
+		var lf: Vector3 = inv * from
+		for e in ends:
+			if (o["box"] as AABB).intersects_segment(lf, inv * e):
+				now[n.get_instance_id()] = n
+				break
+	for id in _occ_on.keys():
+		if not now.has(id):
+			var n = _occ_on[id]
+			if is_instance_valid(n):
+				if _occ_hide:
+					n.visible = true
+				else:
+					create_tween().tween_property(n, "transparency", 0.0, 0.25)
+			_occ_on.erase(id)
+	for id in now:
+		if not _occ_on.has(id):
+			var n = now[id]
+			if _occ_hide:
+				n.visible = false
+			else:
+				create_tween().tween_property(n, "transparency", OCC_FADE, 0.2)
+			_occ_on[id] = n
 
 func _goal_dir(u: Unit) -> Vector3:
 	var to: Vector3 = u.get_meta("goal") - u.global_position
@@ -1365,7 +1491,26 @@ func shot(name: String) -> void:
 	if dir.is_empty():
 		dir = "user://"
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, name])
+	if OS.get_environment("CAM_SPIN") != "" and not busy_spin:   # testing the 360 camera: the same moment from 3 more sides
+		busy_spin = true
+		var y0 := target_yaw
+		var focus0 = focus_override
+		for k in [1, 2, 3]:
+			target_yaw = y0 + k * PI / 2.0
+			yaw = target_yaw
+			_update_camera(0.0)
+			_occ_t = 0.0
+			_occ_collect_t = 0.0
+			_fade_occluders(0.0)
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/%s_r%d.png" % [dir, name, k * 90])
+		target_yaw = y0
+		yaw = y0
+		focus_override = focus0
+		busy_spin = false
 
+var busy_spin := false
 func wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 

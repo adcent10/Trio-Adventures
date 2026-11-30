@@ -172,10 +172,27 @@ func _room_shell(id: String) -> void:
 	var back := PlaneMesh.new()
 	back.size = Vector2(ROOM_W + 2, 7)
 	Util.add_mesh(lv, back, wm, o + Vector3(0, 3.5, BACK_Z - 0.3), Vector3(PI / 2.0, 0, 0))
-	var side := PlaneMesh.new()   # (Asar 11/23) side walls run on past the camera: walking to the door you can't see past them
-	side.size = Vector2(7, 30)
-	Util.add_mesh(lv, side, wm, o + Vector3(-ROOM_W / 2.0 - 0.6, 3.5, 9), Vector3(0, 0, -PI / 2.0))
-	Util.add_mesh(lv, side, wm, o + Vector3(ROOM_W / 2.0 + 0.6, 3.5, 9), Vector3(0, 0, PI / 2.0))
+	# (11/30, 360 camera) a closed room: side walls just the room's depth + a front wall with the door. Every wall is a
+	# one-sided panel facing in, so from outside (the camera swung round past it) it isn't drawn at all.
+	var depth := FRONT_Z - BACK_Z + 1.2
+	var side := PlaneMesh.new()
+	side.size = Vector2(7, depth)
+	var zc := (FRONT_Z + BACK_Z) / 2.0
+	Util.add_mesh(lv, side, wm, o + Vector3(-ROOM_W / 2.0 - 0.6, 3.5, zc), Vector3(0, 0, -PI / 2.0))
+	Util.add_mesh(lv, side, wm, o + Vector3(ROOM_W / 2.0 + 0.6, 3.5, zc), Vector3(0, 0, PI / 2.0))
+	var half_w := ROOM_W / 2.0 + 0.6
+	var door_hw := 1.15
+	var door_h := 3.2
+	for sgn in [-1.0, 1.0]:   # the front wall either side of the door (faces north, into the room)
+		var fp := PlaneMesh.new()
+		fp.size = Vector2(half_w - door_hw, 7)
+		Util.add_mesh(lv, fp, wm, o + Vector3(sgn * (door_hw + half_w) / 2.0, 3.5, FRONT_Z + 0.3), Vector3(-PI / 2.0, 0, 0))
+	var lintel := PlaneMesh.new()
+	lintel.size = Vector2(door_hw * 2.0, 7.0 - door_h)
+	Util.add_mesh(lv, lintel, wm, o + Vector3(0, door_h + (7.0 - door_h) / 2.0, FRONT_Z + 0.3), Vector3(-PI / 2.0, 0, 0))
+	var doorway := PlaneMesh.new()   # a dark doorway (the way out)
+	doorway.size = Vector2(door_hw * 2.0, door_h)
+	Util.add_mesh(lv, doorway, dark, o + Vector3(0, door_h / 2.0, FRONT_Z + 0.35), Vector3(-PI / 2.0, 0, 0))
 	var under := PlaneMesh.new()   # dark ground in front of the room so the camera never sees the void
 	under.size = Vector2(60, 40)
 	Util.add_mesh(lv, under, dark, o + Vector3(0, -0.02, 14))
@@ -187,6 +204,7 @@ func _room_shell(id: String) -> void:
 		var sw := PlaneMesh.new()
 		sw.size = Vector2(16, 30)
 		Util.add_mesh(lv, sw, dark, o + Vector3(s * 9.0, 5, 6), Vector3(0, 0, -s * PI / 2.0))
+	lv.interior_shell(o)   # (11/30) dark all round: the camera turns 360 now
 	# walls you bump into
 	Util.static_box(lv, o + Vector3(-ROOM_W / 2.0, 1, 0), Vector3(0.5, 2, 10))
 	Util.static_box(lv, o + Vector3(ROOM_W / 2.0, 1, 0), Vector3(0.5, 2, 10))
@@ -209,7 +227,7 @@ func _bar_room() -> void:
 	var o := origin("bar")
 	var planks := Models.mat("weathered_planks", 1.2)
 	var dark_planks := Models.mat("weathered_planks", 1.2, Color(0.65, 0.55, 0.5))
-	_label3d("THE UNEMPLOYMENT OFFICE & BAR\n\"You're not fired. You're FREE.\"", o + Vector3(0, 4.7, BACK_Z), 44, Color("#ffdf8a"))
+	_label3d("THE UNEMPLOYMENT OFFICE & BAR\n\"You're not fired. You're FREE.\"", o + Vector3(0, 4.7, BACK_Z + 0.05), 44, Color("#ffdf8a"), false, true)
 	# counter + back shelf with real bottles
 	Models.block(lv, o + Vector3(-3.2, 0.55, -2.4), Vector3(5.0, 1.1, 0.8), dark_planks, 0.0, true)
 	Models.block(lv, o + Vector3(-3.2, 1.13, -2.4), Vector3(5.2, 0.08, 0.95), planks)
@@ -253,7 +271,7 @@ func _bar_room() -> void:
 
 func _shaman_room() -> void:
 	var o := origin("shaman")
-	_label3d("SHAMAN WUZZLE\nFORTUNES · PROPHECIES · NO REFUNDS EITHER", o + Vector3(0, 4.3, BACK_Z), 40, Color("#d6a8ff"))
+	_label3d("SHAMAN WUZZLE\nFORTUNES · PROPHECIES · NO REFUNDS EITHER", o + Vector3(0, 4.3, BACK_Z + 0.05), 40, Color("#d6a8ff"), false, true)
 	Models.block(lv, o + Vector3(0, 0.02, -0.4), Vector3(5.0, 0.03, 3.4), Models.mat("fabric_pattern_07", 1.0, Color(0.75, 0.35, 0.65)))   # rug
 	Models.place(lv, "round_wooden_table_01", o + Vector3(0, 0, -1.3), 0.0, 0.65, true)
 	var ball := MeshInstance3D.new()
@@ -333,12 +351,15 @@ func _quad(p: Vector3, size: Vector2, c: Color) -> void:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	Util.add_mesh(lv, q, m, p)
 
-func _label3d(text: String, p: Vector3, size: int, c: Color, billboard := true) -> Label3D:
+# wall := true: painted on the back wall, readable from inside the room, not drawn from behind (11/30, 360 camera)
+func _label3d(text: String, p: Vector3, size: int, c: Color, billboard := true, wall := false) -> Label3D:
 	var l := Label3D.new()
+	if wall:
+		l.double_sided = false
 	l.text = text
 	l.font_size = size
 	l.pixel_size = 0.009 if size >= 38 else 0.006
-	l.outline_size = 10 if billboard else 0
+	l.outline_size = 10 if billboard else (8 if wall else 0)
 	l.modulate = c
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if billboard:
