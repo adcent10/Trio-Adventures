@@ -94,11 +94,14 @@ var flash := 0.0            # a white flash on big wins
 const ROU_ORDER := [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
 const ROU_RED := [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]
 # Cheddar Slots: symbols [name, weight, 3-of-a-kind pays x bet]
-const SLOT_SYMS := [["MIDTOCY", 30, 5], ["CHERRY", 22, 8], ["METOCY", 18, 10], ["BELL", 12, 15], ["SEVEN", 7, 40], ["DULBMEETHUS", 3, 100]]
+const SLOT_SYMS := [["MIDTOCY", 30, 5], ["DULBERS", 22, 8], ["METOCY", 18, 10], ["XYLO", 12, 15], ["MATTIAS", 7, 40], ["DULBMEETHUS", 3, 100]]   # faces: Ebain 11/30 (were cherry / bell / 7)
 const SLOT_ART := {
 	"MIDTOCY": "res://assets/items/midtocy.png",
 	"METOCY": "res://assets/items/metocy.png",
 	"DULBMEETHUS": "res://assets/items/dulbmeethus_slot.png",
+	"DULBERS": "res://assets/items/dulbers_slot.png",
+	"XYLO": "res://assets/items/xylo_slot.png",
+	"MATTIAS": "res://assets/items/mattias_slot.png",
 }
 var slot_tex := {}
 # Cheese Wheel: 16 wedges (0 = moldy, lose)
@@ -1376,6 +1379,11 @@ func _slot_sym_draw(c: Vector2, s: int, a := 1.0) -> void:
 				_draw_slot_tex(c, tex, 78.0, m)
 			else:
 				_draw_suit(stage, c, 66.0, 2)
+		"DULBERS", "XYLO", "MATTIAS":   # round face medals (Ebain 11/30)
+			if tex:
+				_draw_slot_tex(c, tex, 80.0, m)
+			else:
+				_text(stage, c + Vector2(0, 4), sym_name.left(1), 60, GOLD * m, true, _font, 6)
 		"CHERRY":
 			stage.draw_line(c + Vector2(-12, 6), c + Vector2(4, -26), Color("#3a8a2a") * m, 4.0, true)
 			stage.draw_line(c + Vector2(14, 10), c + Vector2(4, -26), Color("#3a8a2a") * m, 4.0, true)
