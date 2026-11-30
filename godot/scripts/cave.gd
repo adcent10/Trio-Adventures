@@ -2094,6 +2094,18 @@ func _level_interactables() -> Array:
 			var st_steps: Array = _cage_steps() if key == "cashier" else RS.STAFF[key]
 			list.append({ "id": "staff_" + str(u.get_meta("staff")) + str(crowd.find(u)), "label": u.display_name, "verb": "Talk to", "node": u,
 				"h": u.height_m + 0.4, "r": 3.0 if key == "guard" else 1.8, "steps": st_steps })
+		# the games (Asar 11/29, casino_games.gd): every table, slot machine, the Cheese Wheel and the Rat Race
+		for k in TABLES.size():
+			var gid: String = { "SQUEAKJACK": "squeakjack", "BRIE-CARAT": "baccarat", "RAT-OULETTE": "roulette" }[TABLES[k][0]]
+			list.append({ "id": "game_%s_%d" % [gid, k], "label": TABLES[k][0].capitalize().replace(" ", "-") if gid != "squeakjack" else "Squeakjack", "verb": "Play",
+				"pos": TABLES[k][1], "h": 1.4, "r": 2.6, "steps": [{ "do": "game_" + gid }] })
+		var sspots: Array = get_meta("slot_spots", [])
+		for k in sspots.size():
+			if charis_slot and (charis_slot as Node3D).global_position.distance_to(sspots[k][0]) < 1.2:
+				continue   # Charis's machine: he's on it
+			list.append({ "id": "game_slots_%d" % k, "label": "Cheddar Slots", "verb": "Play", "pos": sspots[k][0], "h": 1.9, "r": 1.1, "steps": [{ "do": "game_slots" }] })
+		list.append({ "id": "game_wheel", "label": "the Cheese Wheel of Fortune", "verb": "Spin", "pos": Vector3(CX - 2.6, 0, WHEEL_C.z), "h": 2.6, "r": 2.4, "steps": [{ "do": "game_wheel" }] })
+		list.append({ "id": "game_race", "label": "the Rat Race", "verb": "Bet on", "pos": RACE_C + Vector3(0, 0, 3.0), "h": 1.6, "r": 3.2, "steps": [{ "do": "game_race" }] })
 		var tvn := find_child("CaveCableTV", true, false) as Node3D   # follows the TV wherever the casino layout puts it
 		if tvn:
 			list.append({ "id": "tv", "label": "Cave Cable TV", "verb": "Watch", "node": tvn, "h": 1.0, "r": 2.6, "steps": [{ "do": "tv_watch" }] })   # DRAFT (label)
@@ -2309,6 +2321,8 @@ func _on_action(n: String) -> void:
 				Game.save_game("auto", self)
 		"shop":
 			await _open_shop()
+		_ when n.begins_with("game_"):
+			await CasinoGames.play(self, n.substr(5))
 		"prize_shop":
 			await ShopUI.open_shop(self, { "stock": RS.PRIZES, "currency": "chips",
 				"title": "SCROUNGE'S PRIZE SHELF",   # DRAFT
@@ -2993,6 +3007,15 @@ func _casino_views() -> void:
 			await wait(0.8)
 			k += 1
 			await shot("look_%d" % k)
+		get_tree().quit()
+		return
+	if OS.get_environment("CASINO_VIEW") == "games":   # every casino game once (casino_games.gd _auto), then quit
+		Game.add_chips(200)
+		place_party(TABLES[0][1] + Vector3(0, 0, 2.4), Vector3(0, 0, -1))
+		for gid in (OS.get_environment("CASINO_GAMES").split(",") if OS.get_environment("CASINO_GAMES") != "" else ["squeakjack", "baccarat", "roulette", "slots", "wheel", "race"]):
+			var it: Array = current_interactables().filter(func(i): return str(i["id"]).begins_with("game_" + gid))
+			print("CASINO GAME interactable %s: %d" % [gid, it.size()])
+			await CasinoGames.play(self, gid)
 		get_tree().quit()
 		return
 	var quick := OS.get_environment("CASINO_VIEW") == "2"   # 2 = only the round-3 pictures + the arena

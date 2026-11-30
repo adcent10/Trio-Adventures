@@ -219,7 +219,7 @@ const STAFF := {
 			{ "text": "Watch Episode 412 again", "steps": [{ "do": "squeak_easy" }] }, # DRAFT (choice text)
 			{ "text": "Later", "steps": [] }, # DRAFT (choice text)
 		] }],
-	"wheel_host": [{ "who": "rat", "name": "Rat (Wheel Host)", "portrait": "casino_staff_wheel_host", "line": "Spin the Cheese Wheel! Opening soon." }], # DRAFT
+	"wheel_host": [{ "who": "rat", "name": "Rat (Wheel Host)", "portrait": "casino_staff_wheel_host", "line": "Spin the Cheese Wheel! Every wedge a winner! (Except the moldy ones.)" }], # DRAFT
 	"announcer": [{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "LADIES, GENTLEMEN AND RODENTS!" }], # DRAFT
 	"wheel_rat": [{ "do": "lights_out" }, { "who": "rat", "name": "Rat (Runs the Power)", "portrait": "casino_staff_wheel_rat", "line": "My bad." }, { "do": "lights_on" }], # DRAFT
 	"guard": [{ "who": "rat", "name": "Rat (Royal Guard)", "line": "VIP balcony. Royals only." }], # DRAFT
