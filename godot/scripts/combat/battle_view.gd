@@ -78,6 +78,8 @@ func _init() -> void:
 # ================================================================== entry
 func run(fight_key: String, o: Dictionary = {}) -> String:
 	lv = get_parent()
+	for c in lv.get_children():   # what was in the area before the fight: the only things Pull Up may ram (Ebain 11/29)
+		_pre_fight[c.get_instance_id()] = true
 	key = fight_key
 	fdef = D.FIGHTS[key]
 	cinematic = fdef.get("boss", false)
@@ -1962,8 +1964,29 @@ func _pullup_run() -> String:
 	for e in es:
 		mid += nodes[e["key"]].global_position
 	mid /= maxf(1.0, es.size())
-	mid.y = 0.0
+	var ground := INF
+	for e in es:
+		ground = minf(ground, nodes[e["key"]].global_position.y)
+	mid.y = ground if ground < INF else 0.0   # (was 0: the car floated over sunken rings like the Fight Club pit)
 	var dir := -fwd.normalized() if fwd.length() > 0.1 else Vector3.BACK
+	dir.y = 0.0
+	dir = dir.normalized()
+	# Ebain 11/29: "mainly always ram through shit if possible because it's funny": try 16 angles and take the lane
+	# with the most stuff in it (walls count double); the old straight-in line only when nothing's around
+	var cands := _ram_candidates(mid)
+	var ram := _ram_lane(cands, mid, dir)
+	var best := _ram_score(ram)
+	for k in 16:
+		var a := k * TAU / 16.0
+		var d2 := Vector3(sin(a), 0, cos(a))
+		var lane := _ram_lane(cands, mid, d2)
+		var sc := _ram_score(lane) - 0.01 * d2.angle_to(dir)   # ties go to the closest-to-normal angle
+		if sc > best + 0.001:
+			best = sc
+			dir = d2
+			ram = lane
+	if lv.shots_mode:
+		print("PULLUP RAM: %d things in the lane (%d walls), angle %d" % [ram.size(), ram.filter(func(t): return t["wall"]).size(), int(rad_to_deg(atan2(dir.x, dir.z)))])
 	var car := Node3D.new()
 	lv.add_child(car)
 	if CharisProps._model(car, CharisProps.CAR, 4.6, Vector3.ZERO, PI / 2.0, false, true) == null:
@@ -1985,6 +2008,7 @@ func _pullup_run() -> String:
 	lv.play_sound("f80_horn", -4.0)
 	var tw := create_tween()
 	tw.tween_property(car, "global_position", mid, 0.85)
+	_ram_watch(car, mid, dir, ram)   # smashes whatever's in the lane as the nose reaches it (runs alongside)
 	var grade: String = await _timed(nodes[es[es.size() / 2]["key"]], "attack")
 	lv.play_sound("f80_crash", 0.0)
 	lv.shake = 1.0
@@ -1993,6 +2017,192 @@ func _pullup_run() -> String:
 	tw2.tween_property(car, "global_position", mid + dir * 18.0, 0.9).set_ease(Tween.EASE_IN)
 	tw2.tween_callback(car.queue_free)
 	return grade
+
+# ---- Pull Up ramming (Ebain 11/29): the F80 smashes through walls, props, trees, whatever's in its lane.
+# Small things fly off with debris; big ones (walls) burst into chunks where it punches through. Everything goes
+# back in place when the fight ends (_ram_restore), so the area's walls and colliders never actually change.
+const RAM_HALF_W := 1.5      # half the lane's width
+const RAM_BACK := 16.0       # the car starts this far before the enemies...
+const RAM_ON := 20.0         # ...and drives this far past them
+const RAM_SMALL := 5.0       # wider than this (m) = a wall: chunks, not a flying object
+var _pre_fight := {}         # instance ids of the area's children before the fight
+var _rammed: Array = []      # [{ node, xform, visible }] put back by _ram_restore()
+var _ram_snd_t := 0
+
+func _ram_candidates(mid: Vector3) -> Array:   # [{ node, box }] things that were in the area, near the fight
+	var out := []
+	for c in lv.get_children():
+		if not (c is Node3D) or c == self or not _pre_fight.has(c.get_instance_id()) or c is Unit or c is Camera3D \
+				or c is Light3D or c is WorldEnvironment or c is GPUParticles3D or c is CPUParticles3D or c is MultiMeshInstance3D:
+			continue
+		if not (c as Node3D).visible or c.find_children("*", "Unit", true, false).size() > 0:
+			continue
+		var box := _ram_box(c)
+		if box.size == Vector3.ZERO:
+			continue
+		var cxz := Vector2(box.get_center().x - mid.x, box.get_center().z - mid.z)
+		if cxz.length() - Vector2(box.size.x, box.size.z).length() * 0.5 > RAM_ON + 4.0:
+			continue
+		if box.size.x > 60.0 or box.size.z > 60.0:   # the ground, the sky dome
+			continue
+		out.append({ "node": c, "box": box, "card": _ram_is_card(c) })
+	return out
+
+func _ram_is_card(n: Node) -> bool:   # a billboard card (level.card: trees, bushes) or a sprite
+	if n is Sprite3D or n is Label3D:
+		return true
+	var vis: Array = [n] if n is GeometryInstance3D else []
+	vis.append_array(n.find_children("*", "GeometryInstance3D", true, false))
+	for v in vis:
+		if v is Sprite3D:
+			return true
+		var m: Material = (v as GeometryInstance3D).material_override
+		if m is BaseMaterial3D and (m as BaseMaterial3D).billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED:
+			return true
+	return false
+
+func _ram_box(n: Node) -> AABB:   # the node's visible size in world space
+	var box := AABB()
+	var first := true
+	var vis: Array = [n] if n is VisualInstance3D else []
+	vis.append_array(n.find_children("*", "VisualInstance3D", true, false))
+	for v in vis:
+		if v is GPUParticles3D or v is CPUParticles3D or v is MultiMeshInstance3D or not (v as Node3D).is_visible_in_tree():
+			continue
+		var b: AABB = (v as VisualInstance3D).global_transform * (v as VisualInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+func _ram_lane(cands: Array, mid: Vector3, dir: Vector3) -> Array:   # what a car driving along dir would hit, in order
+	var side := Vector3(dir.z, 0, -dir.x)
+	var out := []
+	for c in cands:
+		var box: AABB = c["box"]
+		if box.end.y < mid.y + 0.35 or box.position.y > mid.y + 2.6:   # floor tiles / things overhead
+			continue
+		var u0 := INF
+		var u1 := -INF
+		var v0 := INF
+		var v1 := -INF
+		for i in 8:
+			var q := box.get_endpoint(i) - mid
+			var u := q.dot(dir)
+			var v := q.dot(side)
+			u0 = minf(u0, u); u1 = maxf(u1, u); v0 = minf(v0, v); v1 = maxf(v1, v)
+		if v1 < -RAM_HALF_W or v0 > RAM_HALF_W or u1 < -RAM_BACK + 2.0 or u0 > RAM_ON:
+			continue
+		# walls = long and thin, or just huge; billboard cards (trees, bushes) and everything else up to 8 m go flying
+		var big := maxf(box.size.x, box.size.z)
+		var thin := minf(box.size.x, box.size.z)
+		var wall: bool = not c["card"] and (big > 10.0 or (big > RAM_SMALL and thin < 1.6))
+		out.append({ "node": c["node"], "u": clampf(u0, -RAM_BACK, RAM_ON), "wall": wall, "box": box, "v": (v0 + v1) * 0.5 })
+	out.sort_custom(func(a, b2): return a["u"] < b2["u"])
+	return out
+
+func _ram_score(lane: Array) -> float:
+	var sc := 0.0
+	for t in lane:
+		sc += 2.0 if t["wall"] else 1.0
+	return sc
+
+func _ram_watch(car: Node3D, mid: Vector3, dir: Vector3, lane: Array) -> void:
+	var todo := lane.duplicate()
+	var pic := lv.shots_mode
+	while is_instance_valid(car) and not todo.is_empty():
+		var nose := (car.global_position - mid).dot(dir) + 2.3
+		while not todo.is_empty() and todo[0]["u"] <= nose:
+			_ram_hit(todo.pop_front(), mid, dir)
+		if pic and nose > 4.0:   # tours: one picture of the wreckage as the car hits the enemies
+			pic = false
+			lv.shot("fight_%s_pullup_ram" % key)
+		await get_tree().process_frame
+
+func _ram_hit(t: Dictionary, mid: Vector3, dir: Vector3) -> void:
+	var n: Node3D = t["node"]
+	if not is_instance_valid(n):
+		return
+	var box: AABB = t["box"]
+	var at: Vector3 = mid + dir * float(t["u"])
+	at.y = mid.y + clampf(box.get_center().y - mid.y, 0.4, 1.6)
+	var col := _ram_color(n)
+	lv.shake = maxf(lv.shake, 0.6 if t["wall"] else 0.4)
+	var now := Time.get_ticks_msec()
+	if now - _ram_snd_t > 110:   # don't stack twenty crashes in one frame
+		_ram_snd_t = now
+		if t["wall"]:
+			lv.play_sound("f80_crash", -5.0)
+		else:
+			sfx("hit", randf_range(0.7, 1.0))
+	if t["wall"]:   # punch a hole: a big burst of chunks + dust where the car goes through
+		_ram_debris(at, dir, col, 34, 0.32)
+		_ram_debris(at, dir, Color(0.75, 0.7, 0.62), 14, 0.0)
+		return
+	_ram_debris(at, dir, col, 14, 0.2)
+	_rammed.append({ "node": n, "xform": n.global_transform, "visible": n.visible })
+	var side := Vector3(dir.z, 0, -dir.x) * (1.0 if float(t["v"]) >= 0.0 else -1.0)
+	var fly := dir * randf_range(7.0, 13.0) + side * randf_range(2.0, 5.0)
+	var p0 := n.global_position
+	var spin := Vector3(randf_range(-9, 9), randf_range(-6, 6), randf_range(-9, 9))
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(n, "global_position", p0 + fly * 0.5 + Vector3(0, randf_range(3.0, 5.5), 0), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(n, "rotation", n.rotation + spin, 0.8)
+	tw.chain().tween_property(n, "global_position", p0 + fly + Vector3(0, -1.5, 0), 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.chain().tween_callback(func(): if is_instance_valid(n): n.visible = false)
+
+func _ram_color(n: Node) -> Color:   # roughly what it's made of, for the chunks
+	var vis: Array = [n] if n is GeometryInstance3D else []
+	vis.append_array(n.find_children("*", "GeometryInstance3D", true, false))
+	for v in vis:
+		var m: Material = (v as GeometryInstance3D).material_override
+		if m == null and v is MeshInstance3D and (v as MeshInstance3D).mesh and (v as MeshInstance3D).mesh.get_surface_count() > 0:
+			m = (v as MeshInstance3D).get_active_material(0)
+		if m is StandardMaterial3D:
+			return (m as StandardMaterial3D).albedo_color
+	return Color(0.55, 0.42, 0.3)
+
+func _ram_debris(at: Vector3, dir: Vector3, col: Color, amount: int, size: float) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = amount
+	p.lifetime = 1.3 if size > 0.0 else 0.9
+	if size > 0.0:   # chunks
+		var bm := BoxMesh.new()
+		bm.size = Vector3.ONE * size
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = col
+		bm.material = mat
+		p.mesh = bm
+		p.gravity = Vector3(0, -16, 0)
+		p.initial_velocity_min = 5.0
+		p.initial_velocity_max = 11.0
+		p.angular_velocity_min = -400.0
+		p.angular_velocity_max = 400.0
+		p.scale_amount_min = 0.4
+		p.scale_amount_max = 1.3
+	else:   # dust
+		p.mesh = Fx.quad(0.9, false)
+		p.gravity = Vector3(0, 0.6, 0)
+		p.initial_velocity_min = 1.0
+		p.initial_velocity_max = 3.0
+		p.color_ramp = Fx.ramp([[0.0, Color(col, 0.0)], [0.15, Color(col, 0.55)], [1.0, Color(col, 0.0)]])
+	p.direction = (dir + Vector3(0, 0.9, 0)).normalized()
+	p.spread = 55.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.5
+	lv.add_child(p)
+	p.global_position = at
+	p.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(p.queue_free)
+
+func _ram_restore() -> void:
+	for r in _rammed:
+		var n: Node3D = r["node"]
+		if is_instance_valid(n):
+			n.global_transform = r["xform"]
+			n.visible = r["visible"]
+	_rammed = []
 
 func _banner(text: String, c: Color, secs: float) -> void:
 	banner.text = text
@@ -2461,6 +2671,7 @@ func _outro(res: String) -> void:
 	for p in pile:   # tidy up the throw pile
 		if is_instance_valid(p["node"]): p["node"].queue_free()
 	pile = []
+	_ram_restore()   # Pull Up's wreckage goes back where it was
 	# carry HP back out: damage stays, knocked out = back up at 1 HP (a loss heals everyone in Level._defeat,
 	# and a level up in _results refills everyone)
 	for p in b.party:
