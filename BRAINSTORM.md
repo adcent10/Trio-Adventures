@@ -23,6 +23,7 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
+- `gemini/ruins-casino-voices` · Imports all 109 Old Ruins, Rat Cave & Rat Hawk Casino voice clones (`out_ruins_cave`: 3 Charis, 18 Lykor, 20 rat, 17 Rat King, 3 Scrounge, 2 rats, 21 Skorn, 25 Xylo) into `godot/assets/voices/` and `godot/scripts/voice_index.gd` via `tools/tts_batch.py pack` + `tools/import_voices.py`. · `godot/scripts/voice_index.gd`, 107 new + 2 replaced `.ogg` files under `godot/assets/voices/`, `COLLAB.md`, `BRAINSTORM.md` · Unsure about: `godot --headless --path godot --import` was not run here (`.import` files left for Claude/CI); the 31 Fight Club lines added later in `ruins_script.gd` have no TTS WAVs yet.
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
