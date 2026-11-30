@@ -111,13 +111,13 @@ func open(level: Node) -> void:
 	dim.color = Color(0, 0, 0, 0.6)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dim)
-	var panel := _panel(820, 560)
+	var panel := _panel(820, 620)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
 	col.add_child(lv._label("DEVELOPER MODE", Vector2.ZERO, 30, Color("#7dff8a"), 6))
 	col.add_child(lv._label("For testing. W/S choose · A/D change · E do it · F1 or Esc close", Vector2.ZERO, 14, Color(1, 1, 1, 0.6), 3))
-	for i in 10:
+	for i in 12:
 		var l: Label = lv._label("", Vector2.ZERO, 20, Color.WHITE, 4)
 		col.add_child(l)
 		rows.append(l)
@@ -149,6 +149,8 @@ func _render() -> void:
 		"+100 XP  [E]   (now Level %d, %d XP)" % [Game.level, Game.xp],
 		"Give items: +3 Beezy, +2 Chipotle Bowls  [E]",
 		"Give all gear + flags hasMidtocy / goblinAllies  [E]",
+		"Give 500 Gold  [E]   (now %d)" % Game.gold,   # Ebain 11/30 (Batch 4)
+		"Give 500 Chips  [E]   (now %d)" % Game.chips,
 		"Close",
 	]
 	for i in rows.size():
@@ -190,7 +192,15 @@ func _do() -> void:
 			Game.set_flag("hasMidtocy")
 			Game.set_flag("goblinAllies")
 			lv.show_toast("(dev) All gear found (equip with I) · hasMidtocy · goblinAllies")
-		9: close()
+		9:
+			Game.add_gold(500)
+			lv.show_toast("(dev) +500 Gold (now %d)" % Game.gold)
+			_render()
+		10:
+			Game.add_chips(500)
+			lv.show_toast("(dev) +500 Chips (now %d)" % Game.chips)
+			_render()
+		11: close()
 
 func close() -> void:
 	if is_instance_valid(root):

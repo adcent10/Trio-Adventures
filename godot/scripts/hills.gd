@@ -12,6 +12,9 @@ const LOOKOUT := Vector3(19, 0, 20)           # the big hill
 const REGION := 256                           # one 256 m Terrain3D region centred on the origin
 const PATH := [Vector2(0, -30), Vector2(0, -22), Vector2(-5, -12), Vector2(-3, 0), Vector2(6, 8), Vector2(14, 15), Vector2(19, 20)]
 const POND_PATH := [Vector2(-3, 0), Vector2(-10, 7), Vector2(-14, 11)]
+# (Ebain 11/30) real 3D trees (Gemini's CC0 models, assets/models/trees/SOURCES.md) planted with Terrain3D's
+# instancer instead of the flat cut-out cards: [file, scale to roughly 8-10 m, how often]
+const TREES := [["oak_tree", 1.05, 3], ["silver_birch", 0.62, 2], ["olive_tree", 1.35, 2], ["scots_pine", 0.55, 3], ["norway_spruce", 0.6, 3], ["dead_quiver_trunk", 2.6, 1]]
 
 var terrain = null                            # Terrain3D (untyped: the script still parses without the add-on)
 var hnoise := FastNoiseLite.new()
@@ -158,6 +161,15 @@ func _build_terrain() -> void:
 		var s := gr.randf_range(0.6, 1.2)
 		xf.append(Transform3D(Basis(Vector3.UP, gr.randf() * TAU).scaled(Vector3(s, s, s)), p))
 	terrain.instancer.add_transforms(0, xf)
+	for i in TREES.size():   # mesh ids 1.. = the trees
+		var path := "res://assets/models/trees/%s.glb" % TREES[i][0]
+		if not ResourceLoader.exists(path):
+			continue
+		var ma = ClassDB.instantiate("Terrain3DMeshAsset")
+		ma.name = TREES[i][0]
+		ma.set_scene_file(load(path))
+		ma.lod0_range = 90.0
+		terrain.assets.set_mesh_asset(i + 1, ma)
 
 func _build_dressing() -> void:
 	var r := RandomNumberGenerator.new()
@@ -182,7 +194,13 @@ func _build_dressing() -> void:
 			Models.place(self, "rock_moss_set_01", on_ground(p, -0.1), r.randf() * TAU, r.randf_range(0.6, 0.9))
 		else:
 			Models.place(self, "fern_02", on_ground(p), r.randf() * TAU, r.randf_range(0.9, 1.3))
-	# trees: scattered, thicker towards the ridges, none on the path or in the pond
+	# trees: scattered, thicker towards the ridges, none on the path or in the pond. 3D models through the Terrain3D
+	# instancer (+ an invisible trunk to bump into); the old cut-out cards only if the add-on's missing
+	var tree_xf := {}   # mesh id -> Array[Transform3D]
+	var bag := []
+	for i in TREES.size():
+		for n in TREES[i][2]:
+			bag.append(i)
 	var placed := 0
 	var tries := 0
 	while placed < 90 and tries < 1500:
@@ -196,8 +214,22 @@ func _build_dressing() -> void:
 		var edge := maxf(absf(p.x) / 44.0, absf(p.z - 2.0) / 38.0)
 		if r.randf() > 0.25 + edge * 0.8:
 			continue
-		card("tree_%d" % (r.randi() % 4 + 1), r.randf_range(6.5, 9.5), on_ground(p), r.randf() < 0.5, true, 0.45)
+		var gp := on_ground(p, -0.15)
+		if terrain:
+			var ti: int = bag[r.randi() % bag.size()]
+			var sc: float = TREES[ti][1] * r.randf_range(0.85, 1.2)
+			var xf := Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3(sc, sc, sc)), gp)
+			if not tree_xf.has(ti + 1):
+				tree_xf[ti + 1] = []
+			tree_xf[ti + 1].append(xf)
+			Util.static_cyl(self, gp, 0.45, 3.0)
+		else:
+			card("tree_%d" % (r.randi() % 4 + 1), r.randf_range(6.5, 9.5), on_ground(p), r.randf() < 0.5, true, 0.45)
 		placed += 1
+	for id in tree_xf:
+		var arr: Array[Transform3D] = []
+		arr.assign(tree_xf[id])
+		terrain.instancer.add_transforms(id, arr)
 	for k in 28:
 		var p := Vector3(r.randf_range(-40, 40), 0, r.randf_range(-32, 36))
 		if _seg_dist(Vector2(p.x, p.z), PATH) < 2.2:
@@ -243,5 +275,10 @@ func _shot_tour() -> void:
 		cam_target = leader.global_position
 		await wait(1.2)
 		await shot(spot[0])
-	print("HILLS TOUR: ALL OK terrain=", terrain != null, " leader_y=%.2f ground=%.2f" % [leader.global_position.y, ground_y(leader.global_position)])
+	var trees := 0
+	if terrain:
+		for i in TREES.size():
+			var ma = terrain.assets.get_mesh_asset(i + 1)
+			if ma: trees += ma.get_instance_count()
+	print("HILLS TOUR: ALL OK trees=", trees, " terrain=", terrain != null, " leader_y=%.2f ground=%.2f" % [leader.global_position.y, ground_y(leader.global_position)])
 	get_tree().quit()

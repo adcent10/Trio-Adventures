@@ -89,6 +89,7 @@ var race_winner := -1
 var race_buttons: Array = []
 var race_lead := -1
 var flash := 0.0            # a white flash on big wins
+var bolt_t := 0.0           # (Ebain 11/30) triple-Dulbmeethus jackpot: purple-blue lightning for this long
 
 # Rat-oulette: European wheel order, and the reds
 const ROU_ORDER := [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
@@ -396,6 +397,7 @@ func _process(delta: float) -> void:
 		banner_sub.modulate.a = a
 		banner.scale = Vector2.ONE * (1.0 + 0.06 * sin(t * 6.0))
 	flash = maxf(0.0, flash - delta * 2.5)
+	bolt_t = maxf(0.0, bolt_t - delta)
 	for c in cards:
 		c["p"] = (c["p"] as Vector2).lerp(c["tgt"], 1.0 - exp(-14.0 * delta))
 		c["f"] = move_toward(c["f"], 1.0 if c["up"] else 0.0, delta * 4.0)
@@ -646,6 +648,20 @@ func _draw_table(ci: Control) -> void:
 			ci.draw_circle(p, 8.0, Color(1, 0.9, 0.5, 0.18))
 	if flash > 0.0:
 		ci.draw_rect(outer, Color(1, 1, 0.85, flash * 0.35))
+	if bolt_t > 0.0:   # Dulbmeethus' lightning: jagged bolts top to bottom, new ones every frame, a purple-blue wash
+		var a := clampf(bolt_t / 0.4, 0.0, 1.0)
+		ci.draw_rect(outer, Color(0.45, 0.3, 1.0, 0.18 * a))
+		for b in 3:
+			var x := randf_range(80, W - 80)
+			var pts := PackedVector2Array([Vector2(x, 0)])
+			var y := 0.0
+			while y < H:
+				y += randf_range(30, 70)
+				x += randf_range(-45, 45)
+				pts.append(Vector2(x, minf(y, H)))
+			var col := Color("#8a6cff") if b % 2 == 0 else Color("#5ce1ff")
+			ci.draw_polyline(pts, Color(col, 0.35 * a), 14.0, true)
+			ci.draw_polyline(pts, Color(1, 1, 1, 0.9 * a), 3.0, true)
 
 func _draw_stage() -> void:
 	match game:
@@ -1358,6 +1374,15 @@ func _slot_spin() -> void:
 	var line := ""
 	if mult >= 100:
 		line = "BY DULBMEETHUS! THREE GODS ON THE LINE!"   # DRAFT
+		bolt_t = 1.6   # (Ebain 11/30) lightning + his clip
+		var clip = load("res://assets/sounds/dulbmeethus_jackpot.ogg") if ResourceLoader.exists("res://assets/sounds/dulbmeethus_jackpot.ogg") else null
+		if clip:
+			var ap := AudioStreamPlayer.new()
+			ap.stream = clip
+			ap.bus = "Voice" if AudioServer.get_bus_index("Voice") >= 0 else "Master"
+			add_child(ap)
+			ap.play()
+			ap.finished.connect(ap.queue_free)
 		_pay(b0 * mult, b0, line)
 		_banner("JACKPOT!!!", "+%d chips" % (b0 * mult - b0), Color("#ffe066"))
 	else:

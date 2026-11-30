@@ -98,6 +98,9 @@ func _ready() -> void:
 	_build_level()
 	_build_party()
 	_build_ui()
+	if _pending_obj != null:   # an objective set during the build: show it now
+		objective(_pending_obj[0], _pending_obj[1])
+		_pending_obj = null
 	_after_build()
 	spawn_pet()
 	car_drive = CarDrive.attach(self)   # Charis's F80, once it's yours (null until then / in areas you can't drive)
@@ -923,7 +926,12 @@ func show_toast(msg: String, secs := 1.6) -> void:
 
 # at = where the objective is (gold star on the maps); leave it out for no star
 var _pen_t := -10.0
+var _pending_obj = null   # (11/30) objective() called while the area is still building (before the HUD exists)
 func objective(text: String, at := Vector3.INF) -> void:
+	if objective_lbl == null:   # e.g. f80.gd starts the cat hunt from _build_level on a loaded save
+		_pending_obj = [text, at]
+		objective_at = at if text != "" else Vector3.INF
+		return
 	# (Ebain's sfx pack) a quick pen scratch when a new objective goes in the log (not when it's cleared / re-set)
 	if text != "" and objective_lbl and objective_lbl.text != "Objective: " + text and t - _pen_t > 3.0 and not shots_mode:
 		_pen_t = t

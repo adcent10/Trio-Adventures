@@ -657,13 +657,19 @@ func _begin() -> void:
 	busy = true
 	fade_in(1.5)
 	await wait(0.8)
-	await run_dialogue(MS.INTRO)
+	if not Game.flag("martIntro"):   # (11/30) back from the village before the Mart scene: no second intro
+		Game.set_flag("martIntro")
+		await run_dialogue(MS.INTRO)
+	else:
+		busy = false
 	objective("Walk up to the shop.", DOOR_OUT)
 
 func _arrive() -> void:
-	focus_override = Vector3(-1.5, 0, -6.5)
-	await run_dialogue(MS.ARRIVE)
-	focus_override = null
+	if not Game.flag("martArrived"):   # (Ebain 11/30) the "I can feel it" banter plays once, even after walking back or a reload
+		Game.set_flag("martArrived")
+		focus_override = Vector3(-1.5, 0, -6.5)
+		await run_dialogue(MS.ARRIVE)
+		focus_override = null
 	objective("Go inside the Metocy Mart.", DOOR_OUT)
 
 func _on_action(n: String) -> void:
