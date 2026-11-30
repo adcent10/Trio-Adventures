@@ -11,6 +11,7 @@ const SCRIPTS := [
 	"res://scripts/camp_script.gd", "res://scripts/trail_script.gd", "res://scripts/village_script.gd",
 	"res://scripts/village_rooms_script.gd", "res://scripts/mart_script.gd", "res://scripts/pass_script.gd",
 	"res://scripts/summit_script.gd", "res://scripts/ruins_script.gd", "res://scripts/deloye_script.gd",
+	"res://scripts/f80_script.gd",   # (11/30: Charis's F80 lines got voiced)
 	"res://scripts/combat/combat_data.gd",
 ]
 # Voice Lines tabs: [tab label, speaker ids / voices folders in it]
@@ -22,6 +23,8 @@ const CATS := [
 	["Dulbers", ["dulbers", "dulbers_demon"]],
 	["Mattias", ["mattias"]],
 	["Diddy Chud", ["giant"]],
+	["Charis", ["charis"]],   # (11/30: F80 + casino voices)
+	["Rats", ["rat", "rats", "rat_king", "rat_trader", "scrounge"]],
 	["Narrator", ["narrator"]],
 ]
 
