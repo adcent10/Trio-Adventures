@@ -173,7 +173,7 @@ func _open_menu() -> void:
 		{ "text": "Library", "pick": func(): await _sub_lib(),
 		  "note": "Soundtrack: %d / %d songs found. Hear the rest in the game." % [LibraryUI.heard_count(), LibraryUI.SONGS.size()] },
 		{ "text": "Achievements  (%d/%d)" % [Game.ach.count(), Achievements.LIST.size()], "pick": func():
-			await _sub(MenuUI.open(ui, "Achievements", Game.ach.menu_rows(), { "w": 560 })) },
+			await _sub_ach() },
 		{ "text": "Settings", "pick": func(): await _sub(MenuUI.open_settings(ui)) },
 		{ "text": "Quit", "pick": func(): get_tree().quit() },
 	]
@@ -199,6 +199,14 @@ func _sub_lib() -> void:
 	menu.visible = false
 	var lib := LibraryUI.open(ui, music)
 	await lib.closed
+	if is_instance_valid(menu):
+		menu.visible = true
+		menu.refresh()
+
+func _sub_ach() -> void:
+	menu.visible = false
+	var ac := AchievementsUI.open(ui)
+	await ac.closed
 	if is_instance_valid(menu):
 		menu.visible = true
 		menu.refresh()

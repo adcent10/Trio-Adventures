@@ -128,7 +128,11 @@ var trader: Unit
 const SQUEAK_EASY_VIDEO := "res://assets/video/squeak_easy.ogv"
 # Cave Cable TV episodes (Ebain 11/28: lip-synced videos, made like The Squeak Easy). Asar's TV build (channel flipping,
 # static, live-cable timing) can take over this list; until then E on the TV plays the latest episode full-screen.
-const TV_EPISODES := ["res://assets/video/tv_weather.ogv"]   # Ch 67 Dulbmeethus Weather (2:01)
+const TV_EPISODES := [
+	"res://assets/video/tv_weather.ogv",
+	"res://assets/video/tv_cooking.ogv",
+	"res://assets/video/tv_father.ogv",
+]   # Ch 67 Weather, Ch 12 Skorn's Kitchen, Ch 42 Who's My Pops?
 var charis_slot: Unit            # Charis on a Cheddar Slot after his questline (f80.gd)
 var crowd: Array[Unit] = []      # casino staff + guards (Units with meta "staff" = key in RS.STAFF)
 var guards: Array[Unit] = []
@@ -2210,17 +2214,8 @@ func _on_action(n: String) -> void:
 			if cover:
 				cover.queue_free()
 				await fade_in(0.6)
-		"tv_watch":   # Cave Cable TV (Ebain 11/28): plays the episode full-screen; skip with E/Esc like any video cutscene
-			var ep: String = TV_EPISODES[tv_ep % TV_EPISODES.size()]
-			tv_ep += 1
-			var tv_cover: ColorRect = null
-			if not shots_mode and ResourceLoader.exists(ep):
-				await fade_out(0.3)
-				tv_cover = await VideoCutscene.play(hud, ep, Color.BLACK, 400.0)
-			Game.set_flag("tvWatched")
-			if tv_cover:
-				tv_cover.queue_free()
-				await fade_in(0.5)
+		"tv_watch":   # Cave Cable TV overhaul (cave_tv.gd): channel surfing, live airing + restart, CRT toggle, guide
+			await CaveTV.watch(self)
 		"arena_in":   # through the doorway → the top of the arena's grand staircase
 			await fade_out(0.5)
 			place_party(ARENA_IN, Vector3(0, 0, -1))

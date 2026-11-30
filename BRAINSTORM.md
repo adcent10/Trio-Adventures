@@ -23,6 +23,7 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
+- `gemini/ui-and-tv` · Implements Cave Cable TV Interdimensional Cable overhaul (`CaveTV`: airs `tv_weather.ogv`, `tv_cooking.ogv`, `tv_father.ogv`, live-clock seeking, A/D/Left/Right surf + static snow shader burst, R restart, C CRT toggle, F fullscreen toggle, G channel guide, M mute, H HUD toggle, unlocks `couch_chud` when all channels tuned), Achievements UI 2-column card overhaul (`AchievementsUI`: progress bar, All/Unlocked/Locked filter tabs, live progress tags, `???` sorted to bottom), and Map UI Chudmoor polish (`WORLD MAP — CHUDMOOR`, cartography grid + compass `N`, themed legend/title colors). · `godot/scripts/cave_tv.gd` (new), `godot/scripts/achievements_ui.gd` (new), `godot/scripts/cave.gd`, `godot/scripts/title.gd`, `godot/scripts/map_ui.gd` · Unsure about: live GUI testing of video channel playback/CRT shader & AchievementsUI scrolling; `couch_chud` waits on `gemini/achievements-batch` merge into `Achievements.LIST`.
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
