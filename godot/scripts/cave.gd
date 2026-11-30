@@ -1562,7 +1562,7 @@ func _fight_club() -> void:
 	Game.give_gear("championship_belt")
 	Game.set_flag("fightClubDone")
 	await run_nested(RS.FC_WIN)
-	show_toast("+%d Gold · Championship Belt (trinket: +12%% crit chance)" % FC_PRIZE, 3.5)
+	show_toast("+%d Gold · Rat Hawk Fight Club Championship Belt (trinket: +12%% crit chance)" % FC_PRIZE, 3.5)
 	await _fc_reset()
 
 func _fc_reset() -> void:
