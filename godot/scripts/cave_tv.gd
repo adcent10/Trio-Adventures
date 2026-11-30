@@ -10,6 +10,8 @@ const CHANNELS := [
 	{ "ch": 67, "name": "Dulbmeethus Weather", "path": "res://assets/video/tv_weather.ogv" },
 	{ "ch": 1, "name": "Cookin' in de Bih with Skorn", "path": "res://assets/video/tv_cooking.ogv" },   # Ebain's titles (don't rename)
 	{ "ch": 2, "name": "Metocin Mattias: You ARE the Father", "path": "res://assets/video/tv_father.ogv" },
+	{ "ch": 19, "name": "Deloye Lore: The Movie", "path": "res://assets/video/tv_deloye_movie.ogv" },
+	{ "ch": 99, "name": "Diddy Chud Sleep Sounds", "path": "res://assets/video/tv_sleep_sounds.ogv" },
 ]
 
 const CRT_SHADER := """
