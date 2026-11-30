@@ -796,6 +796,8 @@ func _casino_polish() -> void:
 		l.light_volumetric_fog_energy = 1.6
 		pivot.add_child(l)
 		casino_lights.append([l, l.light_energy])
+		pivot.set_meta("body", Vector3(spots[k].x, bottom + hgt * 0.5, spots[k].z))
+		pivot.set_meta("rad", rad + 0.5)
 		add_glow(Vector3(spots[k].x, 1.0, spots[k].z), Color(1.0, 0.86, 0.62), 8.0 if big else 6.0, func(): return 0.75 if lights_on else 0.02, true)
 		chandeliers.append(pivot)
 	# --- pools of light on the gaming tables + the Cage counter (spotlights from the dark ceiling)
@@ -873,6 +875,7 @@ func _casino_polish() -> void:
 
 # Neon + bulbs + chandeliers come alive (called every frame while you're near the casino).
 func _casino_fx() -> void:
+	_chandelier_clear()
 	if not lights_on:
 		return
 	var step := int(t * 6.0) % 3
@@ -888,6 +891,22 @@ func _casino_fx() -> void:
 	if buzz_sign:
 		var c := Color(1.0, 0.88, 0.29) * 2.2
 		buzz_sign.modulate = Color(c.r * buzz, c.g * buzz, c.b * buzz, 1.0)
+
+# A chandelier that the camera sits in, or that hangs between the camera and what it looks at (the King meeting on
+# the carpet: Batch 4), hides its body + chain; its light keeps shining.
+func _chandelier_clear() -> void:
+	if cam == null:
+		return
+	var a: Vector3 = cam.global_position
+	var b: Vector3 = cam_target + Vector3(0, cam_look_h, 0)
+	for pv in chandeliers:
+		var c: Vector3 = (pv as Node3D).get_meta("body", Vector3.ZERO)
+		var ab := b - a
+		var u := clampf((c - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+		var hide: bool = (a + ab * u).distance_to(c) < float(pv.get_meta("rad", 1.2))
+		for ch in (pv as Node3D).get_children():
+			if ch is Node3D and not ch is Light3D:
+				(ch as Node3D).visible = not hide
 
 # Blackout: every light, emissive and neon sign on/off.
 func _casino_power(on: bool) -> void:
@@ -1010,7 +1029,13 @@ func _build_casino() -> void:
 	# the Cage (cash-out window) in the top-right corner (Asar 11/28), facing the room. Ebain's WanGP model (11/28)
 	var cage := Models.wangp(self, "the_cage", CAGE + Vector3(0, 0, -0.4), 0.0, CAGE_H)
 	var cage_sz: Vector3 = cage.get_meta("size")
-	Util.static_box(self, CAGE + Vector3(0, CAGE_H * 0.5, -0.4), Vector3(cage_sz.x, CAGE_H, cage_sz.z))
+	# hollow colliders (Batch 4, 11/30): the Cashier stands INSIDE behind the bars, you talk to him through the window.
+	# The model's open middle is ~0.9m wide, ~0.4-1.1m behind its front face; the counter is the front wall.
+	var cz0 := CAGE.z - 0.4   # model centre
+	Util.static_box(self, Vector3(CAGE.x, CAGE_H * 0.5, cz0 + cage_sz.z * 0.5 - 0.12), Vector3(cage_sz.x, CAGE_H, 0.3))    # front + counter
+	Util.static_box(self, Vector3(CAGE.x, CAGE_H * 0.5, cz0 - cage_sz.z * 0.5 + 0.12), Vector3(cage_sz.x, CAGE_H, 0.3))    # back
+	for sxc in [-1.0, 1.0]:
+		Util.static_box(self, Vector3(CAGE.x + sxc * (cage_sz.x * 0.5 - 0.42), CAGE_H * 0.5, cz0), Vector3(0.84, CAGE_H, cage_sz.z))   # sides
 	var cage_sign := Label3D.new()
 	cage_sign.text = "THE CAGE\n(CASH OUT)"   # DRAFT
 	cage_sign.font_size = 46
@@ -1225,7 +1250,7 @@ func _build_casino() -> void:
 		["cracker", "Rat (Has a Cracker)", "casino_staff_cracker", 0.95, KING_MEET + Vector3(3.0, 0, 0.6) if first else CRACKER_POS],
 		["bouncer", "Rat (Bouncer) (Security)", "casino_staff_bouncer", 1.3, Vector3(-2.7, 0, -16.5)],
 		["bouncer", "Rat (Bouncer) (Also Security)", "casino_staff_bouncer", 1.3, Vector3(2.7, 0, -16.5)],
-		["cashier", "Rat (Cashier) (The Cage)", "casino_staff_cashier", 1.0, CAGE + Vector3(-1.75, 0, 1.0)],
+		["cashier", "Rat (Cashier) (The Cage)", "casino_staff_cashier", 1.0, CAGE + Vector3(0, 0, -0.72)],   # inside the Cage (Batch 4)
 		["dealer", "Rat (Dealer)", "casino_staff_dealer", 1.05, TABLES[0][1] + Vector3(0, 0, -1.9)],
 		["dealer", "Rat (Dealer)", "casino_staff_dealer", 1.05, TABLES[1][1] + Vector3(0, 0, -1.9)],
 		["croupier", "Rat (Croupier)", "casino_staff_croupier", 1.05, TABLES[2][1] + Vector3(0, 0, -1.9)],
@@ -2122,7 +2147,7 @@ func _level_interactables() -> Array:
 				key = "podcast_done"
 			var st_steps: Array = _cage_steps() if key == "cashier" else RS.STAFF[key]
 			list.append({ "id": "staff_" + str(u.get_meta("staff")) + str(crowd.find(u)), "label": u.display_name, "verb": "Talk to", "node": u,
-				"h": u.height_m + 0.4, "r": 3.0 if key == "guard" else 1.8, "steps": st_steps })
+				"h": u.height_m + 0.4, "r": 3.0 if key == "guard" else (2.7 if key == "cashier" else 1.8), "steps": st_steps })
 		# the games (Asar 11/29, casino_games.gd): every table, slot machine, the Cheese Wheel and the Rat Race
 		for k in TABLES.size():
 			var gid: String = { "SQUEAKJACK": "squeakjack", "BRIE-CARAT": "baccarat", "RAT-OULETTE": "roulette" }[TABLES[k][0]]
@@ -2982,7 +3007,7 @@ func _shot_tour() -> void:
 	for u in crowd:
 		if u.get_meta("staff") == "cashier":
 			cashier = u
-	place_party(cashier.global_position + Vector3(0, 0, 1.4), Vector3(0, 0, -1))
+	place_party(cashier.global_position + Vector3(0, 0, 2.1), Vector3(0, 0, -1))
 	await wait(0.8)
 	var g0 := Game.gold
 	await _tour_use("staff_cashier" + str(crowd.find(cashier)), 0)
