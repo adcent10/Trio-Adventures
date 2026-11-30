@@ -1092,12 +1092,7 @@ func _build_casino() -> void:
 	_clight(wc + Vector3(-2.5, 0.5, 0), Color(1.0, 0.8, 0.45), 1.8, 7.0, 5.0)
 	# --- the Rat Race track (step 4) and the Fight Club ring (step 5), on the purple floor
 	var track_c := RACE_C
-	for k in 28:
-		var ang := k * TAU / 28.0
-		var p := track_c + Vector3(cos(ang) * 4.0, 0.04, sin(ang) * 2.2)
-		Models.block(self, p, Vector3(0.9, 0.02, 0.9), Models.mat("rough_linen", 0.5, Color(0.55, 0.42, 0.3)))
-		if k % 2 == 0:
-			Models.block(self, track_c + Vector3(cos(ang) * 4.7, 0.25, sin(ang) * 2.9), Vector3(0.06, 0.5, 0.06), _gold)
+	_rat_race_table(track_c)
 	var rl := Label3D.new()
 	rl.text = "RAT RACE"
 	rl.font_size = 44
@@ -1105,7 +1100,7 @@ func _build_casino() -> void:
 	rl.outline_size = 10
 	rl.modulate = Color("#ffd27a")
 	rl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	rl.position = track_c + Vector3(0, 1.6, 0)
+	rl.position = track_c + Vector3(0, 2.6, 0)   # above the table's scoreboard (Asar 11/29)
 	add_child(rl)
 	# --- the bar (west back), the Cave Cable TV lounge next to it (Asar 11/28), the podcast booth (east)
 	var bar_c := BAR_C
@@ -1743,6 +1738,32 @@ func _podcast_booth(wood: Material) -> void:
 
 # The Wheel Rat's wheel: a real 3D hamster wheel against the east wall that spins while he runs (Asar 11/29).
 # The rat inside is a 3D model (assets/props/wheel_rat.glb, running) when it's there, else a card.
+# (Asar 11/29) the Rat Race table: Meshy model from Asar's reference (6 lanes, 6 rats, 1-6 board, betting stations).
+# Same footprint as the old placeholder oval (about 9.4 x 5.1 m, long side along X, the board at the back), but the
+# height is squashed so the track sits waist-high: scaled uniformly it would stand 2.8 m tall.
+const RACE_LEN := 9.4        # metres along X
+const RACE_TOP := 0.9        # height of the track surface
+func _rat_race_table(c: Vector3) -> void:
+	var glb := "res://assets/props/rat_race.glb"
+	if not ResourceLoader.exists(glb):
+		return
+	var m: Node3D = (load(glb) as PackedScene).instantiate()
+	add_child(m)
+	var box := Models.aabb(m)
+	var s := RACE_LEN / maxf(0.01, box.size.x)
+	# the track surface is the model's y = 0 (most of its verts sit there); the cabinet goes down to box.position.y
+	var sy := RACE_TOP / maxf(0.01, -box.position.y)
+	m.scale = Vector3(s, sy, s)
+	m.position = Vector3(c.x - (box.position.x + box.size.x * 0.5) * s, -box.position.y * sy,
+		c.z - (box.position.z + box.size.z * 0.5) * s)
+	m.name = "RatRaceTable"
+	# stadium-shaped collision: a box over the straight part plus a cylinder at each round end
+	var w := box.size.z * s * 0.94
+	var straight := maxf(0.1, RACE_LEN - w)
+	Util.static_box(self, Vector3(c.x, 0.6, c.z), Vector3(straight, 1.2, w))
+	for sx in [-1.0, 1.0]:
+		Util.static_cyl(self, Vector3(c.x + sx * straight * 0.5, 0.0, c.z), w * 0.5, 1.2)
+
 var wheel_spin: Node3D
 var wheel_runner: Node3D
 func _wheel_rig() -> void:
@@ -2976,7 +2997,7 @@ func _casino_views() -> void:
 		return
 	var quick := OS.get_environment("CASINO_VIEW") == "2"   # 2 = only the round-3 pictures + the arena
 	for v in ([] if quick else [["cv_1_entrance", Vector3(0, 0, -14.0)], ["cv_2_cage", Vector3(0, 0, -42.0)], ["cv_3_west", Vector3(-12.0, 0, -24.0)],
-			["cv_4_east", Vector3(12.0, 0, -31.0)], ["cv_5_back_east", Vector3(17.0, 0, -45.0)], ["cv_6_bar", Vector3(-15.0, 0, -47.0)]]):
+			["cv_4_east", Vector3(12.0, 0, -24.0)], ["cv_5_back_east", Vector3(17.0, 0, -45.0)], ["cv_6_bar", Vector3(-15.0, 0, -47.0)]]):
 		place_party(v[1], Vector3(0, 0, -1))
 		await wait(1.6)
 		await shot(v[0])

@@ -203,6 +203,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
   scale (`Level.apply_graphics()`). New expensive effects should respect `Game.quality`.
 
 ## Assets
+- [asar] Meshy props that must fit a set footprint (e.g. the Rat Race table): scale X/Z to the footprint, then set Y on its own so the play surface lands at a sane height. Uniform scaling the rat race to 9.4 m made it 2.8 m tall. Meshy remesh GLBs come with ~4 MB PNG textures: run `tools/glb_shrink_textures.py`.
 - [ebain] **New shop = `ShopUI.open_shop(lv, { "stock": [...], "title": "...", "broke": "...", "discount": 0.5 })`** (Scrounge
   in cave.gd). Leave opts out for Haggle's Stall.
 - [ebain] **Cameras look north (−z):** walls on the south side of a room hide the party. Build them as low lips
