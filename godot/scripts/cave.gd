@@ -129,9 +129,9 @@ const SQUEAK_EASY_VIDEO := "res://assets/video/squeak_easy.ogv"
 # player (cave_tv.gd CaveTV: live channels, flip with static, guide); its CHANNELS list names them.
 const TV_EPISODES := [   # every Cave Cable TV video (CaveTV.CHANNELS names + numbers them). Ebain okayed all of these 11/29-30
 	"res://assets/video/tv_weather.ogv",               # Ch 67 Dulbmeethus Weather (2:01)
-	"res://assets/video/tv_cooking.ogv",               # Cookin' in de Bih with Skorn (1:10)
-	"res://assets/video/tv_father.ogv",                # Metocin Mattias: You ARE the Father (2:32)
-	"res://assets/video/tv_goblin_tank.ogv",           # Goblin Tank (3:49, incl. Ep 3 Mog-Condish commercial break)
+	"res://assets/video/tv_cooking.ogv",               # Ch 23 Cookin' in de Bih with Skorn (1:10)
+	"res://assets/video/tv_father.ogv",                # Ch 51 Metocin Mattias: You ARE the Father (2:32)
+	"res://assets/video/tv_goblin_tank.ogv",           # Ch 76 Goblin Tank (3:49, incl. Ep 3 Mog-Condish commercial break)
 	"res://assets/video/tv_rise_of_dulbmeethus.ogv",   # Ch 14 Rise of Dulbmeethus (4:24)
 	"res://assets/video/tv_camp_days.ogv",             # Ch 29 The Camp Days (3:41)
 	"res://assets/video/tv_chud_house_reckoning.ogv",  # Ch 42 The Chud House Reckoning (8:37)
