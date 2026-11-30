@@ -970,7 +970,13 @@ func _sj_draw() -> void:
 			stage.draw_style_box(_box(Color(1, 0.85, 0.3, 0.12), Color(1, 0.85, 0.3, 0.6 + 0.3 * sin(t * 6.0)), 2, 12),
 				Rect2(Vector2(cx - (SJ_X1 - SJ_X0) / sj_hands.size() / 2.0 + 4, SJ_Y - 20), Vector2((SJ_X1 - SJ_X0) / sj_hands.size() - 8, CARD.y + 34)))
 		var pt := _sj_total(hc)
-		_badge(Vector2(cx, SJ_Y + CARD.y + 18), str(pt) + ("  ·  %d" % int(h["bet"]) if sj_hands.size() > 1 else ""), pt > 21)
+		# under each hand: its total, then a chip with what's bet on it ("BET 20")
+		var by := SJ_Y + CARD.y + 18
+		_badge(Vector2(cx - 34, by), str(pt), pt > 21)
+		var hb: int = h["bet"]
+		var bc: Color = CHIP_COLORS[100] if hb >= 100 else (CHIP_COLORS[50] if hb >= 50 else (CHIP_COLORS[25] if hb >= 25 else (CHIP_COLORS[10] if hb >= 10 else CHIP_COLORS[5])))
+		_text(stage, Vector2(cx + 2, by), "BET", 11, GOLD, false, _font, 3)
+		_draw_chip(stage, Vector2(cx + 50, by), 15.0, bc, str(hb))
 		var res: String = h["res"]
 		if res != "":
 			var col := { "WIN": GOLD, "SQUEAKJACK": GOLD, "PUSH": INK, "LOSE": Color("#ff7a6a"), "BUST": Color("#ff7a6a") }.get(res, INK) as Color
