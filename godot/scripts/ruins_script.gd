@@ -248,10 +248,43 @@ const FC_ANNOUNCER := [
 	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "LADIES, GENTLEMEN AND RODENTS!" }, # DRAFT (staff line, plan doc)
 	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "Fresh meat! Four rounds, no breaks, no refunds. Beat the Champ and walk out with 350 gold AND the belt." }, # DRAFT
 	{ "choice": [
-		{ "text": "Sign us up", "steps": [{ "do": "fc_signup" }] }, # DRAFT
+		{ "text": "Sign us up (all three)", "steps": [{ "do": "fc_signup" }] }, # DRAFT
+		{ "text": "1v1 Solo signup", "steps": [{ "do": "fc_solo_pick" }] }, # DRAFT (Batch 4)
+		{ "text": "Spectate & bet", "steps": [{ "do": "fc_spectate" }] }, # DRAFT (Batch 4)
 		{ "text": "Not yet", "steps": [{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "Scared money don't make money. Come back when you're hungry." }] }, # DRAFT
 	] },
 ]
+# 1v1 Solo (Batch 4, 11/30): pick who fights; they take the Possum's spot and every match is one on one
+const FC_SOLO_PICK := [
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "Solo?! Oh, I LOVE a lone wolf. Who's stepping in the ring?" }, # DRAFT
+	{ "choice": [
+		{ "text": "Skorn", "steps": [{ "do": "fc_solo_skorn" }] },
+		{ "text": "Lykor", "steps": [{ "do": "fc_solo_lykor" }] },
+		{ "text": "Xylo", "steps": [{ "do": "fc_solo_xylo" }] },
+		{ "text": "Never mind", "steps": [] }, # DRAFT
+	] },
+]
+const FC_SOLO_INTRO := [   # {name} = the fighter
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "CHANGE OF PLANS, RODENTS! The Possum's playing dead for real tonight, so {name} takes his spot! ONE ON ONE, ALL NIGHT!" }, # DRAFT
+	{ "who": "rat", "name": "Possum", "portrait": "casino_fighter_possum", "line": "*from the floor* ...I'm resting." }, # DRAFT
+]
+const FC_SOLO_ROUND := [
+	[{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "QUARTERFINAL! {name} versus a hamster who has NEVER stopped running!" }], # DRAFT
+	[{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "SEMIFINAL! {name} versus whoever crawled out of the other bracket!" }], # DRAFT
+	[{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "THE MAIN EVENT! {name}, all alone, versus RAT. BIG. BAAAAACK!" }], # DRAFT
+]
+const FC_SOLO_LOST := [
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "AND {name} IS DOWN! Somebody get a mop! ...Sign up again whenever, champ. Well. Not champ." }, # DRAFT
+]
+const FC_SOLO_WIN := [
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "NO WAY! ONE IDIOT FROM UPSTAIRS JUST BEAT THE WHOLE FIGHT CLUB! {name} TAKES THE BELT!" }, # DRAFT
+]
+# Spectate & bet (Batch 4): the undercard. {a}/{b} = fighters, set at runtime
+const FC_SPEC_BROKE := [
+	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "No chips, no bets. The Cage is upstairs. Go get some, broke boy." }, # DRAFT
+]
+const FC_SPEC_WIN := "PAYOUT! {fighter} came through! +{chips} chips!"   # DRAFT
+const FC_SPEC_LOSE := "{fighter} folded. Your {chips} chips belong to the rats now."   # DRAFT
 const FC_INTRO := [
 	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "LADIES, GENTLEMEN AND RODENTS! TONIGHT! THREE IDIOTS FROM UPSTAIRS VERSUS THE ENTIRE FIGHT CLUB!" }, # DRAFT
 	{ "who": "skorn", "mood": "smug", "line": "Three idiots? Who's the third one?" }, # DRAFT
@@ -296,6 +329,10 @@ const FC_WIN := [
 ]
 const FC_DONE := [
 	{ "who": "rat", "name": "Rat (Announcer)", "portrait": "casino_fighter_announcer", "line": "THE CHAMPIONS! Signing autographs? No? Aight." }, # DRAFT
+	{ "choice": [
+		{ "text": "Spectate & bet", "steps": [{ "do": "fc_spectate" }] }, # DRAFT (Batch 4)
+		{ "text": "Nah", "steps": [] }, # DRAFT
+	] },
 ]
 
 const RAT_CHATTER := [   # (old colony chatter, kept for anything still using it)

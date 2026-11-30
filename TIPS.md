@@ -43,6 +43,14 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
   `"voice": "none"` until it has its own take; the dialogue map then shows it as "no mp3".
 
 ## Godot gotchas
+- [asar] **`ScrollContainer.ensure_control_visible` (deferred) didn't scroll a list rebuilt that frame** (Quests page): set
+  `scroll_vertical` yourself from the row's `position.y` (`inventory_ui._q_follow`). Rows that should still let the wheel
+  scroll need `MOUSE_FILTER_PASS`.
+- [asar] **`VideoStreamPlayer` on .ogv:** `get_stream_length()` is 0, but `stream_position` seeking and `speed_scale`
+  work. Keep durations by hand (`CaveTV.CHANNELS["dur"]`). Use `set_value_no_signal` when a scrub slider follows playback,
+  or its `value_changed` seeks every frame.
+- [asar] **Test drivers that press keys:** actions like `interact`/`pause` are made at runtime by the level; a bare test
+  scene must `InputMap.add_action` them or every `is_action_just_pressed` errors.
 - [asar] **Windows runs on DirectX 12, not Vulkan** (`driver.windows="d3d12"` in project.godot). Vulkan crashed in the
   GPU driver's shader compiler on Asar's PC (NVIDIA + Overwolf overlay) mid-fight. Don't switch it back without testing a
   Windows fight. Crash report: `Crash Reports/asar 2026-11-21 Crash (bouncer fight).md`.
