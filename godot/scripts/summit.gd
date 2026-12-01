@@ -53,6 +53,7 @@ var trip_fx: ColorRect       # screen hue shift + wobble
 var letterbox: Array = []
 var dancers: Array = []      # goblin party: [unit, phase]
 var orbit := false
+var far_volcanoes: Array = []   # (12/01) ChudMusical.build_volcanoes dicts: erupt in the hymn music video
 
 func _configure() -> void:
 	if not Game.title_mode:
@@ -95,7 +96,7 @@ func _build_level() -> void:
 	var cliff := Color(0.5, 0.5, 0.6)
 	# (the ravine walls are sculpted into the terrain: summit_height. Asar's stretched rock_face walls are gone, 12/01)
 	if terrain3d:
-		ChudMusical.build_volcanoes(self, FAR_VOLCANOES)   # the Pass's volcanoes, seen from the vista ledge
+		far_volcanoes = ChudMusical.build_volcanoes(self, FAR_VOLCANOES)   # the Pass's volcanoes, seen from the vista ledge
 	_peak_rim()
 	_void()
 	Util.static_box(self, Vector3(-13.8, 1, 0), Vector3(0.5, 2, 130))
@@ -977,9 +978,20 @@ func _begin() -> void:
 	tw.tween_property(self, "focus_override", START + Vector3(0, 0, -16), 9.0).set_trans(Tween.TRANS_SINE)
 	await wait(1.6)
 	await run_dialogue(_fill(SS.ARRIVE))
+	tw.kill()
+	if not hymn_heard():   # (Ebain 12/01) the hymn's music video, once (HymnMusical: also marks the hymn heard)
+		var mv := HymnMusical.new()
+		add_child(mv)
+		await mv.run(self)
+		mv.queue_free()
+		if fade.color.a > 0.5:
+			zoom = z0
+			cam_look_h = h0
+			focus_override = leader.global_position
+			cam_target = leader.global_position
+			fade_in(1.4)
 	busy = true
 	freeze_all(true)
-	tw.kill()
 	tw = create_tween().set_parallel(true)
 	tw.tween_property(self, "zoom", z0, 1.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(self, "cam_look_h", h0, 1.4).set_trans(Tween.TRANS_SINE)
