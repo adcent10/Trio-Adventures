@@ -14,6 +14,7 @@ const DIR := "res://assets/voices/"
 # Narrator, Lykor and Xylo: Asar's own recordings (2026-11-22). Their lines without a recording were removed (his call).
 const LINES := {
 	"Caelid. Night. The night before the greatest quest of their lives.": "narrator/caelid_night_the_night_before",
+	"Chudmoor. Night. The night before the greatest quest of their lives.": "narrator/caelid_night_the_night_before",   # old "Caelid" take until the 11/30 intro batch is imported
 	"The quest for the metocy.": "narrator/the_quest_for",
 	"(WASD to walk, E to interact. Get the fire going.)": "narrator/wasd_to_walk",
 	"Skorn got: Important-Looking Paper.": "narrator/skorngotimportant",

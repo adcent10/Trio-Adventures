@@ -553,9 +553,22 @@ func _chapter_card() -> void:
 	title_box.visible = true
 	minimap.visible = true
 
+const INTRO_VIDEO := "res://assets/video/intro_caelid.ogv"   # New Game intro: Ebain's 2 Flow clips (11/30)
+
 func _begin() -> void:
 	busy = true
 	fade.color.a = 1.0
+	var shots_at := OS.get_environment("INTRO_SHOTS")   # e.g. INTRO_SHOTS="1,10,18,23" (xvfb): pictures of the intro, then quit
+	if not shots_mode or shots_at != "":
+		if shots_at != "":
+			_intro_shots(shots_at)
+		var cover := await VideoCutscene.play(self, INTRO_VIDEO, Color.BLACK, 30.0, CampScript.INTRO_SUBS)   # nothing headless
+		if cover:
+			cover.queue_free()   # the level's fade is black behind it
+		if shots_at != "":
+			print("INTRO SHOTS done")
+			get_tree().quit()
+			return
 	await _chapter_card()
 	zoom = 17.0
 	yaw = 0.9
@@ -569,7 +582,17 @@ func _begin() -> void:
 	objective("Get the fire going.", FIRE_POS)
 
 # ---------------------------------------------------------------- automated screenshots
+func _intro_shots(times: String) -> void:
+	var t0 := Time.get_ticks_msec()
+	for ts in times.split(","):
+		while (Time.get_ticks_msec() - t0) / 1000.0 < float(ts):
+			await get_tree().process_frame
+		await shot("intro_%05.1f" % float(ts))
+
 func _shot_tour() -> void:
+	if OS.get_environment("INTRO_SHOTS") != "":   # the New Game intro on its own
+		_begin()
+		return
 	if Game.flag("campSlept") and Game.pending_resume.get("from", "") == "morning":   # second half: the morning
 		_resume(Game.pending_resume)
 		await wait(1.5)

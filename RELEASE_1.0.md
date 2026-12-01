@@ -37,7 +37,7 @@ Tick items here (`[x]`) as they land and log them in COLLAB.md as usual.
   cards → 3D trees. Play space stays flat (no positions moved). The Pass too (11/30): dry golden ground, rocky slopes, Poly Haven quiver trees. Known weak spot: the
   CC0 tree models only have 64×64 color swatches (look plain next to the painted cards) and ~20k tris each; better
   textured tree models would fix both (11/30 try: Poly Haven's leafy trees are film assets, 41-949 MB, and lose their leaves when shrunk; only the desert ones work). Easy rollback per area: `terrain_hills = false`.
-- **Intro cutscene: in 1.0** (Batch 2 notes in BRAINSTORM.md; Ebain's Flow/Gemini clips + the factory).
+- **Intro cutscene: in 1.0. BUILT 11/30:** Ebain's 2 Flow clips → `intro_caelid.ogv` on New Game, serious script (approved) as subtitles. **Waiting on:** Ebain runs `Downloads\trio_tts\intro.bat` (6 Narrator lines + the new "Chudmoor. Night." camp opener), then import.
 - **The Hills test area: hidden until Chapter 2** (Ebain 11/30). `camp.gd HILLS_OPEN = false` removes the sign, the
   gap in the trees and the exit; `hills.tscn` stays in the repo. Terrain3D still rolls out to the existing areas.
 - **Out of 1.0:** village personal side quests, the missing music, roaming enemies, Dulbers' door pop-out video, the
