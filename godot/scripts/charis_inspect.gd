@@ -136,6 +136,8 @@ var _repeat := false
 var _seek_lock := false
 var _ui := {}               # player widgets
 var _busy_line := false
+var _tv_open := false       # ChudFlix (the Cave TV) is up: it reads its own keys, so _input stays out of its way
+var _pv := {}               # open F80 photo viewer: {"go": Callable(dir)} so the arrow keys can flip pictures
 
 func _init(level: Level) -> void:
 	lv = level
@@ -264,7 +266,7 @@ func shelf() -> void:
 	await _end()
 
 func _input(ev: InputEvent) -> void:
-	if _mode == "" or _busy_line:
+	if _mode == "" or _busy_line or _tv_open:
 		return
 	match _mode:
 		"shelf":
@@ -294,7 +296,10 @@ func _input(ev: InputEvent) -> void:
 				_pivot.rotation.x = clampf(_pivot.rotation.x + ev.relative.y * 0.01, -1.3, 1.3)
 				get_viewport().set_input_as_handled()
 		"pc":
-			if ev.is_action_pressed("ui_cancel") or ev.is_action_pressed("pause"):
+			if _pv.has("go") and ev is InputEventKey and ev.pressed and not ev.echo and (ev.keycode == KEY_LEFT or ev.keycode == KEY_RIGHT):
+				_pv["go"].call(-1 if ev.keycode == KEY_LEFT else 1)
+				get_viewport().set_input_as_handled()
+			elif ev.is_action_pressed("ui_cancel") or ev.is_action_pressed("pause"):
 				if _start_menu and _start_menu.visible:
 					_start_menu.visible = false
 				elif _windows and _windows.get_child_count() > 0:
@@ -494,6 +499,47 @@ func pc(screen_at: Vector3) -> void:
 		await lv.shot("ch_pc_music")
 		_next()
 		print("CHARIS PC track=", TRACKS[_track][0], " playing=", _playing, " windows=", _windows.get_child_count(), " clock=", _clock.text)
+		# Asar 11/30: photo viewer (zoom + arrows) and ChudFlix (the Cave TV opened from the PC, same remote)
+		var npics := _f80_pic_files().size()
+		_open_f80_pic_viewer(0)
+		await lv.wait(0.4)
+		await lv.shot("ch_pc_viewer")
+		var vstage: Control = null
+		for w in _windows.get_children():
+			if w.get_meta("id", "") == "f80_view":
+				vstage = w.get_node("Body").get_child(0).get_child(0)
+		var vok := vstage != null and _pv.has("go")
+		if vok:
+			_pv["go"].call(-1)   # wraps to the last picture
+			_pv["go"].call(1)
+			var tr0: TextureRect = vstage.get_child(0)
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.position = vstage.size / 2.0
+			click.pressed = true
+			vstage.gui_input.emit(click)
+			var rel := click.duplicate()
+			rel.pressed = false
+			vstage.gui_input.emit(rel)
+			print("CHARIS PC viewer zoomed=", tr0.size.x > vstage.size.x * 1.5)
+			await lv.wait(0.3)
+			await lv.shot("ch_pc_viewer_zoom")
+		print("CHARIS PC pics=", npics, " viewer_ok=", vok)
+		var tv := CaveTV.new()
+		tv.lv = lv
+		tv.nested = true
+		_tv_open = true
+		var was_busy: bool = lv.busy
+		tv._run()
+		await lv.wait(2.0)
+		await lv.shot("ch_pc_chudflix")
+		print("CHARIS PC chudflix channels=", CaveTV.CHANNELS.size(), " idx=", tv._idx, " busy_kept=", lv.busy == was_busy)
+		tv._closed = true
+		await tv.closed
+		await get_tree().process_frame   # (can't free it from inside its own signal)
+		tv.free()
+		_tv_open = false
+		print("CHARIS PC chudflix closed busy_kept=", lv.busy == was_busy)
 	else:
 		while not _done:
 			await get_tree().process_frame
@@ -556,11 +602,12 @@ func _build_desktop() -> void:
 		["notes.txt", "note", func(): _open_notes()],
 		["CP", "folder", func(): _charis(RS.CHARIS_FOLDER_LINE)],
 		["F80 pics", "folder", func(): _open_f80_pics()],
+		["ChudFlix", "chudflix", func(): _open_chudflix()],
 	]
 	var sc := h / 720.0
 	for k in icons.size():
 		var ic := _icon(icons[k][0], icons[k][1], icons[k][2], sc)
-		ic.position = Vector2(14 * sc, (14 + k * 104) * sc)
+		ic.position = Vector2((14 + (k / 6) * 100) * sc, (14 + (k % 6) * 104) * sc)   # a second column once the first fills up
 		_screen.add_child(ic)
 	_windows = Control.new()
 	_windows.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -652,6 +699,14 @@ func _icon_art(kind: String, s: float) -> Control:
 			note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_glyph(note, "note", Color("#0b1f12"))
 			root.add_child(note)
+		"chudflix":
+			add.call(Vector2(0.04, 0.1), Vector2(0.92, 0.8), Color("#141414"), 5)
+			add.call(Vector2(0.04, 0.1), Vector2(0.92, 0.07), Color("#e50914"), 3)
+			var pl := Control.new()
+			pl.size = Vector2(s, s)
+			pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_glyph(pl, "play", Color("#e50914"))
+			root.add_child(pl)
 		"note":
 			add.call(Vector2(0.18, 0.05), Vector2(0.64, 0.88), Color("#f4f4f4"), 2)
 			for y in [0.25, 0.4, 0.55, 0.7]:
@@ -689,7 +744,7 @@ func _build_taskbar(sc: float) -> void:
 	sl.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
 	sl.position = Vector2(10 * sc, 5 * sc)
 	search.add_child(sl)
-	var pinned := [["folder", func(): _open_f80_pics()], ["music", func(): _open_player()], ["note", func(): _open_notes()]]
+	var pinned := [["folder", func(): _open_f80_pics()], ["music", func(): _open_player()], ["note", func(): _open_notes()], ["chudflix", func(): _open_chudflix()]]
 	for k in pinned.size():
 		var pb := Button.new()
 		pb.flat = true
@@ -735,7 +790,7 @@ func _build_taskbar(sc: float) -> void:
 	_screen.add_child(_start_menu)
 	var v := VBoxContainer.new()
 	v.position = Vector2(16, 16) * sc
-	v.size = Vector2(260, 190) * sc
+	v.size = Vector2(260, 218) * sc
 	v.add_theme_constant_override("separation", int(8 * sc))
 	_start_menu.add_child(v)
 	var who := Label.new()
@@ -743,7 +798,8 @@ func _build_taskbar(sc: float) -> void:
 	who.add_theme_font_size_override("font_size", int(20 * sc))
 	v.add_child(who)
 	for row in [["Spotify", func(): _start_menu.visible = false; _open_player()], ["notes.txt", func(): _start_menu.visible = false; _open_notes()],
-			["F80 pics", func(): _start_menu.visible = false; _open_f80_pics()], ["Shut down", func(): _done = true]]:
+			["F80 pics", func(): _start_menu.visible = false; _open_f80_pics()],
+			["ChudFlix", func(): _start_menu.visible = false; _open_chudflix()], ["Shut down", func(): _done = true]]:
 		var rb := Button.new()
 		rb.text = row[0]
 		rb.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -824,6 +880,8 @@ func _window(title: String, size: Vector2, id: String) -> Control:
 	return win
 
 func _close_window(win: Control) -> void:
+	if win.get_meta("id", "") == "f80_view":
+		_pv = {}
 	if win == _player_win:
 		_stop_music()
 		_player_win = null
@@ -872,16 +930,115 @@ func _f80_pic_files() -> Array[String]:
 	files.sort()
 	return files
 
-func _open_f80_pic_viewer(file_name: String, tex: Texture2D) -> void:
-	var vw := _window(file_name, Vector2(560, 380), "f80_view_" + file_name)
+# Asar 11/30: photo viewer. Click the picture to zoom (click again to zoom out, wheel zooms, drag pans when zoomed);
+# the strips on either side (or the left/right keys) flip to the previous / next picture and wrap around.
+func _open_f80_pic_viewer(idx: int) -> void:
+	var files := _f80_pic_files()
+	if files.is_empty():
+		return
+	for w in _windows.get_children():   # one viewer: reopen it on the picture that was clicked
+		if w.get_meta("id", "") == "f80_view":
+			_close_window(w)
+			_windows.remove_child(w)
+	var vw := _window("Photo viewer", Vector2(660, 460), "f80_view")
 	if vw == null:
 		return
+	var sc := _screen.size.y / 720.0
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vw.get_node("Body").add_child(box)
+	var stage := Control.new()
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.clip_contents = true
+	stage.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	box.add_child(stage)
 	var tr := TextureRect.new()
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.texture = tex
-	vw.get_node("Body").add_child(tr)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(tr)
+	var cap := Label.new()
+	cap.add_theme_font_size_override("font_size", int(12 * sc))
+	cap.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
+	box.add_child(cap)
+	var st := {"i": idx, "z": 1.0, "drag": false, "moved": false, "press": Vector2.ZERO}
+	var apply := func() -> void:
+		var z: float = st["z"]
+		tr.size = stage.size * z
+		tr.position = Vector2(clampf(tr.position.x, stage.size.x - tr.size.x, 0.0), clampf(tr.position.y, stage.size.y - tr.size.y, 0.0))
+	var zoom_to := func(nz: float, anchor: Vector2) -> void:
+		var oz: float = st["z"]
+		nz = clampf(nz, 1.0, 6.0)
+		tr.position = anchor - (anchor - tr.position) * (nz / oz)
+		st["z"] = nz
+		apply.call()
+	var show := func(i: int) -> void:
+		st["i"] = posmod(i, files.size())
+		var fname: String = files[st["i"]]
+		var path := PICS_DIR + fname
+		tr.texture = load(path) if ResourceLoader.exists(path) else null
+		st["z"] = 1.0
+		tr.position = Vector2.ZERO
+		apply.call()
+		cap.text = "  %s   (%d / %d)     click: zoom   |   drag: pan   |   side arrows or left/right keys: next picture" % [fname, int(st["i"]) + 1, files.size()]
+	stage.resized.connect(func(): apply.call())
+	stage.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton:
+			var z: float = st["z"]
+			if ev.button_index == MOUSE_BUTTON_LEFT:
+				if ev.pressed:
+					st["drag"] = true
+					st["moved"] = false
+					st["press"] = ev.position
+				else:
+					st["drag"] = false
+					if not st["moved"]:
+						zoom_to.call(1.0 if z > 1.01 else 2.5, ev.position)
+			elif ev.pressed and ev.button_index == MOUSE_BUTTON_WHEEL_UP:
+				zoom_to.call(z * 1.2, ev.position)
+			elif ev.pressed and ev.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				zoom_to.call(z / 1.2, ev.position)
+		elif ev is InputEventMouseMotion and st["drag"]:
+			if ev.position.distance_to(st["press"]) > 5.0:
+				st["moved"] = true
+			if st["moved"] and float(st["z"]) > 1.0:
+				tr.position += ev.relative
+				apply.call())
+	for side in [-1, 1]:
+		var ab := Button.new()
+		ab.flat = true
+		ab.focus_mode = Control.FOCUS_NONE
+		ab.anchor_top = 0.0; ab.anchor_bottom = 1.0
+		ab.offset_top = 0.0; ab.offset_bottom = 0.0
+		if side < 0:
+			ab.anchor_left = 0.0; ab.anchor_right = 0.0
+			ab.offset_left = 0.0; ab.offset_right = 46 * sc
+		else:
+			ab.anchor_left = 1.0; ab.anchor_right = 1.0
+			ab.offset_left = -46 * sc; ab.offset_right = 0.0
+		var hov := StyleBoxFlat.new()
+		hov.bg_color = Color(0, 0, 0, 0.35)
+		ab.add_theme_stylebox_override("hover", hov)
+		ab.add_theme_stylebox_override("pressed", hov)
+		_glyph(ab, "arrow_l" if side < 0 else "arrow_r", Color(1, 1, 1, 0.9))
+		ab.pressed.connect(func(): show.call(int(st["i"]) + side))
+		stage.add_child(ab)
+	_pv = {"go": func(d: int): show.call(int(st["i"]) + d)}
+	show.call(idx)
+
+func _open_chudflix() -> void:
+	if _tv_open:
+		return
+	_tv_open = true
+	if _start_menu:
+		_start_menu.visible = false
+	var resume: bool = _music != null and _music.playing and not _music.stream_paused
+	if resume:
+		_music.stream_paused = true   # Spotify takes a break while the TV's on
+	await CaveTV.watch_nested(lv)
+	_tv_open = false
+	if resume and is_instance_valid(_music):
+		_music.stream_paused = false
 
 func _open_f80_pics() -> void:
 	var w := _window("F80 pics", Vector2(520, 340), "f80")
@@ -914,7 +1071,7 @@ func _open_f80_pics() -> void:
 				tr.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 				tr.gui_input.connect(func(ev):
 					if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-						_open_f80_pic_viewer(fname, tex))
+						_open_f80_pic_viewer(files.find(fname)))
 				cell.add_child(tr)
 			else:
 				var th := ColorRect.new()
@@ -1187,6 +1344,10 @@ func _draw_glyph(c: Control, col: Color) -> void:
 		"repeat":
 			c.draw_arc(P.call(0.5, 0.5), m * 0.2, 0.4, TAU - 0.4, 24, col, w)
 			c.draw_colored_polygon(PackedVector2Array([P.call(0.66, 0.36), P.call(0.76, 0.5), P.call(0.6, 0.52)]), col)
+		"arrow_l":
+			c.draw_polyline(PackedVector2Array([P.call(0.62, 0.2), P.call(0.36, 0.5), P.call(0.62, 0.8)]), col, w * 2.2)
+		"arrow_r":
+			c.draw_polyline(PackedVector2Array([P.call(0.38, 0.2), P.call(0.64, 0.5), P.call(0.38, 0.8)]), col, w * 2.2)
 		"x":
 			c.draw_line(P.call(0.36, 0.36), P.call(0.64, 0.64), col, w)
 			c.draw_line(P.call(0.64, 0.36), P.call(0.36, 0.64), col, w)

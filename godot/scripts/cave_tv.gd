@@ -53,6 +53,7 @@ var _muted := false
 var _hud_on := true
 var _guide_on := false
 var _closed := false
+var nested := false   # Asar 11/30: opened from Charis's PC (ChudFlix): the PC already owns lv.busy / freeze_all, so don't touch them
 var _live_t := 0.0
 
 var _layer: CanvasLayer
@@ -89,9 +90,23 @@ static func watch(level: Node) -> void:
 	tv.free()   # never added to the tree: free it ourselves
 
 
+## ChudFlix (Charis's PC): the same TV + CHUDVISION remote, every channel in CHANNELS (new channels show up by themselves).
+## Like watch() it does nothing headless / in shots_mode unless force is set (tour tests use force under xvfb).
+static func watch_nested(level: Node, force := false) -> void:
+	Game.set_flag("tvWatched")
+	if not force and (DisplayServer.get_name() == "headless" or (level != null and level.get("shots_mode"))):
+		return
+	var tv := CaveTV.new()
+	tv.lv = level
+	tv.nested = true
+	await tv._run()
+	tv.free()
+
+
 func _run() -> void:
-	lv.busy = true
-	lv.freeze_all(true)
+	if not nested:
+		lv.busy = true
+		lv.freeze_all(true)
 	_mus_idx = AudioServer.get_bus_index("Music")
 	_mus_db = AudioServer.get_bus_volume_db(_mus_idx) if _mus_idx != -1 else 0.0
 	if _mus_idx != -1:
@@ -174,7 +189,7 @@ func _run() -> void:
 	_guide_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_guide_box.add_theme_constant_override("separation", 5)
 	gscroll.add_child(_guide_box)
-	_guide_box.add_child(UITheme.lbl("CAVE CABLE GUIDE", 17, "accent", UITheme.head_font()))
+	_guide_box.add_child(UITheme.lbl("CHUDFLIX LIBRARY" if nested else "CAVE CABLE GUIDE", 17, "accent", UITheme.head_font()))
 	for i in CHANNELS.size():
 		var c: Dictionary = CHANNELS[i]
 		var idx_copy: int = i
@@ -246,9 +261,10 @@ func _run() -> void:
 		AudioServer.set_bus_volume_db(_mus_idx, _mus_db)
 	if is_instance_valid(_layer):
 		_layer.queue_free()
-	lv.interact_cooldown = 0.35
-	lv.freeze_all(false)
-	lv.busy = false
+	if not nested:
+		lv.interact_cooldown = 0.35
+		lv.freeze_all(false)
+		lv.busy = false
 	closed.emit()
 
 
@@ -292,7 +308,7 @@ func _tune(new_idx: int, from_start: bool, snow_burst: bool, keep_speed := false
 	_live_t = 0.0
 	var c: Dictionary = CHANNELS[_idx]
 	var path: String = c["path"]
-	_osd_lbl.text = "CH %d  ·  %s" % [int(c["ch"]), String(c["name"]).to_upper()]
+	_osd_lbl.text = ("CHUDFLIX  ·  " if nested else "") + "CH %d  ·  %s" % [int(c["ch"]), String(c["name"]).to_upper()]
 	if snow_burst:   # a manual flip (A/D, the remote, the guide)
 		Game.achieve("channel_surfing")
 		lv.play_sound("ui_switch", -3.0)
