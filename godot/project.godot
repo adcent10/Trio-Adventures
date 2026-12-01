@@ -12,6 +12,7 @@ config_version=5
 
 config/name="Trio Adventures"
 config/description="Trio Adventures — a goofy 2.5D RPG by Ebain."
+config/version="1.0"
 run/main_scene="res://title.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/bg_color=Color(0.03, 0.02, 0.055, 1)

@@ -99,6 +99,16 @@ func _lbl(text: String, size: int, color: Color, outline: int) -> Label:
 	l.add_theme_constant_override("outline_size", outline)
 	return l
 
+# (1.0) "v1.0" from project.godot application/config/version, + the build's commit in a downloaded game (footer line)
+static func version_text() -> String:
+	var v := str(ProjectSettings.get_setting("application/config/version", ""))
+	if v == "":
+		return ""
+	var txt := "v" + v
+	if BuildStamp.COMMIT != "dev":
+		txt += " (build " + BuildStamp.COMMIT + ")"
+	return txt + "  ·  "
+
 func _logo() -> void:
 	var box := VBoxContainer.new()
 	box.anchor_left = 0.0; box.anchor_right = 1.0; box.anchor_top = 0.0
@@ -135,7 +145,7 @@ func _logo() -> void:
 	tw.tween_property(t, "modulate:a", 1.0, 1.0)
 	tw.tween_property(orn, "modulate:a", 1.0, 0.5)
 	tw.tween_property(st, "modulate:a", 1.0, 0.6)
-	var foot := _lbl("by Ebain  ·  F11 fullscreen  ·  controller supported", 15, Color(1, 1, 1, 0.55), 4)
+	var foot := _lbl(version_text() + "by Ebain  ·  F11 fullscreen  ·  controller supported", 15, Color(1, 1, 1, 0.55), 4)
 	foot.anchor_left = 0.0; foot.anchor_right = 1.0; foot.anchor_top = 1.0; foot.anchor_bottom = 1.0
 	foot.offset_top = -34; foot.offset_right = -24
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
