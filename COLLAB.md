@@ -9,9 +9,10 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
+- [ebain] 1.0 bug sweep (RELEASE_1.0 B): every tour + tests, achievements check, explorer bot runs
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
-- **1.0 polish** (Ebain 11/30): work through `RELEASE_1.0.md` B–E. Next up: fix the Terrain3D trees (one mesh per tree), then roll Terrain3D out area by area; intro cutscene. Side quests, roaming enemies, missing music, the Hills → `## Chapter 2` in HANDOFF §5.
+- **1.0 polish** (Ebain 11/30): work through `RELEASE_1.0.md` B–E. Trees + Terrain3D rollout done 11/30; next: bug sweep, intro cutscene. Side quests, roaming enemies, missing music, the Hills → `## Chapter 2` in HANDOFF §5.
 - **Rat Casino** (Asar's, Ebain approved): the rat colony becomes the Rat Hawk Casino (was the Grand Cheese Casino; renamed by Ebain 11/28). Plan + Asar's revised script: Asar's doc "Rat Casino: Script & Plan". Build order: ~~1 room + Wheel Rat + new staff + script~~ (11/27) · ~~2 chips/Cage/Scrounge + chip HUD~~ (11/28) · ~~2½ visual polish~~ (11/28) · ~~3–4 tables, Slots, Cheese Wheel, Rat Race~~ (11/29) · ~~5 Fight Club + bracket + belt~~ (11/29) · **6 Royal Cheese Vault + key in the ruins** · ~~7 Cave Cable TV player (`cave_tv.gd`) + eps 1–2~~ (11/29; more TV eps & TV Remote rework in `BRAINSTORM.md`). Step 5: new fighters need a `Bestiary.ENTRIES` entry.
 - Character art as it arrives (Gemini) — swap into godot/assets/characters/ with tools/key_chars.py
 
