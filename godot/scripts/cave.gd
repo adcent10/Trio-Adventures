@@ -140,7 +140,8 @@ const TV_EPISODES := [   # every Cave Cable TV video (CaveTV.CHANNELS names + nu
 	"res://assets/video/tv_sleep_sounds.ogv",          # Ch 99 Diddy Chud Sleep Sounds (1:31)
 	"res://assets/video/tv_cops_chudmoor.ogv",         # Ch 31 Cops Chudmoor (1:04)
 	"res://assets/video/tv_mtv_da_crib.ogv",           # Ch 64 Chudmoor Cribs (1:15)
-	# + LIVE Ch 55 Chipotle / Ch 77 Goblin Tank Chudmoor Edition: code shows, listed in CaveTV.CHANNELS only
+	"res://assets/video/tv_chipotle.ogv",              # Ch 55 The Trio Goes to Chipotle (rendered from tv_chipotle.gd, 11/30)
+	# (Ch 77 LIVE Goblin Tank Chudmoor Edition: vaulted 11/30, see cave_tv.gd)
 ]
 var charis_slot: Unit            # Charis on a Cheddar Slot after his questline (f80.gd)
 var crowd: Array[Unit] = []      # casino staff + guards (Units with meta "staff" = key in RS.STAFF)

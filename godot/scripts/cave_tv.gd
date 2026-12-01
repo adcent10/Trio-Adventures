@@ -7,6 +7,7 @@ extends Control
 
 signal closed
 
+const DUR_CHIPOTLE := 75.4   # tv_chipotle.ogv length
 const CHANNELS := [   # "dur" = seconds (get_stream_length() is 0 for .ogv, so live airing + the scrub bar use these)
 	{ "ch": 67, "name": "Dulbmeethus Weather", "path": "res://assets/video/tv_weather.ogv", "dur": 121.0 },
 	{ "ch": 23, "name": "Cookin' in de Bih with Skorn", "path": "res://assets/video/tv_cooking.ogv", "dur": 70.0 },   # Ebain's titles (don't rename)
@@ -20,9 +21,10 @@ const CHANNELS := [   # "dur" = seconds (get_stream_length() is 0 for .ogv, so l
 	{ "ch": 99, "name": "Diddy Chud Sleep Sounds", "path": "res://assets/video/tv_sleep_sounds.ogv", "dur": 91.0 },
 	{ "ch": 31, "name": "Cops Chudmoor", "path": "res://assets/video/tv_cops_chudmoor.ogv", "dur": 63.8 },   # Ebain's title
 	{ "ch": 64, "name": "Chudmoor Cribs", "path": "res://assets/video/tv_mtv_da_crib.ogv", "dur": 75.5 },   # Ebain's title
-	# LIVE channels (gemini 11/30, wired in by ebain): no video, a little 3D show built in code with choices (tv_*.gd)
-	{ "ch": 55, "name": "LIVE: The Trio Goes to Chipotle", "path": "live:chipotle" },
-	{ "ch": 77, "name": "LIVE: Goblin Tank (Chudmoor Edition)", "path": "live:goblin_tank" },
+	# Ch 55: was a LIVE code show with choices; Ebain 11/30 "should play like the rest": rendered by tools/tv_render
+	{ "ch": 55, "name": "The Trio Goes to Chipotle", "path": "res://assets/video/tv_chipotle.ogv", "dur": DUR_CHIPOTLE },
+	# Ch 77 LIVE Goblin Tank (Chudmoor Edition) is vaulted (Ebain 11/30: too close to Goblin Tank, needs work).
+	# tv_goblin_tank.gd stays; to bring it back: { "ch": 77, "name": "LIVE: Goblin Tank (Chudmoor Edition)", "path": "live:goblin_tank" },
 ]
 const LIVE_SHOWS := ["live:chipotle", "live:goblin_tank"]   # paths of the LIVE channels (see _mount_live)
 
@@ -512,6 +514,14 @@ func _build_remote() -> void:
 	grid2.add_child(_remote_btn("CRT", func(): _toggle_crt(), Color("#2a2a30"), 12.0))
 	grid2.add_child(_remote_btn("FULL", func(): _toggle_fullscreen(), Color("#2a2a30"), 12.0))
 
+	col.add_child(_remote_label("DOWNLOAD"))   # (Ebain 11/30) save this episode to your PC as an .mp4
+	var dl := _remote_btn("SAVE EPISODE", func(): _save_episode(), Color("#1f4a5a"), 12.0)
+	col.add_child(dl)
+	_dl_lbl = UITheme.lbl("", 10, Color("#bfb7a6"))
+	_dl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dl_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_dl_lbl)
+
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(spacer)
@@ -519,6 +529,19 @@ func _build_remote() -> void:
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(keys)
+
+
+var _dl_lbl: Label
+var _dl_busy := false
+func _save_episode() -> void:
+	var v := VideoCatalog.by_path(String(CHANNELS[_idx]["path"]))
+	if v.is_empty() or _dl_busy:
+		return
+	_dl_busy = true
+	await VideoCatalog.download(self, v, func(t):
+		if is_instance_valid(_dl_lbl):
+			_dl_lbl.text = t)
+	_dl_busy = false
 
 
 func _remote_label(t: String) -> Label:

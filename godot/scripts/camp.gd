@@ -148,18 +148,20 @@ func _fireflies() -> void:
 func _build_camp() -> void:
 	if HILLS_OPEN:
 		wood_sign("sign_camp_hills", "THE HILLS\n(TEST AREA)", HILLS_EXIT + Vector3(2.4, 1.2, -1.5), -0.2, 1.6, 0.58, true)   # Terrain3D test area (11/30)
-	card("tent_green", 3.0, SKORN_TENT)
-	Util.static_box(self, SKORN_TENT + Vector3(0, 1, 0), Vector3(4.4, 2, 2.8), 0.6)
-	card("tent_purple", 3.3, LYKOR_TENT)
-	Util.static_box(self, LYKOR_TENT + Vector3(0, 1, 0), Vector3(4.4, 2, 2.8), -0.6)
+	for t in [[SKORN_TENT, Color("#5d8a3f")], [LYKOR_TENT, Color("#7a4aa6")]]:   # (Ebain 11/30) 3D tents in his art's colours, doors to the fire
+		var tent := CampTent.build(self, t[0], FIRE_POS, t[1])
+		Util.static_box(self, t[0] + Vector3(0, 1, 0), Vector3(2.7, 2, 3.2), tent.rotation.y)
 	var lan := OmniLight3D.new()
 	lan.light_color = Color(1.0, 0.72, 0.4)
 	lan.light_energy = 0.9
 	lan.omni_range = 4.5
 	lan.position = LANTERN
 	add_child(lan)
-	card("campfire", 1.37, FIRE_POS)
-	# camp life — real props (Poly Haven, CC0); the tents, fire, bag and sign stay Ebain's art
+	var pit := Models.place(self, "stone_fire_pit", FIRE_POS, 0.0, 1.0)   # (Ebain 11/30) a 3D campfire: CC0 pit + log teepee
+	if pit:
+		pit.scale = Vector3.ONE * 1.1
+	Fx.campfire_logs(self, FIRE_POS)
+	# camp life — real props (Poly Haven, CC0); the 3D tents are camp_tent.gd (11/30); the bag and sign stay Ebain's art
 	for lg in [[Vector3(-3.5, 0.0, 2.7), -0.95], [Vector3(3.6, 0.0, 2.9), 0.85]]:          # sitting logs (made chunkier)
 		var log := Models.place(self, "dead_tree_trunk", lg[0], lg[1], 1.0)
 		log.scale = Vector3(0.7, 1.9, 1.9)
@@ -222,8 +224,8 @@ func _level_process(delta: float) -> void:
 	fire_light.light_energy = fire_base * (1.0 + noise.get_noise_1d(t * 9.0) * 0.33 + noise.get_noise_1d(t * 31.0) * 0.13)
 	var to_cam := cam.global_position - FIRE_POS
 	to_cam.y = 0.0
-	var front := FIRE_POS + to_cam.normalized() * 0.45
-	flames.global_position = front + Vector3(0, 0.38, 0)
+	var front := FIRE_POS + to_cam.normalized() * 0.12   # (11/30) in the log teepee, nudged toward the camera
+	flames.global_position = front + Vector3(0, 0.3, 0)
 	embers.global_position = front + Vector3(0, 0.6, 0)
 	if paper and paper.get_parent() == party[0]:
 		paper.position.y = 1.15 + sin(t * 3.0) * 0.04

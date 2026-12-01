@@ -22,18 +22,7 @@ const CAR_YAW := 0.5
 const SIGN_POS := Vector3(-2.6, 0, 9.5)
 const BOOMBOX_POS := Vector3(-2.9, 0, -2.2)
 
-# every video cutscene: [file, TV title (# DRAFT), how to tell an older save already saw it (flag / outcome / "")]
-const VIDEOS := [
-	["tv_weather", "Ch 67 · Dulbmeethus Weather", "tvWatched"],
-	["squeak_easy", "The Squeak Easy, Ep. 412", "podcastWatched"],
-	["map_burn", "Scene 1 · The Map Burns", "campLit"],
-	["troll_hut_in", "The Troll's Hut", "xyloInHut"],
-	["troll_hut_love", "Love & Light", "xyloInHut"],
-	["pipe_ride", "Down the Outhouse Pipe", "libEntered"],
-	["neuralink", "The Deloye Lore Neuralink", "deloyeGift"],
-	["pipe_exit", "Out the Other End", "deloyeMet"],
-	["dulbmeethus_strike", "Dulbmeethus Strikes", ""],
-]
+# The TV's videos: VideoCatalog (scenes + Cave TV episodes, 11/30)
 
 # ================================================================ statics (title, Game, other areas)
 static func _save_with_f80() -> Dictionary:   # the newest save slot whose run finished the F80 questline
@@ -120,26 +109,8 @@ static func mark_seen(path: String) -> void:
 		cf.set_value("found", k, true)
 	cf.save(Game.PROGRESS_PATH)
 
-static func seen_videos() -> Array:   # [[path, title]]
-	var flagsets := [Game.flags]
-	for s in Game.SLOTS:
-		var d := Game.read_save(s)
-		if not d.is_empty():
-			flagsets.append(d.get("state", {}).get("flags", {}))
-	var out := []
-	for v in VIDEOS:
-		var path := "res://assets/video/%s.ogv" % v[0]
-		if not ResourceLoader.exists(path):
-			continue
-		var seen: bool = Game.progress.has("video_" + v[0])
-		if not seen and v[2] != "":
-			for fs in flagsets:
-				if fs.get(v[2], false):
-					seen = true
-					break
-		if seen:
-			out.append([path, v[1]])
-	return out
+static func seen_videos() -> Array:   # [[path, title]]: every video you've seen, story scenes + TV episodes (VideoCatalog, 11/30)
+	return VideoCatalog.seen_list().map(func(v): return [v["path"], v["title"]])
 
 # ================================================================ the spot
 var fire_light: OmniLight3D
@@ -192,6 +163,7 @@ func _build_level() -> void:
 func _build_fire() -> void:
 	var pit := Models.place(self, "stone_fire_pit", FIRE_POS, 0.0, 1.0)
 	pit.scale = Vector3.ONE * 1.1
+	Fx.campfire_logs(self, FIRE_POS)   # (Ebain 11/30)
 	var coal := SphereMesh.new()
 	coal.radius = 0.3
 	coal.height = 0.2
@@ -360,8 +332,8 @@ func _level_process(_delta: float) -> void:
 	fire_light.light_energy = 3.0 * (1.0 + noise.get_noise_1d(t * 9.0) * 0.33 + noise.get_noise_1d(t * 31.0) * 0.13)
 	var to_cam := cam.global_position - FIRE_POS
 	to_cam.y = 0.0
-	var front := FIRE_POS + to_cam.normalized() * 0.4
-	flames.global_position = front + Vector3(0, 0.45, 0)
+	var front := FIRE_POS + to_cam.normalized() * 0.12
+	flames.global_position = front + Vector3(0, 0.32, 0)
 	embers.global_position = front + Vector3(0, 0.7, 0)
 	tv_light.light_energy = 0.7 + 0.35 * absf(noise.get_noise_1d(t * 14.0 + 50.0))
 	for bl in bulbs:   # the string lights breathe a little
@@ -402,9 +374,11 @@ func _tv_menu() -> void:
 	var pick := { "path": "" }
 	for v in vids:
 		var path: String = v[0]
-		rows.append({ "text": v[1], "pick": func(): pick["path"] = path; _close_m() })
+		var vd := VideoCatalog.by_path(path)
+		rows.append({ "text": v[1], "pick": func(): pick["path"] = path; _close_m(),
+			"side": { "text": "Save", "pick": func(): await VideoCatalog.download(self, vd, func(t): if is_instance_valid(_menu): _menu.set_note(t)) } })
 	rows.append({ "text": "Back", "pick": func(): _close_m() })
-	await _bl_menu("BOOLAGE TV", rows, "Every cutscene you've seen in a save. Watch more of the game to find more channels." if not vids.is_empty() else "Nothing on yet. The videos you see in the story show up here.")
+	await _bl_menu("BOOLAGE TV", rows, "Every cutscene and Cave Cable TV episode you've seen. Save = .mp4 to your PC." if not vids.is_empty() else "Nothing on yet. The videos you see in the story (and on the Cave TV) show up here.")
 	if pick["path"] == "":
 		return
 	if boombox:

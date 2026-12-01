@@ -123,6 +123,11 @@ func _build(parent: Node, tm: AudioStreamPlayer) -> void:
 			await _page(VoiceLinesUI.open(parent))
 			_duck_title(false),
 		  "note": "Every recorded line in the game. Pick a character or search for any line." },
+		{ "text": "Videos", "value": "%d / %d seen" % [VideoCatalog.seen_list().size(), VideoCatalog.all().size()], "pick": func():
+			_duck_title(true)
+			await _page(_videos())
+			_duck_title(false),
+		  "note": "Every cutscene and Cave Cable TV episode you've seen. Watch them again or save them to your PC." },
 		{ "text": "Scrapbook", "value": "%d / %d" % [ScrapbookUI.found_count(), ScrapbookUI.story_items().size()], "pick": func(): await _page(ScrapbookUI.open(parent)),
 		  "note": "A page for every story choice you've found, and hints for the ones you haven't." },
 		{ "text": "Bestiary", "value": "%d / %d" % [Bestiary.seen_count(), Bestiary.ENTRIES.size()], "pick": func(): await _page(BestiaryUI.open(parent)),
@@ -162,6 +167,31 @@ func _soundtrack() -> MenuUI:
 	menu.closed.connect(func():
 		player.stop()
 		_duck_title(false))
+	return menu
+
+# (Ebain 11/30) Videos: every cutscene + TV episode you've seen (??? until then). E watch · Save = .mp4 to Downloads.
+func _videos() -> MenuUI:
+	var parent := _ui
+	var rows := []
+	var vids := VideoCatalog.all()
+	for v in vids:
+		var vid: Dictionary = v
+		rows.append({
+			"text": func(): return vid["title"] if VideoCatalog.seen(vid) else "? ? ?",
+			"icon": func(): return "play" if VideoCatalog.seen(vid) else "lock",
+			"value": "TV" if vid["kind"] == "tv" else "Scene",
+			"pick": func():
+				if not VideoCatalog.seen(vid):
+					return
+				var cover: ColorRect = await VideoCutscene.play(parent, vid["path"], Color.BLACK, 900.0)
+				if cover:
+					cover.queue_free(),
+			"note": func(): return ("Cave Cable TV" if vid["kind"] == "tv" else "Story scene") if VideoCatalog.seen(vid) else ("Locked. Flip through the Cave Cable TV at Rat Hawk to find it." if vid["kind"] == "tv" else "Locked. Keep playing the story and you'll see this one."),
+			"side": { "text": "Save", "pick": func(): await VideoCatalog.download(self, vid, func(t): if is_instance_valid(menu): menu.set_note(t)), "enabled": func(): return VideoCatalog.seen(vid) },
+		})
+	rows.append({ "text": "Back", "pick": func(): menu.close() })
+	menu = MenuUI.open(parent, "LIBRARY  ·  VIDEOS", rows, { "w": 820, "font": 22,
+		"hint": "E watch · L or Y save to your PC (.mp4) · Esc back · mouse works too" })
 	return menu
 
 func _now_playing() -> Control:
