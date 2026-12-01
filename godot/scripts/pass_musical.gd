@@ -33,11 +33,12 @@ const SECTIONS := [[0.0, "intro"], [26.0, "hush"], [DROP1, "drop1"], [VERSE, "ve
 const BASS_CUTS := [[36.54, 37.46], [43.38, 44.28], [50.0, 50.9], [56.06, 57.52], [62.68, 64.14], [69.62, 70.76],
 	[72.54, 73.04], [75.86, 77.38], [103.16, 104.08]]
 
-# [base position, height]: far behind the canyon, north of the gorge
-const VOLCANOES := [[Vector3(-34, -1, -62), 44.0], [Vector3(8, -1, -88), 64.0], [Vector3(40, -1, -60), 40.0]]
+# [base position, height]: far behind the canyon, north of the gorge. Real terrain mountains since the 12/01 rebuild
+# (volcano_height, sculpted into the Pass's Terrain3D by pass.gd canyon_height); the top = base + height = the crater rim.
+const VOLCANOES := [[Vector3(-42, 0, -72), 70.0], [Vector3(10, 0, -104), 95.0], [Vector3(46, 0, -66), 62.0]]
 # lava channels (pass.gd _canyon) where geysers shoot up
 const GEYSERS := [Vector3(-9.6, 0.1, -10), Vector3(-9.6, 0.1, -3), Vector3(-9.6, 0.1, 5), Vector3(9.8, 0.1, -8),
-	Vector3(9.8, 0.1, 8), Vector3(-5.6, 0.1, -15.5), Vector3(7.4, 0.1, -17.5), Vector3(-9.6, 0.1, 10)]
+	Vector3(9.8, 0.1, 8), Vector3(-6.6, 0.1, -15.0), Vector3(7.9, 0.1, -16.0), Vector3(-9.6, 0.1, 10)]
 
 # every beat of the song (librosa beat_track, ~143.5 bpm; half-time feel, so 4 beats = one big bar)
 const BEATS := [1.07, 1.49, 1.90, 2.35, 2.79, 3.18, 3.60, 4.02, 4.46, 4.88, 5.27, 5.67, 6.06, 6.46, 6.87, 7.29, 7.71, 8.10, 8.52, 8.92, 9.31, 9.71, 10.12, 10.52, 10.91, 11.33, 11.70, 12.07, 12.52, 12.91, 13.33, 13.75, 14.16, 14.61, 15.00, 15.39, 15.79, 16.21, 16.63, 17.04, 17.46, 17.86, 18.25, 18.65, 19.06, 19.50, 19.92, 20.34, 20.76, 21.18, 21.62, 22.04, 22.48, 22.92, 23.34, 23.75, 24.17, 24.57, 24.98, 25.38, 25.77, 26.19, 26.61, 27.00, 27.45, 27.91, 28.37, 28.82, 29.23, 29.65, 30.07, 30.49, 30.88, 31.30, 31.72, 32.14, 32.55, 32.95, 33.37, 33.79, 34.20, 34.62, 35.04, 35.43, 35.85, 36.27, 36.69, 37.11, 37.50, 37.92, 38.34, 38.75, 39.17, 39.64, 40.10, 40.59, 41.03, 41.45, 41.84, 42.26, 42.66, 43.10, 43.51, 43.93, 44.35, 44.77, 45.16, 45.58, 46.00, 46.39, 46.81, 47.23, 47.65, 48.07, 48.48, 48.88, 49.27, 49.71, 50.13, 50.55, 50.97, 51.39, 51.78, 52.20, 52.59, 53.01, 53.43, 53.85, 54.27, 54.68, 55.10, 55.50, 55.91, 56.33, 56.75, 57.17, 57.56, 57.98, 58.40, 58.82, 59.23, 59.65, 60.07, 60.46, 60.88, 61.30, 61.72, 62.11, 62.53, 62.95, 63.37, 63.79, 64.20, 64.60, 65.02, 65.43, 65.85, 66.27, 66.69, 67.08, 67.50, 67.92, 68.34, 68.75, 69.17, 69.57, 69.98, 70.40, 70.82, 71.24, 71.66, 72.05, 72.47, 72.89, 73.28, 73.70, 74.12, 74.54, 74.95, 75.37, 75.79, 76.18, 76.60, 77.02, 77.44, 77.86, 78.27, 78.69, 79.09, 79.51, 79.92, 80.34, 80.74, 81.15, 81.57, 81.99, 82.41, 82.83, 83.24, 83.64, 84.06, 84.47, 84.89, 85.31, 85.73, 86.12, 86.54, 86.96, 87.38, 87.79, 88.21, 88.61, 89.03, 89.44, 89.86, 90.26, 90.67, 91.07, 91.49, 91.90, 92.35, 92.74, 93.16, 93.58, 93.99, 94.41, 94.83, 95.25, 95.71, 96.18, 96.64, 97.08, 97.50, 97.92, 98.34, 98.75, 99.17, 99.59, 100.01, 100.40, 100.82, 101.24, 101.66, 102.05, 102.47, 102.89, 103.31, 103.72, 104.12, 104.54, 104.95, 105.37, 105.79, 106.21, 106.63, 107.04, 107.44, 107.83, 108.25, 108.62, 109.04, 109.46, 109.88, 110.29, 110.71, 111.13, 111.55, 111.99, 112.41, 112.83, 113.24, 113.66, 114.06, 114.47, 114.89, 115.31, 115.73, 116.15, 116.56, 116.96, 117.38, 117.79, 118.21, 118.63, 119.05, 119.44, 119.86, 120.28, 120.70, 121.09, 121.51, 121.93, 122.35, 122.76, 123.25, 123.76, 124.18, 124.60, 125.02, 125.43, 125.83, 126.27, 126.69, 127.11, 127.52, 127.92, 128.34, 128.75, 129.17, 129.59, 129.99, 130.40, 130.82, 131.24, 131.66, 132.05, 132.45, 132.89, 133.31, 133.72, 134.12, 134.54, 134.95, 135.37, 135.77, 136.19, 136.60]
@@ -46,28 +47,81 @@ const SKIP_FILL_S := 1.2
 const SKIP_DRAIN_S := 3.0
 
 # ================================================================ volcanoes (always there, built by pass.gd)
+static var _vnoise: FastNoiseLite
+
+# Height of the volcanoes at (x, z): concave stratovolcano cones with a crater, gullies down the sides. pass.gd
+# sculpts this into the terrain (Ebain 12/01: real mountains, not the old smooth cylinder cones).
+static func volcano_height(x: float, z: float) -> float:
+	if _vnoise == null:
+		_vnoise = FastNoiseLite.new()
+		_vnoise.seed = 17
+		_vnoise.frequency = 0.06
+		_vnoise.fractal_octaves = 4
+	var best := 0.0
+	for v in VOLCANOES:
+		var base: Vector3 = v[0]
+		var hh: float = v[1]
+		var R := hh * 1.15
+		var d := Vector2(x - base.x, z - base.z).length()
+		if d >= R:
+			continue
+		var rc := hh * 0.1   # crater rim radius
+		var h: float
+		if d < rc:   # the crater: dips inside the rim
+			var u := d / rc
+			h = hh - hh * 0.07 * (1.0 - u * u)
+		else:
+			var u := (d - rc) / (R - rc)
+			h = hh * pow(1.0 - u, 1.55)
+			var ang := atan2(z - base.z, x - base.x)
+			var n := _vnoise.get_noise_2d(x, z)
+			var gully := absf(sin(ang * 11.0 + n * 4.0))   # ridges + gullies running down from the rim
+			h *= 1.0 - 0.07 * (1.0 - gully) * smoothstep(0.0, 0.3, u)
+			h += n * 2.5 * smoothstep(0.0, 0.2, u)
+		best = maxf(best, h)
+	return best
+
 static func build_volcanoes(lv: Node3D) -> Array:
+	var t = lv.get("terrain3d")
 	var out := []
 	for v in VOLCANOES:
 		var base: Vector3 = v[0]
 		var h: float = v[1]
-		var cone := CylinderMesh.new()
-		cone.height = h
-		cone.bottom_radius = h * 0.95
-		cone.top_radius = h * 0.13
-		cone.radial_segments = 28
-		cone.rings = 6
 		var sm := ShaderMaterial.new()
-		sm.shader = Shader.new()
-		sm.shader.code = VOLCANO_SHADER
-		sm.set_shader_parameter("height", h)
-		var mi := MeshInstance3D.new()
-		mi.mesh = cone
-		mi.material_override = sm
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.position = base + Vector3(0, h * 0.5, 0)
-		lv.add_child(mi)
 		var top := base + Vector3(0, h, 0)
+		if t != null:   # terrain mountain: a lava lake in the crater + lava rivers down the slopes share one material
+			sm.shader = Shader.new()
+			sm.shader.code = LAVA_FLOW_SHADER
+			var lake := CylinderMesh.new()
+			lake.top_radius = h * 0.1
+			lake.bottom_radius = h * 0.06
+			lake.height = 1.0
+			lake.radial_segments = 24
+			lake.rings = 1
+			var mi := MeshInstance3D.new()
+			mi.mesh = lake
+			mi.material_override = sm
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.position = base + Vector3(0, h - h * 0.045, 0)
+			lv.add_child(mi)
+			for k in 5:
+				_lava_river(lv, t, base, h, (float(k) + randf_range(-0.25, 0.25)) * TAU / 5.0 + 0.4, sm)
+		else:   # no Terrain3D: the old smooth cone
+			var cone := CylinderMesh.new()
+			cone.height = h
+			cone.bottom_radius = h * 0.95
+			cone.top_radius = h * 0.13
+			cone.radial_segments = 28
+			cone.rings = 6
+			sm.shader = Shader.new()
+			sm.shader.code = VOLCANO_SHADER
+			sm.set_shader_parameter("height", h)
+			var mi := MeshInstance3D.new()
+			mi.mesh = cone
+			mi.material_override = sm
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.position = base + Vector3(0, h * 0.5, 0)
+			lv.add_child(mi)
 		var light := OmniLight3D.new()
 		light.light_color = Color(1.0, 0.45, 0.12)
 		light.light_energy = 2.0
@@ -130,6 +184,73 @@ static func build_volcanoes(lv: Node3D) -> Array:
 		lv.add_child(fountain)
 		out.append({ "fountain": fountain, "top": top, "h": h, "mat": sm, "light": light, "burst": burst, "puff": puff, "heat": 0.0 })
 	return out
+
+# A glowing lava river from the crater rim down the steepest way, a ribbon draped on the terrain (UV.y = along it).
+static func _lava_river(lv: Node3D, t, base: Vector3, h: float, ang: float, mat: Material) -> void:
+	var rc := h * 0.1
+	var p := Vector2(base.x, base.z) + Vector2(cos(ang), sin(ang)) * rc * 1.05
+	var pts: Array[Vector2] = [p]
+	var dir := Vector2(cos(ang), sin(ang))
+	var step := 1.5
+	var stop_h := h * randf_range(0.3, 0.5)
+	for i in 160:
+		var hx: float = t.data.get_height(Vector3(p.x + 1, 0, p.y)) - t.data.get_height(Vector3(p.x - 1, 0, p.y))
+		var hz: float = t.data.get_height(Vector3(p.x, 0, p.y + 1)) - t.data.get_height(Vector3(p.x, 0, p.y - 1))
+		var down := -Vector2(hx, hz)
+		if down.length() < 0.001 or is_nan(hx) or is_nan(hz):
+			break
+		dir = dir.lerp(down.normalized(), 0.35).normalized()   # follow the slope, but keep some momentum
+		p += dir * step
+		pts.append(p)
+		if t.data.get_height(Vector3(p.x, 0, p.y)) < stop_h:
+			break
+	if pts.size() < 4:
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := pts.size()
+	for i in n - 1:
+		for j in 2:
+			var k := i + j
+			var a := pts[mini(k + 1, n - 1)] - pts[maxi(k - 1, 0)]
+			var side := Vector2(-a.y, a.x).normalized()
+			var u := float(k) / float(n - 1)
+			var w := lerpf(2.6, 0.7, u) * (1.0 + 0.25 * sin(k * 0.9))
+			for sgn in [-1.0, 1.0]:
+				var q: Vector2 = pts[k] + side * w * 0.5 * sgn
+				var y: float = t.data.get_height(Vector3(q.x, 0, q.y))
+				st.set_uv(Vector2(0.5 + 0.5 * sgn, u * float(n) * step * 0.1))
+				st.add_vertex(Vector3(q.x, y + 0.35, q.y))
+	# triangles from the quad strip above (4 verts per segment: k0 left/right, k1 left/right)
+	for i in n - 1:
+		var o := i * 4
+		st.add_index(o); st.add_index(o + 2); st.add_index(o + 1)
+		st.add_index(o + 1); st.add_index(o + 2); st.add_index(o + 3)
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lv.add_child(mi)
+
+const LAVA_FLOW_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform float heat = 0.0;   // 0 calm .. 1+ erupting (pass_musical.gd)
+varying vec3 wpos;
+void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += a * n2(p); p *= 2.03; a *= 0.5; } return v; }
+void fragment() {
+	float flow = fbm(vec2(UV.x * 3.0, UV.y * 2.0 - TIME * (0.35 + heat * 0.6)) + wpos.xz * 0.05);
+	float hot = smoothstep(0.32, 0.7, flow);
+	float edge = smoothstep(0.0, 0.35, 0.5 - abs(UV.x - 0.5));
+	vec3 col = mix(vec3(0.25, 0.05, 0.01), vec3(1.0, 0.38, 0.06), hot);
+	col = mix(col, vec3(1.0, 0.85, 0.4), smoothstep(0.8, 1.0, hot * flow * 1.5));
+	ALBEDO = col * (1.3 + heat * 1.6) * mix(0.35, 1.0, edge);
+}
+"""
 
 # glowing lava blobs flung out of a point (volcano craters, geysers, bomb splashes)
 static func _blob_burst(radius: float, amount: int, life: float, v_min: float, v_max: float, spread: float, grav: float) -> CPUParticles3D:

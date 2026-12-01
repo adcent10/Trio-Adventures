@@ -38,6 +38,11 @@ const DEFAULT := {
 	"mounds": 4,            # gentle walkable mounds inside the play space, only where nothing stands (0 = none)
 	"mound_h": Vector2(0.4, 0.9),   # mound height range (m)
 	"mound_r": Vector2(3.5, 5.5),    # mound radius range (m); max slope ~ h*1.6/r, keep it well under 45 degrees
+	# "shape": Callable(x, z) -> height   # the area sculpts its own ground (the Pass canyon + volcanoes, 12/01); must be 0 where you walk
+	# "mound_rect": Rect2(...)  # where mounds may go (default: the flat play space); needed with "shape"
+	# "projection": true        # textures on steep faces projected sideways, not smeared down cliffs (the Pass)
+	# "dirt_rects": [Rect2, ...]  # painted all dirt (a sandy canyon floor instead of grass)
+	# "max_h": 30.0             # no trees/rocks above this height (keeps them off the Pass's volcanoes)
 	# "rect": Rect2(...)    # the flat play space, for areas with no `bounds` (default: bounds, else map_rect())
 }
 
@@ -82,6 +87,8 @@ static func _path_dist(p: Vector2, pts: PackedVector2Array) -> float:
 	return best
 
 static func height_at(x: float, z: float, rect: Rect2, s: Dictionary, vpts: PackedVector2Array, pw: float, noise: FastNoiseLite) -> float:
+	if s.has("shape"):   # the area's own sculpt (pass.gd canyon_height)
+		return maxf(FLAT, float((s["shape"] as Callable).call(x, z)))
 	var p := Vector2(x, z)
 	var dx := maxf(rect.position.x - x, x - rect.end.x)
 	var dz := maxf(rect.position.y - z, z - rect.end.y)
@@ -129,6 +136,8 @@ static func build(lv) -> Node:
 	t.material.set_shader_param("auto_base_texture", 0)
 	t.material.set_shader_param("auto_overlay_texture", 1)
 	t.material.set_shader_param("blend_sharpness", 0.9)
+	if s.get("projection", false):
+		t.material.projection_enabled = true
 	var gt: Color = s["grass_tint"]
 	var rt: Color = s["rock_tint"]
 	if lv.night:
@@ -170,6 +179,9 @@ static func _paint(lv, t, s: Dictionary, rect: Rect2, noise: FastNoiseLite) -> v
 				var dd := _path_dist(p, pts)
 				m = maxf(m, 1.0 - smoothstep(lv.path_width * 0.6, lv.path_width * 1.4, dd))
 			m += (noise.get_noise_2d(ix * 3.1, iz * 3.1)) * 0.35
+			for dr in s.get("dirt_rects", []):
+				if (dr as Rect2).grow(0.5).has_point(p):
+					m = 1.0
 			var q := Vector3(ix, 0, iz)
 			if m > 0.08:   # grass base, dirt overlay, blended so the edges are soft (1 px = 1 m)
 				t.data.set_control_auto(q, false)
@@ -335,7 +347,7 @@ static func _plant_trees(lv, t, s: Dictionary, rect: Rect2, vpts: PackedVector2A
 		if vpts.size() >= 2 and _path_dist(p2, vpts) < lv.path_width * 1.5 + 2.5:
 			continue
 		var y: float = t.data.get_height(p)
-		if is_nan(y) or y < 0.3:
+		if is_nan(y) or y < 0.3 or y > float(s.get("max_h", INF)):
 			continue
 		var nrm: Vector3 = t.data.get_normal(p)
 		if is_nan(nrm.y) or nrm.y < 0.7:
@@ -390,7 +402,7 @@ static func _plant_rocks(lv, t, s: Dictionary, rect: Rect2, vpts: PackedVector2A
 		if vpts.size() >= 2 and _path_dist(p2, vpts) < lv.path_width * 1.5 + 1.5:
 			continue
 		var y: float = t.data.get_height(p)
-		if is_nan(y):
+		if is_nan(y) or y > float(s.get("max_h", INF)):
 			continue
 		var row: Array = bag[r.randi() % bag.size()]
 		var near := 1.0 - smoothstep(0.5, 10.0, y)   # bigger at the foot of the hills
@@ -468,7 +480,7 @@ static func _raise_mounds(lv, t) -> void:
 	if want <= 0 or not lv.has_meta("terrain_rect"):
 		return
 	var rect: Rect2 = lv.get_meta("terrain_rect")
-	var walk := rect.grow(-float(s["margin"]))
+	var walk: Rect2 = s["mound_rect"] if s.has("mound_rect") else rect.grow(-float(s["margin"]))
 	var pts := PackedVector2Array(lv.path_pts)
 	var hr: Vector2 = s["mound_h"]
 	var rr: Vector2 = s["mound_r"]
