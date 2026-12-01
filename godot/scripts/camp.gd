@@ -179,8 +179,9 @@ func _build_camp() -> void:
 	Models.place(self, "wooden_crate_01", Vector3(3.3, 0, -1.9), 0.4, 1.0, true)
 	Models.place(self, "wooden_lantern_01", Vector3(3.3, 0.34, -1.9), 0.0, 1.0)
 	card("bag", 0.55, Vector3(-2.7, 0, -1.6))
-	card("sign", 2.6, Vector3(2.7, 0, -8.4))
-	Util.static_cyl(self, Vector3(2.4, 0, -8.4), 0.2)
+	# the path sign: a 3D wooden sign on posts (Asar 11/30: was the flat 2D sign card with made-up runes)
+	wood_sign("sign_camp_north", "GOBLIN WOODS\n(NORTH)", Vector3(2.6, 1.25, -8.4), 0.0, 1.7, 0.6, true)   # DRAFT
+	Util.static_cyl(self, Vector3(2.6, 0, -8.4), 0.25)
 	var scrap := PlaneMesh.new()
 	scrap.size = Vector2(0.5, 0.36)
 	var sm := Util.mat(Color(0.08, 0.06, 0.05))

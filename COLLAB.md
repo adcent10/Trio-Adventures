@@ -10,7 +10,6 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
 - [ebain] TV Ch 55 Chipotle + Ch 77 Goblin Tank → rendered videos; 3D bushes everywhere, 3D tents + campfire
-- [asar] 8 item pictures (F80 parts + S-rank trophies) + 3D wood signs replace the 2D sign cards (camp, village)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **1.0 polish** (Ebain 11/30): work through `RELEASE_1.0.md` B–E. Trees + Terrain3D rollout done 11/30; next: bug sweep, intro cutscene. Side quests, roaming enemies, missing music, the Hills → `## Chapter 2` in HANDOFF §5.
@@ -99,6 +98,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 <!-- Files someone is editing right now. Remove your lines when you merge. -->
 
 ## Log (newest first)
+- **11/30 [asar] Item pictures, wood signs, Love & Light #1.** 8 new item pictures in `assets/items/` (Asar's art, green keyed with the new `tools/key_green.py`): `f80_product`, `f80_tool`, `f80_hub`, `f80_keys`, `clearance_tag`, `manager_badge`, `giant_crumb`, `crown_shard`. Every item and gear piece has a picture now. The flat 2D sign card (`props/sign.png`, made-up runes) at the camp and the village is now a 3D `wood_sign` on posts (camp: "GOBLIN WOODS (NORTH)", village: "GOBLIN VILLAGE / POP: TOO MANY", both DRAFT). Troll hut: Asar's new clip replaces `love_and_light_1.ogg` (then #2 and #3 as before), and `troll_hut_love.ogv` was rebuilt with the new audio (clip 1's part of the video cut to the new length so #2/#3 still line up with the shaking; 47.2 s, was 49.5).
 - **[ebain] 11/30 the Pass gets Terrain3D + Poly Haven trees; achievements check; sweep paused.** Pass: `terrain_hills` with a dry golden style (rock on slopes via new `auto_slope`, hills past the canyon walls, quiver trees + searsia scrub from Poly Haven, merged with `merge_trees.gd` MERGE_SRC/MERGE_LIST/MERGE_MAX). `terrain_hills.gd` now loads only the tree kinds an area uses (ids made per area). New `tools/check_achievements.py` (all 43 reachable) and `tools/tree_preview.gd`. Bug sweep (Ebain: hold the rest till after 1.0): all 7 test scripts + 20 tours (camp→Mart choice 0) green, 0 script errors; the cloud box restarted before the rest. CHUD CAMS still OK with the Pass hills.
 - **11/30 [asar] FPS limit defaults to 60** (game.gd, hot spot: `fps_cap` default index 2; `load_settings()` switches an old saved "Off" to 60 once via settings flag `fps_default_60`, then saves). Uncapped + VSync on a 144 Hz+ monitor pinned Asar's GPU and made Discord screen share lag. Players can still pick Off/30/120/144 in Settings, and that sticks.
 - **[ebain] 11/30 Cave TV: Ch 31 Cops Chudmoor + Ch 64 Chudmoor Cribs** (from Ebain's `tv_episodes_final`: `tv_cops_chudmoor.ogv` 1:04, `tv_mtv_da_crib.ogv` 1:15; the newer non-Ken-Burns cuts). **AAA test fixed:** the Rat King's `Bestiary` `match` had an alternate spelling in the texture slot (`[name, tex, ai]`), so his fight had no entry; now `["King Nibsworth III", "rat_king"]`. AAA TEST: ALL OK.

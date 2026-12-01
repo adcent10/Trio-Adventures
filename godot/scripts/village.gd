@@ -152,8 +152,9 @@ func _build_village() -> void:
 	Util.static_box(self, Vector3(4.2, 0.3, 5.2), Vector3(1.6, 0.6, 0.5), 0.3)
 	card("log", 0.8, Vector3(9.0, 0, 4.6))
 	Util.static_box(self, Vector3(9.0, 0.3, 4.6), Vector3(1.6, 0.6, 0.5), -0.4)
-	card("sign", 2.6, Vector3(13.5, 0, -4.2))
-	Util.static_cyl(self, Vector3(13.2, 0, -4.2), 0.2)
+	# a 3D wooden sign on posts (Asar 11/30: was the flat 2D sign card with made-up runes)
+	wood_sign("sign_goblin_village", "GOBLIN VILLAGE\nPOP: TOO MANY", Vector3(12.9, 1.25, -4.2), 0.25, 1.8, 0.62, true)   # DRAFT
+	Util.static_cyl(self, Vector3(12.9, 0, -4.2), 0.25)
 	wood_sign("sign_metocy_mart", "METOCY MART →\n(PROBABLY)", Vector3(14.6, 1.35, -2.9), -0.35, 1.6, 0.65, true)   # facing the village, arrow east
 
 func _bone(parent: Node3D, pos: Vector3, yaw: float, size: float, m: Material) -> void:
