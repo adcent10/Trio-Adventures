@@ -323,6 +323,17 @@ func _menu(m: Node, delta: float) -> void:
 	if press_t > 0.0:
 		return
 	press_t = rng.randf_range(0.6, 1.1)
+	if m.get("rows") == null:   # not a list menu (the Deloye library's BookUI sits on MenuUI.stack too): read a bit, close
+		if ui_t > 3.0:
+			_crumb("Closed %s" % m.get_class())
+			if m.get("on_back") is Callable and m.on_back.is_valid():
+				m.on_back.call()
+			elif m.has_method("close"):
+				m.close()
+			else:
+				MenuUI.stack.erase(m)
+				m.queue_free()
+		return
 	var rows: Array = m.rows
 	var ok := []
 	for i in rows.size():
