@@ -630,6 +630,8 @@ func remove_from_party(id: String) -> Unit:
 func set_leader(u: Unit) -> void:
 	var old := leader
 	leader = u
+	if old and old != u and car_drive and car_drive.driving:   # switching in the F80: hand over the wheel (car_drive.gd)
+		car_drive.swap_driver(old, u)
 	Game.active_fighter = u.id   # story rewards with no obvious receiver go to whoever you're controlling
 	var order: Array[Unit] = [u]
 	for p in party:
@@ -669,6 +671,8 @@ func _step_stream(kind: String) -> AudioStream:
 	return _step_streams[kind]
 
 func _on_step(u: Unit) -> void:
+	if car_drive and car_drive.driving:   # no footsteps in the F80 (Ebain 11/30)
+		return
 	if u == leader and step_sfx:
 		var kind := floor_at(u.global_position)
 		var st := _step_stream(kind)

@@ -126,6 +126,57 @@ def voiced_keys():
     return ks
 
 
+TRIO_NAMES = ["Skorn", "Lykor", "Xylo"]   # level.gd CHAR_NAME
+
+
+def extra_lines():
+    """(who, line, src, tag) for spoken lines the DICT scan misses."""
+    res = []
+    cd = SCRIPTS / "combat" / "combat_data.gd"
+    t = cd.read_text(encoding="utf-8")
+    b = t.find("const BANTER")
+    if b >= 0:
+        block = t[b: t.find("\n}", b)]
+        who, tag = None, ""
+        for ln in block.splitlines():
+            m = re.match(r'\t"(\w+)":\s*\{(.*)', ln)
+            if m:
+                who = m.group(1)
+                tag = m.group(2).split("#", 1)[1].strip() if "#" in m.group(2) else ""
+                continue
+            if who and re.match(r'\t\t"\w+":', ln):
+                for s in re.findall(r'"((?:[^"\\]|\\.)*)"', ln.split(":", 1)[1]):
+                    res.append((who, unq(s), "godot/scripts/combat/combat_data.gd", tag))
+    for p in sorted(SCRIPTS.rglob("*.gd")):
+        if p.name.startswith("voice_"):
+            continue
+        rel = str(p.relative_to(ROOT)).replace("\\", "/")
+        for ln in p.read_text(encoding="utf-8").splitlines():
+            tag = ln.split("#", 1)[1].strip() if re.search(r'"\s*\)?\s*\]?\s*,?\s*#', ln) else ""
+            for m in re.finditer(r'bubble\((?:lv,\s*)?"(\w+)",\s*"((?:[^"\\]|\\.)*)"', ln):
+                res.append((m.group(1), unq(m.group(2)), rel, tag))
+            # {"who": leader.id, "line": "..."}: any trio member can say it; the voice key is the text, so use Skorn
+            for m in re.finditer(r'"who":\s*[a-z_][\w.]*\s*,\s*"line":\s*"((?:[^"\\]|\\.)*)"', ln):
+                res.append(("skorn", unq(m.group(1)), rel, tag))
+    # Summit lines built per run (summit.gd _dyn_line): every variant the game can say.
+    ss = (SCRIPTS / "summit_script.gd").read_text(encoding="utf-8")
+    def const_str(name):
+        m = re.search(r'const ' + name + r' := "((?:[^"\\]|\\.)*)"', ss)
+        return unq(m.group(1)) if m else ""
+    def dyn(name):
+        m = re.search(r'const ' + name + r' := \[(.*?)\n\]', ss, re.S)
+        return [unq(t) for t in re.findall(r'\[\s*"[^"]*",\s*"[^"]*",\s*"((?:[^"\\]|\\.)*)"\s*\]', m.group(1))] if m else []
+    src = "godot/scripts/summit_script.gd"
+    for t in dyn("DYN_XYLO_ARRIVE"):
+        res.append(("xylo", const_str("XYLO_ARRIVE_START") + t, src, "Ebain (dynamic)"))
+    for t in dyn("DYN_DULBERS_AMBUSH"):
+        res.append(("dulbers", t, src, "Ebain (dynamic)"))
+    for t in dyn("DYN_MATTIAS_WELCOME"):
+        res.append(("mattias", const_str("WELCOME_START") + t + ("" if t.endswith("That's OD.") else const_str("WELCOME_END")),
+                    src, "Ebain (dynamic)"))
+    return res
+
+
 def cmd_find(a):
     voiced = voiced_keys()
     want = set(a.who.split(",")) if a.who else None
@@ -152,6 +203,39 @@ def cmd_find(a):
                 continue
             seen.add((who, k))
             out.append({"who": who, "line": line, "src": str(p.relative_to(ROOT)).replace("\\", "/"), "tag": tag})
+    # Spoken lines that aren't {"who": "x", "line": "y"} dicts (11/30, Ebain: "finish all the robot lines"):
+    # combat BANTER shouts, speech bubbles, and dicts whose speaker is a variable.
+    for who, line, src, tag in extra_lines():
+        k = key(line)
+        if not k or (k in voiced and not a.all) or (want and who not in want) or (who, k) in seen:
+            continue
+        if "DRAFT" in tag.upper() and not re.search(r"Ebain|Asar", tag) and not a.include_drafts:
+            drafts += 1
+            continue
+        seen.add((who, k))
+        out.append({"who": who, "line": line, "src": src, "tag": tag})
+    # {name} lines (Fight Club solo): one take per trio member, matching the filled-in text the game speaks.
+    filled = []
+    for x in out:
+        if "{name}" not in x["line"]:
+            filled.append(x)
+            continue
+        for nm in TRIO_NAMES:
+            line = x["line"].replace("{name}", nm)
+            if key(line) in voiced and not a.all:
+                continue
+            filled.append({**x, "line": line, "template": x["line"]})
+    out = [x for x in filled if not re.search(r"%[sd]", x["line"])]   # runtime-formatted text can't be pre-voiced
+    # Rats share one speaker id, so pick the ref by the name shown (Ebain 11/29 refs, the Fight Club batch).
+    for x in out:
+        if x["who"] in ("rat", "rats") and not x.get("ref"):
+            nm = script_lines().get(key(x.get("template", x["line"])), {}).get("name", "")
+            if "Announcer" in nm:
+                x["ref"] = "rat.wav"
+            elif "Possum" in nm:   # Fight Club batch: Charis's ref pitched up
+                x["ref"], x["st"] = "charis.wav", 3.5
+            else:
+                x["ref"] = "rat_mouse.wav"
     pathlib.Path(a.o).write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     by = {}
     for x in out:
@@ -165,10 +249,10 @@ def cmd_find(a):
 VOICES = ROOT / "godot" / "assets" / "voices"
 REF_DIRS = {"skorn": ["skorn"], "dulbers": ["dulbers"], "mattias": ["mattias"],
             "goblin": ["goblins_asar", "goblin"], "goblins": ["goblins_asar", "goblin"],
-            "troll": ["goblins_asar"]}
+            "troll": ["goblins_asar"], "chief": ["goblins_asar"]}
 # Characters with no takes of their own clone another speaker's takes (Ebain 11/26: the Bridge Troll is Chief
 # Bogdrinker's voice, then FX["troll"] lowers it): who → the speaker whose takes to use.
-REF_WHO = {"troll": "chief"}
+REF_WHO = {"troll": "chief", "chief": "chief"}
 
 
 def words(s):
@@ -239,6 +323,8 @@ def cmd_refs(a):
     cache = {}
     for x in lines:
         who = x["who"]
+        if x.get("ref") and (outdir / x["ref"]).suffix and "/" not in x["ref"]:   # preset ref (rats): a file in refs/
+            continue
         takes = cache.setdefault(who, takes_for(who, info))
         if not takes:
             # a reference recording kept in the repo (tools/voice_refs/<who>.wav|mp3, e.g. Ebain's Deloye voice, 11/26)
@@ -381,7 +467,7 @@ def cmd_gen(a):
                 continue
             join_wavs(parts, dst)
             meta = out / who / (dst.stem + ".json")
-            meta.write_text(json.dumps({"who": who, "line": x["line"], "engine": a.engine}, ensure_ascii=False), encoding="utf-8")
+            meta.write_text(json.dumps({"who": who, "line": x["line"], "engine": a.engine, **({"st": x["st"]} if x.get("st") else {})}, ensure_ascii=False), encoding="utf-8")
             done += 1
             print(f"   ok  {dst.name}  (voice sample: {use.name})" + (f"\n       said as: {say[:200]}" if say != x["line"] else ""))
     print(f"{done} WAV(s) in {out}/")
@@ -474,6 +560,10 @@ def cmd_pack(a):
                 src = pathlib.Path(tmp) / f"{m['who']}_{len(manifest)}.wav"
                 f0, st = apply_fx(wav, src, cfg.get("hz", 0), cfg["monster"], lo=cfg.get("lo", -8.0), fixed=cfg.get("st"))
                 print(f"  fx {m['who']}: {f0:.0f} Hz → {st:+.1f} st  {wav.stem}")
+            elif m.get("st") and not a.no_fx:   # per-line pitch shift from lines.json (e.g. the Possum, +3.5 st)
+                src = pathlib.Path(tmp) / f"{m['who']}_{len(manifest)}.wav"
+                apply_fx(wav, src, 0, 0, fixed=m["st"])
+                print(f"  pitch {m['who']}: {m['st']:+.1f} st  {wav.stem}")
             tidy_src = pathlib.Path(tmp) / f"tidy_{len(manifest)}.wav"
             cut = tidy(src, tidy_src)
             if cut >= 1.0:

@@ -13,6 +13,8 @@ const DRIVE_AREAS := ["camp", "trail", "village", "mart", "ruins", "pass", "bool
 const DRIVE_SPEED := 11.0
 const BOOST_SPEED := 16.0      # holding Run
 const CAR_LEN := 4.6
+# Ebain 11/30: engine loops + rev/blip are too much ("so the music can play"): only the cold start plays. True = back on.
+const ENGINE_SOUND := false
 
 var lv: Node
 var car: Node3D                # root: rotates to face where you're going; the GLB sits inside it
@@ -140,7 +142,7 @@ func enter(carry := false) -> void:
 			u.set_meta("car_layers", [u.collision_layer, u.collision_mask])
 			u.collision_layer = 0
 			u.collision_mask = 0
-	if engine == null:   # both loops start silent; _engine_mix() fades them in after the startup
+	if engine == null and ENGINE_SOUND:   # both loops start silent; _engine_mix() fades them in after the startup
 		engine = lv.play_sound("f80_engine_loop", -60.0, 1.0, true)
 		idle = lv.play_sound("f80_engine_idle", -60.0, 1.0, true)
 		_rpm = 0.0
@@ -195,6 +197,33 @@ func exit() -> void:
 	idle = null
 	_radio_stop()
 	_park_save()
+
+# Switching characters while driving (Ebain 11/30: you phased through the map): the riders have no collision, so the
+# new leader would drop through the ground. Hand the wheel over: the new driver gets collision + car speeds, the old
+# one becomes a rider. level.gd set_leader() calls this.
+func swap_driver(old: Unit, u: Unit) -> void:
+	if not driving or old == u or not is_instance_valid(old) or not is_instance_valid(u):
+		return
+	var p := old.global_position
+	old.walk_speed = _saved.get("walk", old.walk_speed)
+	old.run_speed = _saved.get("run", old.run_speed)
+	old.velocity = Vector3.ZERO
+	if not old.has_meta("car_layers"):
+		old.set_meta("car_layers", [old.collision_layer, old.collision_mask])
+	old.collision_layer = 0
+	old.collision_mask = 0
+	if u.has_meta("car_layers"):
+		var lm: Array = u.get_meta("car_layers")
+		u.collision_layer = lm[0]
+		u.collision_mask = lm[1]
+		u.remove_meta("car_layers")
+	_saved["walk"] = u.walk_speed
+	_saved["run"] = u.run_speed
+	u.walk_speed = DRIVE_SPEED
+	u.run_speed = BOOST_SPEED
+	u.velocity = Vector3.ZERO
+	u.global_position = p
+	u.trail.clear()
 
 func exit_for_fight() -> void:   # level.gd fight(): step out, the car idles where you stopped
 	if driving:
