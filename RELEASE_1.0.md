@@ -21,7 +21,21 @@ Tick items here (`[x]`) as they land and log them in COLLAB.md as usual.
 
 ## 1.0 checklist (suggested order)
 
-### A. Decide the scope (ask Ebain first, no code)
+### A. Scope — Ebain's answers (11/30)
+- **Terrain3D rolls out to the rest of the outdoor areas** (the Hills was only a test). First fix the trees (below),
+  then convert one area at a time with a tour + screenshot check each.
+- **Tree bug (diagnosed 11/30):** each tree `.glb` is dozens to hundreds of separate meshes (trunk, branches, leaves;
+  `oak_tree.glb` has 625 nodes). Terrain3D's instancer only uses the **first mesh** in the scene, and in every file the
+  first mesh is a leaf/foliage one, so only floating leaves show. Fix: merge each tree into **one mesh with one surface
+  per material** (Godot tool or `gltf-transform` flatten + join), save it, point the mesh asset at that, and generate
+  LODs. Also fixes performance (fewer draw calls). Check the leaf materials use alpha scissor, not alpha blend.
+- **Intro cutscene: in 1.0** (Batch 2 notes in BRAINSTORM.md; Ebain's Flow/Gemini clips + the factory).
+- **Out of 1.0:** village personal side quests, the missing music, roaming enemies. → Chapter 2 list.
+- **Credits:** Ebain does them in a separate chat.
+- **Release:** GitHub download (the existing `latest-windows` release + a `v1.0` tag). No itch.io.
+- **Deadline:** none, "as quick as possible".
+
+### A2. Older scope list (for reference)
 - [ ] **In or out for 1.0:** the Hills test area (finish it, or hide the sign until 2.0), Batch 2 intro cutscene (not
   built), village personal side quests (Lykor's hair contest, Xylo's lore class, Skorn's interviews), roaming enemies,
   Dulbers' door pop-out video, missing music (Camp, Mart + trip, Dulbers boss, Rat King boss, Pass, victory jingle,
