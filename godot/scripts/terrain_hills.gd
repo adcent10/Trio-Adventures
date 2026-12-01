@@ -44,6 +44,8 @@ const DEFAULT := {
 	# "dirt_rects": [Rect2, ...]  # painted all dirt (a sandy canyon floor instead of grass)
 	# "max_h": 30.0             # no trees/rocks above this height (keeps them off the Pass's volcanoes)
 	# "min_h": -90.0            # let "shape" go below the floor (the Summit's valley far below the peak); default 0
+	# "extent": 256              # sculpt this far out (half-size, m). The 4 Terrain3D regions reach ±256 but only ±128 is
+	#                             # imported by default (the rest sits flat at 0, hidden by the hills' edge rise); the Summit's void needs it all
 	# "snow": Vector2(12, 20)   # snow (texture 3) on flat-ish ground from x m up, full by y m; rock on steep faces (the Summit)
 	# "rect": Rect2(...)    # the flat play space, for areas with no `bounds` (default: bounds, else map_rect())
 }
@@ -154,10 +156,10 @@ static func build(lv) -> Node:
 	if s.has("snow"):   # (Summit 12/01) generated snow set, assets/terrain/snow_*
 		t.assets.set_texture_asset(3, _tex("snow", 0.16, Color(0.78, 0.84, 1.0) if lv.night else Color.WHITE))
 	t.set_collision_mode(0)   # no collision: the flat ground does the floor and nobody walks onto the hills
-	var img := Image.create_empty(REGION, REGION, false, Image.FORMAT_RF)
-	var half := REGION / 2
-	for iz in REGION:
-		for ix in REGION:
+	var half: int = int(s.get("extent", REGION / 2))
+	var img := Image.create_empty(half * 2, half * 2, false, Image.FORMAT_RF)
+	for iz in half * 2:
+		for ix in half * 2:
 			img.set_pixel(ix, iz, Color(height_at(ix - half, iz - half, rect, s, vpts, lv.path_width, noise), 0, 0, 1))
 	t.data.import_images([img, null, null], Vector3(-half, 0, -half), 0.0, 1.0)
 	_load_tree_assets(lv, t)
@@ -225,10 +227,10 @@ static func _paint(lv, t, s: Dictionary, rect: Rect2, noise: FastNoiseLite) -> v
 # full by snow.y m), never on faces steeper than ~50 degrees. Low ground stays auto (grass/rock by slope).
 static func _paint_snow(t, s: Dictionary, rect: Rect2) -> void:
 	var sn: Vector2 = s["snow"]
-	var half := REGION / 2
+	var half: int = int(s.get("extent", REGION / 2))
 	var area := rect.grow(4.0)
-	for iz in REGION:
-		for ix in REGION:
+	for iz in half * 2:
+		for ix in half * 2:
 			var q := Vector3(ix - half, 0, iz - half)
 			if area.has_point(Vector2(q.x, q.z)):
 				continue

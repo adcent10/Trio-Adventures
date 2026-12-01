@@ -70,7 +70,7 @@ func _configure() -> void:
 	# (the Pass's volcanoes glow far off), then the ravine opens onto the mountaintop and the ground falls away on every
 	# side into a valley far below. Snow on the high flat ground. Where you walk it's still flat at y 0.
 	terrain_hills = true
-	terrain_style = { "rect": Rect2(-14.0, -62.0, 28.0, 126.0), "margin": 0.5, "shape": summit_height, "min_h": -90.0,
+	terrain_style = { "rect": Rect2(-14.0, -62.0, 28.0, 126.0), "margin": 0.5, "shape": summit_height, "min_h": -100.0, "extent": 256,
 		"mounds": 0, "snow": Vector2(12.0, 22.0), "projection": true, "auto_slope": 0.4, "grass": 0.0,
 		"tree_kinds": ["dead_quiver_trunk", "scots_pine"], "card_trees": ["scots_pine", "dead_quiver_trunk"], "trees": 30, "max_h": 10.0,
 		"rocks": 50, "grass_tint": Color(0.62, 0.66, 0.7), "rock_tint": Color(0.66, 0.7, 0.82), "dirt_tint": Color(0.7, 0.7, 0.78),
