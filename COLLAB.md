@@ -9,7 +9,6 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
-- [ebain] 1.0 UI polish: feel layer on every screen, two-page layouts, stragglers onto UITheme, big map + minimap overhaul
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **1.0 polish** (Ebain 11/30): work through `RELEASE_1.0.md` B–E. Trees + Terrain3D rollout done 11/30; next: bug sweep, intro cutscene. Side quests, roaming enemies, missing music, the Hills → `## Chapter 2` in HANDOFF §5.
@@ -17,6 +16,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 - Character art as it arrives (Gemini) — swap into godot/assets/characters/ with tools/key_chars.py
 
 ### Done (recent)
+- 2026-12-01 [ebain] **1.0 UI polish + map overhaul**: maps now show the REAL area from above, painted like a map (`map_art.gd`: one top-down render per area visit; unexplored = blank parchment that gets painted in as you walk). Round minimap with turning N/E/S/W bezel, view cone, new markers (house icons, rest-spot plus, pulsing objective). M map: zoom (wheel/+−) + drag + C = you, building names, area banner, compass, scale bar; World tab = parchment Chudmoor map with a medallion picture of each place you've been. **Feel layer on every screen** (UITheme `fade_in`/`pop_in`/`fade_free`, hover tick + bounce, press squash). Achievements + Voice Lines are two-page now (list left, detail right, like the Bestiary). **Hot spot level.gd:** `show_toast` (plate fits text, slides in) and the "Back to…" sign (game font, prompt size), nothing else. Test: `tools/test_map.gd`. Ebain: no controller work for 1.0, two-page layout is the model.
 - 2026-12-01 [ebain] **Rocks + gentle mounds**: ~70 3D rocks on every Terrain3D area's hills, the village's flat rock pictures are real 3D rocks now, and 1–4 gentle walkable mounds per outdoor area (only where nothing stands). **Hot spot level.gd:** `mounds` var + `mound_y()`. Also unit.gd (lift onto a mound), car_drive.gd (car rides on mounds). Test: `tools/test_mounds.gd`.
 - 2026-12-01 [ebain] **TV redesign**: wood CRT set with picture-coloured wall glow, real remote (LCD, number keys, rockers, D-pad, colour keys), cable banner, Prevue-style guide with pictures, power on/off
 - 2026-11-30 [ebain] **Ch 55 Chipotle is a real video now** (re-shot cameras, Ch 77 live Goblin Tank vaulted) + **3D bushes everywhere, 3D tents + campfire** + **Library → Videos** + TV/Boolage **Save as .mp4**
