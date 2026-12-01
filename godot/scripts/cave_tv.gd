@@ -18,7 +18,11 @@ const CHANNELS := [   # "dur" = seconds (get_stream_length() is 0 for .ogv, so l
 	{ "ch": 88, "name": "On Some Rashaad Shi", "path": "res://assets/video/tv_on_some_rashaad_shi.ogv", "dur": 68.0 },
 	{ "ch": 19, "name": "Deloye Lore: The Movie", "path": "res://assets/video/tv_deloye_movie.ogv", "dur": 86.0 },
 	{ "ch": 99, "name": "Diddy Chud Sleep Sounds", "path": "res://assets/video/tv_sleep_sounds.ogv", "dur": 91.0 },
+	# LIVE channels (gemini 11/30, wired in by ebain): no video, a little 3D show built in code with choices (tv_*.gd)
+	{ "ch": 55, "name": "LIVE: The Trio Goes to Chipotle", "path": "live:chipotle" },
+	{ "ch": 77, "name": "LIVE: Goblin Tank (Chudmoor Edition)", "path": "live:goblin_tank" },
 ]
+const LIVE_SHOWS := ["live:chipotle", "live:goblin_tank"]   # paths of the LIVE channels (see _mount_live)
 
 const CRT_SHADER := """
 shader_type canvas_item;
@@ -59,6 +63,7 @@ var _live_t := 0.0
 var _layer: CanvasLayer
 var _bezel: PanelContainer
 var _screen_host: AspectRatioContainer
+var _live_show: Control   # the running LIVE show (tv_chipotle.gd / tv_goblin_tank.gd), or null
 var _vp: VideoStreamPlayer
 var _crt_overlay: ColorRect
 var _static_rect: ColorRect
@@ -218,6 +223,9 @@ func _run() -> void:
 		if _live_t >= 2.0:
 			_record_watched(_idx)
 		_update_timeline()
+		if _live_on() and _live_show.call("user_exited"):
+			_closed = true
+			continue
 		if Input.is_action_just_pressed("ui_left") or Input.is_key_pressed(KEY_A) and _just_key(KEY_A):
 			_tune((_idx - 1 + CHANNELS.size()) % CHANNELS.size(), false, true)
 		elif Input.is_action_just_pressed("ui_right") or _just_key(KEY_D):
@@ -250,11 +258,12 @@ func _run() -> void:
 			if not _hud_on:
 				_guide_on = false
 				_guide.visible = false
-		elif Input.is_action_just_pressed("ui_cancel") or Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("pause"):
-			_closed = true
+		elif Input.is_action_just_pressed("ui_cancel") or Input.is_action_just_pressed("pause") or (not _live_on() and Input.is_action_just_pressed("interact")):
+			_closed = true   # (E advances a LIVE show's dialogue instead of closing)
 		await lv.get_tree().process_frame
 
 	lv.set_meta("cave_tv_idx", _idx)
+	_stop_live()
 	if is_instance_valid(_vp):
 		_vp.stop()
 	if _mus_idx != -1:
@@ -291,6 +300,8 @@ func _toggle_fullscreen() -> void:
 func _toggle_mute() -> void:
 	_muted = not _muted
 	_vp.volume_db = -60.0 if _muted else 0.0
+	if _live_on():
+		_live_show.call("set_muted", _muted)
 	UITheme.play("pick")
 
 
@@ -316,8 +327,24 @@ func _tune(new_idx: int, from_start: bool, snow_burst: bool, keep_speed := false
 		sm.set_shader_parameter("amount", 0.92)
 		var tw := lv.create_tween()
 		tw.tween_method(func(v: float): sm.set_shader_parameter("amount", v), 0.92, 0.0, 0.28)
+	_stop_live()
 	_vp.stop()
+	_vp.visible = true
 	_vp.paused = false
+	if LIVE_SHOWS.has(path):   # a LIVE show: mount it over the screen, restart it when it ends
+		_vp.visible = false
+		_live_show = _mount_live(path, int(c["ch"]))
+		_screen_host.move_child(_live_show, _vp.get_index() + 1)
+		_live_show.call("set_muted", _muted)
+		var show_ref: Control = _live_show
+		show_ref.connect("finished", func():
+			if is_instance_valid(self) and _live_show == show_ref and not show_ref.call("user_exited") and not _closed:
+				_tune(_idx, true, true)
+		)
+		show_ref.call("run_episode")
+		_record_watched(_idx)
+		_refresh_remote()
+		return
 	if not keep_speed:
 		_set_speed(1.0, true)
 	if _scrub:
@@ -337,6 +364,22 @@ func _tune(new_idx: int, from_start: bool, snow_burst: bool, keep_speed := false
 			else:
 				_record_watched(_idx)
 	_refresh_remote()
+
+
+func _mount_live(path: String, ch: int) -> Control:
+	if path == "live:goblin_tank":
+		return TvGoblinTank.mount(_screen_host, lv, ch)
+	return TvChipotle.mount(_screen_host, lv, ch)
+
+
+func _live_on() -> bool:
+	return _live_show != null and is_instance_valid(_live_show)
+
+
+func _stop_live() -> void:
+	if _live_on():
+		_live_show.call("stop")
+	_live_show = null
 
 
 func _dur() -> float:

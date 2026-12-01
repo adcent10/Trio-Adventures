@@ -138,6 +138,7 @@ const TV_EPISODES := [   # every Cave Cable TV video (CaveTV.CHANNELS names + nu
 	"res://assets/video/tv_on_some_rashaad_shi.ogv",   # Ch 88 On Some Rashaad Shi (1:08)
 	"res://assets/video/tv_deloye_movie.ogv",          # Ch 19 Deloye Lore: The Movie (1:26)
 	"res://assets/video/tv_sleep_sounds.ogv",          # Ch 99 Diddy Chud Sleep Sounds (1:31)
+	# + LIVE Ch 55 Chipotle / Ch 77 Goblin Tank Chudmoor Edition: code shows, listed in CaveTV.CHANNELS only
 ]
 var charis_slot: Unit            # Charis on a Cheddar Slot after his questline (f80.gd)
 var crowd: Array[Unit] = []      # casino staff + guards (Units with meta "staff" = key in RS.STAFF)
@@ -3189,9 +3190,60 @@ func map_skip(u: Unit) -> bool:
 	return crowd.has(u) or fighters.values().has(u)
 
 # ---------------------------------------------------------------- automated screenshots
+func _tv_tap(act: String) -> void:   # TV_LIVE_TOUR: a real press + release through the input queue
+	for down in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = act
+		ev.pressed = down
+		Input.parse_input_event(ev)
+
 # RUINS_CHOICE=0..4 picks the casino choice (fight / cracker / trade / lore / mog).
 # Solves the puzzle with scripted pushes, the way a player would (switching to Skorn / Lykor / Xylo).
 func _shot_tour() -> void:
+	if OS.get_environment("TV_LIVE_TOUR") != "":   # the TV player: tune to LIVE Ch 55, flip to Ch 77, close (ebain)
+		var i55 := -1
+		for i in CaveTV.CHANNELS.size():
+			if int(CaveTV.CHANNELS[i]["ch"]) == 55:
+				i55 = i
+		set_meta("cave_tv_idx", i55)
+		var done := [false]
+		var tv := CaveTV.new()   # (watch() skips itself in tours, so open the player directly)
+		tv.lv = self
+		(func(): await tv._run(); done[0] = true).call()
+		await wait(3.0)
+		var count := func(cls) -> int:
+			var n := 0
+			for c in find_children("*", "Control", true, false):
+				if is_instance_of(c, cls):
+					n += 1
+			return n
+		var a: int = count.call(TvChipotle)
+		_tv_tap("ui_right")
+		for k in 3:
+			await get_tree().process_frame
+		await wait(3.0)
+		print("TV LIVE TOUR idx after flip=", tv._idx, " live=", tv._live_on(), " closed=", tv._closed)
+		var b: int = count.call(TvGoblinTank)
+		var a_left: int = count.call(TvChipotle)
+		_tv_tap("ui_cancel")
+		for k in 3:
+			await get_tree().process_frame
+		await wait(1.0)
+		print("TV LIVE TOUR chipotle=", a, " tank=", b, " chipotle_after_flip=", a_left, " closed=", done[0], " busy=", busy)
+		if done[0]:
+			tv.free()
+		get_tree().quit()
+		return
+	if OS.get_environment("TV_CHIPOTLE_TOUR") != "":   # the LIVE TV shows on their own (gemini)
+		await TvChipotle.play(self)
+		print("TV CHIPOTLE TOUR: done")
+		get_tree().quit()
+		return
+	if OS.get_environment("TV_GOBLIN_TANK_TOUR") != "":
+		await TvGoblinTank.play(self)
+		print("TV GOBLIN TANK TOUR: done")
+		get_tree().quit()
+		return
 	if OS.get_environment("CASINO_VIEW") != "":
 		await _casino_views()
 		return
