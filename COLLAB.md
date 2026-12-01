@@ -11,6 +11,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
 - [ebain] Cave TV: add Cops Chudmoor + Chudmoor Cribs (waiting on Ebain's folder)
 - [ebain] Last robot voice lines: batch on Ebain's PC (`tools/voice_batches/2026-11-30_rest`), import when it's done
+- [asar] FPS limit defaults to 60 (Discord streaming lag)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **1.0 polish** (Ebain 11/30): work through `RELEASE_1.0.md` B–E. Next up: fix the Terrain3D trees (one mesh per tree), then roll Terrain3D out area by area; intro cutscene. Side quests, roaming enemies, missing music, the Hills → `## Chapter 2` in HANDOFF §5.
