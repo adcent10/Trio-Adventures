@@ -97,6 +97,7 @@ func _build_level() -> void:
 	if terrain3d:
 		ChudMusical.build_volcanoes(self, FAR_VOLCANOES)   # the Pass's volcanoes, seen from the vista ledge
 	_peak_rim()
+	_void()
 	Util.static_box(self, Vector3(-13.8, 1, 0), Vector3(0.5, 2, 130))
 	Util.static_box(self, Vector3(13.8, 1, 0), Vector3(0.5, 2, 130))
 	# boulders, rocks and dead trees along the way (kept off the path and out of the event clearings)
@@ -168,12 +169,13 @@ func _after_build() -> void:
 # ---------------------------------------------------------------- the sculpted ravine + peak (Ebain 12/01)
 # Terrain3D heights for the whole Summit (terrain_style "shape"), same idea as pass.gd canyon_height. 0 wherever you
 # walk (the collision floor). Ravine walls rise off |x| = WALL_X, growing with the climb; past MOUTH_Z the walls end
-# and the mountaintop (PEAK) falls away into a valley below 0 on every side (terrain may go below 0 here: "min_h").
+# and the mountaintop (PEAK) falls away on every side into the void (terrain may go below 0 here: "min_h").
 const WALL_X := 14.2                                # wall foot (the collision walls are at 13.8)
 const MOUTH_Z := -44.0                              # the ravine opens onto the mountaintop here
 const PEAK := Rect2(-17.0, -91.0, 34.0, 50.0)       # the flat summit: plaza, tower, the side towers
 const WALK := Rect2(-14.4, -63.0, 28.8, 128.0)      # always exactly 0 (bounds + a little)
-const VALLEY_Y := -72.0                             # the valley far below the peak
+const VALLEY_Y := -100.0                            # the cliffs fall past the void (VOID_Y) and out of sight
+const VOID_Y := -55.0                               # (Ebain 12/01) round the castle it's an endless dark void, not a valley
 const VISTA_Z := 6.0                                # the east wall dips to a ledge here, by the shrine (HALFWAY_Z)
 const VISTA_FLOOR := -44.0                          # the low ground out east, where the far volcanoes stand
 # [base, height]: the Pass's volcanoes, glowing far off through the vista (ChudMusical.build_volcanoes)
@@ -238,21 +240,32 @@ func summit_height(x: float, z: float) -> float:
 	dp += _sn2.get_noise_2d(x * 2.5, z * 2.5) * 2.0 * smoothstep(0.0, 2.0, dp)
 	var drop := 0.0
 	if dp > 0.0:
-		drop = VALLEY_Y * (0.55 * pow(smoothstep(0.0, 6.0, dp), 0.8) + 0.45 * smoothstep(4.0, 45.0, dp))
-		drop += _sn.get_noise_2d(x * 0.5, z * 0.5) * 3.0 * smoothstep(0.0, 4.0, dp) + (big - 0.5) * 16.0 * smoothstep(20.0, 50.0, dp)
+		drop = VALLEY_Y * (0.6 * pow(smoothstep(0.0, 6.0, dp), 0.8) + 0.4 * smoothstep(4.0, 25.0, dp))
+		drop += _sn.get_noise_2d(x * 0.5, z * 0.5) * 3.0 * smoothstep(0.0, 4.0, dp)
 	var mouth := smoothstep(MOUTH_Z - 5.0, MOUTH_Z + 1.0, z + _sn.get_noise_2d(x * 1.5, z * 1.5) * 2.5)
 	h = lerpf(drop, h, mouth)
 	for v in FAR_VOLCANOES:
 		var c := ChudMusical.volcano_cone(x, z, v[0], v[1], 0.75)
 		if c > 0.0:
 			h = maxf(h, (v[0] as Vector3).y + c)
-	# the region's edge never shows: low ridges far off (below the horizon from the peak), and the ravine bends out
-	# of sight behind the start
-	var e := 128.0 - maxf(absf(x), absf(z))
-	h = maxf(h, lerpf(-200.0, -14.0, smoothstep(40.0, 6.0, e)))
+	# behind the start the ravine bends out of sight (the region's edge never shows; everywhere else the void hides it)
 	if z > 96.0:
 		h = maxf(h, 34.0 * smoothstep(96.0, 120.0, z))
 	return h
+
+# the void (Ebain 12/01): a flat black sheet far below, no fog on it, out to the horizon. The cliffs fall through it,
+# so past the summit's rim there's nothing but dark, meeting the night sky. (The hall and the goblin party sit at
+# y 0 with their own floors, far above it.)
+func _void() -> void:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.012, 0.008, 0.025)
+	m.disable_fog = true
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(3000, 3000)
+	var n := Util.add_mesh(self, pm, m, Vector3(0, VOID_Y, 0))
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.set_meta("no_fade", true)
 
 # a low stone rim along the summit's edges, so the drop reads as "don't" (the bounds stop you anyway)
 func _peak_rim() -> void:

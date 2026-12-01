@@ -39,7 +39,7 @@ func _process(_d: float) -> bool:
 	print("SUMMIT SHAPE wall@z50=%.1f wall@z-36=%.1f behind_tower=%.1f beside_peak=%.1f vista_ledge=%.1f vista_out=%.1f east_wall@z26=%.1f" % [wall_lo, wall_hi, behind, side, ledge, east, east_wall])
 	if not (wall_lo > 3.0 and wall_lo < 12.0): fails.append("low walls")
 	if wall_hi < 25.0: fails.append("tall walls")
-	if behind > -30.0 or side > -30.0: fails.append("peak doesn't fall away")
+	if behind > -60.0 or side > -60.0: fails.append("peak doesn't fall away")
 	if ledge > 3.0 or east > -10.0: fails.append("vista")
 	if east_wall < 4.0: fails.append("east wall")
 	print("SUMMIT FLOOR: ", "ALL OK" if fails.is_empty() else "FAIL " + ", ".join(fails))
