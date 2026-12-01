@@ -46,6 +46,11 @@ func _configure() -> void:
 	clear_radius = 6.0
 	path_pts = PackedVector2Array([Vector2(0, 16), Vector2(0.5, 6), Vector2(0, 0), Vector2(1.6, -6), Vector2(1.2, -12), Vector2(1.1, -18), Vector2(1.0, -26)])
 	path_width = 1.8
+	# (1.0) Terrain3D: dry golden ground, hills past the canyon walls, Poly Haven quiver trees + scrub on them
+	terrain_hills = true
+	terrain_style = { "rect": Rect2(-22, -34, 44, 58), "tree_kinds": ["quiver_tree_01", "quiver_tree_02", "searsia_lucida", "dead_quiver_trunk"],
+		"card_trees": [], "trees": 220, "rise": 18.0, "auto_slope": 0.45, "grass": 0.35, "grass_tint": Color(1.3, 1.05, 0.72),
+		"dirt_tint": Color(0.95, 0.75, 0.58), "rock_tint": Color(0.85, 0.62, 0.48) }
 	subtitle = "Scene 4 — The Pass"
 	party_ids = ["skorn", "lykor", "xylo"]
 	party_start = [Vector3(0, 0, 10), Vector3(-1, 0, 12), Vector3(1, 0, 12)]

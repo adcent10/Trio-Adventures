@@ -34,9 +34,9 @@ Tick items here (`[x]`) as they land and log them in COLLAB.md as usual.
   625 tiny leaf pieces, can't be simplified under ~190k triangles. Hills uses the merged trees.
 - **Terrain3D rollout: IN (11/30), Ebain picked "textured ground + 3D trees", will judge in game.** `terrain_hills.gd`
   on camp, trail, village, mart, ruins, summit, boolage: Terrain3D textured ground, hills past the walkable edge, tree
-  cards → 3D trees. Play space stays flat (no positions moved). Not on the Pass (lava look) yet. Known weak spot: the
+  cards → 3D trees. Play space stays flat (no positions moved). The Pass too (11/30): dry golden ground, rocky slopes, Poly Haven quiver trees. Known weak spot: the
   CC0 tree models only have 64×64 color swatches (look plain next to the painted cards) and ~20k tris each; better
-  textured tree models would fix both. Easy rollback per area: `terrain_hills = false`.
+  textured tree models would fix both (11/30 try: Poly Haven's leafy trees are film assets, 41-949 MB, and lose their leaves when shrunk; only the desert ones work). Easy rollback per area: `terrain_hills = false`.
 - **Intro cutscene: in 1.0** (Batch 2 notes in BRAINSTORM.md; Ebain's Flow/Gemini clips + the factory).
 - **The Hills test area: hidden until Chapter 2** (Ebain 11/30). `camp.gd HILLS_OPEN = false` removes the sign, the
   gap in the trees and the exit; `hills.tscn` stays in the repo. Terrain3D still rolls out to the existing areas.
@@ -58,7 +58,7 @@ Tick items here (`[x]`) as they land and log them in COLLAB.md as usual.
 - [ ] Run every area's headless tour + `tools/test_*.gd` (HANDOFF §3 Testing); fix every SCRIPT ERROR.
 - [ ] Explorer bot runs green on `main` several times in a row (GitHub Actions); clear old `Crash Reports/` items.
 - [ ] Full playthrough per ending (3) on a fresh save + a save from an older version (save compatibility).
-- [ ] All 43 achievements actually obtainable (write a check that every `when` flag/counter is set somewhere).
+- [x] All 43 achievements actually obtainable: `python3 godot/tools/check_achievements.py` → ACH CHECK: ALL OK (11/30).
 - [ ] Softlock hunt: every interactable, every door both ways, every cutscene skip (Hold E), Boolage Mode, the casino
   with 0 chips / max chips, F80 driving into every area.
 - [ ] 360° camera: no wall left un-faded, no camera inside geometry (interiors especially).

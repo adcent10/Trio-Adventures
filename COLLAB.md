@@ -10,7 +10,6 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
 - [asar] 8 item pictures (F80 parts + S-rank trophies) + 3D wood signs replace the 2D sign cards (camp, village)
-- [ebain] 1.0 bug sweep (RELEASE_1.0 B): every tour + tests, achievements check, explorer bot runs
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **1.0 polish** (Ebain 11/30): work through `RELEASE_1.0.md` B–E. Trees + Terrain3D rollout done 11/30; next: bug sweep, intro cutscene. Side quests, roaming enemies, missing music, the Hills → `## Chapter 2` in HANDOFF §5.
@@ -99,6 +98,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 <!-- Files someone is editing right now. Remove your lines when you merge. -->
 
 ## Log (newest first)
+- **[ebain] 11/30 the Pass gets Terrain3D + Poly Haven trees; achievements check; sweep paused.** Pass: `terrain_hills` with a dry golden style (rock on slopes via new `auto_slope`, hills past the canyon walls, quiver trees + searsia scrub from Poly Haven, merged with `merge_trees.gd` MERGE_SRC/MERGE_LIST/MERGE_MAX). `terrain_hills.gd` now loads only the tree kinds an area uses (ids made per area). New `tools/check_achievements.py` (all 43 reachable) and `tools/tree_preview.gd`. Bug sweep (Ebain: hold the rest till after 1.0): all 7 test scripts + 20 tours (camp→Mart choice 0) green, 0 script errors; the cloud box restarted before the rest. CHUD CAMS still OK with the Pass hills.
 - **11/30 [asar] FPS limit defaults to 60** (game.gd, hot spot: `fps_cap` default index 2; `load_settings()` switches an old saved "Off" to 60 once via settings flag `fps_default_60`, then saves). Uncapped + VSync on a 144 Hz+ monitor pinned Asar's GPU and made Discord screen share lag. Players can still pick Off/30/120/144 in Settings, and that sticks.
 - **[ebain] 11/30 Cave TV: Ch 31 Cops Chudmoor + Ch 64 Chudmoor Cribs** (from Ebain's `tv_episodes_final`: `tv_cops_chudmoor.ogv` 1:04, `tv_mtv_da_crib.ogv` 1:15; the newer non-Ken-Burns cuts). **AAA test fixed:** the Rat King's `Bestiary` `match` had an alternate spelling in the texture slot (`[name, tex, ai]`), so his fight had no entry; now `["King Nibsworth III", "rat_king"]`. AAA TEST: ALL OK.
 - **[ebain] 11/30 LIVE TV channels in.** Merged Gemini's `gemini/tv-chipotle` (Ch 55) + `gemini/tv-goblin-tank-live` (Ch 77) + `gemini/tv-live-voices` (54 lines; voice_index.gd conflict merged, both sides kept). Both branches edited the same old `cave_tv.gd` lines, so I took their show files and re-wired one shared LIVE hookup into the current player (asar's remote kept): `live:<id>` paths, `_mount_live`, E goes to the show. Fixed: shows set the camera before being in the tree. New tours TV_LIVE_TOUR / TV_CHIPOTLE_TOUR / TV_GOBLIN_TANK_TOUR. **cave.gd (not a hot spot):** tour hooks + `_tv_tap`. Those 3 gemini branches can be deleted once Ebain okays.

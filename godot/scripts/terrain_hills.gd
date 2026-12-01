@@ -10,19 +10,24 @@ class_name TerrainHills
 # Per-area look: Level.terrain_style (see DEFAULT). Trees: merged single-mesh trees (tools/merge_trees.gd).
 
 const REGION := 256
-const GRASS_ID := 5    # mesh asset id of the grass blades (trees are 0..4: ids must stay contiguous)
 const FLAT := 0.0      # terrain height inside the play space (= the collision floor)
-const TREES := [["silver_birch", 0.62, 2], ["olive_tree", 1.35, 1], ["scots_pine", 0.55, 3], ["norway_spruce", 0.6, 3], ["dead_quiver_trunk", 2.6, 1]]
+# [merged tree, height in metres on the hills, how often]. An area loads only the kinds it uses (tree_kinds +
+# card_trees), as mesh assets 0..n-1 in that order, then the grass blades (ids must stay contiguous).
+# Poly Haven CC0 (real textures, assets/models/trees/ph/): quiver trees + searsia scrub: the Pass.
+const TREES := [["silver_birch", 8.8, 2], ["olive_tree", 8.2, 1], ["scots_pine", 9.6, 3], ["norway_spruce", 9.6, 3], ["dead_quiver_trunk", 5.2, 1],
+	["quiver_tree_01", 6.5, 3], ["quiver_tree_02", 5.0, 3], ["searsia_lucida", 3.2, 2]]
+const FOREST := ["silver_birch", "olive_tree", "scots_pine", "norway_spruce", "dead_quiver_trunk"]
 const DEFAULT := {
 	"margin": 6.0,          # flat strip past the walkable edge before the slope starts
 	"rise": 14.0,           # how high the hills get
 	"ramp": 30.0,           # metres from foot to top
 	"valley": 0.85,         # how much a path valley flattens the hills (0..1)
 	"trees": 150,           # 3D trees planted on the slopes (0 = none)
-	"tree_kinds": [],       # names from TREES to use (empty = all)
+	"tree_kinds": FOREST,   # TREES planted on the hills
 	"grass_tint": Color(1.1, 1.2, 0.95),
 	"rock_tint": Color(1, 1, 1),
 	"seed": 5,
+	"auto_slope": 1.2,      # lower = rock shows on gentler slopes
 	"grass": 1.1,           # grass blades per square metre on the grass (0 = none)
 	"dirt_tint": Color(0.95, 0.85, 0.72),
 	"card_trees": ["norway_spruce", "scots_pine", "norway_spruce", "olive_tree", "scots_pine", "silver_birch"],   # what tree cards turn into
@@ -113,7 +118,7 @@ static func build(lv) -> Node:
 	lv.add_child(t)
 	t.material.world_background = 0
 	t.material.auto_shader_enabled = true
-	t.material.set_shader_param("auto_slope", 1.2)
+	t.material.set_shader_param("auto_slope", float(s["auto_slope"]))
 	t.material.set_shader_param("auto_height_reduction", 0.05)
 	t.material.set_shader_param("auto_base_texture", 0)
 	t.material.set_shader_param("auto_overlay_texture", 1)
@@ -186,21 +191,30 @@ static func _paint(lv, t, s: Dictionary, rect: Rect2, noise: FastNoiseLite) -> v
 	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	gm.alpha_scissor_threshold = 0.4
 	gm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	t.assets.set_mesh_asset(GRASS_ID, grass)
-	t.instancer.add_transforms(GRASS_ID, grass_xf)
+	var gid: int = lv.get_meta("grass_id", 0)
+	t.assets.set_mesh_asset(gid, grass)
+	t.instancer.add_transforms(gid, grass_xf)
 
-# the merged 3D trees as mesh assets 0.. (their natural heights kept in meta "tree_h" for scaling card trees)
+# the merged 3D trees this area uses as mesh assets 0..n-1 (meta "tree_ids" name -> id, "tree_h" natural heights,
+# "grass_id" = n for the grass blades)
 static func _load_tree_assets(lv, t) -> void:
+	var s := style(lv)
+	var want: Array = []
+	for k in Array(s["tree_kinds"]) + Array(s["card_trees"]):
+		if not want.has(k) and _row(k).size() > 0:
+			want.append(k)
 	var heights := {}
-	for i in TREES.size():
-		var path := "res://assets/models/trees/merged/%s.scn" % TREES[i][0]
+	var ids := {}
+	for kind in want:
+		var path := "res://assets/models/trees/merged/%s.scn" % kind
 		if not ResourceLoader.exists(path):
 			continue
+		var i := ids.size()
 		var ps: PackedScene = load(path)
 		var inst := ps.instantiate()
 		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 			if mi.name.ends_with("LOD0"):
-				heights[TREES[i][0]] = maxf(0.5, mi.mesh.get_aabb().size.y)
+				heights[kind] = maxf(0.3, mi.mesh.get_aabb().size.y)
 			for k in mi.mesh.get_surface_count():   # dither out when the camera gets close (like the old cards)
 				var m = mi.mesh.surface_get_material(k)
 				if m is BaseMaterial3D:
@@ -209,7 +223,7 @@ static func _load_tree_assets(lv, t) -> void:
 					m.distance_fade_max_distance = 8.0
 		inst.free()
 		var ma = ClassDB.instantiate("Terrain3DMeshAsset")
-		ma.name = TREES[i][0]
+		ma.name = kind
 		ma.set_scene_file(ps)
 		ma.lod0_range = 22.0
 		ma.lod1_range = 45.0
@@ -217,14 +231,20 @@ static func _load_tree_assets(lv, t) -> void:
 		ma.lod3_range = 160.0
 		ma.shadow_impostor = 2
 		t.assets.set_mesh_asset(i, ma)
+		ids[kind] = i
 	lv.set_meta("tree_h", heights)
+	lv.set_meta("tree_ids", ids)
+	lv.set_meta("grass_id", ids.size())
 	lv.set_meta("tree_xf", {})
 
-static func _tree_id(name: String) -> int:
-	for i in TREES.size():
-		if TREES[i][0] == name:
-			return i
-	return -1
+static func _row(name: String) -> Array:
+	for row in TREES:
+		if row[0] == name:
+			return row
+	return []
+
+static func _tree_id(lv, name: String) -> int:
+	return int(lv.get_meta("tree_ids", {}).get(name, -1))
 
 # level.card() calls this for "tree_N" cards: queue a 3D tree the same height at the same spot. False = keep the card.
 static func add_card_tree(lv, card_name: String, height: float, pos: Vector3, collide_r: float) -> bool:
@@ -234,7 +254,7 @@ static func add_card_tree(lv, card_name: String, height: float, pos: Vector3, co
 		return false
 	var h := absi(hash(Vector2i(int(pos.x * 7.0), int(pos.z * 7.0))))
 	var kind: String = kinds[(h + card_name.hash()) % kinds.size()]
-	var id := _tree_id(kind)
+	var id := _tree_id(lv, kind)
 	if id < 0 or not heights.has(kind):
 		return false
 	var sc: float = height / float(heights[kind]) * 1.1
@@ -260,13 +280,14 @@ static func _plant_trees(lv, t, s: Dictionary, rect: Rect2, vpts: PackedVector2A
 	var want: int = int(float(s["trees"]) * [0.35, 0.7, 1.0, 1.0][clampi(Game.quality, 0, 3)])   # fewer on Low/Medium
 	if want <= 0:
 		return
-	var kinds: Array = s["tree_kinds"]
+	var heights: Dictionary = lv.get_meta("tree_h", {})
 	var bag := []
-	for i in TREES.size():
-		if (not kinds.is_empty() and not kinds.has(TREES[i][0])) or t.assets.get_mesh_asset(i) == null:
+	for kind in s["tree_kinds"]:
+		var row := _row(kind)
+		if row.is_empty() or _tree_id(lv, kind) < 0:
 			continue
-		for n in TREES[i][2]:
-			bag.append(i)
+		for n in row[2]:
+			bag.append(kind)
 	if bag.is_empty():
 		return
 	var r := RandomNumberGenerator.new()
@@ -289,8 +310,9 @@ static func _plant_trees(lv, t, s: Dictionary, rect: Rect2, vpts: PackedVector2A
 		var nrm: Vector3 = t.data.get_normal(p)
 		if is_nan(nrm.y) or nrm.y < 0.7:
 			continue
-		var ti: int = bag[r.randi() % bag.size()]
-		var sc: float = TREES[ti][1] * r.randf_range(0.85, 1.25)
+		var kind: String = bag[r.randi() % bag.size()]
+		var ti := _tree_id(lv, kind)
+		var sc: float = float(_row(kind)[1]) / float(heights.get(kind, 1.0)) * r.randf_range(0.85, 1.25)
 		if not xfs.has(ti):
 			xfs[ti] = []
 		xfs[ti].append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(p.x, y - 0.15, p.z)))
@@ -303,8 +325,8 @@ static func _plant_trees(lv, t, s: Dictionary, rect: Rect2, vpts: PackedVector2A
 static func count_trees(t) -> int:
 	var n := 0
 	if t:
-		for i in TREES.size():
+		for i in 16:
 			var ma = t.assets.get_mesh_asset(i)
-			if ma:
+			if ma and ma.name != "Grass":
 				n += ma.get_instance_count()
 	return n

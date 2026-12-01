@@ -225,6 +225,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
   scale (`Level.apply_graphics()`). New expensive effects should respect `Game.quality`.
 
 ## Assets
+- [ebain] Poly Haven's leafy trees (pine/fir/island/jacaranda) are film assets: 40 MB–1 GB of geometry, and simplifying them to a game budget strips the leaves. Their desert plants (quiver trees, searsia) work. For better forest trees, look for game-ready packs (low-poly with alpha-card leaves) instead.
 - [asar] Meshy props that must fit a set footprint (e.g. the Rat Race table): scale X/Z to the footprint, then set Y on its own so the play surface lands at a sane height. Uniform scaling the rat race to 9.4 m made it 2.8 m tall. Meshy remesh GLBs come with ~4 MB PNG textures: run `tools/glb_shrink_textures.py`.
 - [ebain] **New shop = `ShopUI.open_shop(lv, { "stock": [...], "title": "...", "broke": "...", "discount": 0.5 })`** (Scrounge
   in cave.gd). Leave opts out for Haggle's Stall.
