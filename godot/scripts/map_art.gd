@@ -40,6 +40,8 @@ static func render(level: Node3D) -> void:
 	var area: String = level.area_key()
 	var r: Rect2 = level.map_rect()
 	var R := r.grow(MARGIN)
+	if R.size.x < R.size.y * 1.5:   # narrow areas (the trail): take in the forest either side so the M map has no empty bands
+		R = R.grow_individual((R.size.y * 1.5 - R.size.x) * 0.5, 0, (R.size.y * 1.5 - R.size.x) * 0.5, 0)
 	var aspect := R.size.x / maxf(R.size.y, 0.01)
 	var px := Vector2i(MAX_PX, maxi(64, int(MAX_PX / aspect))) if aspect >= 1.0 else Vector2i(maxi(64, int(MAX_PX * aspect)), MAX_PX)
 	var vp := SubViewport.new()
@@ -60,9 +62,9 @@ static func render(level: Node3D) -> void:
 	env.background_color = Color("#2c3a24")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#f4f1e6")
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 1.35 if level.get("night") else 0.8   # night areas: their sun is moonlight, so lift them
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.05
+	env.tonemap_exposure = 1.2 if level.get("night") else 1.05
 	cam.environment = env
 	vp.add_child(cam)
 	level.add_child(vp)
@@ -152,30 +154,34 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += noise(p) * a; p *= 2.03; a *= 0.5; } return v; }
 float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
-vec3 soft(sampler2D tx, vec2 uv, float lod) { return textureLod(tx, uv, lod).rgb; }
 
 void fragment() {
 	vec2 uv = UV;
 	// paint: a blurred copy smooths grass noise into flat colour, the sharp copy keeps a little detail
 	vec3 sharp = texture(TEXTURE, uv).rgb;
-	vec3 blur = soft(TEXTURE, uv, 2.2);
+	vec3 blur = textureLod(TEXTURE, uv, 2.2).rgb;
 	vec3 c = mix(blur, sharp, 0.35);
 	// ink only on big shapes (edges of the blurred picture: paths, buildings, tree canopies)
 	vec2 o = texel * 3.0;
-	float gx = lum(soft(TEXTURE, uv + vec2(o.x, 0), 2.5)) - lum(soft(TEXTURE, uv - vec2(o.x, 0), 2.5));
-	float gy = lum(soft(TEXTURE, uv + vec2(0, o.y), 2.5)) - lum(soft(TEXTURE, uv - vec2(0, o.y), 2.5));
+	float gx = lum(textureLod(TEXTURE, uv + vec2(o.x, 0), 2.5).rgb) - lum(textureLod(TEXTURE, uv - vec2(o.x, 0), 2.5).rgb);
+	float gy = lum(textureLod(TEXTURE, uv + vec2(0, o.y), 2.5).rgb) - lum(textureLod(TEXTURE, uv - vec2(0, o.y), 2.5).rgb);
 	float edge = smoothstep(0.08, 0.2, length(vec2(gx, gy)));
+	// grade onto a painted-map palette (dark green -> olive -> parchment), keeping some of the real colour
 	float l = lum(c);
-	c = mix(vec3(l), c, 1.12);                       // a touch more colour
-	c = (c - 0.5) * 1.06 + 0.5;                       // and contrast
-	c = mix(c, c * paper.rgb * 1.06, paper_mix);      // warmed toward parchment
+	float lc = smoothstep(0.0, 0.85, l);
+	vec3 ramp = lc < 0.5 ? mix(vec3(0.21, 0.26, 0.15), vec3(0.42, 0.47, 0.26), lc * 2.0)
+		: mix(vec3(0.42, 0.47, 0.26), vec3(0.83, 0.76, 0.56), (lc - 0.5) * 2.0);
+	float sat = max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b);
+	vec3 hue = mix(c, c / max(l, 0.04) * (0.25 + lc * 0.6), 0.5);   // real colour, levelled a little
+	c = mix(ramp, hue, clamp(0.3 + sat * 1.8, 0.3, 0.85));            // leaves keep their green, dirt goes to the palette
+	c = mix(c, c * paper.rgb * 1.08, paper_mix);      // warmed toward parchment
 	c += (fbm(uv * 120.0) - 0.5) * 0.035;             // paper grain
-	c = mix(c, c * 0.45, edge * ink);
+	c = mix(c, c * 0.5, edge * ink);
 	// outside the walkable area: the hills, faded back
 	vec2 pu = (uv - play_uv.xy) / play_uv.zw;
 	float inside = step(0.0, pu.x) * step(0.0, pu.y) * step(pu.x, 1.0) * step(pu.y, 1.0);
 	vec2 d2 = max(max(-pu, pu - 1.0), 0.0) * play_uv.zw;
-	c = mix(c, mix(vec3(lum(c)), c, 0.55) * 0.66, smoothstep(0.0, 0.04, length(d2)));
+	c = mix(c, mix(vec3(lum(c)), c, 0.6) * 0.72, smoothstep(0.0, 0.04, length(d2)));
 	// fog of war: blurred over a few cells, cloudy edges, a slow drift; faint map shows through
 	vec2 fu = clamp(pu, 0.0, 1.0) * fog_fill;
 	float n = fbm(uv * 11.0 + vec2(t * 0.02, -t * 0.015));
@@ -186,11 +192,14 @@ void fragment() {
 			f += texture(fog_tex, fu + vec2(float(x), float(y)) * fog_texel * 0.7).a;
 		}
 	}
-	f = f / 25.0 * inside;
+	f = f / 25.0;   // past the walkable edge it carries on (clamped), so parchment blends into the hills
 	float fog = smoothstep(0.3, 0.7, f);
-	vec3 mist = mix(fog_col.rgb, vec3(lum(c)) * 0.5 + fog_col.rgb * 0.5, 0.35);
-	mist += (n - 0.5) * 0.08;
-	c = mix(c, mist, fog * fog_col.a);
+	// unexplored = blank parchment with a faint ghost of the land; explored places are "painted in"
+	vec3 blank = fog_col.rgb * (0.93 + n * 0.12) - (fbm(uv * 40.0) - 0.5) * 0.06;
+	blank = mix(blank, blank * (0.75 + lum(c) * 0.4), 0.18);
+	float rim = smoothstep(0.15, 0.45, f) * (1.0 - smoothstep(0.45, 0.8, f));   // an inked wash at the edge
+	c = mix(c, blank, fog * fog_col.a);
+	c = mix(c, c * vec3(0.55, 0.45, 0.32), rim * 0.55 * fog_col.a);
 	COLOR = vec4(c, COLOR.a);
 }
 """
@@ -206,7 +215,7 @@ static func make_material() -> ShaderMaterial:
 	return m
 
 # Fill in the uniforms for this level's art (call when the fog texture changes, cheap).
-static func setup_material(m: ShaderMaterial, level: Node, fog: Texture2D, fog_alpha := 0.88) -> void:
+static func setup_material(m: ShaderMaterial, level: Node, fog: Texture2D, fog_alpha := 0.94) -> void:
 	var area: String = level.area_key()
 	var R := rect(area)
 	var r: Rect2 = level.map_rect()
@@ -222,5 +231,4 @@ static func setup_material(m: ShaderMaterial, level: Node, fog: Texture2D, fog_a
 	var tex: Texture2D = get_art(area)
 	if tex:
 		m.set_shader_parameter("texel", Vector2(1.0 / tex.get_width(), 1.0 / tex.get_height()))
-	var fc := UITheme.c("bg2")
-	m.set_shader_parameter("fog_col", Color(fc.r, fc.g, fc.b, fog_alpha))
+	m.set_shader_parameter("fog_col", Color(0.86, 0.78, 0.6, fog_alpha))   # parchment, like the World tab

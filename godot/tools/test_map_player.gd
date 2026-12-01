@@ -22,7 +22,7 @@ func wait_scene(name: String) -> bool:
 	for i in 200:
 		await wait(0.25)
 		var sc := lv()
-		if sc and sc.scene_file_path.ends_with(name) and sc.get("leader") != null and not Game.changing and sc.can_resume():
+		if sc and sc.scene_file_path.ends_with(name) and sc.get("leader") != null and not Game.changing and (sc.can_resume() or i > 40):   # intro cutscenes (camp, summit): just loaded is fine
 			await wait(1.5)
 			return true
 	return false
@@ -66,6 +66,14 @@ func _run() -> void:
 		var m := MapUI.open(L.hud, L)
 		await wait(1.2)
 		await shot("%s_map_area" % area)
+		if OS.has_environment("EXPLORE_ALL"):   # pretend every cell is walked: the fully painted look
+			var a: PackedByteArray = L.seen_cells()
+			for i in a.size(): a[i] = 1
+			Game.map_seen[L.area_key()] = a
+			m.fog_tex = Minimap.fog_texture(L, m.fog_tex)
+			MapArt.setup_material(m.area_mat, L, m.fog_tex)
+			await wait(0.6)
+			await shot("%s_map_explored" % area)
 		if area == areas[0]:
 			m._set_tab("world")
 			await wait(0.6)
@@ -77,5 +85,38 @@ func _run() -> void:
 		m.close()
 		await wait(0.3)
 		check(MenuUI.stack.is_empty(), "%s map closed cleanly" % area)
+	if OS.has_environment("UI_SHOTS"):   # the other reworked screens (12/01 UI polish)
+		var L = lv()
+		var a := AchievementsUI.open(L.hud)
+		await wait(0.8)
+		await shot("ui_achievements")
+		a._input(_key(KEY_DOWN)); a._input(_key(KEY_DOWN))
+		await wait(0.4)
+		await shot("ui_achievements_2")
+		a.close()
+		await wait(0.4)
+		check(MenuUI.stack.is_empty(), "achievements closed cleanly")
+		var v := VoiceLinesUI.open(L.hud)
+		await wait(0.8)
+		await shot("ui_voice_lines")
+		v._close()
+		await wait(0.4)
+		check(MenuUI.stack.is_empty(), "voice lines closed cleanly")
+		L.open_party_menu()
+		await wait(0.9)
+		await shot("ui_inventory")
+		for c in L.hud.get_children():
+			if c is InventoryUI: c.close()
+		await wait(0.5)
+		ShopUI.open_shop(L)
+		await wait(0.9)
+		await shot("ui_shop")
 	print("MAP TEST: ALL OK" if ok else "MAP TEST: FAILED")
 	get_tree().quit(0 if ok else 1)
+
+func _key(k: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = k
+	e.physical_keycode = k
+	e.pressed = true
+	return e

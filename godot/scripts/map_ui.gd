@@ -215,7 +215,7 @@ func _build() -> void:
 	_white = ImageTexture.create_from_image(wimg)
 	fog_tex = Minimap.fog_texture(lv, null)
 	area_mat = MapArt.make_material()
-	MapArt.setup_material(area_mat, lv, fog_tex, 0.9)
+	MapArt.setup_material(area_mat, lv, fog_tex)
 	paper_mat = ShaderMaterial.new()
 	var ps := Shader.new()
 	ps.code = PAPER_SHADER
@@ -697,7 +697,7 @@ func _build_side() -> void:
 		got += 1 if b != 0 else 0
 	side.add_child(_divider())
 	side.add_child(_wrap("Explored: %d%%" % roundi(100.0 * got / maxf(1.0, seen.size())), 15, "text"))
-	side.add_child(_wrap("Dark clouds = places you haven't walked yet.", 13, "dim"))
+	side.add_child(_wrap("Blank parchment = places you haven't walked yet.", 13, "dim"))
 
 func _wrap(t: String, size: float, col: String) -> Label:
 	var l := UITheme.lbl(t, size, col)

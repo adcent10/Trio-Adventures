@@ -378,7 +378,7 @@ func _other_ui(delta: float) -> bool:
 
 func _find_ui(n: Node) -> Node:
 	for c in n.get_children():
-		if c is ShopUI or c is JobBoardUI or c is InventoryUI or c is MapUI:
+		if (c is ShopUI or c is JobBoardUI or c is InventoryUI or c is MapUI) and not c.has_meta("fading"):   # (12/01) closing screens fade out first
 			return c
 		if c is CanvasLayer or c is Control:
 			var f := _find_ui(c)

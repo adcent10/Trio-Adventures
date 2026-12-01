@@ -64,7 +64,7 @@ Tick items here (`[x]`) as they land and log them in COLLAB.md as usual.
 - [ ] 360° camera: no wall left un-faded, no camera inside geometry (interiors especially).
 
 ### C. Polish run
-- [ ] UI consistency pass: fonts, button styles, toasts, tooltips, every menu works with mouse + keyboard + controller.
+- [x] UI consistency pass (ebain 12/01): same open/close motion + hover/press feel on every screen, two-page Achievements + Voice Lines, toasts fit their text, game font on the "Back to…" signs, **map + minimap overhaul** (real painted top-down map, round minimap, zoomable Area map, parchment World map). Controller: not a 1.0 goal (Ebain 12/01).
 - [ ] Typo/text pass on all non-Ebain text (never touch `# Ebain` lines).
 - [ ] Audio mix pass: voice vs music vs SFX levels per area, no clipping, every line that has a file plays.
 - [ ] Settings defaults sane on a mid-range PC; shader warm-up; load times; low graphics preset playable.

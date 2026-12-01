@@ -314,6 +314,7 @@ opengl3 --resolution 1280x720 res://<area>.tscn -- --shots` runs that area's `_s
 - `--views` instead of `--shots` walks the trio in 4 directions
 - `DEV_DIALOGUE=skip|choices|only:<speaker>` (+ `DEV_PICK=1..5`) — run a tour in a dev dialogue mode (see Dev mode below)
 - `DEV_MENU=1` — screenshots of the Alt+F1 dev menu + dialogue viewer
+- `godot --headless --path godot --audio-driver Dummy --script res://tools/test_map.gd` → "MAP TEST: ALL OK" (12/01): every area loads, the M map opens/closes on both tabs. With xvfb (same flags as the tours, `SHOT_DIR=…`) it also checks the map picture rendered and saves minimap / Area / World / zoom pictures; `AREAS=village,mart` picks areas, `EXPLORE_ALL=1` adds a fully explored shot, `UI_SHOTS=1` adds Achievements, Voice Lines, inventory and shop pictures
 - `godot --headless --path godot res://tools/test_aaa.tscn` → "AAA TEST: ALL OK": Bestiary (every fight enemy has an entry, saving), recap beats + order, fast-travel rules, new settings (11/27)
 - **Fast logic-only check:** add `--headless` (no xvfb, no rendering flags). Tours run in about a minute, print
   `SHOT <name>` instead of saving pictures, and any script error shows up. Use this to check that a flow still
