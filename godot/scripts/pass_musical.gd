@@ -52,39 +52,42 @@ static var _vnoise: FastNoiseLite
 # Height of the volcanoes at (x, z): concave stratovolcano cones with a crater, gullies down the sides. pass.gd
 # sculpts this into the terrain (Ebain 12/01: real mountains, not the old smooth cylinder cones).
 static func volcano_height(x: float, z: float) -> float:
+	var best := 0.0
+	for v in VOLCANOES:
+		best = maxf(best, volcano_cone(x, z, v[0], v[1]))
+	return best
+
+# one volcano's height above its base at (x, z) (0 outside its foot): crater, gullies, rough flanks. Also the Summit's
+# far volcanoes (summit.gd FAR_VOLCANOES). `spread` = foot radius / height.
+static func volcano_cone(x: float, z: float, base: Vector3, hh: float, spread := 1.15) -> float:
 	if _vnoise == null:
 		_vnoise = FastNoiseLite.new()
 		_vnoise.seed = 17
 		_vnoise.frequency = 0.06
 		_vnoise.fractal_octaves = 4
-	var best := 0.0
-	for v in VOLCANOES:
-		var base: Vector3 = v[0]
-		var hh: float = v[1]
-		var R := hh * 1.15
-		var d := Vector2(x - base.x, z - base.z).length()
-		if d >= R:
-			continue
-		var rc := hh * 0.1   # crater rim radius
-		var h: float
-		if d < rc:   # the crater: dips inside the rim
-			var u := d / rc
-			h = hh - hh * 0.07 * (1.0 - u * u)
-		else:
-			var u := (d - rc) / (R - rc)
-			h = hh * pow(1.0 - u, 1.55)
-			var ang := atan2(z - base.z, x - base.x)
-			var n := _vnoise.get_noise_2d(x, z)
-			var gully := absf(sin(ang * 11.0 + n * 4.0))   # ridges + gullies running down from the rim
-			h *= 1.0 - 0.07 * (1.0 - gully) * smoothstep(0.0, 0.3, u)
-			h += n * 2.5 * smoothstep(0.0, 0.2, u)
-		best = maxf(best, h)
-	return best
+	var R := hh * spread
+	var d := Vector2(x - base.x, z - base.z).length()
+	if d >= R:
+		return 0.0
+	var rc := hh * 0.1   # crater rim radius
+	var h: float
+	if d < rc:   # the crater: dips inside the rim
+		var u := d / rc
+		h = hh - hh * 0.07 * (1.0 - u * u)
+	else:
+		var u := (d - rc) / (R - rc)
+		h = hh * pow(1.0 - u, 1.55)
+		var ang := atan2(z - base.z, x - base.x)
+		var n := _vnoise.get_noise_2d(x, z)
+		var gully := absf(sin(ang * 11.0 + n * 4.0))   # ridges + gullies running down from the rim
+		h *= 1.0 - 0.07 * (1.0 - gully) * smoothstep(0.0, 0.3, u)
+		h += n * 2.5 * smoothstep(0.0, 0.2, u)
+	return h
 
-static func build_volcanoes(lv: Node3D) -> Array:
+static func build_volcanoes(lv: Node3D, vols: Array = VOLCANOES) -> Array:
 	var t = lv.get("terrain3d")
 	var out := []
-	for v in VOLCANOES:
+	for v in vols:
 		var base: Vector3 = v[0]
 		var h: float = v[1]
 		var sm := ShaderMaterial.new()
@@ -192,7 +195,7 @@ static func _lava_river(lv: Node3D, t, base: Vector3, h: float, ang: float, mat:
 	var pts: Array[Vector2] = [p]
 	var dir := Vector2(cos(ang), sin(ang))
 	var step := 1.5
-	var stop_h := h * randf_range(0.3, 0.5)
+	var stop_h := base.y + h * randf_range(0.3, 0.5)
 	for i in 160:
 		var hx: float = t.data.get_height(Vector3(p.x + 1, 0, p.y)) - t.data.get_height(Vector3(p.x - 1, 0, p.y))
 		var hz: float = t.data.get_height(Vector3(p.x, 0, p.y + 1)) - t.data.get_height(Vector3(p.x, 0, p.y - 1))

@@ -1363,6 +1363,16 @@ func _goal_dir(u: Unit) -> Vector3:
 		return Vector3.ZERO
 	return to.normalized() * float(u.get_meta("goal_speed", 1.0))
 
+# how much of the camera arm (look point -> camera) is clear of the Terrain3D cliffs (1 = all of it)
+var _cam_arm := 1.0
+func _terrain_arm(from: Vector3, to: Vector3) -> float:
+	for i in range(1, 13):
+		var p := from.lerp(to, i / 12.0)
+		var h: float = terrain3d.data.get_height(p)
+		if not is_nan(h) and h + 0.8 > p.y:
+			return maxf(0.15, (i - 1) / 12.0)
+	return 1.0
+
 func _update_camera(delta: float) -> void:
 	if Game.title_mode:
 		target_yaw += delta * 0.06
@@ -1386,6 +1396,11 @@ func _update_camera(delta: float) -> void:
 	cam_target = cam_target.lerp(focus, clamp(delta * 4.0, 0.0, 1.0))
 	var off := Vector3(0, zoom * cam_height, zoom).rotated(Vector3.UP, yaw)
 	cam.global_position = cam_target + off
+	if terrain3d != null:   # (12/01, Summit rebuild) Terrain3D has no collision: pull in so the camera never sits in a cliff
+		var look := cam_target + Vector3(0, cam_look_h, 0)
+		var want := _terrain_arm(look, cam.global_position)
+		_cam_arm = lerpf(_cam_arm, want, clampf(delta * (12.0 if want < _cam_arm else 3.0), 0.0, 1.0))
+		cam.global_position = look + (cam.global_position - look) * _cam_arm
 	cam.look_at(cam_target + Vector3(0, cam_look_h, 0), Vector3.UP)
 	if shake > 0.0:
 		shake = max(0.0, shake - delta)
