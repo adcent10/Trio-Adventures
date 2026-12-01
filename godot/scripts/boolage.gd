@@ -175,6 +175,7 @@ func _configure() -> void:
 	leader_id = "skorn"
 	noise.frequency = 1.0
 	bounds = Rect2(-24, -22, 48, 54)
+	terrain_hills = true   # (1.0) Terrain3D ground + 3D trees (terrain_hills.gd)
 
 func _build_level() -> void:
 	_build_fire()

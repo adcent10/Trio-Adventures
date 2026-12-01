@@ -27,6 +27,7 @@ const DEFAULT := {
 	"dirt_tint": Color(0.95, 0.85, 0.72),
 	"card_trees": ["norway_spruce", "scots_pine", "norway_spruce", "olive_tree", "scots_pine", "silver_birch"],   # what tree cards turn into
 	"valleys": [],          # extra valleys: [[Vector2 from, Vector2 to], ...]
+	# "rect": Rect2(...)    # the flat play space, for areas with no `bounds` (default: bounds, else map_rect())
 }
 
 static func available() -> bool:
@@ -98,7 +99,7 @@ static func build(lv) -> Node:
 	if not available():
 		return null
 	var s := style(lv)
-	var rect: Rect2 = lv.bounds if lv.bounds.size != Vector2.ZERO else lv.map_rect()
+	var rect: Rect2 = s["rect"] if s.has("rect") else (lv.bounds if lv.bounds.size != Vector2.ZERO else lv.map_rect())
 	var vpts := _valley_pts(lv, rect)
 	rect = rect.grow(float(s["margin"]))
 	var noise := FastNoiseLite.new()

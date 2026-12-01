@@ -65,6 +65,7 @@ func _configure() -> void:
 		Vector2(1, -6), Vector2(-3, -18), Vector2(0, -30), Vector2(1, -40), Vector2(0, -50), Vector2(0, -63)])
 	path_width = 1.8
 	bounds = Rect2(-13.5, -61.6, 27, 125)
+	terrain_hills = true   # (1.0) Terrain3D ground + 3D trees (terrain_hills.gd)
 	subtitle = "Scene 5 — The Summit Path"
 	party_ids = ["skorn", "lykor", "xylo"]
 	party_start = [START, START + Vector3(-1, 0, 1.6), START + Vector3(1, 0, 1.6)]

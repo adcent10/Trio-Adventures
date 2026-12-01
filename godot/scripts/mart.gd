@@ -38,6 +38,8 @@ var charis: Unit
 
 func _configure() -> void:
 	night = true
+	terrain_hills = true   # (1.0) Terrain3D ground + 3D trees (terrain_hills.gd)
+	terrain_style = { "rect": Rect2(-26, -26, 84, 52) }   # shop front, Charis's house, ruins path west, trail east to the Pass gate
 	light_dir = Vector3(0.5, 0.25, -0.8)
 	clear_center = Vector2(0, -2)
 	clear_radius = 7.0
