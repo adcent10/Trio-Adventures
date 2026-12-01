@@ -462,7 +462,8 @@ const UPSCALE := ["Off", "FSR 1", "FSR 2"]
 var upscale := 0                  # index into UPSCALE
 var render_scale := 1.0           # 0.5 .. 1.0, used when upscaling is on (Low quality alone still renders at 75%)
 const FPS_CAP := [0, 30, 60, 120, 144]
-var fps_cap := 0                  # index into FPS_CAP (0 = no limit)
+var fps_cap := 2                  # index into FPS_CAP (0 = no limit). Default 60 (Asar 11/30: uncapped pinned the GPU and lagged Discord streams)
+var _fps_migrated := false         # load_settings switched an old "Off" to 60 once; saved right after
 var color_grade := true           # soft per-area color grade (area_fx.gd). Ebain 11/27: keep it pleasant, never too red
 var ambient_fx := true            # ambient particles (fireflies, embers, dust, leaves; area_fx.gd)
 var recap_on := true              # "Previously on Trio Adventures" when you Continue/Load from the title (recap.gd)
@@ -502,6 +503,8 @@ func _ready() -> void:
 	load_progress()
 	_make_buses()
 	load_settings()
+	if _fps_migrated:
+		save_settings()   # remember the one-time switch to 60
 	apply_settings()
 
 func _input(ev: InputEvent) -> void:
@@ -526,6 +529,11 @@ func load_settings() -> void:
 	upscale = clampi(int(cf.get_value("display", "upscale", upscale)), 0, UPSCALE.size() - 1)
 	render_scale = clampf(float(cf.get_value("display", "render_scale", render_scale)), 0.5, 1.0)
 	fps_cap = clampi(int(cf.get_value("display", "fps_cap", fps_cap)), 0, FPS_CAP.size() - 1)
+	if not cf.get_value("display", "fps_default_60", false):   # once: old installs saved "Off" back when that was the default
+		cf.set_value("display", "fps_default_60", true)
+		if fps_cap == 0:
+			fps_cap = FPS_CAP.find(60)
+		_fps_migrated = true
 	color_grade = cf.get_value("display", "color_grade", color_grade)
 	ambient_fx = cf.get_value("display", "ambient_fx", ambient_fx)
 	recap_on = cf.get_value("game", "recap", recap_on)
@@ -558,6 +566,7 @@ func save_settings() -> void:
 	cf.set_value("display", "upscale", upscale)
 	cf.set_value("display", "render_scale", render_scale)
 	cf.set_value("display", "fps_cap", fps_cap)
+	cf.set_value("display", "fps_default_60", true)
 	cf.set_value("display", "color_grade", color_grade)
 	cf.set_value("display", "ambient_fx", ambient_fx)
 	cf.set_value("game", "recap", recap_on)
