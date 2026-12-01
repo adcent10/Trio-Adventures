@@ -140,7 +140,12 @@ func _build_forest() -> void:
 		var p := Vector3(cos(a) * r, 0, sin(a) * r - 2.0)
 		if _on_path(p) or p.distance_to(VB.STALL_POS) < 4.5:
 			continue
-		card("rock_%d" % [1, 2, 4][rng.randi() % 3], rng.randf_range(1.2, 2.4), p, rng.randf() < 0.5, true, 0.45)
+		var hgt := rng.randf_range(0.9, 1.8)   # (12/01) real 3D rocks instead of the flat rock pictures
+		if rng.randf() < 0.6:
+			Models.place(self, "boulder_01", p + Vector3(0, -0.1, 0), rng.randf() * TAU, hgt)
+		else:
+			Models.place(self, "rock_07", p + Vector3(0, -0.05, 0), rng.randf() * TAU, hgt / 0.144, false, Color(0.85, 0.85, 0.82))
+		Util.static_cyl(self, p, 0.45 * hgt + 0.15)
 
 func _build_village() -> void:
 	# The huts are now real places — see village_buildings.gd (placeholder art until the hut art arrives)
