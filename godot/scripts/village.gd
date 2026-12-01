@@ -1151,14 +1151,17 @@ func _log_seat(pos: Vector3, yaw: float) -> void:
 		var cap := Models.cylinder(root, Vector3.ZERO, r * (0.94 if e > 0 else 0.99), r * (0.94 if e > 0 else 0.99), 0.02, cut, 18)
 		cap.rotation.z = PI / 2.0
 		cap.position = Vector3(e * 0.855, r - 0.04, 0)
-	var moss := Util.mat(Color(0.33, 0.5, 0.2))
+	var moss := StandardMaterial3D.new()
+	moss.albedo_texture = load("res://assets/textures/grass.jpg")
+	moss.albedo_color = Color(0.42, 0.5, 0.3)
+	moss.uv1_scale = Vector3(0.6, 0.6, 0.6)
 	moss.roughness = 1.0
-	for m in [[-0.42, 0.22, 0.05], [-0.15, 0.16, -0.06], [0.32, 0.2, 0.04], [0.58, 0.12, -0.08]]:   # soft moss clumps on top
+	for m in [[-0.42, 0.18, 0.05], [-0.18, 0.12, -0.07], [0.3, 0.16, 0.04], [0.55, 0.1, -0.08]]:   # thin moss patches on top
 		var sm := SphereMesh.new()
 		sm.radius = m[1]
 		sm.height = m[1] * 2.0
-		var clump := Util.add_mesh(root, sm, moss, Vector3(m[0], r * 2.0 - 0.07, m[2]))
-		clump.scale = Vector3(1.0, 0.28, 0.85)
+		var clump := Util.add_mesh(root, sm, moss, Vector3(m[0], r * 2.0 - 0.075, m[2]))
+		clump.scale = Vector3(1.0, 0.16, 0.8)
 	var stub := Models.cylinder(root, Vector3.ZERO, 0.06, 0.035, 0.32, bark, 8)   # a broken branch
 	stub.position = Vector3(0.45, r + 0.12, 0.17)
 	stub.rotation = Vector3(0.9, 0, -0.3)
