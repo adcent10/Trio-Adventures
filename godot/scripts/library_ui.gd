@@ -351,7 +351,7 @@ func _on_closed() -> void:
 	player.stop()
 	_duck_title(false)
 	closed.emit()
-	queue_free()
+	UITheme.fade_free(self)
 
 # ---------------------------------------------------------------- lyrics page (always parchment)
 func _lyrics(i: int) -> void:

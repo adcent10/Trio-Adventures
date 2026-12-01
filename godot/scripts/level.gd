@@ -769,6 +769,7 @@ func _build_ui() -> void:
 	toast.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	toast.modulate.a = 0.0
+	toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud.add_child(toast)
 	_hud_restyle()
 	Game.ui_changed.connect(_hud_restyle)
@@ -837,6 +838,7 @@ func _hud_restyle() -> void:
 	objective_lbl.add_theme_font_override("font", UITheme.row_font())
 	objective_lbl.add_theme_stylebox_override("normal", _plate() if objective_lbl.text != "" else StyleBoxEmpty.new())
 	toast.add_theme_color_override("font_color", UITheme.c("text"))
+	toast.add_theme_font_override("font", UITheme.row_font())
 	toast.add_theme_stylebox_override("normal", _plate(true))
 	var pf := StyleBoxFlat.new()
 	pf.bg_color = Color(UITheme.c("bg2"), 0.7)
@@ -948,12 +950,22 @@ func fade_out(secs := 0.8) -> void:
 	tw.tween_property(fade, "color:a", 1.0, secs)
 	await tw.finished
 
+var _toast_tw: Tween
 func show_toast(msg: String, secs := 1.6) -> void:
 	toast.text = msg
-	var tw := create_tween()
-	tw.tween_property(toast, "modulate:a", 1.0, 0.2)
-	tw.tween_interval(secs)
-	tw.tween_property(toast, "modulate:a", 0.0, 0.4)
+	# (12/01 UI polish) the plate fits the text, and slides in a touch
+	var f := toast.get_theme_font("font")
+	var w := minf(f.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, toast.get_theme_font_size("font_size")).x + 52.0, 720.0)
+	toast.offset_left = -w * 0.5; toast.offset_right = w * 0.5
+	if _toast_tw: _toast_tw.kill()
+	var fresh := toast.modulate.a < 0.5
+	_toast_tw = create_tween()
+	if fresh:
+		toast.offset_top = 122
+		_toast_tw.parallel().tween_property(toast, "offset_top", 132.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_toast_tw.parallel().tween_property(toast, "modulate:a", 1.0, 0.2)
+	_toast_tw.tween_interval(secs)
+	_toast_tw.tween_property(toast, "modulate:a", 0.0, 0.4)
 
 # at = where the objective is (gold star on the maps); leave it out for no star
 var _pen_t := -10.0
@@ -2102,8 +2114,9 @@ func _check_back_exit() -> void:
 	if _back_sign == null:
 		_back_sign = Label3D.new()
 		_back_sign.font_size = 40
-		_back_sign.pixel_size = 0.008
-		_back_sign.outline_size = 12
+		_back_sign.pixel_size = 0.0055   # (12/01) game font, same size as the E prompts (was huge default font)
+		_back_sign.outline_size = 10
+		_back_sign.font = UITheme.row_font()
 		_back_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_back_sign.modulate = Color("#ffdf8a")
 		add_child(_back_sign)

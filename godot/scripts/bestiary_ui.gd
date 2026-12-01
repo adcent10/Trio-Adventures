@@ -29,6 +29,7 @@ func _build() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
+	UITheme.fade_in(dim)
 	var book := PanelContainer.new()
 	book.add_theme_stylebox_override("panel", UITheme.panel(0.99, P))
 	book.anchor_left = 0.5; book.anchor_right = 0.5; book.anchor_top = 0.5; book.anchor_bottom = 0.5
@@ -86,6 +87,7 @@ func _build() -> void:
 		row.gui_input.connect(func(ev):
 			if UITheme.hover_moved(ev) and sel != idx:
 				sel = idx
+				UITheme.play("hover")
 				_render()
 			elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 				sel = idx
@@ -190,7 +192,7 @@ func _input(ev: InputEvent) -> void:
 		UITheme.play("back")
 		MenuUI.stack.erase(self)
 		closed.emit()
-		queue_free()
+		UITheme.fade_free(self)
 	else:
 		handled = false
 	if handled:

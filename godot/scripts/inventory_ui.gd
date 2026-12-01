@@ -93,12 +93,14 @@ func _build() -> void:
 	mat.shader = sh
 	blur.material = mat
 	add_child(blur)
+	UITheme.fade_in(blur)
 
 	# iron frame
 	root = Control.new()
 	root.anchor_left = 0.5; root.anchor_right = 0.5; root.anchor_top = 0.5; root.anchor_bottom = 0.5
 	root.offset_left = -W / 2; root.offset_right = W / 2; root.offset_top = -H / 2; root.offset_bottom = H / 2
 	add_child(root)
+	UITheme.pop_in(root)
 	var frame := Panel.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -171,6 +173,7 @@ func _rebuild() -> void:
 	var xs := StyleBoxFlat.new(); xs.bg_color = Color("#8e1f17"); xs.border_color = GOLD; xs.set_border_width_all(2); xs.set_corner_radius_all(5)
 	x.add_theme_stylebox_override("normal", xs); x.add_theme_stylebox_override("hover", xs); x.add_theme_stylebox_override("pressed", xs)
 	x.pressed.connect(close)
+	UITheme.hook_button(x, false)
 	pagebox.add_child(x)
 	# signature
 	var sig := _txt("-signed xylo", Vector2(pw - 230, pagebox.size.y - 44), 34, INK, script_font)
@@ -966,6 +969,7 @@ func _menu_button(text: String, cb: Callable) -> Button:
 	var bh := StyleBoxFlat.new(); bh.bg_color = Color(1, 1, 1, 0.08); bh.content_margin_left = 8
 	b.add_theme_stylebox_override("normal", bs); b.add_theme_stylebox_override("hover", bh); b.add_theme_stylebox_override("pressed", bh)
 	b.pressed.connect(cb)
+	UITheme.hook_button(b)
 	return b
 
 # The item's picture, big, over everything. Click / Esc / E / Tab closes it.
@@ -1008,7 +1012,7 @@ func close() -> void:
 		return
 	MenuUI.stack.erase(self)
 	closed.emit()
-	queue_free()
+	UITheme.fade_free(self)
 
 func _exit_tree() -> void:
 	MenuUI.stack.erase(self)
@@ -1057,6 +1061,7 @@ func _tab(t: String, pos: Vector2, on: bool, cb: Callable) -> void:
 	b.add_theme_color_override("font_color", GOLD if on else INK)
 	b.add_theme_color_override("font_hover_color", GOLD if on else INK_SOFT)
 	b.pressed.connect(cb)
+	UITheme.hook_button(b)
 	pagebox.add_child(b)
 
 func _arrow(t: String, pos: Vector2, cb: Callable) -> void:
@@ -1065,6 +1070,7 @@ func _arrow(t: String, pos: Vector2, cb: Callable) -> void:
 	b.position = pos; b.add_theme_font_size_override("font_size", 18)
 	b.add_theme_color_override("font_color", INK); b.add_theme_color_override("font_hover_color", Color("#8a5a10"))
 	b.pressed.connect(cb)
+	UITheme.hook_button(b)
 	pagebox.add_child(b)
 
 # The gold coin icon (inventory, victory screen). Made once, shared.

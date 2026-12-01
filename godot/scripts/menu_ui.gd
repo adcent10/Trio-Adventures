@@ -60,6 +60,7 @@ func _build(title: String, the_rows: Array, opts: Dictionary) -> void:
 		dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(dim)
+		UITheme.fade_in(dim)
 	var w: float = opts.get("w", 640.0)
 	panel = PanelContainer.new()
 	var ax: float = opts.get("anchor_x", 0.5)
@@ -269,7 +270,7 @@ func _exit_tree() -> void:
 func close() -> void:
 	stack.erase(self)
 	closed.emit()
-	queue_free()
+	UITheme.fade_free(self)
 
 func _move(d: int) -> void:
 	UITheme.key_nav()
@@ -323,6 +324,7 @@ func _row_click(i: int, row: Control, ev: InputEvent) -> void:
 	if UITheme.hover_moved(ev):   # real mouse movement only (see UITheme.hover_moved)
 		if _enabled(i) and sel != i and _on_top():
 			sel = i
+			UITheme.play("hover")
 			_render()
 		return
 	if not (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):

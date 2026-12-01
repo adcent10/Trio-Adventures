@@ -119,6 +119,7 @@ static func style_button(b: Button, size := 17.0) -> void:
 	b.add_theme_color_override("font_hover_color", c("accent"))
 	b.add_theme_color_override("font_pressed_color", c("accent"))
 	b.add_theme_color_override("font_disabled_color", c("faint"))
+	hook_button(b)
 
 # ---------------------------------------------------------------- mouse hover (Ebain: "finicky, it jumps to the next one")
 # A row only takes the highlight from the mouse on REAL mouse movement (an InputEventMouseMotion), never from
@@ -156,16 +157,66 @@ static func squash(n: Control) -> void:   # on pick: a quick press-in
 static func pop_in(n: Control) -> void:    # a panel appearing
 	n.modulate.a = 0.0
 	n.pivot_offset = n.size * 0.5
+	(func(): if is_instance_valid(n): n.pivot_offset = n.size * 0.5).call_deferred()   # containers size up a frame later
 	n.scale = Vector2(0.94, 0.94) if Game.ui_bouncy else Vector2.ONE
 	var tw := n.create_tween().set_parallel()
 	tw.tween_property(n, "modulate:a", 1.0, 0.16)
 	if Game.ui_bouncy:
 		tw.tween_property(n, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+# Feel layer (Ebain 12/01, 1.0 UI polish): every screen opens and closes the same way.
+#   UITheme.fade_in(dim)      a backdrop fading in (the dark/blur layer behind a screen)
+#   UITheme.pop_in(panel)     the screen's panel appearing (above)
+#   UITheme.fade_free(self)   instead of queue_free() when a screen closes: a quick fade + shrink, input off, then freed
+#   UITheme.hook_button(b)    hover tick + bounce, press squash (style_button does this for you)
+static func fade_in(n: CanvasItem, secs := 0.18) -> void:
+	if not is_instance_valid(n):
+		return
+	var a := n.modulate.a
+	n.modulate.a = 0.0
+	n.create_tween().tween_property(n, "modulate:a", a, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+static func fade_free(n: Node, secs := 0.14) -> void:
+	if not is_instance_valid(n):
+		return
+	if not n.is_inside_tree() or not (n is CanvasItem):
+		n.queue_free()
+		return
+	if n.has_meta("fading"):
+		return
+	n.set_meta("fading", true)
+	MenuUI.stack.erase(n)
+	n.set_process_input(false)
+	n.set_process_unhandled_input(false)
+	n.set_process_unhandled_key_input(false)
+	if n is Control:
+		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		(n as Control).pivot_offset = (n as Control).size * 0.5
+	for c in n.find_children("*", "Control", true, false):
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tw := n.create_tween().set_parallel()
+	tw.tween_property(n, "modulate:a", 0.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	if Game.ui_bouncy and n is Control:
+		tw.tween_property(n, "scale", Vector2(0.985, 0.985), secs)
+	tw.chain().tween_callback(n.queue_free)
+
+static func hook_button(b: BaseButton, pick_sound := true) -> void:   # pick_sound false: the button plays its own
+	if b.has_meta("ui_hooked"):
+		return
+	b.set_meta("ui_hooked", true)
+	b.mouse_entered.connect(func():
+		if not b.disabled:
+			play("hover")
+			bounce(b, 0.03))
+	b.pressed.connect(func():
+		if pick_sound:
+			play("pick")
+		squash(b))
+
 # ---------------------------------------------------------------- sounds (made in code, cached)
 static var _players := {}
 # Real recordings that replace a synth sound (Ebain's sfx pack, 11/26). Others stay made in code.
-const FILES := { "move": "res://assets/sounds/ui_switch.ogg", "page": "res://assets/sounds/sfx_page_flip.ogg",
+const FILES := { "move": "res://assets/sounds/ui_switch.ogg", "hover": "res://assets/sounds/ui_switch.ogg", "page": "res://assets/sounds/sfx_page_flip.ogg",
 	"pick": "res://assets/sounds/ui_pick.ogg", "back": "res://assets/sounds/ui_back.ogg", "open": "res://assets/sounds/ui_open.ogg",   # 11/26: mixed from Kenney's CC0 Interface Sounds
 	"rewind": "res://assets/sounds/sfx_pages_rewind.ogg" }   # rewind: dialogue Backspace (go back a line)
 static var _streams := {}
@@ -181,11 +232,11 @@ static func play(kind: String, pitch := 1.0) -> void:
 		p.bus = &"SFX"
 		p.max_polyphony = 3
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
-		p.volume_db = { "move": -17.0, "pick": -11.0, "back": -12.0, "open": -13.0, "page": -9.0, "rewind": -11.0 }.get(kind, -12.0)
+		p.volume_db = { "hover": -24.0, "move": -17.0, "pick": -11.0, "back": -12.0, "open": -13.0, "page": -9.0, "rewind": -11.0 }.get(kind, -12.0)
 		root.add_child.call_deferred(p)
 		_players[kind] = p
 		await p.ready
-	p.pitch_scale = pitch * randf_range(0.97, 1.03)
+	p.pitch_scale = pitch * randf_range(0.97, 1.03) * (1.25 if kind == "hover" else 1.0)
 	p.play()
 
 static func _sound(kind: String) -> AudioStreamWAV:

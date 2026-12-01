@@ -90,11 +90,13 @@ func _build() -> void:
 	mat.shader = sh
 	blur.material = mat
 	add_child(blur)
+	UITheme.fade_in(blur)
 	root = Control.new()
 	root.anchor_left = 0.5; root.anchor_right = 0.5; root.anchor_top = 0.5; root.anchor_bottom = 0.5
 	root.offset_left = -W / 2; root.offset_right = W / 2; root.offset_top = -H / 2; root.offset_bottom = H / 2
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	UITheme.pop_in(root)
 	var frame := Panel.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -202,6 +204,7 @@ func _build() -> void:
 	buy_btn.add_theme_color_override("font_color", Color("#ffdf8a"))
 	buy_btn.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.35))
 	buy_btn.pressed.connect(_buy)
+	UITheme.hook_button(buy_btn, false)   # _buy plays the cha-ching
 	det.add_child(buy_btn)
 	note_lbl = _lbl("", 16, Color(1, 1, 1, 0.85), null, 4)
 	note_lbl.position = Vector2(0, H - 42); note_lbl.size = Vector2(W, 22)
@@ -396,7 +399,7 @@ func close() -> void:
 	MenuUI.stack.erase(self)
 	UITheme.play("back")
 	closed.emit()
-	queue_free()
+	UITheme.fade_free(self)
 
 func _exit_tree() -> void:
 	MenuUI.stack.erase(self)
