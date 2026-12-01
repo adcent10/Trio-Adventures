@@ -185,6 +185,7 @@ const WALK := Rect2(-14.4, -63.0, 28.8, 128.0)      # always exactly 0 (bounds +
 const VALLEY_Y := -100.0                            # the cliffs fall past the void (VOID_Y) and out of sight
 const VOID_Y := -55.0                               # (Ebain 12/01) round the castle it's an endless dark void, not a valley
 const VISTA_Z := 6.0                                # the east wall dips to a ledge here, by the shrine (HALFWAY_Z)
+const LOWLAND_Y := -46.0                            # the dark lowlands below the start (just above the void)
 const VISTA_FLOOR := -44.0                          # the low ground out east, where the far volcanoes stand
 # [base, height]: the Pass's volcanoes, glowing far off through the vista (ChudMusical.build_volcanoes)
 const FAR_VOLCANOES := [[Vector3(98, -44, 2), 82.0], [Vector3(112, -44, 42), 60.0], [Vector3(104, -44, -38), 56.0]]
@@ -230,8 +231,9 @@ func summit_height(x: float, z: float) -> float:
 	d += _sn2.get_noise_2d(x * 3.0, z * 3.0) * 1.6 * smoothstep(0.0, 2.0, d)   # no ruler-straight wall feet
 	var h := _wall(d, 3.0, tall)
 	h -= maxf(0.0, d - 30.0) * 0.12   # the mountain's shoulders fall off slowly
-	if z > 62.0:   # behind the start: the way up from the gorge sinks away
-		h -= (z - 62.0) * 0.3
+	if z > 62.0:   # behind the start: the mountain falls away downhill toward dark lowlands far below (not the void)
+		h -= (z - 62.0) * 0.45
+		h = maxf(h, LOWLAND_Y + big * 10.0 + _sn.get_noise_2d(x * 0.3, z * 0.3) * 4.0)
 	# the vista: the east wall dips to a low ledge by the shrine, then drops away to the far volcanoes
 	if x > 0.0:
 		var dv := x - half
@@ -256,9 +258,6 @@ func summit_height(x: float, z: float) -> float:
 		var c := ChudMusical.volcano_cone(x, z, v[0], v[1], 0.75)
 		if c > 0.0:
 			h = maxf(h, (v[0] as Vector3).y + c)
-	# behind the start the ravine bends out of sight (the region's edge never shows; everywhere else the void hides it)
-	if z > 96.0:
-		h = maxf(h, 34.0 * smoothstep(96.0, 120.0, z))
 	return h
 
 # the void (Ebain 12/01): a flat black sheet far below, no fog on it, out to the horizon. The cliffs fall through it,

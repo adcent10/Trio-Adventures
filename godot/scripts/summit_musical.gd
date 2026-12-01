@@ -295,7 +295,7 @@ func _build_shots() -> void:
 	# ---- intro: slow
 	_shot(0.0, 7.5, Vector3(-62, 30, -98), TOWER + Vector3(0, 20, 0), Vector3(-44, 23, -86), TOWER + Vector3(0, 22, 0), 46.0)
 	_shot(7.5, 14.0, Vector3(3.0, 1.2, 41), Vector3(0, 4, -10), Vector3(1.6, 1.4, 31), Vector3(0, 5, -20), 52.0)
-	_track(14.0, 20.2, Vector3(0.8, 1.4, -6.0), Vector3(0, 1.4, 0), Vector3(0.4, 1.5, -4.6), Vector3(0, 1.5, 0), 48.0)
+	_track(14.0, 20.2, Vector3(3.4, 1.5, -6.2), Vector3(-0.3, 1.2, 1.0), Vector3(2.6, 1.6, -4.8), Vector3(-0.3, 1.3, 1.0), 46.0)
 	_shot(20.2, HUSH, Vector3(6, 30, -40), ORB, Vector3(3, 37, -52), ORB, 40.0, 28.0)
 	# ---- hush: the trio's faces, looking up
 	_track(HUSH, DROP1, Vector3(0.2, 1.6, -2.7), Vector3(0, 1.55, 0), Vector3(0.1, 1.6, -2.3), Vector3(0, 1.6, 0), 40.0)
