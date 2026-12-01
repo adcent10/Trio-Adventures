@@ -45,6 +45,7 @@ func _configure() -> void:
 	talk = CampScript.TALK
 	noise.frequency = 1.0
 	bounds = Rect2(-17, -28, 34, 45)   # camp clearing + the path north (exit at z = -25)
+	terrain_hills = true   # (1.0) Terrain3D ground + 3D trees (terrain_hills.gd)
 
 func _build_level() -> void:
 	_build_fire()   # first, so props near the fire know they get its light
