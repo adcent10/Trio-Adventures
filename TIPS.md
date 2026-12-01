@@ -561,4 +561,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] Poly Haven plant files hold **several plants side by side** (`shrub_02_a` … `_d`, offset in x): use one node per variant, not the whole scene (bushes3d.gd) (11/30).
 - [ebain] This sandbox **can't create GitHub releases** (403). Anything that must land on the Releases page goes through a workflow (`videos-mp4.yml`, `windows-build.yml`) (11/30).
 - [ebain] Camp is `main.tscn`, not camp.tscn (11/30).
+- [ebain] **AspectRatioContainer resizes every child to its box**, so anchors on a child are ignored (the TV banner ended up off-screen). Put one plain Control in it and anchor the overlays inside that (cave_tv.gd `_screen`) (12/01).
+- [ebain] **New TV channel → make its guide picture:** `ffmpeg -ss <30% in> -i godot/assets/video/<id>.ogv -frames:v 1 -vf scale=384:216 -q:v 4 godot/assets/video/thumbs/<id>.jpg` (no picture = an empty frame in the guide, nothing breaks) (12/01).
+- [ebain] The FPS limit default is already 60 (game.gd `fps_cap := 2`, Asar 11/30; old installs that saved "Off" get flipped once). Don't add a second migration (12/01).
 
