@@ -1981,6 +1981,11 @@ func map_place_door() -> Vector3:
 
 # ================================================================ automated screenshots (SUMMIT_TOUR=1)
 func _shot_tour() -> void:
+	if OS.get_environment("HYMN_SHOTS") != "":   # the hymn music video at the given times (summit_musical.gd)
+		var mv := HymnMusical.new()
+		add_child(mv)
+		await mv.run(self)
+		return
 	if OS.get_environment("SUMMIT_TOUR") == "finale":
 		await _finale_tour()
 		return
