@@ -9,6 +9,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
+- [ebain] TV Ch 55 Chipotle + Ch 77 Goblin Tank → rendered videos; 3D bushes everywhere, 3D tents + campfire
 - [asar] 8 item pictures (F80 parts + S-rank trophies) + 3D wood signs replace the 2D sign cards (camp, village)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
