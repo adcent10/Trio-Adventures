@@ -44,6 +44,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
   `"voice": "none"` until it has its own take; the dialogue map then shows it as "no mp3".
 
 ## Godot gotchas
+- [ebain] `Bestiary.ENTRIES[].match` is positional: `[name, tex, ai]`. An alternate spelling goes in a separate entry or the name check, never in slot 2 (it's compared to the enemy's `tex`).
 - [ebain] `const X := { "a": SomeClassName }` fails ("isn't a constant expression") when the value is a script class: use a function that returns it.
 - [ebain] A Node3D needs to be in the tree before `look_at()`; add_child first, then set up cameras (the LIVE TV shows did it the other way round).
 - [ebain] **Terrain3D areas (terrain_hills.gd):** the ground you walk on is still level.gd's box collision at y 0; Terrain3D has collision off. Don't sculpt bumps inside an area's flat rect without moving everything onto `ground_y`. A new area with no `bounds` needs `terrain_style.rect` covering everything walkable (map_rect() can be too small, e.g. the Mart's trail) or hills rise through it. Paint with `set_control_overlay_id` + `set_control_blend` for soft edges (base id alone = 1 m blocky squares).

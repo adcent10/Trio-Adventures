@@ -18,6 +18,8 @@ const CHANNELS := [   # "dur" = seconds (get_stream_length() is 0 for .ogv, so l
 	{ "ch": 88, "name": "On Some Rashaad Shi", "path": "res://assets/video/tv_on_some_rashaad_shi.ogv", "dur": 68.0 },
 	{ "ch": 19, "name": "Deloye Lore: The Movie", "path": "res://assets/video/tv_deloye_movie.ogv", "dur": 86.0 },
 	{ "ch": 99, "name": "Diddy Chud Sleep Sounds", "path": "res://assets/video/tv_sleep_sounds.ogv", "dur": 91.0 },
+	{ "ch": 31, "name": "Cops Chudmoor", "path": "res://assets/video/tv_cops_chudmoor.ogv", "dur": 63.8 },   # Ebain's title
+	{ "ch": 64, "name": "Chudmoor Cribs", "path": "res://assets/video/tv_mtv_da_crib.ogv", "dur": 75.5 },   # Ebain's title
 	# LIVE channels (gemini 11/30, wired in by ebain): no video, a little 3D show built in code with choices (tv_*.gd)
 	{ "ch": 55, "name": "LIVE: The Trio Goes to Chipotle", "path": "live:chipotle" },
 	{ "ch": 77, "name": "LIVE: Goblin Tank (Chudmoor Edition)", "path": "live:goblin_tank" },
