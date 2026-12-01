@@ -9,6 +9,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
+- [asar] 3D falls for Lykor + Xylo (borrow Skorn's fall clip)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **1.0 polish** (Ebain 11/30): work through `RELEASE_1.0.md` B–E. Next up: fix the Terrain3D trees (one mesh per tree), then roll Terrain3D out area by area; intro cutscene. Side quests, roaming enemies, missing music, the Hills → `## Chapter 2` in HANDOFF §5.
