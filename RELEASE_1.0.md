@@ -30,17 +30,21 @@ Tick items here (`[x]`) as they land and log them in COLLAB.md as usual.
   per material** (Godot tool or `gltf-transform` flatten + join), save it, point the mesh asset at that, and generate
   LODs. Also fixes performance (fewer draw calls). Check the leaf materials use alpha scissor, not alpha blend.
 - **Intro cutscene: in 1.0** (Batch 2 notes in BRAINSTORM.md; Ebain's Flow/Gemini clips + the factory).
-- **Out of 1.0:** village personal side quests, the missing music, roaming enemies. → Chapter 2 list.
+- **The Hills test area: hidden until Chapter 2** (Ebain 11/30). `camp.gd HILLS_OPEN = false` removes the sign, the
+  gap in the trees and the exit; `hills.tscn` stays in the repo. Terrain3D still rolls out to the existing areas.
+- **Out of 1.0:** village personal side quests, the missing music, roaming enemies, Dulbers' door pop-out video, the
+  100% song, the Hills. → `## Chapter 2` list in HANDOFF §5.
+- **Content freeze:** no date. Ebain is playing it by ear.
 - **Credits:** Ebain does them in a separate chat.
 - **Release:** GitHub download (the existing `latest-windows` release + a `v1.0` tag). No itch.io.
 - **Deadline:** none, "as quick as possible".
 
 ### A2. Older scope list (for reference)
-- [ ] **In or out for 1.0:** the Hills test area (finish it, or hide the sign until 2.0), Batch 2 intro cutscene (not
+- [x] **In or out for 1.0:** *(all answered 11/30, see A)* the Hills test area (finish it, or hide the sign until 2.0), Batch 2 intro cutscene (not
   built), village personal side quests (Lykor's hair contest, Xylo's lore class, Skorn's interviews), roaming enemies,
   Dulbers' door pop-out video, missing music (Camp, Mart + trip, Dulbers boss, Rat King boss, Pass, victory jingle,
   "YOU GOT COOKED" sting), the 100% song. Anything "out" goes to a `## Chapter 2` list in HANDOFF §5.
-- [ ] **Content freeze date** so new ideas wait for 2.0.
+- [x] **Content freeze date** so new ideas wait for 2.0. *(no date: Ebain plays it by ear)*
 
 ### B. Bug sweep
 - [ ] Run every area's headless tour + `tools/test_*.gd` (HANDOFF §3 Testing); fix every SCRIPT ERROR.

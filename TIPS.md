@@ -11,6 +11,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 ---
 
 ## Answers from our people (don't re-ask these)
+- [ebain] **1.0 scope (11/30):** the Hills stays hidden until Chapter 2; Dulbers' door video, the 100% song, side quests, roaming enemies and the missing music are Chapter 2 too. No content-freeze date, Ebain plays it by ear. Full list: HANDOFF §5 `## Chapter 2`.
 - [ebain] Ebain's character art comes from **Gemini** (not Grok). Realistic style, green screen.
 - [ebain] The target is a **Windows download**. The web build (`play3d/`) is frozen. Don't re-export it.
 - [ebain] **All voices will be AI-generated** with Ebain's Emberstage studio (Gemini TTS, repo adcent10/Voice-actor-generation).
@@ -43,6 +44,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
   `"voice": "none"` until it has its own take; the dialogue map then shows it as "no mp3".
 
 ## Godot gotchas
+- [ebain] `camp.gd` forest placement uses one seeded rng, so `HILLS_OPEN` (which skips trees on the south path) changes the whole camp forest layout when flipped. Re-check camp pictures if you turn the Hills back on.
 - [asar] **`ScrollContainer.ensure_control_visible` (deferred) didn't scroll a list rebuilt that frame** (Quests page): set
   `scroll_vertical` yourself from the row's `position.y` (`inventory_ui._q_follow`). Rows that should still let the wheel
   scroll need `MOUSE_FILTER_PASS`.

@@ -11,11 +11,9 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
+- **1.0 polish** (Ebain 11/30): work through `RELEASE_1.0.md` B–E. Next up: fix the Terrain3D trees (one mesh per tree), then roll Terrain3D out area by area; intro cutscene. Side quests, roaming enemies, missing music, the Hills → `## Chapter 2` in HANDOFF §5.
 - **Rat Casino** (Asar's, Ebain approved): the rat colony becomes the Rat Hawk Casino (was the Grand Cheese Casino; renamed by Ebain 11/28). Plan + Asar's revised script: Asar's doc "Rat Casino: Script & Plan". Build order: ~~1 room + Wheel Rat + new staff + script~~ (11/27) · ~~2 chips/Cage/Scrounge + chip HUD~~ (11/28) · ~~2½ visual polish~~ (11/28) · ~~3–4 tables, Slots, Cheese Wheel, Rat Race~~ (11/29) · ~~5 Fight Club + bracket + belt~~ (11/29) · **6 Royal Cheese Vault + key in the ruins** · ~~7 Cave Cable TV player (`cave_tv.gd`) + eps 1–2~~ (11/29; more TV eps & TV Remote rework in `BRAINSTORM.md`). Step 5: new fighters need a `Bestiary.ENTRIES` entry.
-- Personal side quests in the village: Lykor's hair contest, Xylo's lore class for goblin kids, Skorn's job interviews
-- More roaming enemies (needs new creature art)
 - Character art as it arrives (Gemini) — swap into godot/assets/characters/ with tools/key_chars.py
-- Music tracks (see HANDOFF.md section 7)
 
 ### Done (recent)
 - 2026-11-28 [ebain] **F80-exclusive songs** (OD Off That Metocy + Skorn's Song, car stereo + Library after Charis's questline) + **new General Combat**
@@ -97,6 +95,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 <!-- Files someone is editing right now. Remove your lines when you merge. -->
 
 ## Log (newest first)
+- **[ebain] 11/30 1.0 scope (section A done).** Ebain: the Hills is **hidden until Chapter 2** (`camp.gd HILLS_OPEN = false`: no sign, trees fill the side path, no exit; `hills.tscn` kept). Dulbers' door pop-out video + the 100% song → Chapter 2. Content freeze: no date (by ear). New `## Chapter 2` list in HANDOFF §5; Up next trimmed to match. Camp tour OK.
 - **[ebain] 11/30 1.0 plan.** New `RELEASE_1.0.md`: where Chapter 1 stands, the TV episode factory (runs in Antigravity on Ebain's PC), and the 1.0 checklist (scope → bug sweep → polish → DRAFT/credits → ship). Next Claude chat starts with section A (scope questions). Docs only.
 - **11/30 [asar] Batch 4 rounds 2–5.** TV: a remote panel (pause, slow-mo, fast-forward, ±10 s, scrub bar; per-channel `"dur"` because .ogv length reads 0), guide on the left that fits + scrolls, Ch 1/2/4 → 23/51/76 (`cave_tv.gd`). Casino (`casino_games.gd`): chip rack scales with your stack, ALL IN + CLEAR→0 on every game, Rat Race resets itself. `cave.gd`: Cashier inside the Cage (hollow colliders), chandeliers hide when they block the camera (King meeting), Fight Club 1v1 Solo + Spectate & bet (new `fc_solo_*` fights in combat_data, `RS.FC_SOLO_*`/`FC_SPEC_*` lines # DRAFT), Three Seals juice (rumble/thud/chime, dust + spark bursts, followers park back-left, rope moved out). Quests page redesign (`inventory_ui.gd`) + a check in `tools/test_ui.gd`. Hot spots: `combat/combat_data.gd` (4 new fights only). Tests: TV driver, CASINO_VIEW=games/2 (+FC_MODE=solo), RUINS_CHOICE=1, UI/achievements/continuity/F80 all OK.
 - **11/30 [asar] Batch 4 round 1.** Merged Gemini's `trees-and-jackpot`, `tv-more-channels`, `tv-eps-6-7` (10 TV channels now; `cave.gd TV_EPISODES` was duplicated by the merge, rewritten), `fight-club-voices` (412 voice lines, no duplicates). Hills: 6 CC0 3D trees, ~90 planted with the Terrain3D instancer. Slots jackpot lightning + clip. Dev Mode: Give 500 Gold / Give 500 Chips. Mart: arrival banter (`martArrived`) and intro (`martIntro`) play once, even after walking back or reloading. **level.gd (hot spot):** `objective()` before the HUD exists is queued and shown after `_build_ui` (fixes the F80 cat-hunt error on load).

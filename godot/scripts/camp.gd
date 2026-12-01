@@ -8,6 +8,7 @@ const FIRE_POS := Vector3.ZERO
 const GOBLIN_HOME := Vector3(9, 0, -6)
 const EXIT_POS := Vector3(0, 0, -25)
 const HILLS_EXIT := Vector3(0, 0, 15.2)   # the side path south to the Hills (Terrain3D test area, 11/30)
+const HILLS_OPEN := false   # Ebain 11/30: Hills hidden until Chapter 2 (true = sign, gap in the trees, exit)
 const SKORN_TENT := Vector3(-5.4, 0, -3.6)
 const LYKOR_TENT := Vector3(5.6, 0, -3.9)
 const LANTERN := Vector3(3.3, 0.75, -1.9)   # the lantern on the crate by Lykor's tent
@@ -71,7 +72,7 @@ func _build_forest() -> void:
 		var p := Vector3(cos(a) * r, 0, sin(a) * r)
 		if abs(p.x) < 3.6 and p.z < -6.0 and p.z > -30.0:
 			continue
-		if abs(p.x) < 3.4 and p.z > 6.0:   # the side path south to the Hills
+		if HILLS_OPEN and abs(p.x) < 3.4 and p.z > 6.0:   # the side path south to the Hills
 			continue
 		if p.distance_to(GOBLIN_HOME) < 3.0:
 			continue
@@ -81,7 +82,7 @@ func _build_forest() -> void:
 		var a := rng.randf() * TAU
 		var r := rng.randf_range(7.8, 40.0)
 		var p := Vector3(cos(a) * r, 0, sin(a) * r)
-		if (abs(p.x) < 2.6 and p.z < -6.0 and p.z > -30.0) or (abs(p.x) < 3.0 and p.z > 6.0):
+		if (abs(p.x) < 2.6 and p.z < -6.0 and p.z > -30.0) or (HILLS_OPEN and abs(p.x) < 3.0 and p.z > 6.0):
 			continue
 		var big := rng.randf() < 0.25
 		card("bush_big" if big else "bush_%d" % (rng.randi() % 3 + 1), rng.randf_range(1.6, 2.3) if big else rng.randf_range(1.3, 2.2), p, rng.randf() < 0.5, true)
@@ -144,7 +145,8 @@ func _fireflies() -> void:
 	add_child(ff)
 
 func _build_camp() -> void:
-	wood_sign("sign_camp_hills", "THE HILLS\n(TEST AREA)", HILLS_EXIT + Vector3(2.4, 1.2, -1.5), -0.2, 1.6, 0.58, true)   # Terrain3D test area (11/30)
+	if HILLS_OPEN:
+		wood_sign("sign_camp_hills", "THE HILLS\n(TEST AREA)", HILLS_EXIT + Vector3(2.4, 1.2, -1.5), -0.2, 1.6, 0.58, true)   # Terrain3D test area (11/30)
 	card("tent_green", 3.0, SKORN_TENT)
 	Util.static_box(self, SKORN_TENT + Vector3(0, 1, 0), Vector3(4.4, 2, 2.8), 0.6)
 	card("tent_purple", 3.3, LYKOR_TENT)
@@ -511,7 +513,7 @@ func arrival(from: String) -> Array:
 
 # the side path south to the Hills (Terrain3D test area, Asar/Ebain 11/30): open once you can leave camp
 func back_exit() -> Dictionary:
-	if stage != "lit":
+	if not HILLS_OPEN or stage != "lit":
 		return {}
 	return { "pos": HILLS_EXIT, "r": 2.0, "scene": "res://hills.tscn", "name": "the Hills", "label": "To the Hills (test area)" }
 
