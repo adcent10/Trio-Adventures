@@ -81,10 +81,7 @@ func _build_level() -> void:
 	chief.visible = false
 
 func _build_fire() -> void:
-	card("campfire", 1.37, FIRE_POS)
-	var fl := Fx.flames(0.75)
-	fl.position = FIRE_POS + Vector3(0, 0.4, 0.45)
-	add_child(fl)
+	Fx.campfire_3d(self, FIRE_POS)   # (Ebain 11/30) 3D campfire: CC0 pit + log teepee + flames
 	fire_light = OmniLight3D.new()
 	fire_light.light_color = Color(1.0, 0.6, 0.3)
 	fire_light.light_energy = 2.0

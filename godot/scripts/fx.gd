@@ -102,3 +102,22 @@ static func campfire_logs(parent: Node, pos: Vector3, n := 6) -> Node3D:
 		if lg:
 			lg.scale = Vector3(0.22, 0.4, 0.4)
 	return root
+
+# A whole 3D campfire for spots that used the old campfire card: CC0 stone pit + log teepee + flames (+ embers).
+static func campfire_3d(parent: Node, pos: Vector3, scl := 1.0) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Campfire3D"
+	parent.add_child(root)
+	root.global_position = pos
+	var pit := Models.place(root, "stone_fire_pit", Vector3.ZERO, 0.0, 1.0)
+	if pit:
+		pit.scale = Vector3.ONE * 1.1
+	campfire_logs(root, pos)
+	var fl := flames(0.85)
+	fl.position = Vector3(0, 0.32, 0)
+	root.add_child(fl)
+	var em := embers()
+	em.position = Vector3(0, 0.6, 0)
+	root.add_child(em)
+	root.scale = Vector3.ONE * scl
+	return root

@@ -134,7 +134,7 @@ func _build_level() -> void:
 	_ash()
 	_walls()
 	volcanoes = ChudMusical.build_volcanoes(self)   # (Asar's musical-cutscene idea, 11/25)
-	card("campfire", 1.0, REST_POS)   # the rest spot
+	Fx.campfire_3d(self, REST_POS, 0.75)   # the rest spot (3D campfire, Ebain 11/30)
 	var rest_light := OmniLight3D.new()
 	rest_light.light_color = Color(1.0, 0.6, 0.3)
 	rest_light.light_energy = 1.4

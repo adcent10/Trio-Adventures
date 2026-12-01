@@ -1672,7 +1672,7 @@ func _build_party_set() -> void:
 		card("tree_%d" % (1 + k % 4), 8.0 + (k % 3), c + Vector3(sin(a) * 17.0, 0, cos(a) * 17.0), k % 2 == 0, false, 0.0, "props", Color(0.5, 0.5, 0.6))
 	for k in 4:
 		var a := TAU * k / 4.0 + 0.6
-		card("tent_green" if k % 2 == 0 else "tent_purple", 3.0, c + Vector3(sin(a) * 10.0, 0, cos(a) * 10.0), k % 2 == 1, false, 0.0, "props", Color(0.75, 0.7, 0.75))
+		CampTent.build(self, c + Vector3(sin(a) * 10.0, 0, cos(a) * 10.0), c, Color("#5d8a3f") if k % 2 == 0 else Color("#7a4aa6"))   # 3D tents (Ebain 11/30)
 	var gob_tex := ["goblin", "goblin_fight", "goblin", "goblin_chief", "goblin", "goblin_fight", "goblin", "goblin"]
 	for k in 8:   # the goblins, dancing round the fire
 		var a := PI * 0.55 + TAU * k / 11.0
