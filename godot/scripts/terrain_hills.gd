@@ -43,6 +43,8 @@ const DEFAULT := {
 	# "projection": true        # textures on steep faces projected sideways, not smeared down cliffs (the Pass)
 	# "dirt_rects": [Rect2, ...]  # painted all dirt (a sandy canyon floor instead of grass)
 	# "max_h": 30.0             # no trees/rocks above this height (keeps them off the Pass's volcanoes)
+	# "min_h": -90.0            # let "shape" go below the floor (the Summit's valley far below the peak); default 0
+	# "snow": Vector2(12, 20)   # snow (texture 3) on flat-ish ground from x m up, full by y m; rock on steep faces (the Summit)
 	# "rect": Rect2(...)    # the flat play space, for areas with no `bounds` (default: bounds, else map_rect())
 }
 
@@ -88,7 +90,7 @@ static func _path_dist(p: Vector2, pts: PackedVector2Array) -> float:
 
 static func height_at(x: float, z: float, rect: Rect2, s: Dictionary, vpts: PackedVector2Array, pw: float, noise: FastNoiseLite) -> float:
 	if s.has("shape"):   # the area's own sculpt (pass.gd canyon_height)
-		return maxf(FLAT, float((s["shape"] as Callable).call(x, z)))
+		return maxf(float(s.get("min_h", FLAT)), float((s["shape"] as Callable).call(x, z)))
 	var p := Vector2(x, z)
 	var dx := maxf(rect.position.x - x, x - rect.end.x)
 	var dz := maxf(rect.position.y - z, z - rect.end.y)
@@ -149,6 +151,8 @@ static func build(lv) -> Node:
 	t.assets.set_texture_asset(0, _tex("grass", 0.18, gt))
 	t.assets.set_texture_asset(1, _tex("rock", 0.12, rt))
 	t.assets.set_texture_asset(2, _tex("dirt", 0.22, dt))
+	if s.has("snow"):   # (Summit 12/01) generated snow set, assets/terrain/snow_*
+		t.assets.set_texture_asset(3, _tex("snow", 0.16, Color(0.78, 0.84, 1.0) if lv.night else Color.WHITE))
 	t.set_collision_mode(0)   # no collision: the flat ground does the floor and nobody walks onto the hills
 	var img := Image.create_empty(REGION, REGION, false, Image.FORMAT_RF)
 	var half := REGION / 2
@@ -157,6 +161,8 @@ static func build(lv) -> Node:
 			img.set_pixel(ix, iz, Color(height_at(ix - half, iz - half, rect, s, vpts, lv.path_width, noise), 0, 0, 1))
 	t.data.import_images([img, null, null], Vector3(-half, 0, -half), 0.0, 1.0)
 	_load_tree_assets(lv, t)
+	if s.has("snow"):
+		_paint_snow(t, s, rect)
 	_paint(lv, t, s, rect, noise)
 	_plant_trees(lv, t, s, rect, vpts)
 	_plant_rocks(lv, t, s, rect, vpts)
@@ -214,6 +220,28 @@ static func _paint(lv, t, s: Dictionary, rect: Rect2, noise: FastNoiseLite) -> v
 	var gid: int = lv.get_meta("grass_id", 0)
 	t.assets.set_mesh_asset(gid, grass)
 	t.instancer.add_transforms(gid, grass_xf)
+
+# (Summit 12/01) everything outside the play space: rock, snow on the flat-ish high ground (fades in from snow.x m up,
+# full by snow.y m), never on faces steeper than ~50 degrees. Low ground stays auto (grass/rock by slope).
+static func _paint_snow(t, s: Dictionary, rect: Rect2) -> void:
+	var sn: Vector2 = s["snow"]
+	var half := REGION / 2
+	var area := rect.grow(4.0)
+	for iz in REGION:
+		for ix in REGION:
+			var q := Vector3(ix - half, 0, iz - half)
+			if area.has_point(Vector2(q.x, q.z)):
+				continue
+			var h: float = t.data.get_height(q)
+			if is_nan(h) or h < sn.x - 4.0:
+				continue
+			var nrm: Vector3 = t.data.get_normal(q)
+			var flat := smoothstep(0.62, 0.82, 0.0 if is_nan(nrm.y) else nrm.y)
+			var m := smoothstep(sn.x - 4.0, sn.y, h) * flat
+			t.data.set_control_auto(q, false)
+			t.data.set_control_base_id(q, 1)
+			t.data.set_control_overlay_id(q, 3)
+			t.data.set_control_blend(q, smoothstep(0.1, 0.7, m))
 
 # the merged 3D trees this area uses as mesh assets 0..n-1 (meta "tree_ids" name -> id, "tree_h" natural heights,
 # "grass_id" = n for the grass blades)
