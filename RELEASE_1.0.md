@@ -29,6 +29,13 @@ Tick items here (`[x]`) as they land and log them in COLLAB.md as usual.
   first mesh is a leaf/foliage one, so only floating leaves show. Fix: merge each tree into **one mesh with one surface
   per material** (Godot tool or `gltf-transform` flatten + join), save it, point the mesh asset at that, and generate
   LODs. Also fixes performance (fewer draw calls). Check the leaf materials use alpha scissor, not alpha blend.
+  **FIXED 11/30:** `tools/merge_trees.gd` → `assets/models/trees/merged/<tree>.scn` (one mesh per LOD, `<tree>LOD0..3`,
+  one surface per material, leaves alpha scissor + no culling; ~50k → ~2k triangles at LOD3). The **oak is dropped**:
+  625 tiny leaf pieces, can't be simplified under ~190k triangles. Hills uses the merged trees.
+- **Terrain3D rollout: on hold for Ebain's call (11/30).** Test on branch `ebain/terrain-rollout` (`TerrainHills`
+  helper: hills + 3D forest round an area, play space untouched). On trail + village the hills barely show: every area
+  is walled in by the big card trees, so it costs performance for little. Real change = swap areas' card forests for 3D
+  trees and/or sculpt the ground inside them. Waiting on Ebain.
 - **Intro cutscene: in 1.0** (Batch 2 notes in BRAINSTORM.md; Ebain's Flow/Gemini clips + the factory).
 - **The Hills test area: hidden until Chapter 2** (Ebain 11/30). `camp.gd HILLS_OPEN = false` removes the sign, the
   gap in the trees and the exit; `hills.tscn` stays in the repo. Terrain3D still rolls out to the existing areas.

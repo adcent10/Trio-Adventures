@@ -44,6 +44,9 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
   `"voice": "none"` until it has its own take; the dialogue map then shows it as "no mp3".
 
 ## Godot gotchas
+- [ebain] **Terrain3D instancer = MultiMesh: one mesh per asset.** A scene with many meshes is read as LODs (names ending `LOD0`, `LOD1`… or else in order), so a raw tree .glb shows only its first piece. Merge first (`tools/merge_trees.gd`: SurfaceTool.append_from per material → ImporterMesh.generate_lods → one MeshInstance3D per LOD). Re-run it after changing a tree .glb. Meshes made of hundreds of disconnected tiny pieces (the oak) won't simplify.
+- [ebain] A new `class_name` script isn't visible to other scripts until the class cache refreshes: run `godot --headless --path godot --import` once before a tour, or you get "Identifier not declared".
+- [ebain] `--script` tools (extends SceneTree) compile before autoloads exist: don't name classes whose scripts use `Game`/autoloads (e.g. `Level`, `TerrainHills`) in the tool itself. Duck-type instead (`has_method("area_key")`, `get("cam")`).
 - [ebain] `camp.gd` forest placement uses one seeded rng, so `HILLS_OPEN` (which skips trees on the south path) changes the whole camp forest layout when flipped. Re-check camp pictures if you turn the Hills back on.
 - [asar] **`ScrollContainer.ensure_control_visible` (deferred) didn't scroll a list rebuilt that frame** (Quests page): set
   `scroll_vertical` yourself from the row's `position.y` (`inventory_ui._q_follow`). Rows that should still let the wheel
