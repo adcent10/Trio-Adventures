@@ -62,6 +62,16 @@ func _run() -> void:
 	cd = lv().car_drive
 	check(cd != null and cd.driving, "drove into the Mart: still driving")
 	check(lv().charis.visible == false, "Charis isn't at the Mart any more")
+	# switch characters while driving (Ebain 11/30: you phased through the map)
+	check(cd.engine == null and cd.idle == null, "no engine loops in the car, just the cold start (Ebain 11/30)")
+	var was = lv().leader
+	var nxt = lv().party.filter(func(u): return u != was)[0]
+	lv().set_leader(nxt)
+	await wait(1.5)
+	var L = lv().leader
+	check(L == nxt and L.collision_mask != 0 and L.global_position.y > -0.5, "switched driver keeps collision, stays on the ground (y %.2f)" % L.global_position.y)
+	check(was.collision_mask == 0 and L.walk_speed == cd.DRIVE_SPEED and was.walk_speed < cd.DRIVE_SPEED, "old driver rides along, new one has the car speed")
+	check(cd.driving and cd.car.global_position.distance_to(Vector3(L.global_position.x, 0, L.global_position.z)) < 0.5, "the car follows the new driver")
 	# a fight: everyone steps out
 	var res: String = ""
 	Game.dev_autowin = true

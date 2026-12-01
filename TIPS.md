@@ -11,6 +11,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 ---
 
 ## Answers from our people (don't re-ask these)
+- [ebain] **1.0 scope (11/30):** the Hills stays hidden until Chapter 2; Dulbers' door video, the 100% song, side quests, roaming enemies and the missing music are Chapter 2 too. No content-freeze date, Ebain plays it by ear. Full list: HANDOFF §5 `## Chapter 2`.
 - [ebain] Ebain's character art comes from **Gemini** (not Grok). Realistic style, green screen.
 - [ebain] The target is a **Windows download**. The web build (`play3d/`) is frozen. Don't re-export it.
 - [ebain] **All voices will be AI-generated** with Ebain's Emberstage studio (Gemini TTS, repo adcent10/Voice-actor-generation).
@@ -43,6 +44,20 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
   `"voice": "none"` until it has its own take; the dialogue map then shows it as "no mp3".
 
 ## Godot gotchas
+- [ebain] **Terrain3D areas (terrain_hills.gd):** the ground you walk on is still level.gd's box collision at y 0; Terrain3D has collision off. Don't sculpt bumps inside an area's flat rect without moving everything onto `ground_y`. A new area with no `bounds` needs `terrain_style.rect` covering everything walkable (map_rect() can be too small, e.g. the Mart's trail) or hills rise through it. Paint with `set_control_overlay_id` + `set_control_blend` for soft edges (base id alone = 1 m blocky squares).
+- [ebain] The merged tree models' textures are 64×64 swatches (Innerscene CC0) and the leaves are real geometry, so LOD simplification eats leaves fast: `merge_trees.gd` uses `LEAF_TARGETS` for surfaces named foliage/leaf/needle.
+- [ebain] **Terrain3D instancer = MultiMesh: one mesh per asset.** A scene with many meshes is read as LODs (names ending `LOD0`, `LOD1`… or else in order), so a raw tree .glb shows only its first piece. Merge first (`tools/merge_trees.gd`: SurfaceTool.append_from per material → ImporterMesh.generate_lods → one MeshInstance3D per LOD). Re-run it after changing a tree .glb. Meshes made of hundreds of disconnected tiny pieces (the oak) won't simplify.
+- [ebain] A new `class_name` script isn't visible to other scripts until the class cache refreshes: run `godot --headless --path godot --import` once before a tour, or you get "Identifier not declared".
+- [ebain] `--script` tools (extends SceneTree) compile before autoloads exist: don't name classes whose scripts use `Game`/autoloads (e.g. `Level`, `TerrainHills`) in the tool itself. Duck-type instead (`has_method("area_key")`, `get("cam")`).
+- [ebain] `camp.gd` forest placement uses one seeded rng, so `HILLS_OPEN` (which skips trees on the south path) changes the whole camp forest layout when flipped. Re-check camp pictures if you turn the Hills back on.
+- [asar] **`ScrollContainer.ensure_control_visible` (deferred) didn't scroll a list rebuilt that frame** (Quests page): set
+  `scroll_vertical` yourself from the row's `position.y` (`inventory_ui._q_follow`). Rows that should still let the wheel
+  scroll need `MOUSE_FILTER_PASS`.
+- [asar] **`VideoStreamPlayer` on .ogv:** `get_stream_length()` is 0, but `stream_position` seeking and `speed_scale`
+  work. Keep durations by hand (`CaveTV.CHANNELS["dur"]`). Use `set_value_no_signal` when a scrub slider follows playback,
+  or its `value_changed` seeks every frame.
+- [asar] **Test drivers that press keys:** actions like `interact`/`pause` are made at runtime by the level; a bare test
+  scene must `InputMap.add_action` them or every `is_action_just_pressed` errors.
 - [asar] **Windows runs on DirectX 12, not Vulkan** (`driver.windows="d3d12"` in project.godot). Vulkan crashed in the
   GPU driver's shader compiler on Asar's PC (NVIDIA + Overwolf overlay) mid-fight. Don't switch it back without testing a
   Windows fight. Crash report: `Crash Reports/asar 2026-11-21 Crash (bouncer fight).md`.
@@ -438,6 +453,10 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [asar] **Res folders in an export:** `DirAccess` on `res://` only sees `.import`/`.remap` stubs in the Windows build. List imported assets with `ResourceLoader.list_directory(dir)` instead (charis_inspect.gd F80 pics).
 - [asar] **Faking input in a test:** `Input.action_press()` between frames gets missed by `is_action_just_pressed` loops; send `Input.parse_input_event(InputEventAction)` and wait a few frames.
 - [asar] **Fights happen inside the area**, so anything a fight effect moves must be put back in `battle_view._outro` (Pull Up's `_ram_restore`). Snapshot `lv.get_children()` at the start of `run()` to tell area stuff from fight stuff (rings, HP bars, the throw pile).
+- [asar] **Terrain3D (hills.gd):** set `terrain.region_size = 256` (there's no `set_region_size`), `free_editor_textures = false` when assets aren't saved to a file, and give every spawn a real height (Level spawns `party_start[i]` as-is; y 0 under a hill = falling forever). Its built-in grass card has no texture: give `material_override` a blade texture + alpha scissor or it's green squares. Tours need `fade.color.a = 0.0` at the start of `_shot_tour`.
+- [asar] **Test drivers that change scenes:** a node that's the current scene dies on `change_scene`; add the driver to `get_tree().root` instead, and wait with timers, not frame counts (software GL runs a few fps).
+- [asar] **GDExtension add-ons export a .dll next to the .exe** (not in the .pck). `windows-build.yml` zips/uploads every `build/windows/*.dll` and lists them in version.json `extras` for the updater; a new add-on needs nothing else.
+- [asar] **360 camera (11/30):** build interiors as closed rooms. Walls made of one-sided `PlaneMesh` panels facing *into* the room vanish on their own when the camera swings outside them; box walls fade via `level._fade_occluders`. A room built off on its own needs `interior_shell(center)` (dark background + no fog while inside) or you'll see sky through faded walls. Don't wrap rooms in big dark boxes: rooms sit ~40 m apart and one room's box ends up between the camera and the next. Billboard Label3D titles near a wall hang in front of the lens from behind: put them flat on the wall with `double_sided = false`. Check a room from every side with `CAM_SPIN=1`.
 - [asar] `combat/battle.gd` never touches `Game` (the balance sim runs it bare), so combat achievements go in `battle_view.gd`'s event handler (e.g. the `pullup` event → Charis Third Party), not in battle.gd.
 - [ebain] **Loop-trimmed songs lose their real ending, so keep a `_full.ogg`.** The in-game track is cut at its loop point (`loop_offset` in the .import); put the whole song beside it as `<id>_full.ogg` (loop off) and the Library + Play-once use it (`LibraryUI._song_path`, `AreaMusic`). To rebuild a loop from a new render of the same song: cross-correlate against the old loop to check the timeline still lines up, cut at the old end, blend the last 0.3 s into the audio just before the loop start. Lyrics for the Library go in `lyrics.gd` as triple-quoted strings, verbatim.
 - [asar] Meshy names the sit clip `Chair_Sit_Idle_M` (cut off), and it moves the hips about 0.4 m back and 0.24 m to the side of the feet: offset the sitting body by the clip's hip position, not just the chair's. Measure bones with a SceneTree script after 2 frames (`get_bone_global_pose` needs the node in the tree).
@@ -518,3 +537,6 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] **WanGP saves partial copies of long InfiniteTalk clips** (`father_02.mp4` = first 3.24 s window, `father_02(2).mp4` = the whole clip). Always take the highest `(n)` per clip (11/29). Outputs live in `C:\pinokio\api\wan.git\app\outputs`.
 - [ebain] **10 steps, no LoRA, CFG 5, audio guidance 4** for InfiniteTalk looks clearly sharper than the 4-step LoRA and takes ~6 min per short clip on Ebain's PC: 45 clips (2 min of footage) ran in ~5 h overnight. Single-speaker per clip; crop group shots to one face first (11/29).
 - [ebain] **Free sound effects:** OpenGameArt is the only sound site reachable from the Claude workspace (freesound/pixabay/kenney are blocked). It has studio applause and crowd cheers but **no crowd boos**. `device_commit_files` refuses files over ~25 MB by path: send the file with SendUserFile first and commit it by its fileUuid (11/29).
+- [ebain] **F80 riders have `collision_layer/mask = 0`** (car_drive.gd `enter`, saved in the `car_layers` meta). Anything that makes a rider the leader must give the collision back or they fall through the map: `set_leader` → `CarDrive.swap_driver` does (11/30).
+- [ebain] `get_meta("x", null)` still logs "does not have any 'meta' values" in Godot 4.7: a null default counts as no default. Use `has_meta` first, or a real var (11/30).
+- [ebain] **`tts_batch.py find` now covers every spoken line** (11/30): `{who, line}` dicts + combat BANTER + speech bubbles + `"who": leader.id` lines + the summit's per-run variants + Fight Club `{name}` lines (one take per trio name; the voice key is the filled-in text, case-blind). Rats get their ref by the shown name (Announcer = refs/rat.wav, Possum = charis.wav +3.5 st via a per-line `st` that `pack` applies, others rat_mouse.wav). `refs` slugs cut at 48 chars, so long lines with the same start share one ref file (fine for Mattias's welcome variants).

@@ -21,6 +21,10 @@ const RED := Color("#d8332f")
 const BLK := Color("#1d1b22")
 const CHIP_VALUES := [5, 10, 25, 50, 100]
 const CHIP_COLORS := { 5: Color("#d8332f"), 10: Color("#2f6fd8"), 25: Color("#2fa65a"), 50: Color("#e08a1e"), 100: Color("#22222a") }
+# the bet rack grows with your stack (Batch 4, 11/30): richer rats get bigger chips
+const CHIP_TIERS := [[0, [5, 10, 25, 50, 100]], [500, [10, 50, 100, 250, 500]], [5000, [100, 500, 1000, 2500, 5000]],
+	[50000, [1000, 5000, 10000, 25000, 50000]]]
+const TIER_COLORS := [Color("#d8332f"), Color("#2f6fd8"), Color("#2fa65a"), Color("#e08a1e"), Color("#22222a")]
 
 const GAMES := {
 	"squeakjack": { "title": "SQUEAKJACK", "felt": Color("#1d6b45"), "dealer": "casino_staff_dealer", "who": "Rat (Dealer)",
@@ -30,7 +34,7 @@ const GAMES := {
 	"roulette": { "title": "RAT-OULETTE", "felt": Color("#183f6b"), "dealer": "casino_staff_croupier", "who": "Rat (Croupier)",
 		"hi": "Round and round the cheese goes. Where it stops, nobody knows.", "rules": "Pick a bet, then spin. Colors / odd-even / halves pay 1:1, dozens 2:1, a single number 35:1." },
 	"slots": { "title": "CHEDDAR SLOTS", "felt": Color("#4a1d6b"), "dealer": "casino_staff_lost_it_all", "who": "Rat (Lost It All)",
-		"hi": "Pull the lever, my guy. The machine can smell fear.", "rules": "Three of a kind on the middle line pays big. Any two cheese pays 2x. Three King Rats = JACKPOT." },
+		"hi": "Pull the lever, my guy. The machine can smell fear.", "rules": "Three of a kind on the middle line pays big. Any two midtocy pays 2x. Three Dulbmeethus = JACKPOT." },
 	"wheel": { "title": "CHEESE WHEEL OF FORTUNE", "felt": Color("#6b4a12"), "dealer": "casino_staff_wheel_host", "who": "Rat (Wheel Host)",
 		"hi": "Spin the Cheese Wheel! Every wedge a winner! (Except the moldy ones.)", "rules": "Spin and win your bet times the wedge. Moldy wedges lose. The golden wedge pays 25x." },
 	"race": { "title": "RAT RACE", "felt": Color("#2b5a1d"), "dealer": "casino_staff_high_roller", "who": "Rat (High Roller)",
@@ -89,12 +93,22 @@ var race_winner := -1
 var race_buttons: Array = []
 var race_lead := -1
 var flash := 0.0            # a white flash on big wins
+var bolt_t := 0.0           # (Ebain 11/30) triple-Dulbmeethus jackpot: purple-blue lightning for this long
 
 # Rat-oulette: European wheel order, and the reds
 const ROU_ORDER := [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
 const ROU_RED := [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]
 # Cheddar Slots: symbols [name, weight, 3-of-a-kind pays x bet]
-const SLOT_SYMS := [["CHEESE", 30, 5], ["CHERRY", 22, 8], ["PAW", 18, 10], ["BELL", 12, 15], ["SEVEN", 7, 40], ["KING", 3, 100]]
+const SLOT_SYMS := [["MIDTOCY", 30, 5], ["DULBERS", 22, 8], ["METOCY", 18, 10], ["XYLO", 12, 15], ["MATTIAS", 7, 40], ["DULBMEETHUS", 3, 100]]   # faces: Ebain 11/30 (were cherry / bell / 7)
+const SLOT_ART := {
+	"MIDTOCY": "res://assets/items/midtocy.png",
+	"METOCY": "res://assets/items/metocy.png",
+	"DULBMEETHUS": "res://assets/items/dulbmeethus_slot.png",
+	"DULBERS": "res://assets/items/dulbers_slot.png",
+	"XYLO": "res://assets/items/xylo_slot.png",
+	"MATTIAS": "res://assets/items/mattias_slot.png",
+}
+var slot_tex := {}
 # Cheese Wheel: 16 wedges (0 = moldy, lose)
 const WHEEL_VALUES := [2, 0, 1, 3, 0, 1, 5, 2, 0, 1, 10, 2, 0, 3, 1, 25]
 # Rat Race: [name, art, odds]   (names are the racers' species: # DRAFT)
@@ -145,6 +159,10 @@ func _build() -> void:
 		if not ResourceLoader.exists(p):
 			p = "res://assets/characters/%s.png" % r[1]
 		racer_tex.append(load(p) if ResourceLoader.exists(p) else null)
+	slot_tex.clear()
+	for sym_name in SLOT_ART:
+		var sp: String = SLOT_ART[sym_name]
+		slot_tex[sym_name] = load(sp) if ResourceLoader.exists(sp) else null
 	var blur := ColorRect.new()
 	blur.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	blur.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -228,12 +246,7 @@ func _build() -> void:
 	rack.position = Vector2(96, 540); rack.size = Vector2(330, 60)
 	rack.add_theme_constant_override("separation", 6)
 	root.add_child(rack)
-	for v in CHIP_VALUES:
-		rack.add_child(_chip_button(v))
-	var clr := _btn("CLEAR", Color("#5a4a3a"), 13)
-	clr.custom_minimum_size = Vector2(62, 44)
-	clr.pressed.connect(func(): if not round_on: bet = mini(1, Game.chips); _refresh(); UITheme.play("back"))
-	rack.add_child(clr)
+	_build_rack()
 	bet_lbl = _lbl("", 22, INK, _font, 5)
 	bet_lbl.position = Vector2(46, 600); bet_lbl.size = Vector2(380, 30)
 	root.add_child(bet_lbl)
@@ -332,9 +345,15 @@ func _show_actions(keys: Array) -> void:
 
 func _refresh() -> void:
 	bet = clampi(bet, 0, Game.chips) if not round_on else bet
-	bet_lbl.text = "Bet: %d chips" % bet
+	if not round_on and _chip_tier() != _rack_tier:
+		_build_rack()
+	bet_lbl.text = "Bet: %d chips" % bet + ("  (ALL IN)" if bet > 0 and bet == Game.chips and not round_on else "")
 	for b in rack.get_children():
-		b.disabled = round_on
+		if b is Button:
+			b.disabled = round_on
+		else:
+			for bb in b.get_children():
+				bb.disabled = round_on
 	match game:
 		"squeakjack":
 			if round_on:
@@ -383,6 +402,7 @@ func _process(delta: float) -> void:
 		banner_sub.modulate.a = a
 		banner.scale = Vector2.ONE * (1.0 + 0.06 * sin(t * 6.0))
 	flash = maxf(0.0, flash - delta * 2.5)
+	bolt_t = maxf(0.0, bolt_t - delta)
 	for c in cards:
 		c["p"] = (c["p"] as Vector2).lerp(c["tgt"], 1.0 - exp(-14.0 * delta))
 		c["f"] = move_toward(c["f"], 1.0 if c["up"] else 0.0, delta * 4.0)
@@ -539,25 +559,71 @@ func _btn(text: String, col: Color, size: int) -> Button:
 	b.mouse_entered.connect(func(): if not b.disabled: UITheme.play("move"); UITheme.bounce(b, 0.04))
 	return b
 
+var _rack_tier := -1
+func _chip_tier() -> int:
+	var ti := 0
+	for i in CHIP_TIERS.size():
+		if Game.chips >= int(CHIP_TIERS[i][0]):
+			ti = i
+	return ti
+
+func _build_rack() -> void:
+	for c in rack.get_children():
+		rack.remove_child(c)
+		c.queue_free()
+	_rack_tier = _chip_tier()
+	var vals: Array = CHIP_TIERS[_rack_tier][1]
+	for v in vals:
+		rack.add_child(_chip_button(v))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	rack.add_child(col)
+	var allin := _btn("ALL IN", Color("#8a1d1d"), 12)
+	allin.custom_minimum_size = Vector2(62, 22)
+	allin.set_meta("allin", true)
+	allin.pressed.connect(func():
+		if round_on:
+			return
+		bet = Game.chips
+		UITheme.play("open", 0.8)
+		_say(["ALL of it?! Respect.", "Big Back energy. Every chip's on it.", "Pushing it all in. The rats are WATCHING."].pick_random())   # DRAFT
+		_refresh())
+	col.add_child(allin)
+	var clr := _btn("CLEAR", Color("#5a4a3a"), 12)
+	clr.custom_minimum_size = Vector2(62, 22)
+	clr.pressed.connect(func(): if not round_on: bet = 0; _refresh(); UITheme.play("back"))
+	col.add_child(clr)
+
+func _chip_col(v: int) -> Color:
+	var vals: Array = CHIP_TIERS[maxi(_rack_tier, 0)][1]
+	var i := vals.find(v)
+	if i == -1:
+		return CHIP_COLORS.get(v, Color("#22222a"))
+	return TIER_COLORS[i]
+
+func _chip_text(v: int) -> String:
+	return "%dK" % (v / 1000) if v >= 1000 and v % 1000 == 0 else ("%.1fK" % (v / 1000.0) if v >= 1000 else str(v))
+
 func _chip_button(v: int) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(48, 48)
 	b.focus_mode = Control.FOCUS_NONE
 	b.flat = true
 	b.tooltip_text = "+%d" % v
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.draw.connect(func():
 		var hov := b.is_hovered() and not b.disabled
-		var c: Color = CHIP_COLORS[v]
+		var c: Color = _chip_col(v)
 		if b.disabled:
 			c = c.darkened(0.5)
-		_draw_chip(b, Vector2(24, 24 - (3.0 if hov else 0.0)), 22.0, c, str(v)))
+		_draw_chip(b, Vector2(24, 24 - (3.0 if hov else 0.0)), 22.0, c, _chip_text(v)))
 	b.mouse_entered.connect(func(): b.queue_redraw(); UITheme.play("move", 1.2))
 	b.mouse_exited.connect(b.queue_redraw)
 	b.pressed.connect(func():
 		if round_on:
 			return
 		bet = mini(bet + v, Game.chips)
-		UITheme.play("pick", 1.0 + CHIP_VALUES.find(v) * 0.08)
+		UITheme.play("pick", 1.0 + maxi(0, (CHIP_TIERS[_rack_tier][1] as Array).find(v)) * 0.08)
 		_refresh())
 	return b
 
@@ -633,6 +699,20 @@ func _draw_table(ci: Control) -> void:
 			ci.draw_circle(p, 8.0, Color(1, 0.9, 0.5, 0.18))
 	if flash > 0.0:
 		ci.draw_rect(outer, Color(1, 1, 0.85, flash * 0.35))
+	if bolt_t > 0.0:   # Dulbmeethus' lightning: jagged bolts top to bottom, new ones every frame, a purple-blue wash
+		var a := clampf(bolt_t / 0.4, 0.0, 1.0)
+		ci.draw_rect(outer, Color(0.45, 0.3, 1.0, 0.18 * a))
+		for b in 3:
+			var x := randf_range(80, W - 80)
+			var pts := PackedVector2Array([Vector2(x, 0)])
+			var y := 0.0
+			while y < H:
+				y += randf_range(30, 70)
+				x += randf_range(-45, 45)
+				pts.append(Vector2(x, minf(y, H)))
+			var col := Color("#8a6cff") if b % 2 == 0 else Color("#5ce1ff")
+			ci.draw_polyline(pts, Color(col, 0.35 * a), 14.0, true)
+			ci.draw_polyline(pts, Color(1, 1, 1, 0.9 * a), 3.0, true)
 
 func _draw_stage() -> void:
 	match game:
@@ -1344,25 +1424,53 @@ func _slot_spin() -> void:
 	await _wait(0.2)
 	var line := ""
 	if mult >= 100:
-		line = "THE KING RAT JACKPOT! Somebody call the King!"   # DRAFT
+		line = "BY DULBMEETHUS! THREE GODS ON THE LINE!"   # DRAFT
+		bolt_t = 1.6   # (Ebain 11/30) lightning + his clip
+		var clip = load("res://assets/sounds/dulbmeethus_jackpot.ogg") if ResourceLoader.exists("res://assets/sounds/dulbmeethus_jackpot.ogg") else null
+		if clip:
+			var ap := AudioStreamPlayer.new()
+			ap.stream = clip
+			ap.bus = "Voice" if AudioServer.get_bus_index("Voice") >= 0 else "Master"
+			add_child(ap)
+			ap.play()
+			ap.finished.connect(ap.queue_free)
 		_pay(b0 * mult, b0, line)
 		_banner("JACKPOT!!!", "+%d chips" % (b0 * mult - b0), Color("#ffe066"))
 	else:
 		_pay(b0 * mult, b0, line)
 
+func _draw_slot_tex(c: Vector2, tex: Texture2D, box_sz: float, m: Color) -> void:
+	var ts := tex.get_size()
+	var sc := box_sz / maxf(1.0, maxf(ts.x, ts.y))
+	var sz := ts * sc
+	stage.draw_texture_rect(tex, Rect2(c - sz * 0.5, sz), false, m)
+
 func _slot_sym_draw(c: Vector2, s: int, a := 1.0) -> void:
 	var m := Color(1, 1, 1, a)
-	match SLOT_SYMS[s][0]:
-		"CHEESE":
-			_draw_suit(stage, c, 66.0, 2)
+	var sym_name: String = SLOT_SYMS[s][0]
+	var tex: Texture2D = slot_tex.get(sym_name)
+	match sym_name:
+		"MIDTOCY":
+			if tex:
+				_draw_slot_tex(c, tex, 78.0, m)
+			else:
+				_draw_suit(stage, c, 66.0, 2)
+		"DULBERS", "XYLO", "MATTIAS":   # round face medals (Ebain 11/30)
+			if tex:
+				_draw_slot_tex(c, tex, 80.0, m)
+			else:
+				_text(stage, c + Vector2(0, 4), sym_name.left(1), 60, GOLD * m, true, _font, 6)
 		"CHERRY":
 			stage.draw_line(c + Vector2(-12, 6), c + Vector2(4, -26), Color("#3a8a2a") * m, 4.0, true)
 			stage.draw_line(c + Vector2(14, 10), c + Vector2(4, -26), Color("#3a8a2a") * m, 4.0, true)
 			stage.draw_circle(c + Vector2(-14, 14), 15, Color("#d8202a") * m)
 			stage.draw_circle(c + Vector2(15, 18), 15, Color("#e8303a") * m)
 			stage.draw_circle(c + Vector2(-19, 9), 4, Color(1, 1, 1, 0.6 * a))
-		"PAW":
-			_draw_suit(stage, c, 64.0, 3)
+		"METOCY":
+			if tex:
+				_draw_slot_tex(c, tex, 78.0, m)
+			else:
+				_draw_suit(stage, c, 64.0, 3)
 		"BELL":
 			var pts := PackedVector2Array()
 			for k in 13:
@@ -1373,17 +1481,13 @@ func _slot_sym_draw(c: Vector2, s: int, a := 1.0) -> void:
 			stage.draw_circle(c + Vector2(0, 26), 7, Color("#b8861a") * m)
 		"SEVEN":
 			_text(stage, c + Vector2(0, 4), "7", 70, Color("#e8303a") * m, true, _font, 6)
-		"KING":   # a rat face with a crown
-			stage.draw_circle(c + Vector2(-22, -4), 13, Color("#9a8a8a") * m)
-			stage.draw_circle(c + Vector2(22, -4), 13, Color("#9a8a8a") * m)
-			stage.draw_circle(c + Vector2(-22, -4), 7, Color("#e8a0a8") * m)
-			stage.draw_circle(c + Vector2(22, -4), 7, Color("#e8a0a8") * m)
-			stage.draw_circle(c + Vector2(0, 12), 24, Color("#b0a0a0") * m)
-			stage.draw_circle(c + Vector2(-8, 8), 3.5, BLK * m)
-			stage.draw_circle(c + Vector2(8, 8), 3.5, BLK * m)
-			stage.draw_circle(c + Vector2(0, 22), 4, Color("#e8708a") * m)
-			stage.draw_colored_polygon(PackedVector2Array([c + Vector2(-20, -8), c + Vector2(-22, -30), c + Vector2(-10, -18), c + Vector2(0, -34),
-				c + Vector2(10, -18), c + Vector2(22, -30), c + Vector2(20, -8)]), GOLD * m)
+		"DULBMEETHUS":
+			if tex:
+				_draw_slot_tex(c, tex, 90.0, m)
+			else:
+				stage.draw_circle(c, 28.0, Color("#2b1c48") * m)
+				stage.draw_circle(c + Vector2(-10, -4), 5.0, Color("#5ce1ff") * m)
+				stage.draw_circle(c + Vector2(10, -4), 5.0, Color("#5ce1ff") * m)
 
 func _slot_draw() -> void:
 	if slot_strips.is_empty():
@@ -1443,7 +1547,7 @@ func _slot_draw() -> void:
 			_slot_sym_draw(Vector2.ZERO, SLOT_SYMS.size() - 1 - i)
 			stage.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		_text(stage, Vector2(px + 150, y), "%dx" % SLOT_SYMS[SLOT_SYMS.size() - 1 - i][2], 18, Color.WHITE, false)
-	_text(stage, Vector2(px + 90, 370), "any 2 cheese: 2x", 14, Color(1, 1, 1, 0.75))
+	_text(stage, Vector2(px + 90, 370), "any 2 midtocy: 2x", 14, Color(1, 1, 1, 0.75))
 	_chip_stack(Vector2(950, 300), bet)
 
 # ======================================================================== Cheese Wheel of Fortune
@@ -1619,6 +1723,22 @@ func _race_start() -> void:
 	await _wait(0.3)
 	var won := race_pick == race_winner
 	_pay(b0 * (RACERS[race_pick][2] + 1) if won else 0, b0, "%s wins it by a whisker!" % RACERS[race_winner][0])   # DRAFT
+	# reset the track right away so the next race is one click (Batch 4): racers trot back to the gate
+	await _wait(1.4)
+	if round_on or not is_inside_tree():
+		return
+	var from: Array = race_x.duplicate()
+	var rt := 0.0
+	while rt < 0.6 and not round_on:
+		await get_tree().process_frame
+		rt += get_process_delta_time()
+		for i in race_x.size():
+			race_x[i] = lerpf(float(from[i]), 0.0, clampf(rt / 0.6, 0.0, 1.0))
+	if not round_on:
+		for i in race_x.size():
+			race_x[i] = 0.0
+		race_winner = -1
+	stage.queue_redraw()
 
 func _race_commentary() -> void:
 	var lead := 0

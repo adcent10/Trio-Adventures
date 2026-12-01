@@ -73,6 +73,10 @@ var cam_height := 0.6           # camera height as a fraction of zoom (lower = f
 var cam_look_h := 1.1           # how high above the leader the camera aims
 var _tex_cache := {}
 var world_env: WorldEnvironment
+var use_ground := true          # false = the area makes its own ground (hills.gd: Terrain3D)
+var terrain_hills := false      # (1.0) Terrain3D hills + 3D forest round the play space (terrain_hills.gd)
+var terrain_style := {}         # per-area tweaks for those hills (TerrainHills.DEFAULT)
+var terrain3d = null            # the hills' Terrain3D node (untyped: parses without the add-on)
 var bounds := Rect2()           # walkable area in x/z (position = min x,z). Zero size = no limit. Set in _configure.
 var _bounds_toast_t := 0.0
 const BOUNDS_LINES := [   # DRAFT
@@ -92,11 +96,21 @@ func _ready() -> void:
 	_configure()
 	_setup_input()
 	_build_environment()
-	_build_ground()
+	if use_ground:
+		_build_ground()
+	if terrain_hills:
+		terrain3d = TerrainHills.build(self)
 	_build_level()
+	if terrain3d:
+		TerrainHills.finish(self)   # plant the 3D trees the area's tree cards asked for
 	_build_party()
 	_build_ui()
+	if _pending_obj != null:   # an objective set during the build: show it now
+		objective(_pending_obj[0], _pending_obj[1])
+		_pending_obj = null
 	_after_build()
+	if terrain3d and cam:
+		terrain3d.set_camera(cam)
 	spawn_pet()
 	car_drive = CarDrive.attach(self)   # Charis's F80, once it's yours (null until then / in areas you can't drive)
 	LostPages.spawn(self)   # secret Deloye Lore library: this area's Lost Page, if not found yet
@@ -440,12 +454,16 @@ func _build_ground() -> void:
 	if lava:
 		mat.set_shader_parameter("dirt_tint", Color(0.42, 0.33, 0.3))
 		mat.set_shader_parameter("grass_tint", Color(0.3, 0.2, 0.16))
-	Util.add_mesh(self, pm, mat, Vector3.ZERO)
+	if not (terrain_hills and TerrainHills.available()):   # (1.0) Terrain3D draws the ground instead (collision stays)
+		Util.add_mesh(self, pm, mat, Vector3.ZERO)
 
 # ---------------------------------------------------------------- props & lighting
 # A cutout card of Ebain's art standing in the world (billboard, like the characters).
 var bush_spots: Array = []   # [pos, radius] of every "bush_*" card: walking through one rustles it (area_sfx.gd)
 func card(name: String, height: float, pos: Vector3, flip := false, fade_near := false, collide_r := 0.0, folder := "props", tint := Color.WHITE) -> StandardMaterial3D:
+	pos.y += hill_lift(pos)
+	if terrain3d and name.begins_with("tree_") and folder == "props" and TerrainHills.add_card_tree(self, name, height, pos, collide_r):
+		return StandardMaterial3D.new()   # (1.0) a 3D tree instead of the card (nothing to tint)
 	if name.begins_with("bush"):
 		bush_spots.append([pos, maxf(0.6, height * 0.45)])
 	var key := folder + "/" + name
@@ -490,6 +508,13 @@ func card(name: String, height: float, pos: Vector3, flip := false, fade_near :=
 	if collide_r > 0.0:
 		Util.static_cyl(self, pos, collide_r)
 	return m
+
+# (1.0) how far the Terrain3D hills lift something placed at ground level here (0 in the play space / no hills)
+func hill_lift(p: Vector3) -> float:
+	if terrain3d == null or p.y > 0.3:
+		return 0.0
+	var y: float = terrain3d.data.get_height(p)
+	return 0.0 if is_nan(y) or y < 0.05 else y
 
 # A painted backdrop (Ebain's background art) standing upright like a stage set. Faces +Z (toward the camera).
 func backdrop(path: String, width: float, pos: Vector3, tint := Color.WHITE) -> StandardMaterial3D:
@@ -605,6 +630,8 @@ func remove_from_party(id: String) -> Unit:
 func set_leader(u: Unit) -> void:
 	var old := leader
 	leader = u
+	if old and old != u and car_drive and car_drive.driving:   # switching in the F80: hand over the wheel (car_drive.gd)
+		car_drive.swap_driver(old, u)
 	Game.active_fighter = u.id   # story rewards with no obvious receiver go to whoever you're controlling
 	var order: Array[Unit] = [u]
 	for p in party:
@@ -644,6 +671,8 @@ func _step_stream(kind: String) -> AudioStream:
 	return _step_streams[kind]
 
 func _on_step(u: Unit) -> void:
+	if car_drive and car_drive.driving:   # no footsteps in the F80 (Ebain 11/30)
+		return
 	if u == leader and step_sfx:
 		var kind := floor_at(u.global_position)
 		var st := _step_stream(kind)
@@ -921,7 +950,12 @@ func show_toast(msg: String, secs := 1.6) -> void:
 
 # at = where the objective is (gold star on the maps); leave it out for no star
 var _pen_t := -10.0
+var _pending_obj = null   # (11/30) objective() called while the area is still building (before the HUD exists)
 func objective(text: String, at := Vector3.INF) -> void:
+	if objective_lbl == null:   # e.g. f80.gd starts the cat hunt from _build_level on a loaded save
+		_pending_obj = [text, at]
+		objective_at = at if text != "" else Vector3.INF
+		return
 	# (Ebain's sfx pack) a quick pen scratch when a new objective goes in the log (not when it's cleared / re-set)
 	if text != "" and objective_lbl and objective_lbl.text != "Objective: " + text and t - _pen_t > 3.0 and not shots_mode:
 		_pen_t = t
@@ -1052,6 +1086,8 @@ func _process(delta: float) -> void:
 		if not shots_mode:
 			_check_back_exit()
 	_update_camera(delta)
+	_fade_occluders(delta)
+	_update_interior_bg()
 	var cam_right := cam.global_transform.basis.x
 	cam_right.y = 0.0
 	cam_right = cam_right.normalized()
@@ -1169,13 +1205,137 @@ func _keep_in_bounds(delta: float) -> void:
 				_bounds_toast_t = 6.0
 				show_toast(BOUNDS_LINES[randi() % BOUNDS_LINES.size()], 1.8)
 
-# Stage-set areas (cam_locked) still let arrow keys / right-drag turn the camera, but only a little either side
-# of the way the area faces, so the painted backdrops' edges stay out of view (Asar 11/25; like Ebain's library).
-const LOCKED_TURN := 0.5   # radians, ~30 degrees each way
-var cam_lock_yaw := 0.0    # the way a locked area faces (0 = north for every area so far)
+# (Ebain 11/30, Batch 4) The camera turns a full 360 everywhere. Only an area that sets stage_set (a room built around
+# a painted backdrop: none right now, every area is real 3D) keeps the old "a little either side" limit. cam_locked
+# no longer limits anything on its own. Whatever is between the camera and the party fades (see _fade_occluders).
+const LOCKED_TURN := 0.5   # radians, ~30 degrees each way (stage_set areas only)
+var cam_lock_yaw := 0.0    # the way a stage_set area faces
+var stage_set := false
 func _clamp_locked_yaw() -> void:
-	if cam_locked:
+	if stage_set:
 		target_yaw = clampf(target_yaw, cam_lock_yaw - LOCKED_TURN, cam_lock_yaw + LOCKED_TURN)
+
+# ---- walls (and anything else big) between the camera and the party fade see-through, like BG3 (Ebain 11/30).
+# Every MeshInstance3D at least OCC_MIN big is a candidate (not characters, not billboard cards, which have their own
+# fade_near). Each check tests the camera -> look-point segment against each candidate's own box (in its local space,
+# so diagonal walls don't fade by mistake). Faded meshes get GeometryInstance3D.transparency; the Compatibility
+# renderer (tests) doesn't draw that, so there they're hidden instead. A mesh with meta "no_fade" never fades.
+const OCC_MIN := 1.0          # metres: smaller things never fade
+const OCC_FADE := 0.75        # how see-through a blocking wall gets
+const OCC_RANGE := 34.0       # only candidates this close to the camera's target
+var occlude_fade := true      # an area can turn it off
+var _occ: Array = []          # [{ node, inv: Transform3D, box: AABB (local, grown), c: Vector3 (world centre) }]
+var _occ_t := 0.0
+var _occ_collect_t := 0.0
+var _occ_on := {}             # instance id -> node currently faded
+var _occ_hide := false        # Compatibility renderer: hide instead of fade
+
+# A room built off on its own (shop, house, hut rooms, Mattias's hall): while the party is inside its region the sky
+# is swapped for dark, so when the camera swings round and a wall fades there's dark behind it, never sky.
+# (A dark box doesn't work: rooms sit 40 m apart and a box round one ends up between the camera and the next.)
+var _interiors: Array = []   # Rect2 (x/z)
+var _bg_saved := -1
+var _fog_saved := [false, false]
+func interior_shell(center: Vector3, size := Vector3(64, 34, 64)) -> void:
+	_interiors.append(Rect2(center.x - size.x * 0.5, center.z - size.z * 0.5, size.x, size.z))
+
+func _update_interior_bg() -> void:
+	if world_env == null or world_env.environment == null or leader == null or _interiors.is_empty():
+		return
+	var p := Vector2(leader.global_position.x, leader.global_position.z)
+	var inside := false
+	for r in _interiors:
+		if (r as Rect2).has_point(p):
+			inside = true
+			break
+	var env := world_env.environment
+	if inside and _bg_saved < 0:   # (fog off too: it tints the dark round the room blue)
+		_bg_saved = env.background_mode
+		_fog_saved = [env.fog_enabled, env.volumetric_fog_enabled]
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color(0.02, 0.015, 0.012)
+		env.fog_enabled = false
+		env.volumetric_fog_enabled = false
+	elif not inside and _bg_saved >= 0:
+		env.background_mode = _bg_saved
+		env.fog_enabled = _fog_saved[0]
+		env.volumetric_fog_enabled = _fog_saved[1]
+		_bg_saved = -1
+
+func _collect_occluders() -> void:
+	_occ.clear()
+	_occ_hide = RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null or m.has_meta("no_fade") or (not m.is_visible_in_tree() and not _occ_on.has(m.get_instance_id())):
+			continue
+		var mat := m.material_override
+		if mat is BaseMaterial3D and (mat as BaseMaterial3D).billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED:
+			continue   # cards (trees, bushes, cutouts) fade near the camera on their own
+		var box := m.get_aabb()
+		var wb: AABB = m.global_transform * box
+		if maxf(wb.size.x, maxf(wb.size.y, wb.size.z)) < OCC_MIN or wb.size.x > 90.0 or wb.size.z > 90.0:
+			continue
+		var skip := false
+		var p := m.get_parent()
+		while p and p != self:
+			if p is Unit or p.has_meta("no_fade"):
+				skip = true
+				break
+			p = p.get_parent()
+		if skip:
+			continue
+		_occ.append({ "node": m, "inv": m.global_transform.affine_inverse(), "box": box.grow(0.05), "c": wb.get_center(), "r": wb.size.length() * 0.5 })
+
+func _fade_occluders(delta: float) -> void:
+	if not occlude_fade or cam == null or Game.title_mode:
+		return
+	_occ_collect_t -= delta
+	if _occ_collect_t <= 0.0:   # things get built / moved: re-list every few seconds
+		_occ_collect_t = 4.0
+		_collect_occluders()
+	_occ_t -= delta
+	if _occ_t > 0.0:
+		return
+	_occ_t = 0.08
+	var from := cam.global_position
+	var to := cam_target + Vector3(0, cam_look_h, 0)
+	var mid := (from + to) * 0.5
+	var half := from.distance_to(to) * 0.5 + 2.0
+	# three lines (to the look point and ~1.6 m either side of it), so a doorway in front of you doesn't leave the
+	# wall around it standing
+	var side := cam.global_transform.basis.x * 1.6
+	var ends := [to, to + side, to - side]
+	var now := {}
+	for o in _occ:
+		var n = o["node"]
+		if not is_instance_valid(n):
+			continue
+		if (o["c"] as Vector3).distance_to(mid) > half + float(o["r"]) or (o["c"] as Vector3).distance_to(to) > OCC_RANGE + float(o["r"]):
+			continue
+		var inv: Transform3D = o["inv"]
+		var lf: Vector3 = inv * from
+		for e in ends:
+			if (o["box"] as AABB).intersects_segment(lf, inv * e):
+				now[n.get_instance_id()] = n
+				break
+	for id in _occ_on.keys():
+		if not now.has(id):
+			var n = _occ_on[id]
+			if is_instance_valid(n):
+				if _occ_hide:
+					n.visible = true
+				else:
+					create_tween().tween_property(n, "transparency", 0.0, 0.25)
+			_occ_on.erase(id)
+	for id in now:
+		if not _occ_on.has(id):
+			var n = now[id]
+			if _occ_hide:
+				n.visible = false
+			else:
+				create_tween().tween_property(n, "transparency", OCC_FADE, 0.2)
+			_occ_on[id] = n
 
 func _goal_dir(u: Unit) -> Vector3:
 	var to: Vector3 = u.get_meta("goal") - u.global_position
@@ -1363,7 +1523,26 @@ func shot(name: String) -> void:
 	if dir.is_empty():
 		dir = "user://"
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, name])
+	if OS.get_environment("CAM_SPIN") != "" and not busy_spin:   # testing the 360 camera: the same moment from 3 more sides
+		busy_spin = true
+		var y0 := target_yaw
+		var focus0 = focus_override
+		for k in [1, 2, 3]:
+			target_yaw = y0 + k * PI / 2.0
+			yaw = target_yaw
+			_update_camera(0.0)
+			_occ_t = 0.0
+			_occ_collect_t = 0.0
+			_fade_occluders(0.0)
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/%s_r%d.png" % [dir, name, k * 90])
+		target_yaw = y0
+		yaw = y0
+		focus_override = focus0
+		busy_spin = false
 
+var busy_spin := false
 func wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
@@ -1893,7 +2072,7 @@ func open_map() -> void:   # M: big map (area + world tabs)
 
 # ---------------------------------------------------------------- maps (Minimap top-left, MapUI on M)
 # Areas override these: map_buildings() (blue dots + names), map_extra() (e.g. the giant), map_place() (inside a building).
-const AREA_KEYS := { "boolage": "boolage", "main": "camp", "trail": "trail", "village": "village", "mart": "mart", "pass": "pass", "summit": "summit", "ruins": "ruins", "cave": "cave", "deloye_library": "library" }
+const AREA_KEYS := { "boolage": "boolage", "main": "camp", "trail": "trail", "village": "village", "mart": "mart", "pass": "pass", "summit": "summit", "ruins": "ruins", "cave": "cave", "deloye_library": "library", "hills": "hills" }
 func area_key() -> String:
 	return AREA_KEYS.get(scene_file_path.get_file().get_basename(), scene_file_path.get_file().get_basename())
 
@@ -1901,7 +2080,7 @@ func area_key() -> String:
 # ---------------------------------------------------------------- walking between areas (Game.travel)
 # Areas override: back_exit() = where to walk to go to the previous area (only once this area is finished, in free roam),
 # arrival(from) = where you appear when you walk in from area `from`.
-func back_exit() -> Dictionary: return {}   # { "pos": Vector3, "r": float, "scene": "res://x.tscn", "name": "Goblin Village" }
+func back_exit() -> Dictionary: return {}   # { "pos": Vector3, "r": float, "scene": "res://x.tscn", "name": "Goblin Village", "label": optional sign text }
 func arrival(_from: String) -> Array: return [party_start[0], Vector3(0, 0, -1)]
 var _back_sign: Label3D
 
@@ -1921,7 +2100,7 @@ func _check_back_exit() -> void:
 		_back_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_back_sign.modulate = Color("#ffdf8a")
 		add_child(_back_sign)
-	_back_sign.text = "Back to %s" % ex["name"]
+	_back_sign.text = ex.get("label", "Back to %s" % ex["name"])
 	_back_sign.global_position = ex["pos"] + Vector3(0, 1.6, 0)
 	_back_sign.visible = true
 	var d := Vector2(leader.global_position.x - ex["pos"].x, leader.global_position.z - ex["pos"].z).length()

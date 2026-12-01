@@ -1,0 +1,1336 @@
+[
+ {
+  "who": "skorn",
+  "line": "Good thing I got the fire going though.",
+  "src": "godot/scripts/camp_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/good_thing_i_got_the_fire_going_though.wav",
+  "ref_from": [
+   "Best fire starter I ever used.",
+   "…The dragon did it.",
+   "Yeah, I just used the paper that was in your bag. I don't know why you said I couldn't use your bag."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Bunch of squiggly ass lines.",
+  "src": "godot/scripts/camp_script.gd",
+  "tag": "DRAFT (from web Scene 1)",
+  "ref": "lines/skorn/bunch_of_squiggly_ass_lines.wav",
+  "ref_from": [
+   "I'm keeping one of these.",
+   "Bro really just kicked us out of a store.",
+   "Make way. Purple god of the goblins, coming through. No big deal."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Volume 4,019: The Wind. A classic.",
+  "src": "godot/scripts/deloye_library.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "lykor",
+  "line": "\"Please do not return Deloye Lore.\" Got it.",
+  "src": "godot/scripts/deloye_library.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/please_do_not_return_deloye_lore_got_it.wav",
+  "ref_from": [
+   "Bro, not everything is solved by Deloye Lore.",
+   "Skorn, do NOT—"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "THE rock. From Chapter 10,000.",
+  "src": "godot/scripts/deloye_library.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "mattias",
+  "line": "Y'all had said Deloye Lore easter egg? I ain't gon hold u I gotta peep T S with y'all",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/mattias/y_all_had_said_deloye_lore_easter_egg_i_ain_t_go.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Except me, i've been around for almost 500 years learning about Deloye Lore and taking metocy with Dulbmeethus n shi, but i fear one day I will succumb to the inevitable power of Death, himself.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/mattias/except_me_i_ve_been_around_for_almost_500_years.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "My fault folk, Look over here. Follow me.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/mattias/my_fault_folk_look_over_here_follow_me.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "I think we need to find all the materials for T S. Let me know if you need more help.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/mattias/i_think_we_need_to_find_all_the_materials_for_t.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Bet.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/mattias/bet.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Follow me folk.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/mattias/follow_me_folk.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "\"Hall of Wind: west. The Rock Room: east. Restricted Section: past the wind. Reading Room: straight ahead.\"",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "xylo",
+  "line": "\"Reading Room: closed.\"",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "lykor",
+  "line": "Closed? We came in through a TOILET.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/closed_we_came_in_through_a_toilet.wav",
+  "ref_from": [
+   "A store in the middle of nowhere. Totally normal.",
+   "I bet your ass can't beat me in a beezy contest, doe."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "\"BOOK RETURN. Please do not return Deloye Lore. Nobody has ever finished one.\"",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/book_return_please_do_not_return_deloye_lore_nob.wav",
+  "ref_from": [
+   "Not no more.",
+   "I'm keeping one of these.",
+   "Best fire starter I ever used.",
+   "skorn/skorn_i_m_good_i_m_good_i_m_not_good.ogg"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "I've finished several.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "lykor",
+  "line": "That's the pipe we fell out of. We could climb back up.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/that_s_the_pipe_we_fell_out_of_we_could_climb_ba.wav",
+  "ref_from": [
+   "A store in the middle of nowhere. Totally normal.",
+   "Aight, so what the word? What we owe ya for some metocy, mud?"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Good. I'm not done smelling these books.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "xylo",
+  "line": "The card catalog. Every single drawer says \"Deloye Lore.\"",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "Even the one that says Z?",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/even_the_one_that_says_z.wav",
+  "ref_from": [
+   "Hell nah. Why they ain't bowing to ME? I'm the one with armor.",
+   "…The dragon did it."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Especially that one.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "lykor",
+  "line": "\"Staff Picks.\" It's one book. Picked by Deloye. Written by Deloye.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/staff_picks_it_s_one_book_picked_by_deloye_writt.wav",
+  "ref_from": [
+   "Bro, not everything is solved by Deloye Lore.",
+   "It's weird without Skorn. …Peaceful, but weird."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "\"READING ROOM. Do not disturb. Unless you're bringing something.\"",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "Bringing what?",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/bringing_what.wav",
+  "ref_from": [
+   "Say what now?",
+   "Hell yup. And what?",
+   "Look what was in his pocket.",
+   "What it say about the metocy?"
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "Who opens a window in an underground library? My HAIR.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/who_opens_a_window_in_an_underground_library_my.wav",
+  "ref_from": [
+   "Don't touch my bag, doe!",
+   "Why is my bag opened?"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "It's lore accurate. In Volume 4,019 the wind just... happens.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "Loose pages everywhere. I ain't reading those.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/loose_pages_everywhere_i_ain_t_reading_those.wav",
+  "ref_from": [
+   "I fell asleep too, ngl.",
+   "…I still kinda see colors.",
+   "Best fire starter I ever used."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "They're all page one. He kept starting over.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "\"RESTRICTED SECTION. Lore too lore.\"",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/restricted_section_lore_too_lore.wav",
+  "ref_from": [
+   "I fell asleep too, ngl.",
+   "skorn/skorn_man_i_m_finna_slap_this_old_head_too.ogg"
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "A velvet rope. Classy. I'm stepping over it.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/a_velvet_rope_classy_i_m_stepping_over_it.wav",
+  "ref_from": [
+   "Mountain pass it is.",
+   "Ayy. Now THIS a kingdom."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "\"THE ROCK. As described in Chapter 10,000.\" ...It's a rock.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/the_rock_as_described_in_chapter_10_000_it_s_a_r.wav",
+  "ref_from": [
+   "Man, it's about cold as a motherfucker. We could get the fire going, though.",
+   "Then why the fuck you leave it in a bag?! Bags is for fire starter!"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "It's THE rock.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "lykor",
+  "line": "Somebody left a magnifying glass. For reading lore this small, you'd need it.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/somebody_left_a_magnifying_glass_for_reading_lor.wav",
+  "ref_from": [
+   "Y'all real for this.",
+   "Ayy. Now THIS a kingdom."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "It's just static.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/it_s_just_static.wav",
+  "ref_from": [
+   "Man, it's hot as hell out here.",
+   "Bro really just kicked us out of a store.",
+   "Bro literally chugs bogs and swamps. It's in his NAME, dumbass."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "The Deloye Lore theme song isn't out yet. Patience.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "lykor",
+  "line": "\"SAVED SEAT.\" The bookmark in this chair is older than me.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/saved_seat_the_bookmark_in_this_chair_is_older_t.wav",
+  "ref_from": [
+   "The ash is getting in my hair. I can feel it judging me."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "I'm sitting in it.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/i_m_sitting_in_it.wav",
+  "ref_from": [
+   "Bet. I'm keeping this.",
+   "…The dragon did it.",
+   "I'm a 7'2 Chad Orc (with a cosign from Clavicular) in metal armor, bro."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Don't.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "Bro is NOT coming down.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/bro_is_not_coming_down.wav",
+  "ref_from": [
+   "Not no more.",
+   "skorn/skorn_ow_bro.ogg",
+   "skorn/skorn_i_m_good_i_m_good_i_m_not_good.ogg"
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "The original Deloye Lore manuscript. Every page...",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "xylo",
+  "line": "...is mostly blank.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "\"Deloye Lore, Volume 4,019: The Wind.\" Bro wrote four thousand books about wind.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/deloye_lore_volume_4_019_the_wind_bro_wrote_four.wav",
+  "ref_from": [
+   "What it say about the metocy?",
+   "Man, it's about cold as a motherfucker. We could get the fire going, though."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Aight, back up to the village. Hopefully NOT through the toilet.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/aight_back_up_to_the_village_hopefully_not_throu.wav",
+  "ref_from": [
+   "Aight, fuck allat. WAKE UP, CHUD!",
+   "skorn/skorn_y_all_back_up.ogg",
+   "Make way. Purple god of the goblins, coming through. No big deal."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "I'm not touching any of these books. They look like homework.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/i_m_not_touching_any_of_these_books_they_look_li.wav",
+  "ref_from": [
+   "I'm keeping one of these.",
+   "Do it LOOK like we got a light?",
+   "Hell nah. Why they ain't bowing to ME? I'm the one with armor."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "Earbuds in, spinning, no hair product. Respect, honestly.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/earbuds_in_spinning_no_hair_product_respect_hone.wav",
+  "ref_from": [
+   "The ash is getting in my hair. I can feel it judging me."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "I'm never leaving. ...Okay, I'm leaving. But spiritually, never.",
+  "src": "godot/scripts/deloye_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "goblin",
+  "line": "We take requests. We know one song.",
+  "src": "godot/scripts/goblin_band.gd",
+  "tag": "DRAFT",
+  "ref": "lines/goblin/we_take_requests_we_know_one_song.wav",
+  "ref_from": [
+   "WE WORSHIP THE PURPLE ONE NOW!",
+   "*gasp* The Mogging Elf seeks the metocy… We know where it is."
+  ]
+ },
+ {
+  "who": "goblins",
+  "line": "WE STAY JAMMIN'.",
+  "src": "godot/scripts/goblin_band.gd",
+  "tag": "DRAFT",
+  "ref": "lines/goblins/we_stay_jammin.wav",
+  "ref_from": [
+   "WE WORSHIP THE PURPLE ONE NOW!",
+   "We go where the Mogging Elf goes."
+  ]
+ },
+ {
+  "who": "goblins",
+  "line": "…Tough crowd. We'll be at the bar. Don't come looking.",
+  "src": "godot/scripts/goblin_band.gd",
+  "tag": "DRAFT",
+  "ref": "lines/goblins/tough_crowd_we_ll_be_at_the_bar_don_t_come_looki.wav",
+  "ref_from": [
+   "The Metocy Mart is east. Purple one, come back anytime. Elf… don't."
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "…\"Loser\"? Says so right on your forehead, my boy.",
+  "src": "godot/scripts/mart_script.gd",
+  "tag": "",
+  "ref": "lines/dulbers/loser_says_so_right_on_your_forehead_my_boy.wav",
+  "ref_from": [
+   "Hey guys, it's your boy Dulbers Frint!",
+   "Come on in, come on in! Store's open, folk!"
+  ]
+ },
+ {
+  "who": "rat",
+  "line": "Solo?! Oh, I LOVE a lone wolf. Who's stepping in the ring?",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "CHANGE OF PLANS, RODENTS! The Possum's playing dead for real tonight, so Skorn takes his spot! ONE ON ONE, ALL NIGHT!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "CHANGE OF PLANS, RODENTS! The Possum's playing dead for real tonight, so {name} takes his spot! ONE ON ONE, ALL NIGHT!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "CHANGE OF PLANS, RODENTS! The Possum's playing dead for real tonight, so Lykor takes his spot! ONE ON ONE, ALL NIGHT!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "CHANGE OF PLANS, RODENTS! The Possum's playing dead for real tonight, so {name} takes his spot! ONE ON ONE, ALL NIGHT!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "CHANGE OF PLANS, RODENTS! The Possum's playing dead for real tonight, so Xylo takes his spot! ONE ON ONE, ALL NIGHT!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "CHANGE OF PLANS, RODENTS! The Possum's playing dead for real tonight, so {name} takes his spot! ONE ON ONE, ALL NIGHT!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "*from the floor* ...I'm resting.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "charis.wav",
+  "st": 3.5
+ },
+ {
+  "who": "rat",
+  "line": "QUARTERFINAL! Skorn versus a hamster who has NEVER stopped running!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "QUARTERFINAL! {name} versus a hamster who has NEVER stopped running!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "QUARTERFINAL! Lykor versus a hamster who has NEVER stopped running!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "QUARTERFINAL! {name} versus a hamster who has NEVER stopped running!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "QUARTERFINAL! Xylo versus a hamster who has NEVER stopped running!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "QUARTERFINAL! {name} versus a hamster who has NEVER stopped running!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "SEMIFINAL! Skorn versus whoever crawled out of the other bracket!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "SEMIFINAL! {name} versus whoever crawled out of the other bracket!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "SEMIFINAL! Lykor versus whoever crawled out of the other bracket!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "SEMIFINAL! {name} versus whoever crawled out of the other bracket!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "SEMIFINAL! Xylo versus whoever crawled out of the other bracket!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "SEMIFINAL! {name} versus whoever crawled out of the other bracket!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "THE MAIN EVENT! Skorn, all alone, versus RAT. BIG. BAAAAACK!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "THE MAIN EVENT! {name}, all alone, versus RAT. BIG. BAAAAACK!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "THE MAIN EVENT! Lykor, all alone, versus RAT. BIG. BAAAAACK!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "THE MAIN EVENT! {name}, all alone, versus RAT. BIG. BAAAAACK!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "THE MAIN EVENT! Xylo, all alone, versus RAT. BIG. BAAAAACK!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "THE MAIN EVENT! {name}, all alone, versus RAT. BIG. BAAAAACK!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "AND Skorn IS DOWN! Somebody get a mop! ...Sign up again whenever, champ. Well. Not champ.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "AND {name} IS DOWN! Somebody get a mop! ...Sign up again whenever, champ. Well. Not champ.",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "AND Lykor IS DOWN! Somebody get a mop! ...Sign up again whenever, champ. Well. Not champ.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "AND {name} IS DOWN! Somebody get a mop! ...Sign up again whenever, champ. Well. Not champ.",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "AND Xylo IS DOWN! Somebody get a mop! ...Sign up again whenever, champ. Well. Not champ.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "AND {name} IS DOWN! Somebody get a mop! ...Sign up again whenever, champ. Well. Not champ.",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "NO WAY! ONE IDIOT FROM UPSTAIRS JUST BEAT THE WHOLE FIGHT CLUB! Skorn TAKES THE BELT!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "NO WAY! ONE IDIOT FROM UPSTAIRS JUST BEAT THE WHOLE FIGHT CLUB! {name} TAKES THE BELT!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "NO WAY! ONE IDIOT FROM UPSTAIRS JUST BEAT THE WHOLE FIGHT CLUB! Lykor TAKES THE BELT!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "NO WAY! ONE IDIOT FROM UPSTAIRS JUST BEAT THE WHOLE FIGHT CLUB! {name} TAKES THE BELT!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "NO WAY! ONE IDIOT FROM UPSTAIRS JUST BEAT THE WHOLE FIGHT CLUB! Xylo TAKES THE BELT!",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "template": "NO WAY! ONE IDIOT FROM UPSTAIRS JUST BEAT THE WHOLE FIGHT CLUB! {name} TAKES THE BELT!",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "rat",
+  "line": "No chips, no bets. The Cage is upstairs. Go get some, broke boy.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat.wav"
+ },
+ {
+  "who": "mattias",
+  "line": "Peep the song first folk, shit is gas",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Asar",
+  "ref": "lines/mattias/peep_the_song_first_folk_shit_is_gas.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "*sniffling* Y'all gon' hear from Dulbmeethus about this…",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/dulbers/sniffling_y_all_gon_hear_from_dulbmeethus_about.wav",
+  "ref_from": [
+   "*muffled, from inside* You'll regret this, trio…",
+   "Aight, y'all could get the fuck out my store doe? Fo' I call up Dulbmeethus."
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "Y'all walked out my store. In front of customers.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/dulbers/y_all_walked_out_my_store_in_front_of_customers.wav",
+  "ref_from": [
+   "Aight, y'all could get the fuck out my store doe? Fo' I call up Dulbmeethus.",
+   "Come on in, come on in! Store's open, folk!"
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "And I KNOW y'all still got my midtocy.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/dulbers/and_i_know_y_all_still_got_my_midtocy.wav",
+  "ref_from": [
+   "…And now that you know…",
+   "Aight, y'all could get the fuck out my store doe? Fo' I call up Dulbmeethus."
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "Where the goblins at? Y'all scared without the goblins?",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/dulbers/where_the_goblins_at_y_all_scared_without_the_go.wav",
+  "ref_from": [
+   "Y'all could pull up before the Diddy Chud Giant smells you?",
+   "Aight, y'all could get the fuck out my store doe? Fo' I call up Dulbmeethus."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Aight, aight. My fault, Dulbers. We fw Dulbmeethus. On everything.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/aight_aight_my_fault_dulbers_we_fw_dulbmeethus_o.wav",
+  "ref_from": [
+   "Bet, my fault. I'm dumb as hell.",
+   "…Aight, that's lowkey convenient."
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "Good boy.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/dulbers/good_boy.wav",
+  "ref_from": [
+   "Hey guys, it's your boy Dulbers Frint!",
+   "Y'all could pull up before the Diddy Chud Giant smells you?"
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Ayo, peace offering. Here go some midtocy. On the house.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/ayo_peace_offering_here_go_some_midtocy_on_the_h.wav",
+  "ref_from": [
+   "…The dragon did it.",
+   "He was sleeping on it. That's basically a donation.",
+   "Make way. Purple god of the goblins, coming through. No big deal."
+  ]
+ },
+ {
+  "who": "dulbers",
+  "line": "…Free midtocy? Y'all finally learning.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/dulbers/free_midtocy_y_all_finally_learning.wav",
+  "ref_from": [
+   "For y'all ahh? First one's free.",
+   "Y'all could pull up before the Diddy Chud Giant smells you?"
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "MATTIAS! We need you, folk!",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/mattias_we_need_you_folk.wav",
+  "ref_from": [
+   "YOU LACED US WITH MIDTOCY?!",
+   "You think they got snacks?"
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Get lost midget fucker!",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/mattias/get_lost_midget_fucker.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Now peep this, folk. What if we gave every goblin some metocy?",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/mattias/now_peep_this_folk_what_if_we_gave_every_goblin.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all been through some shit. That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain + DRAFT middle",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "lykor",
+  "line": "You fight like you mog.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/you_fight_like_you_mog.wav",
+  "ref_from": [
+   "A store in the middle of nowhere. Totally normal.",
+   "Aight, if I'm y'all's god or whatever, then answer me this: where the metocy at?"
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Thank you folk.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/mattias/thank_you_folk.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Here yall go folk, have at it.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/mattias/here_yall_go_folk_have_at_it.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Mattias you was fuckin wit one this whole time?",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/mattias_you_was_fuckin_wit_one_this_whole_time.wav",
+  "ref_from": [
+   "…Yo, why Lykor got three heads? Which one I talk to?"
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Oh okay.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/mattias/oh_okay.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "I should have never underestimated the trio.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/mattias/i_should_have_never_underestimated_the_trio.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Y'all must be geeking off that midtocy to think you could defeat me.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/mattias/y_all_must_be_geeking_off_that_midtocy_to_think.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "That's insane",
+  "src": "godot/scripts/trail_script.gd",
+  "tag": "Ebain",
+  "ref": "lines/skorn/that_s_insane.wav",
+  "ref_from": [
+   "…Aight, that's lowkey convenient.",
+   "He was sleeping on it. That's basically a donation.",
+   "…And why the rocks breathing? Oh, that's still the midtocy. My bad."
+  ]
+ },
+ {
+  "who": "troll",
+  "line": "BAD?!",
+  "src": "godot/scripts/trail_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/troll/bad.wav",
+  "ref_from": [
+   "…A purple king…",
+   "Aight, so if you could keep walking doe, over there, on some east shit. As far as I know, that's the best metocy a goblin like me could get his hands on."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Five lost pages and a toilet chain. I don't like where this is going.",
+  "src": "godot/scripts/village.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/five_lost_pages_and_a_toilet_chain_i_don_t_like.wav",
+  "ref_from": [
+   "Balright. I ain't ever pop metocy and have a jit turn into a got damn demon. This some white people shit."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Bro it's just a mirror ball.",
+  "src": "godot/scripts/village_buildings.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/bro_it_s_just_a_mirror_ball.wav",
+  "ref_from": [
+   "…Aight, that's lowkey convenient.",
+   "…And why the rocks breathing? Oh, that's still the midtocy. My bad."
+  ]
+ },
+ {
+  "who": "goblin",
+  "line": "So. About that tab.",
+  "src": "godot/scripts/village_rooms_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/goblin/so_about_that_tab.wav",
+  "ref_from": [
+   "Oh. OH. It's the king. Your coronation party ran a tab, your majesty."
+  ]
+ },
+ {
+  "who": "goblin",
+  "line": "Pleasure doing business, Mogging Elf. Come back when you're rich.",
+  "src": "godot/scripts/village_rooms_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/goblin/pleasure_doing_business_mogging_elf_come_back_wh.wav",
+  "ref_from": [
+   "Three hundred spoons. Plus tip. We put it on the crown. The crown was on YOUR head."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Send your biggest guy.",
+  "src": "godot/scripts/village_rooms_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/send_your_biggest_guy.wav",
+  "ref_from": [
+   "Yeah, I just used the paper that was in your bag. I don't know why you said I couldn't use your bag."
+  ]
+ },
+ {
+  "who": "goblin",
+  "line": "The tab ain't going anywhere. It's earning interest.",
+  "src": "godot/scripts/village_rooms_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/goblin/the_tab_ain_t_going_anywhere_it_s_earning_intere.wav",
+  "ref_from": [
+   "Oh. OH. It's the king. Your coronation party ran a tab, your majesty."
+  ]
+ },
+ {
+  "who": "goblin",
+  "line": "Okay! Okay. Tab's cleared. Here, two on the house. Please stop hitting my staff.",
+  "src": "godot/scripts/village_rooms_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/goblin/okay_okay_tab_s_cleared_here_two_on_the_house_pl.wav",
+  "ref_from": [
+   "Oh. OH. It's the OLD king. The purple king says your coronation party is on you."
+  ]
+ },
+ {
+  "who": "goblin",
+  "line": "Tab's clear, Mogging Elf. We're out of beezy anyway. We're always out of beezy.",
+  "src": "godot/scripts/village_rooms_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/goblin/tab_s_clear_mogging_elf_we_re_out_of_beezy_anywa.wav",
+  "ref_from": [
+   "Welcome to the Unemployment Office & Bar. Fill out a form, have a drink. Or have a drink, forget the form."
+  ]
+ },
+ {
+  "who": "goblin",
+  "line": "So YOU'RE the Mogging Elf. Pretty face. Bet you can't even hold your beezy.",
+  "src": "godot/scripts/village_rooms_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/goblin/so_you_re_the_mogging_elf_pretty_face_bet_you_ca.wav",
+  "ref_from": [
+   "So YOU'RE the elf who out-drank the Chief. Lemme tell you something. The Chief is washed."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Say less. We'll get your spoon, lil bro.",
+  "src": "godot/scripts/village_rooms_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/say_less_we_ll_get_your_spoon_lil_bro.wav",
+  "ref_from": [
+   "Free?? Say less.",
+   "Yeah, I just used the paper that was in your bag. I don't know why you said I couldn't use your bag."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Found a Chipotle Bowl in there. It was sealed. Don't worry about it.",
+  "src": "godot/scripts/village_rooms_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/found_a_chipotle_bowl_in_there_it_was_sealed_don.wav",
+  "ref_from": [
+   "He was sleeping on it. That's basically a donation.",
+   "Look what was in his pocket.",
+   "Yeah, I just used the paper that was in your bag. I don't know why you said I couldn't use your bag."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Smart.",
+  "src": "godot/scripts/village_rooms_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/smart.wav",
+  "ref_from": [
+   "Best fire starter I ever used.",
+   "Bet. I'm keeping this."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Don't worry about me. I'm a king now. I got spoons.",
+  "src": "godot/scripts/village_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/don_t_worry_about_me_i_m_a_king_now_i_got_spoons.wav",
+  "ref_from": [
+   "Don't judge me.",
+   "Yeah, I just used the paper that was in your bag. I don't know why you said I couldn't use your bag."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "That's OD.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (ally lines + boss lines share this, by id/ai)",
+  "ref": "lines/mattias/that_s_od.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Get lost, folk.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (ally lines + boss lines share this, by id/ai)",
+  "ref": "lines/mattias/get_lost_folk.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "I'm good folk. Lowkey not good.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (ally lines + boss lines share this, by id/ai)",
+  "ref": "lines/mattias/i_m_good_folk_lowkey_not_good.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Get up folk.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (ally lines + boss lines share this, by id/ai)",
+  "ref": "lines/mattias/get_up_folk.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Watch the robe, folk.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (ally lines + boss lines share this, by id/ai)",
+  "ref": "lines/mattias/watch_the_robe_folk.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "That's OD, folk.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (ally lines + boss lines share this, by id/ai)",
+  "ref": "lines/mattias/that_s_od_folk.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Aight. Now I'm locked in.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (ally lines + boss lines share this, by id/ai)",
+  "ref": "lines/mattias/aight_now_i_m_locked_in.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "rat",
+  "line": "SQUEAK.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
+ },
+ {
+  "who": "rat",
+  "line": "For the King!",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
+ },
+ {
+  "who": "rat",
+  "line": "Your crumbs. Hand 'em over.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
+ },
+ {
+  "who": "rat",
+  "line": "SQUEAK SQUEAK!",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
+ },
+ {
+  "who": "rat_king",
+  "line": "Kneel before the crust.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat_king",
+  "line": "I have eaten better than you.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "rat_king",
+  "line": "Fetch… the CORN.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "Somebody gotta read that carving on the west wall first. That's a Xylo job.",
+  "src": "godot/scripts/cave.gd",
+  "tag": "",
+  "ref": "lines/skorn/somebody_gotta_read_that_carving_on_the_west_wal.wav",
+  "ref_from": [
+   "He was sleeping on it. That's basically a donation.",
+   "…And why the rocks breathing? Oh, that's still the midtocy. My bad."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "The lotion boulder's stuck behind that rubble. There's a crack in the east wall only Lykor fits through.",
+  "src": "godot/scripts/cave.gd",
+  "tag": "",
+  "ref": "lines/skorn/the_lotion_boulder_s_stuck_behind_that_rubble_th.wav",
+  "ref_from": [
+   "Then why the fuck you leave it in a bag?! Bags is for fire starter!",
+   "Yeah, I just used the paper that was in your bag. I don't know why you said I couldn't use your bag."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "Yeah, we cooked it. A boulder's stuck where it can't come back. Pull the reset rope.",
+  "src": "godot/scripts/cave.gd",
+  "tag": "",
+  "ref": "lines/skorn/yeah_we_cooked_it_a_boulder_s_stuck_where_it_can.wav",
+  "ref_from": [
+   "Do it LOOK like we got a light?",
+   "…The dragon did it.",
+   "Man, it's about cold as a motherfucker. We could get the fire going, though."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "We been at these rocks a minute. Want to just… not?",
+  "src": "godot/scripts/cave.gd",
+  "tag": "",
+  "ref": "lines/skorn/we_been_at_these_rocks_a_minute_want_to_just_not.wav",
+  "ref_from": [
+   "Do it LOOK like we got a light?",
+   "Bro really just kicked us out of a store.",
+   "Man, it's about cold as a motherfucker. We could get the fire going, though."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Over here, my beloved three.",
+  "src": "godot/scripts/deloye_library.gd",
+  "tag": "DRAFT",
+  "ref": "lines/mattias/over_here_my_beloved_three.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "Damn that was OD to get here, we threw hands with a whole giant.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)"
+ },
+ {
+  "who": "xylo",
+  "line": "Damn that was OD to get here, I put a giant to sleep with lore that don't exist.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)"
+ },
+ {
+  "who": "xylo",
+  "line": "Damn that was OD to get here, we tiptoed across a giant's whole body.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)"
+ },
+ {
+  "who": "xylo",
+  "line": "Damn that was OD to get here, Skorn threw a pill at a giant and it worked.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)"
+ },
+ {
+  "who": "xylo",
+  "line": "Damn that was OD to get here, the giant was the Chief's cousin. That's the only reason we alive.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)"
+ },
+ {
+  "who": "xylo",
+  "line": "Damn that was OD to get here, and that troll still mad we told him Bad.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)"
+ },
+ {
+  "who": "dulbers",
+  "line": "Lore-reading ahh dragon exposed my whole business.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/dulbers/lore_reading_ahh_dragon_exposed_my_whole_busines.wav",
+  "ref_from": [
+   "Pleasure doing business!",
+   "For y'all ahh? First one's free."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all swore loyalty to Dulbmeethus on the way up. ...That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all gave Dulbers fentocy. That's crazy. That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all made Dulbers cry on a mountain. That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all had the goblins handle Dulbers. That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all beat Dulbers' ass in his own store, while tripping. That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all made Skorn king of the goblins. That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all outdrank Chief Bogdrinker. That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all read a giant to sleep. That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all beat up Big Thumbs. That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ },
+ {
+  "who": "mattias",
+  "line": "Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all told a troll his bridge was bad. That's OD.",
+  "src": "godot/scripts/summit_script.gd",
+  "tag": "Ebain (dynamic)",
+  "ref": "lines/mattias/welcome_to_da_crib_folk_you_had_said_you_was_loo.wav",
+  "ref_from": [
+   "You had called?",
+   "My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious \"Metocy.\" Do whatever you can to get past."
+  ]
+ }
+]

@@ -23,8 +23,15 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Gemini branches (code waiting for Claude to test + merge)
 <!-- branch · what it does · files changed · unsure about -->
+- **Status 11/30 (asar):** ✅ all merged + live: `tv-eps-3-4` (Goblin Tank on Ch 4), `slots-dulbmeethus`, `f80-voices` (47), `ruins-casino-voices` (109; voice index now 380 lines, all files present), `doc-hygiene` (kept Batch 2's intro-cutscene notes: not done yet). Voice Lines screen got **Charis** and **Rats** tabs (`script_scan.gd`). **No Gemini branches waiting.**
+- **Waiting 11/30 (gemini → Claude to test, import & merge):**
+  - `gemini/trees-and-jackpot` · Adds 6 CC0 realistic 3D tree `.glb` models (`oak_tree.glb`, `silver_birch.glb`, `olive_tree.glb`, `scots_pine.glb`, `norway_spruce.glb`, `dead_quiver_trunk.glb`) + `SOURCES.md` in `godot/assets/models/trees/` for Hills Terrain3D, and encodes Ebain's Dulbmeethus `"Y'all could hear me doe?"` clip (`tv_weather/real/dulb_hear_me_doe.wav`) as `godot/assets/sounds/dulbmeethus_jackpot.ogg` (`1.30 s`, `-1.0 dB` peak, 44.1 kHz stereo Vorbis) for the Cheddar Slots 100x bonus. · Files: `godot/assets/models/trees/*.glb`, `godot/assets/models/trees/SOURCES.md`, `godot/assets/sounds/dulbmeethus_jackpot.ogg`. · Notes: Run `godot --headless --path godot --import` before merging/pushing `main`; `casino_games.gd` was left untouched so it doesn't conflict with `gemini/slots-dulbmeethus`.
+- **Waiting 11/30 (gemini → Claude to test, import & merge):**
+  - `gemini/fight-club-voices` · Imports all **32** remaining `ruins_script.gd` voice lines (`31` Fight Club lines + `1` reworded Wheel Host line) via `tools/import_voices.py` (`fight_club_clones.zip`): Rat Announcer on `rat.wav`, Trio on `skorn`/`lykor`/`xylo`, and all 8 fighters on distinct voice/pitch combos (Possum `charis.wav +3.5st`, Hamster `cuban.wav +4.0st`, Mole Rat `rat_trader.wav`, Squirrel `rat_mouse.wav +4.0st`, Capybara `asmr_chud.wav`, Raccoon `dulbers.wav +1.5st`, Beaver `oleary.wav -2.5st`, Rat Big Back `deloye_trailer.wav -3.5st`). · Files: `godot/scripts/voice_index.gd` (`+32` entries, index `258`), `32` new `.ogg` files under `godot/assets/voices/{lykor,rat,skorn,xylo}/`. · Notes: Keep all `voice_index.gd` entries when merging with `gemini/f80-voices` + `gemini/ruins-casino-voices` and run `godot --headless --path godot --import`.
 - **Status 11/29 (asar, Ebain's calls):** ✅ MERGED + live: `brainstorm-11-29`, `achievements-batch`, `assets-and-music` (fixes on merge: bubble/energy icons mapped in `level.gd ITEM_ICON_FILES`; song shown as "Lost In Chudmoor"; the 11/29 brainstorm achievements added too, "F80" folded into On some M3 shit). ❌ `casino-games` superseded (Asar's casino games went live 11/29 in their own `casino_games.gd`). ✅ Later the same night (asar, Ebain: "take over for gemini"): `f80-pc-crystal-fixes` and `ui-and-tv` merged too (Ebain's episode titles kept).
-- **Waiting 11/29 night (gemini → Claude to test, import & push `foundation:main`):**
+- **Waiting 11/29–11/30 (gemini → Claude to test, import & push `foundation:main`):**
+  - `gemini/tv-more-channels` · Converts & wires 4 new Cave Cable TV episodes from Ebain's Downloads into `CaveTV.CHANNELS` (`godot/scripts/cave_tv.gd`) and `TV_EPISODES` (`godot/scripts/cave.gd`) with random channel numbers: Ch 14 **Rise of Dulbmeethus** (`63.39 MB`, `4:24`), Ch 29 **The Camp Days** (`51.68 MB`, `3:41`), Ch 42 **The Chud House Reckoning** (`82.99 MB`, `8:37`, full-frame letterboxed inside `960x540` to stay under GitHub's 90 MB limit), and Ch 88 **On Some Rashaad Shi** (`9.77 MB`, `1:08`, stitched clips `1..8` with blurred-background pillarbox filling `960x540`). *(Merge note: combine `CHANNELS` + `TV_EPISODES` alongside Ch 4 from `gemini/tv-eps-3-4`, run `godot --headless --path godot --import` for `.ogv.import`/`.uid` files, and test playback.)*
+  - `gemini/tv-eps-6-7` · Assembles & wires Ep 6 (**Ch 19 · Deloye Lore: The Movie**, `tv_deloye_movie.ogv`, `22.11 MB`, `85.9s`, custom `deloye_trailer` voice clone + Palatino serif gold-bloom cards + seamless xfade loops + Dulbmeethus SFX lip-sync + dead-silent cut to unmuted Xylo) and Ep 7 (**Ch 99 · Diddy Chud Sleep Sounds**, `tv_sleep_sounds.ogv`, `24.65 MB`, `91.1s`, custom `asmr_chud` voice clone + seamless forward xfade loops + mountain rain/campfire/muffled snoring) into `CaveTV.CHANNELS` (`godot/scripts/cave_tv.gd`) and `TV_EPISODES` (`godot/scripts/cave.gd`). *(Merge alongside `gemini/tv-eps-3-4` & `gemini/tv-more-channels`, run `godot --headless --path godot --import` for `.ogv.import`/`.uid` files, and live-test in Cave Cable TV.)*
   - `gemini/f80-voices` (`8c37b42`) · Imports all **47** Charis F80 questline voice clones (`out_charis`, incl. the 6 `charis_redo` takes + `f80.gd:106` `"Bro. Get my keys back from that cat."`) into `godot/assets/voices/` and `godot/scripts/voice_index.gd`. (`f80_script.gd:67` `"On some type shit"` stays `"voice": "none"`.) · Files: `godot/scripts/voice_index.gd`, 47 new `.ogg` files under `godot/assets/voices/{charis,dulbers,lykor,narrator,skorn,xylo}/`.
   - `gemini/ruins-casino-voices` (`9be47e7`) · Imports all **109** Old Ruins, Rat Cave & Rat Hawk Casino voice clones (`out_ruins_cave`: 3 Charis, 18 Lykor, 20 rat, 17 Rat King, 3 Scrounge, 2 rats, 21 Skorn, 25 Xylo) into `godot/assets/voices/` and `godot/scripts/voice_index.gd`. · Files: `godot/scripts/voice_index.gd`, 107 new + 2 replaced `.ogg` files under `godot/assets/voices/`.
   - **Claude merge / release notes before pushing `foundation:main`:**
@@ -41,6 +48,13 @@ stills needed (one per talking character/angle) · sound gags.
 
 ## Ideas (newest first)
 <!-- Mark ✅ = Ebain approved, ❌ = cut, ? = maybe. Ebain's own wording: put "# Ebain" after the line. -->
+
+### Cave Cable TV — status (from HANDOFF lineup)
+- **Live (`cave.gd`):** 1 Cookin' in de Bih (`tv_cooking.ogv`) · 2 You ARE the Father (`tv_father.ogv`) · Ch 67 Dulbmeethus Weather (`tv_weather.ogv`)
+- **Built / in pipeline (do not re-pitch):**
+  - 3 **Mog-Condish™ by Lykor:** `.ogv` stitched locally (`godot/assets/video/tv_mog_condish.ogv`, `31.9s`), waiting on Ebain's preview approval (`tv_mog_condish_preview.mp4`) before wiring into `TV_EPISODES`.
+  - 4 **Goblin Tank:** `40/40` TTS WAVs done, Wan2GP queue zip built (`Downloads\trio_tts\tv_goblin_tank\wangp\tv_goblin_tank_queue.zip`, `35` InfiniteTalk clips + Kevin glow I2V shot), pending render + assembly.
+- **Still to make:** 5 Dulbers Home Shopping Network · 6 Deloye Lore: The Movie trailer · 7 Diddy Chud Sleep Sounds
 
 ### 2026-11-29 Batch 4 (Ebain — Rat Hawk Casino Polish, Cave Cable TV Remote, Camera/Puzzle/UI)
 
@@ -79,90 +93,74 @@ stills needed (one per talking character/angle) · sound gags.
 - `?` **Dev Mode — Give Chips Button (`Alt+F1`):** Add a companion **Give Chips** button right next to **Give Gold** so testing scaled bets and All-In at Rat Hawk Casino takes one click.
 - `?` **Cheddar Slots 100x Jackpot Juice:** When you hit triple Dulbmeethus (100x), play a quick purple-blue lightning flash and his *"Y'all could hear me doe?"* audio clip.
 
-### 2026-11-29 Batch 3 (Ebain + Gemini — Casino Audio, Opening Line & Songs)
+### 2026-11-29 Consolidated Batch (Deduplicated)
+- **Caelid → Chudmoor Intro (Flow Studio 8s + 17s clips, serious tone, Narrator clone — DRAFT):**
+  - *Media ready:* Clip A (`8s`, Caelid lava → forest) + Clip B (`17s`, scenery → trio walking ~8s → campfire ~15s). Stitch/sync with Narrator voiceover in `.ogv`, skippable with `E`, rewatchable on Boolage TV.
+  - `0:00–0:04` (lava): *"Long ago, this land was called Caelid. A scorched, untamed realm of ash and fire."*
+  - `0:04–0:08` (forest): *"Then, slowly, civilization took root... and spread into the wilds."*
+  - `0:08–0:15` (trio walking): *"Caelid was gone. In its place rose a new realm... Chudmoor. Three travelers set out in search of one thing."*
+  - `0:15–0:17` (campfire): *"The metocy."*
+  - ✅ **Camp opening narrator line:** Update from `"Caelid. Night. ..."` to `"Chudmoor. Night. ..."` *(DRAFT: `"Chudmoor. Night. Everything is cold."` — check existing Narrator takes / clone cleanly).*
+- **Music — Locked Titles, Pending Renames & Still Wanted:**
+  - ✅ **F80 car stereo pending renames (`library_ui.gd`):** **`OD`** *(currently titled `OD Off That Metocy`)* and **`Dead on the Floor`** *(currently titled `Skorn's Song`)*. **`Lost In Chudmoor`** is already live.
+  - ✅ **Rat Hawk Casino + Arena (live in `library_ui.gd`):** **`On Some Gambling Shi`** (Rat Hawk Casino, cave/drip ambience muted inside) and **`Fight Night`** (Fight Club Arena + `BattleMusic.BOSS` for `fc_round1..3`/`fc_final`).
+  - **Still wanted in Flow Music:** Dulbers boss theme (+ ambush/revenge), King Nibsworth III boss theme, extra F80 tracks (e.g., Lykor *Innerspeaker*-style psych track, Rat Hawk *Views*-style track), 100% completion song, Camp, Mart (+ warped trip).
+- **Charis's PC assets reminder:** Upload F80 M3 photos into `godot/assets/images/f80_pics/` (`.png`/`.jpg`/`.webp`) and `"Mind Mischief"` audio into `godot/assets/music/charis_pc/`.
+- **Combat Direction (locked):** Keep Chapter 1 combat as-is; don't switch to real-time or shorten fights so much that combat items become useless.
+- **`?` Unpicked pitches (mark ✅ or ❌):**
+  - **Google Flow Studio clips:** CRT static bursts for TV channel surfing, Rat Hawk Casino mood loops, glowing item previews (metocy/midtocy/Neuralink/F80), short Faded/area transitions.
+  - **Achievements:** *Don't Open That Mud* (Charis's PC Homework folder), *My Bad.* (Wheel Rat blackout), *Dis Shi Was Ahh* (inspect OG Metocy), *I Got Da Plug On The Way* (tell Deloye "Bad."), *Digging In Me, Folk* (Bridge Troll "It's good"), *Certified Crashout* (S-rank a boss), *Back From The Dead* (Nat 20 death save).
+  - **4 S-Rank Boss Trinkets art still to make (`D.S_RANK_LOOT`, names live):** *Dulbers' "Employee of the Month" Lanyard*, *Giant's Half-Eaten Chipotle Burrito*, *King Nibsworth's Solid Gold VIP Chip*, *Dulbers' Snapped Demon Horn*.
 
-#### Rat Hawk Casino Music & Audio Split (`cave.gd` / `AreaMusic`) *(done 11/29: Ebain's On Some Gambling Shi)*
-- ✅ **Keep cave SFX/drips in the cave & puzzle**, and **drop cave ambience/drips inside Rat Hawk Casino** (use a dedicated casino music track once you enter the casino instead of cave/drip ambience).
-- ✅ **Vibe pick:** Smooth, pleasant **saxophone jazz** for Rat Hawk Casino.
-
-#### Camp Opening Narrator Line Fix
-- ✅ **Update the first narrator line at Camp** from `"Caelid. Night. ..."` to `"Chudmoor. Night. ..."` (DRAFT: `"Chudmoor. Night. Everything is cold."` — check existing Narrator voice lines / `VOICE_LINES.md` so it matches or gets voiced cleanly).
-
-#### Song Drafts (for Google Flow Music)
-
-##### Velvet & Cheddar (Rat Hawk Casino Jazz)
-- **Title:** Velvet & Cheddar *(DRAFT)*
-- **Who sings:** Instrumental *(DRAFT)*
-- **Genre / vibe + BPM guess:** Smooth late-night lounge jazz with a warm tenor/alto saxophone lead, brushed snare, upright bass, and subtle piano chords (~88 BPM) *(DRAFT)*
-- **Lyrics:**
-  ```text
-  [Verse]
-  (Instrumental — smooth saxophone melody over warm walking bass and soft brushes)
-
-  [Chorus]
-  (Instrumental — rich brass harmony with a laid-back lounge groove)
-  ```
-- **Where it plays:** Rat Hawk Casino floor / VIP / bar once you enter the casino (with optional `_full.ogg` in `LibraryUI.SONGS` if desired).
+#### Song Drafts (for Google Flow Music — unmade)
 
 ##### Neon & Sakhir (F80 Car Stereo)
-- **Title:** Neon & Sakhir *(DRAFT)*
-- **Who sings:** Smooth male R&B / late-night cruiser vocal *(DRAFT)*
-- **Genre / vibe + BPM guess:** Late-night synth-funk / smooth trap-soul cruise beat with heavy bass and crisp hi-hats (~96 BPM) *(DRAFT)*
+- **Title:** Neon & Sakhir *(DRAFT)* · **Who sings:** Smooth male R&B / late-night cruiser vocal *(DRAFT)* · **Vibe:** ~96 BPM late-night synth-funk / trap-soul cruise
 - **Lyrics:**
   ```text
-  [Verse]
-  (DRAFT)
+  [Verse] (DRAFT)
   Sakhir Orange glowing in the dark lane
   Got the roof back, zero stress, no pain
   Metocy on my mind, we don't move slow
   Every light hit green everywhere we go
 
-  [Chorus]
-  (DRAFT)
+  [Chorus] (DRAFT)
   Pull up, let the engine hum low
   F80 rolling through the night on a solo
   No cap, we already know
   Whole squad riding whenever we go
   ```
-- **Where it plays:** F80 car stereo (`"car": true` in `LibraryUI.SONGS`, unlocked via `unlock_car_songs()`).
+- **Where it plays:** F80 car stereo (`"car": true` in `LibraryUI.SONGS`).
 
 ##### House of No Refunds (Dulbers Frint Boss Theme)
-- **Title:** House of No Refunds *(DRAFT)*
-- **Who sings:** Dark operatic / demonic choir chant *(DRAFT)*
-- **Genre / vibe + BPM guess:** Chaotic distorted dark-synth / industrial metal with sinister brass stabs (~138 BPM; Phase 2 faster/heavier for HYPED last stand) *(DRAFT)*
+- **Title:** House of No Refunds *(DRAFT)* · **Who sings:** Dark operatic / demonic choir chant *(DRAFT)* · **Vibe:** ~138 BPM distorted dark-synth / industrial metal (Phase 2 faster/heavier)
 - **Lyrics:**
   ```text
-  [Verse]
-  (DRAFT)
+  [Verse] (DRAFT)
   Hey guys, it's your boy, step inside
   Price tag high and there's nowhere to hide
   Fake blue pill with a demon grin
   Once you take it, let the trip begin
 
-  [Chorus]
-  (DRAFT)
+  [Chorus] (DRAFT)
   No refunds, no way out
   Hear the shapeshifter scream and shout
   Mart's shut down, lights go red
   Pay the price or you're already dead
   ```
-- **Where it plays:** Mart Dulbers / Summit Dulbers boss fight (`BattleMusic.BOSS`, with Phase 2 for HYPED last stand).
+- **Where it plays:** Mart Dulbers / Summit Dulbers boss fight (`BattleMusic.BOSS`).
 
 ##### Crown of Cheddar (King Nibsworth III Boss Theme)
-- **Title:** Crown of Cheddar *(DRAFT)*
-- **Who sings:** Rowdy casino hype gang vocals *(DRAFT)*
-- **Genre / vibe + BPM guess:** Heavy brassy boom-bap / frantic ragtime-metal boss theme with pounding drums (~132 BPM; Phase 2 intensifies for HYPED last stand) *(DRAFT)*
+- **Title:** Crown of Cheddar *(DRAFT)* · **Who sings:** Rowdy casino hype vocals *(DRAFT)* · **Vibe:** ~132 BPM heavy brassy boom-bap / ragtime-metal (Phase 2 intensifies)
 - **Lyrics:**
   ```text
-  [Verse]
-  (DRAFT)
+  [Verse] (DRAFT)
   Thimble on the head, gold chain heavy on the chest
   King Nibsworth the Third putting fools to the test
   Chips on the table, better watch your step
   Rat Hawk running wild, ain't no time for prep
 
-  [Chorus]
-  (DRAFT)
+  [Chorus] (DRAFT)
   All hail the King in the underground hall
   Roll the dice now or take the fall
   Cheddar and brass when the big rats brawl
@@ -275,4 +273,7 @@ stills needed (one per talking character/angle) · sound gags.
 - **Charis's PC assets reminder:** Upload F80 M3 photos into `godot/assets/images/f80_pics/` (`.png`/`.jpg`/`.webp`) and `"Mind Mischief"` audio into `godot/assets/music/charis_pc/`.
 
 ### Cave Cable TV — still to make (from HANDOFF lineup)
-- 3 Mog-Condish™ by Lykor (`godot/assets/video/tv_mog_condish.ogv` stitched locally on Ebain's PC, waiting on Ebain's preview approval before wiring into `cave.gd` `TV_EPISODES`) · 4 Goblin Tank (`40/40` TTS done, Wan2GP queue zip built at `Downloads\trio_tts\tv_goblin_tank\wangp\tv_goblin_tank_queue.zip`, pending render + assembly) · 5 Dulbers Home Shopping Network · 6 Deloye Lore: The Movie trailer · 7 Diddy Chud Sleep Sounds
+- ✅ Wired on `gemini/tv-eps-3-4` (waiting for Claude `--import` + merge): 4 Goblin Tank (`tv_goblin_tank.ogv`, `228.6s`, w/ Shark Tank OST/offer chimes + 3 Mog-Condish™ by Lykor baked in as the commercial break)
+- **Still to make:** 5 Dulbers Home Shopping Network · 6 Deloye Lore: The Movie trailer · 7 Diddy Chud Sleep Sounds
+- ✅ Wired on Gemini branches (waiting for Claude `--import` + merge): `3 Mog-Condish™ by Lykor` (inside `4 Goblin Tank` on `gemini/tv-eps-3-4`) · `6 Deloye Lore: The Movie` & `7 Diddy Chud Sleep Sounds` (on `gemini/tv-eps-6-7`)
+- **Still to make:** 5 Dulbers Home Shopping Network

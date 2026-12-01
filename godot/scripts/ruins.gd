@@ -35,6 +35,7 @@ func _configure() -> void:
 	path_pts = PackedVector2Array([Vector2(0, 22), Vector2(1, 12), Vector2(0, 4)])
 	path_width = 1.6
 	bounds = Rect2(-15, -17, 30, 38)
+	terrain_hills = true   # (1.0) Terrain3D ground + 3D trees (terrain_hills.gd)
 	subtitle = "Side Path — The Old Ruins"
 	party_ids = ["skorn", "lykor", "xylo"]
 	party_start = [START, START + Vector3(-1, 0, 1.6), START + Vector3(1, 0, 1.6)]

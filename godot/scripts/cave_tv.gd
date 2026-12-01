@@ -1,15 +1,23 @@
-# CaveTV: the Cave Cable TV player (casino step 7; Gemini 11/29 from Ebain's specs, merged by asar).
-# Channels air continuously; A/D or Left/Right surfs channels with a static snow burst, R restarts from 0:00,
-# C toggles CRT filter, F toggles fullscreen, G toggles channel guide, M mutes, H hides HUD, E/Esc exits.
+# CaveTV: the Cave Cable TV player (casino step 7; Gemini 11/29 from Ebain's specs, merged by asar; remote 11/30 asar).
+# Channels air continuously (live drop-in); A/D or Left/Right surfs channels with a static snow burst, R restarts,
+# Space pause/play, Z slow-mo, X fast-forward, [ / ] skip -10s/+10s, the scrub bar seeks, C CRT, F fullscreen,
+# G channel guide, M mute, H hides the HUD, E/Esc exits. The controls live on a TV-remote panel at the right.
 class_name CaveTV
 extends Control
 
 signal closed
 
-const CHANNELS := [
-	{ "ch": 67, "name": "Dulbmeethus Weather", "path": "res://assets/video/tv_weather.ogv" },
-	{ "ch": 1, "name": "Cookin' in de Bih with Skorn", "path": "res://assets/video/tv_cooking.ogv" },   # Ebain's titles (don't rename)
-	{ "ch": 2, "name": "Metocin Mattias: You ARE the Father", "path": "res://assets/video/tv_father.ogv" },
+const CHANNELS := [   # "dur" = seconds (get_stream_length() is 0 for .ogv, so live airing + the scrub bar use these)
+	{ "ch": 67, "name": "Dulbmeethus Weather", "path": "res://assets/video/tv_weather.ogv", "dur": 121.0 },
+	{ "ch": 23, "name": "Cookin' in de Bih with Skorn", "path": "res://assets/video/tv_cooking.ogv", "dur": 70.0 },   # Ebain's titles (don't rename)
+	{ "ch": 51, "name": "Metocin Mattias: You ARE the Father", "path": "res://assets/video/tv_father.ogv", "dur": 152.0 },
+	{ "ch": 76, "name": "Goblin Tank", "path": "res://assets/video/tv_goblin_tank.ogv", "dur": 229.0 },
+	{ "ch": 14, "name": "Rise of Dulbmeethus", "path": "res://assets/video/tv_rise_of_dulbmeethus.ogv", "dur": 264.0 },
+	{ "ch": 29, "name": "The Camp Days", "path": "res://assets/video/tv_camp_days.ogv", "dur": 221.0 },
+	{ "ch": 42, "name": "The Chud House Reckoning", "path": "res://assets/video/tv_chud_house_reckoning.ogv", "dur": 517.0 },
+	{ "ch": 88, "name": "On Some Rashaad Shi", "path": "res://assets/video/tv_on_some_rashaad_shi.ogv", "dur": 68.0 },
+	{ "ch": 19, "name": "Deloye Lore: The Movie", "path": "res://assets/video/tv_deloye_movie.ogv", "dur": 86.0 },
+	{ "ch": 99, "name": "Diddy Chud Sleep Sounds", "path": "res://assets/video/tv_sleep_sounds.ogv", "dur": 91.0 },
 ]
 
 const CRT_SHADER := """
@@ -57,7 +65,16 @@ var _osd: PanelContainer
 var _osd_lbl: Label
 var _guide: PanelContainer
 var _guide_box: VBoxContainer
-var _controls_bar: PanelContainer
+var _controls_bar: Control   # the remote (right side) + the timeline bar share H-hide
+var _remote: PanelContainer
+var _timeline: PanelContainer
+var _scrub: HSlider
+var _t_lbl: Label
+var _play_btn: Button
+var _slow_btn: Button
+var _fast_btn: Button
+var _scrubbing := false
+var _speed := 1.0
 var _mus_idx := -1
 var _mus_db := 0.0
 
@@ -114,7 +131,7 @@ func _run() -> void:
 	_vp.expand = true
 	if AudioServer.get_bus_index("SFX") != -1:
 		_vp.bus = &"SFX"
-	_vp.finished.connect(func(): _tune(_idx, true, false))
+	_vp.finished.connect(func(): _tune(_idx, true, false, true))
 	_screen_host.add_child(_vp)
 
 	_crt_overlay = ColorRect.new()
@@ -143,45 +160,37 @@ func _run() -> void:
 	_osd_lbl = UITheme.lbl("", 18, Color("#7dff9a"), UITheme.head_font())
 	_osd.add_child(_osd_lbl)
 
+	# Channel guide: overlays the left of the screen, inside the viewport, scrolls if it ever runs long
 	_guide = PanelContainer.new()
-	_guide.anchor_left = 1.0; _guide.anchor_right = 1.0
-	_guide.offset_left = -330; _guide.offset_right = -24; _guide.offset_top = 24; _guide.offset_bottom = 260
+	_guide.anchor_left = 0.0; _guide.anchor_right = 0.0; _guide.anchor_top = 0.0; _guide.anchor_bottom = 0.84
+	_guide.offset_left = 28; _guide.offset_right = 28 + 380; _guide.offset_top = 70; _guide.offset_bottom = 0
 	_guide.add_theme_stylebox_override("panel", UITheme.panel(0.95))
 	_guide.visible = false
 	root.add_child(_guide)
+	var gscroll := ScrollContainer.new()
+	gscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_guide.add_child(gscroll)
 	_guide_box = VBoxContainer.new()
-	_guide_box.add_theme_constant_override("separation", 6)
-	_guide.add_child(_guide_box)
+	_guide_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_guide_box.add_theme_constant_override("separation", 5)
+	gscroll.add_child(_guide_box)
 	_guide_box.add_child(UITheme.lbl("CAVE CABLE GUIDE", 17, "accent", UITheme.head_font()))
 	for i in CHANNELS.size():
 		var c: Dictionary = CHANNELS[i]
 		var idx_copy: int = i
-		var cb := UITheme.button("Ch %d · %s" % [int(c["ch"]), String(c["name"])], 14.0)
+		var cb := UITheme.button("Ch %d · %s" % [int(c["ch"]), String(c["name"])], 13.5)
+		cb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		cb.clip_text = true
+		cb.mouse_filter = Control.MOUSE_FILTER_PASS
 		cb.pressed.connect(func(): _tune(idx_copy, false, true))
 		_guide_box.add_child(cb)
 
-	_controls_bar = PanelContainer.new()
-	_controls_bar.anchor_left = 0.05; _controls_bar.anchor_right = 0.95
-	_controls_bar.anchor_top = 0.89; _controls_bar.anchor_bottom = 0.97
-	_controls_bar.add_theme_stylebox_override("panel", UITheme.panel(0.9))
+	_controls_bar = Control.new()
+	_controls_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_controls_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_controls_bar)
-	var crow := HBoxContainer.new()
-	crow.alignment = BoxContainer.ALIGNMENT_CENTER
-	crow.add_theme_constant_override("separation", 10)
-	_controls_bar.add_child(crow)
-	for pair in [
-		["< Prev [A]", func(): _tune((_idx - 1 + CHANNELS.size()) % CHANNELS.size(), false, true)],
-		["Next [D] >", func(): _tune((_idx + 1) % CHANNELS.size(), false, true)],
-		["Restart [R]", func(): _tune(_idx, true, false)],
-		["CRT [C]", func(): _toggle_crt()],
-		["Full [F]", func(): _toggle_fullscreen()],
-		["Guide [G]", func(): _guide_on = not _guide_on; _guide.visible = _guide_on],
-		["Mute [M]", func(): _toggle_mute()],
-		["Exit [Esc]", func(): _closed = true],
-	]:
-		var b := UITheme.button(pair[0], 13.5)
-		b.pressed.connect(pair[1])
-		crow.add_child(b)
+	_build_timeline()
+	_build_remote()
 
 	_apply_frame()
 	_idx = int(lv.get_meta("cave_tv_idx", 0)) % CHANNELS.size()
@@ -193,12 +202,23 @@ func _run() -> void:
 		_live_t += dt
 		if _live_t >= 2.0:
 			_record_watched(_idx)
+		_update_timeline()
 		if Input.is_action_just_pressed("ui_left") or Input.is_key_pressed(KEY_A) and _just_key(KEY_A):
 			_tune((_idx - 1 + CHANNELS.size()) % CHANNELS.size(), false, true)
 		elif Input.is_action_just_pressed("ui_right") or _just_key(KEY_D):
 			_tune((_idx + 1) % CHANNELS.size(), false, true)
 		elif _just_key(KEY_R):
 			_tune(_idx, true, false)
+		elif _just_key(KEY_SPACE):
+			_toggle_pause()
+		elif _just_key(KEY_Z):
+			_set_speed(1.0 if _speed == 0.5 else 0.5)
+		elif _just_key(KEY_X):
+			_set_speed(1.0 if _speed == 2.0 else 2.0)
+		elif _just_key(KEY_BRACKETLEFT):
+			_skip(-10.0)
+		elif _just_key(KEY_BRACKETRIGHT):
+			_skip(10.0)
 		elif _just_key(KEY_C):
 			_toggle_crt()
 		elif _just_key(KEY_F):
@@ -212,6 +232,9 @@ func _run() -> void:
 			_hud_on = not _hud_on
 			_controls_bar.visible = _hud_on
 			_osd.visible = _hud_on
+			if not _hud_on:
+				_guide_on = false
+				_guide.visible = false
 		elif Input.is_action_just_pressed("ui_cancel") or Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("pause"):
 			_closed = true
 		await lv.get_tree().process_frame
@@ -260,17 +283,17 @@ func _apply_frame() -> void:
 		_bezel.anchor_left = 0.0; _bezel.anchor_right = 1.0; _bezel.anchor_top = 0.0; _bezel.anchor_bottom = 1.0
 		_bezel.offset_left = 0; _bezel.offset_right = 0; _bezel.offset_top = 0; _bezel.offset_bottom = 0
 	else:
-		_bezel.anchor_left = 0.08; _bezel.anchor_right = 0.92; _bezel.anchor_top = 0.06; _bezel.anchor_bottom = 0.87
+		_bezel.anchor_left = 0.025; _bezel.anchor_right = 0.79; _bezel.anchor_top = 0.04; _bezel.anchor_bottom = 0.86
 		_bezel.offset_left = 0; _bezel.offset_right = 0; _bezel.offset_top = 0; _bezel.offset_bottom = 0
 
 
-func _tune(new_idx: int, from_start: bool, snow_burst: bool) -> void:
+func _tune(new_idx: int, from_start: bool, snow_burst: bool, keep_speed := false) -> void:
 	_idx = new_idx
 	_live_t = 0.0
 	var c: Dictionary = CHANNELS[_idx]
 	var path: String = c["path"]
 	_osd_lbl.text = "CH %d  ·  %s" % [int(c["ch"]), String(c["name"]).to_upper()]
-	if snow_burst:   # a manual flip (A/D, the buttons, the guide)
+	if snow_burst:   # a manual flip (A/D, the remote, the guide)
 		Game.achieve("channel_surfing")
 		lv.play_sound("ui_switch", -3.0)
 		var sm := _static_rect.material as ShaderMaterial
@@ -278,19 +301,227 @@ func _tune(new_idx: int, from_start: bool, snow_burst: bool) -> void:
 		var tw := lv.create_tween()
 		tw.tween_method(func(v: float): sm.set_shader_parameter("amount", v), 0.92, 0.0, 0.28)
 	_vp.stop()
+	_vp.paused = false
+	if not keep_speed:
+		_set_speed(1.0, true)
+	if _scrub:
+		_scrub.max_value = _dur()
 	if ResourceLoader.exists(path):
 		var st = load(path)
 		if st:
 			Boolage.mark_seen(path)
 			_vp.stream = st
 			_vp.play()
+			_vp.speed_scale = _speed
 			if not from_start:
-				var slen: float = _vp.get_stream_length()
-				if slen > 4.0:
+				var slen := _dur()
+				if slen > 4.0:   # live airing: every channel runs on the wall clock, so flipping back lands later on
 					var offset: float = fmod(Time.get_unix_time_from_system() + float(_idx) * 37.0, slen - 2.0)
 					_vp.stream_position = offset
 			else:
 				_record_watched(_idx)
+	_refresh_remote()
+
+
+func _dur() -> float:
+	var d := float(CHANNELS[_idx].get("dur", 0.0))
+	if d <= 0.0 and is_instance_valid(_vp):
+		d = _vp.get_stream_length()
+	return maxf(d, 1.0)
+
+
+# --- The remote --------------------------------------------------------------------------------------
+
+func _build_timeline() -> void:
+	_timeline = PanelContainer.new()
+	_timeline.anchor_left = 0.025; _timeline.anchor_right = 0.79; _timeline.anchor_top = 0.88; _timeline.anchor_bottom = 0.96
+	_timeline.add_theme_stylebox_override("panel", UITheme.panel(0.9))
+	_controls_bar.add_child(_timeline)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_timeline.add_child(row)
+	_scrub = HSlider.new()
+	_scrub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scrub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_scrub.min_value = 0.0
+	_scrub.max_value = 100.0
+	_scrub.step = 0.1
+	_scrub.custom_minimum_size = Vector2(0, 26)
+	_scrub.drag_started.connect(func(): _scrubbing = true)
+	_scrub.drag_ended.connect(func(_changed: bool):
+		_scrubbing = false
+		_seek(_scrub.value))
+	_scrub.value_changed.connect(func(v: float):   # click on the track (no drag) seeks straight away
+		if not _scrubbing:
+			_seek(v))
+	row.add_child(_scrub)
+	_t_lbl = UITheme.lbl("0:00 / 0:00", 16, Color("#7dff9a"), UITheme.head_font())
+	_t_lbl.custom_minimum_size = Vector2(130, 0)
+	_t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(_t_lbl)
+
+
+func _remote_btn(text: String, cb: Callable, tint := Color("#2a2a30"), fsize := 13.0) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 38)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_override("font", UITheme.head_font())
+	b.add_theme_font_size_override("font_size", int(fsize))
+	b.add_theme_color_override("font_color", Color("#e8e4da"))
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	for st in ["normal", "hover", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = tint.lightened(0.18) if st == "hover" else (tint.darkened(0.3) if st == "pressed" else tint)
+		sb.set_corner_radius_all(14)
+		sb.border_color = Color(0, 0, 0, 0.6)
+		sb.border_width_bottom = 3 if st != "pressed" else 1
+		sb.content_margin_left = 4; sb.content_margin_right = 4
+		b.add_theme_stylebox_override(st, sb)
+	b.pressed.connect(func():
+		UITheme.play("pick")
+		cb.call())
+	return b
+
+
+func _build_remote() -> void:
+	_remote = PanelContainer.new()
+	_remote.anchor_left = 0.81; _remote.anchor_right = 0.975; _remote.anchor_top = 0.04; _remote.anchor_bottom = 0.96
+	var body := StyleBoxFlat.new()   # a chunky black plastic remote
+	body.bg_color = Color("#141418")
+	body.border_color = Color("#3a3a44")
+	body.set_border_width_all(3)
+	body.set_corner_radius_all(40)
+	body.shadow_color = Color(0, 0, 0, 0.6)
+	body.shadow_size = 10
+	body.content_margin_left = 16; body.content_margin_right = 16
+	body.content_margin_top = 18; body.content_margin_bottom = 18
+	_remote.add_theme_stylebox_override("panel", body)
+	_controls_bar.add_child(_remote)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 9)
+	_remote.add_child(col)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	col.add_child(top)
+	var brand := UITheme.lbl("CHUDVISION", 12, Color("#8f6e33"), UITheme.head_font())
+	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	brand.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	top.add_child(brand)
+	var power := _remote_btn("OFF", func(): _closed = true, Color("#a3201c"), 12.0)
+	power.size_flags_horizontal = Control.SIZE_SHRINK_END
+	power.custom_minimum_size = Vector2(54, 38)
+	power.tooltip_text = "Turn it off [Esc]"
+	top.add_child(power)
+
+	col.add_child(_remote_label("CHANNEL"))
+	var chs := HBoxContainer.new()
+	chs.add_theme_constant_override("separation", 8)
+	col.add_child(chs)
+	chs.add_child(_remote_btn("CH -", func(): _tune((_idx - 1 + CHANNELS.size()) % CHANNELS.size(), false, true), Color("#26324a"), 15.0))
+	chs.add_child(_remote_btn("CH +", func(): _tune((_idx + 1) % CHANNELS.size(), false, true), Color("#26324a"), 15.0))
+
+	col.add_child(_remote_label("PLAYBACK"))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	col.add_child(grid)
+	grid.add_child(_remote_btn("-10s", func(): _skip(-10.0)))
+	_play_btn = _remote_btn("PAUSE", func(): _toggle_pause(), Color("#2f5a34"), 12.0)
+	grid.add_child(_play_btn)
+	grid.add_child(_remote_btn("+10s", func(): _skip(10.0)))
+	_slow_btn = _remote_btn("SLOW", func(): _set_speed(1.0 if _speed == 0.5 else 0.5), Color("#2a2a30"), 12.0)
+	grid.add_child(_slow_btn)
+	grid.add_child(_remote_btn("0:00", func(): _tune(_idx, true, false), Color("#2a2a30"), 12.0))
+	_fast_btn = _remote_btn("FAST", func(): _set_speed(1.0 if _speed == 2.0 else 2.0), Color("#2a2a30"), 12.0)
+	grid.add_child(_fast_btn)
+
+	col.add_child(_remote_label("PICTURE"))
+	var grid2 := GridContainer.new()
+	grid2.columns = 2
+	grid2.add_theme_constant_override("h_separation", 8)
+	grid2.add_theme_constant_override("v_separation", 8)
+	col.add_child(grid2)
+	grid2.add_child(_remote_btn("GUIDE", func(): _guide_on = not _guide_on; _guide.visible = _guide_on, Color("#4a3a1c"), 12.0))
+	grid2.add_child(_remote_btn("MUTE", func(): _toggle_mute(), Color("#2a2a30"), 12.0))
+	grid2.add_child(_remote_btn("CRT", func(): _toggle_crt(), Color("#2a2a30"), 12.0))
+	grid2.add_child(_remote_btn("FULL", func(): _toggle_fullscreen(), Color("#2a2a30"), 12.0))
+
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(spacer)
+	var keys := UITheme.lbl("A/D ch · Space pause · Z slow · X fast\n[ ] skip · G guide · H hide · Esc off", 11, Color("#8a8478"))
+	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(keys)
+
+
+func _remote_label(t: String) -> Label:
+	var l := UITheme.lbl(t, 10, Color("#6f6a60"), UITheme.head_font())
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+func _toggle_pause() -> void:
+	_vp.paused = not _vp.paused
+	_refresh_remote()
+
+
+func _set_speed(v: float, quiet := false) -> void:
+	_speed = v
+	if is_instance_valid(_vp):
+		_vp.speed_scale = v
+	if not quiet:
+		_refresh_remote()
+
+
+func _skip(sec: float) -> void:
+	_seek(_vp.stream_position + sec)
+
+
+func _seek(t: float) -> void:
+	if not is_instance_valid(_vp) or _vp.stream == null:
+		return
+	t = clampf(t, 0.0, _dur() - 0.5)
+	if absf(t - _vp.stream_position) < 0.25:
+		return
+	_vp.stream_position = t
+	_update_timeline()
+
+
+func _update_timeline() -> void:
+	if _scrub == null or not is_instance_valid(_vp):
+		return
+	var pos := _vp.stream_position
+	if not _scrubbing:
+		_scrub.set_value_no_signal(pos)
+	var shown := _scrub.value if _scrubbing else pos
+	var tag := ""
+	if _vp.paused:
+		tag = "  ||"
+	elif _speed == 0.5:
+		tag = "  0.5x"
+	elif _speed == 2.0:
+		tag = "  2x"
+	_t_lbl.text = "%s / %s%s" % [_clock(shown), _clock(_dur()), tag]
+
+
+func _clock(t: float) -> String:
+	var s := int(maxf(t, 0.0))
+	return "%d:%02d" % [s / 60, s % 60]
+
+
+func _refresh_remote() -> void:
+	if _play_btn == null:
+		return
+	_play_btn.text = "PLAY" if _vp.paused else "PAUSE"
+	_slow_btn.modulate = Color(1.4, 1.25, 0.6) if _speed == 0.5 else Color.WHITE
+	_fast_btn.modulate = Color(1.4, 1.25, 0.6) if _speed == 2.0 else Color.WHITE
+	_update_timeline()
 
 
 func _record_watched(idx: int) -> void:
@@ -300,5 +531,9 @@ func _record_watched(idx: int) -> void:
 		return
 	seen[k] = true
 	Game.flags["tv_channels"] = seen
-	if seen.size() >= CHANNELS.size():
+	var have := 0   # count current numbers only (old saves may hold the pre-11/30 Ch 1/2/4 keys)
+	for c in CHANNELS:
+		if seen.has(str(c["ch"])):
+			have += 1
+	if have >= CHANNELS.size():
 		Game.achieve("couch_chud")

@@ -38,6 +38,8 @@ var charis: Unit
 
 func _configure() -> void:
 	night = true
+	terrain_hills = true   # (1.0) Terrain3D ground + 3D trees (terrain_hills.gd)
+	terrain_style = { "rect": Rect2(-26, -26, 84, 52) }   # shop front, Charis's house, ruins path west, trail east to the Pass gate
 	light_dir = Vector3(0.5, 0.25, -0.8)
 	clear_center = Vector2(0, -2)
 	clear_radius = 7.0
@@ -503,10 +505,14 @@ func _build_room() -> void:
 	_shop_interior()
 	var wall_m := Util.mat(Color(0.1, 0.065, 0.045))
 	wall_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# (11/30, 360 camera) a closed room: one-sided panels facing in (not drawn from outside), front wall included
 	var wall := PlaneMesh.new()
-	wall.size = Vector2(14, 26)
-	Util.add_mesh(self, wall, wall_m, INT + Vector3(-7.0, 4, 7), Vector3(0, 0, -PI / 2.0))
-	Util.add_mesh(self, wall, wall_m, INT + Vector3(7.0, 4, 7), Vector3(0, 0, PI / 2.0))
+	wall.size = Vector2(14, 12.0)
+	Util.add_mesh(self, wall, wall_m, INT + Vector3(-7.0, 4, 0.2), Vector3(0, 0, -PI / 2.0))
+	Util.add_mesh(self, wall, wall_m, INT + Vector3(7.0, 4, 0.2), Vector3(0, 0, PI / 2.0))
+	var front := PlaneMesh.new()
+	front.size = Vector2(14, 14)
+	Util.add_mesh(self, front, wall_m, INT + Vector3(0, 4, 6.0), Vector3(-PI / 2.0, 0, 0))
 	var shell := PlaneMesh.new()   # dark back wall + ceiling so no sky shows around the backdrop
 	shell.size = Vector2(40, 20)
 	Util.add_mesh(self, shell, wall_m, INT + Vector3(0, 6, -5.3), Vector3(PI / 2.0, 0, 0))
@@ -514,6 +520,7 @@ func _build_room() -> void:
 	lid.size = Vector2(40, 34)
 	Util.add_mesh(self, lid, wall_m, INT + Vector3(0, 7.6, 7), Vector3(PI, 0, 0))
 	_walls(INT, 6.5, -4.2, 5.5, false)
+	interior_shell(INT)   # (11/30) dark all round: the camera turns 360 now
 	_room_props()
 	add_glow(INT + Vector3(0, 1, -1), Color(1.0, 0.72, 0.45), 10.0, func(): return 0.75, true)
 	for p in [INT + Vector3(-4.5, 2, -3.5), INT + Vector3(4.5, 2, -3.5), INT + Vector3(0, 3, 0)]:
@@ -652,13 +659,19 @@ func _begin() -> void:
 	busy = true
 	fade_in(1.5)
 	await wait(0.8)
-	await run_dialogue(MS.INTRO)
+	if not Game.flag("martIntro"):   # (11/30) back from the village before the Mart scene: no second intro
+		Game.set_flag("martIntro")
+		await run_dialogue(MS.INTRO)
+	else:
+		busy = false
 	objective("Walk up to the shop.", DOOR_OUT)
 
 func _arrive() -> void:
-	focus_override = Vector3(-1.5, 0, -6.5)
-	await run_dialogue(MS.ARRIVE)
-	focus_override = null
+	if not Game.flag("martArrived"):   # (Ebain 11/30) the "I can feel it" banter plays once, even after walking back or a reload
+		Game.set_flag("martArrived")
+		focus_override = Vector3(-1.5, 0, -6.5)
+		await run_dialogue(MS.ARRIVE)
+		focus_override = null
 	objective("Go inside the Metocy Mart.", DOOR_OUT)
 
 func _on_action(n: String) -> void:
@@ -1302,8 +1315,12 @@ func _charis_house() -> void:
 	var wall := Models.mat("clay_plaster", 2.0, Color(0.78, 0.7, 0.62))
 	var beam := Models.mat("dark_wood", 1.0, Color(0.5, 0.4, 0.32))
 	Models.block(self, HOUSE + Vector3(0, 3.0, -4.5), Vector3(12, 6, 0.3), wall)
-	for x in [-6.0, 6.0]:   # (Asar 11/23) side walls run on toward the camera, like the shop
-		Models.block(self, HOUSE + Vector3(x, 3.0, 6.7), Vector3(0.3, 6, 23), wall)
+	for x in [-6.0, 6.0]:   # (11/30, 360 camera) side walls just the room's depth; walls in the camera's way fade
+		Models.block(self, HOUSE + Vector3(x, 3.0, 0.25), Vector3(0.3, 6, 9.8), wall)
+	for x in [-3.6, 3.6]:   # the front wall either side of the door (x -1.2..1.2)
+		Models.block(self, HOUSE + Vector3(x, 3.0, 5.0), Vector3(4.8, 6, 0.3), wall)
+	Models.block(self, HOUSE + Vector3(0, 4.6, 5.0), Vector3(2.4, 2.8, 0.3), wall)
+	Models.block(self, HOUSE + Vector3(0, 1.6, 5.08), Vector3(2.4, 3.2, 0.1), Util.mat(Color(0.05, 0.035, 0.03)))   # the doorway
 	for z in [-3.0, 0.0]:
 		Models.block(self, HOUSE + Vector3(0, 4.6, z), Vector3(12, 0.25, 0.25), beam)
 	var dark := Util.mat(Color(0.08, 0.055, 0.045))
@@ -1315,6 +1332,7 @@ func _charis_house() -> void:
 	lid.size = Vector2(40, 34)
 	Util.add_mesh(self, lid, dark, HOUSE + Vector3(0, 6.5, 7), Vector3(PI, 0, 0))
 	_walls(HOUSE, 5.6, -4.2, 4.6, false)
+	interior_shell(HOUSE)   # (11/30) dark all round: the camera turns 360 now
 	Models.block(self, HOUSE + Vector3(-1.5, 0.01, 0.6), Vector3(4.2, 0.02, 2.8), Models.mat("quatrefoil_jacquard_fabric", 1.0, Color(0.85, 0.6, 0.65)))   # rug
 	Models.place(self, "GothicBed_01", HOUSE + Vector3(3.8, 0, -2.8), 0.0, 1.0, true, Color(0.9, 0.8, 0.85))
 	Models.place(self, "round_wooden_table_01", HOUSE + Vector3(-2.0, 0, 0.4), 0.0, 1.0, true)
