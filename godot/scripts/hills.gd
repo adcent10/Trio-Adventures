@@ -14,7 +14,9 @@ const PATH := [Vector2(0, -30), Vector2(0, -22), Vector2(-5, -12), Vector2(-3, 0
 const POND_PATH := [Vector2(-3, 0), Vector2(-10, 7), Vector2(-14, 11)]
 # (Ebain 11/30) real 3D trees (Gemini's CC0 models, assets/models/trees/SOURCES.md) planted with Terrain3D's
 # instancer instead of the flat cut-out cards: [file, scale to roughly 8-10 m, how often]
-const TREES := [["oak_tree", 1.05, 3], ["silver_birch", 0.62, 2], ["olive_tree", 1.35, 2], ["scots_pine", 0.55, 3], ["norway_spruce", 0.6, 3], ["dead_quiver_trunk", 2.6, 1]]
+# 11/30: merged single-mesh versions with LODs (tools/merge_trees.gd -> assets/models/trees/merged/*.scn). The oak is
+# out (too many triangles to instance).
+const TREES := [["silver_birch", 0.62, 2], ["olive_tree", 1.35, 2], ["scots_pine", 0.55, 3], ["norway_spruce", 0.6, 3], ["dead_quiver_trunk", 2.6, 1]]
 
 var terrain = null                            # Terrain3D (untyped: the script still parses without the add-on)
 var hnoise := FastNoiseLite.new()
@@ -162,13 +164,17 @@ func _build_terrain() -> void:
 		xf.append(Transform3D(Basis(Vector3.UP, gr.randf() * TAU).scaled(Vector3(s, s, s)), p))
 	terrain.instancer.add_transforms(0, xf)
 	for i in TREES.size():   # mesh ids 1.. = the trees
-		var path := "res://assets/models/trees/%s.glb" % TREES[i][0]
+		var path := "res://assets/models/trees/merged/%s.scn" % TREES[i][0]
 		if not ResourceLoader.exists(path):
 			continue
 		var ma = ClassDB.instantiate("Terrain3DMeshAsset")
 		ma.name = TREES[i][0]
 		ma.set_scene_file(load(path))
-		ma.lod0_range = 90.0
+		ma.lod0_range = 14.0
+		ma.lod1_range = 30.0
+		ma.lod2_range = 60.0
+		ma.lod3_range = 140.0
+		ma.shadow_impostor = 2   # LOD0/1 take their shadows from the cheap LOD2
 		terrain.assets.set_mesh_asset(i + 1, ma)
 
 func _build_dressing() -> void:
