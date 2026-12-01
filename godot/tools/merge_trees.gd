@@ -9,6 +9,7 @@ extends SceneTree
 const TREES := ["silver_birch", "olive_tree", "scots_pine", "norway_spruce", "dead_quiver_trunk"]
 const OUT := "res://assets/models/trees/merged"
 const LOD_TARGETS := [1.0, 0.35, 0.12, 0.04]   # share of the full triangle count each LOD aims for
+const LEAF_TARGETS := [1.0, 0.7, 0.45, 0.22]  # leaves are real geometry (no alpha cards): simplify them gently
 const MAX_LOD0_TRIS := 60000                   # heavier trees (the oak is 213k) get a simplified LOD0 too
 
 func _init() -> void:
@@ -85,7 +86,9 @@ func _merge(n: String) -> void:
 		var tris := 0
 		for s in im.get_surface_count():
 			var arr: Array = im.get_surface_arrays(s)
-			var target := float(LOD_TARGETS[li]) * scale0
+			var sname := im.get_surface_name(s).to_lower()
+			var leafy := "foliage" in sname or "leaf" in sname or "needle" in sname
+			var target := float((LEAF_TARGETS if leafy else LOD_TARGETS)[li]) * scale0
 			if target < 0.999:
 				# pick the generated LOD closest to the target share (LODs are listed from detailed to coarse)
 				var full: int = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size()

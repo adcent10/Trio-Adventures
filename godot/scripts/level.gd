@@ -101,6 +101,8 @@ func _ready() -> void:
 	if terrain_hills:
 		terrain3d = TerrainHills.build(self)
 	_build_level()
+	if terrain3d:
+		TerrainHills.finish(self)   # plant the 3D trees the area's tree cards asked for
 	_build_party()
 	_build_ui()
 	if _pending_obj != null:   # an objective set during the build: show it now
@@ -452,13 +454,16 @@ func _build_ground() -> void:
 	if lava:
 		mat.set_shader_parameter("dirt_tint", Color(0.42, 0.33, 0.3))
 		mat.set_shader_parameter("grass_tint", Color(0.3, 0.2, 0.16))
-	Util.add_mesh(self, pm, mat, Vector3.ZERO)
+	if not (terrain_hills and TerrainHills.available()):   # (1.0) Terrain3D draws the ground instead (collision stays)
+		Util.add_mesh(self, pm, mat, Vector3.ZERO)
 
 # ---------------------------------------------------------------- props & lighting
 # A cutout card of Ebain's art standing in the world (billboard, like the characters).
 var bush_spots: Array = []   # [pos, radius] of every "bush_*" card: walking through one rustles it (area_sfx.gd)
 func card(name: String, height: float, pos: Vector3, flip := false, fade_near := false, collide_r := 0.0, folder := "props", tint := Color.WHITE) -> StandardMaterial3D:
 	pos.y += hill_lift(pos)
+	if terrain3d and name.begins_with("tree_") and folder == "props" and TerrainHills.add_card_tree(self, name, height, pos, collide_r):
+		return StandardMaterial3D.new()   # (1.0) a 3D tree instead of the card (nothing to tint)
 	if name.begins_with("bush"):
 		bush_spots.append([pos, maxf(0.6, height * 0.45)])
 	var key := folder + "/" + name

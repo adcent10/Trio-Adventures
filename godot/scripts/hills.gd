@@ -170,10 +170,10 @@ func _build_terrain() -> void:
 		var ma = ClassDB.instantiate("Terrain3DMeshAsset")
 		ma.name = TREES[i][0]
 		ma.set_scene_file(load(path))
-		ma.lod0_range = 14.0
-		ma.lod1_range = 30.0
-		ma.lod2_range = 60.0
-		ma.lod3_range = 140.0
+		ma.lod0_range = 22.0
+		ma.lod1_range = 45.0
+		ma.lod2_range = 85.0
+		ma.lod3_range = 160.0
 		ma.shadow_impostor = 2   # LOD0/1 take their shadows from the cheap LOD2
 		terrain.assets.set_mesh_asset(i + 1, ma)
 
