@@ -270,6 +270,7 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [asar] **Don't pipe a tour through `| head`**: when head closes, Godot dies on its next print (SIGPIPE) and you lose the ALL OK line. Use `grep` alone or write to a log file. The F80 tour takes ~15–20 min with software GL here; don't run two xvfb tours at once on 2 CPUs.
 
 ## Code conventions worth knowing
+- [asar] The trio's 3D GLBs share one Mixamo skeleton (`SmartRigArmature/Skeleton3D`, `mixamorig_*`), so a clip from one body plays on another: copy the Animation into the target's AnimationPlayer library and shift the hips position track by the hip-rest difference (see `Char3D._borrow_down`). Xylo has extra bones (75 vs 66), which is fine.
 - [asar] MenuUI `_row_click`: for a ‹ › row, left/right is decided by the mouse x vs the value label's centre (`_rows_ui[i]["val"]`), not the row's middle. The arrows sit at the right end, so a mid-row split sends ‹ the wrong way.
 - [asar] **Inventory is per character** (Asar). Never touch bags directly. Use `Game.add_item(id, n, who)` (who "" = the
   character you're controlling, `Game.active_fighter`), `Game.take_item(id, n, who)` (who "" = whole party, controlled

@@ -2319,6 +2319,8 @@ func _begin() -> void:
 	freeze_all(true)
 	for u in party:
 		knock(u, 85.0, 0.01)
+		if u.body3d and u.body3d.can_fall():   # 3D bodies start already lying there (not mid-fall) (Asar 11/30)
+			u.body3d.set_down(true, true)
 	play_sound("sfx_punch", -2.0, 0.55)
 	shake = 0.5
 	fade_in(1.4)

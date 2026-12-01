@@ -9,7 +9,6 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
-- [asar] 3D falls for Lykor + Xylo (borrow Skorn's fall clip)
 - [asar] Charis's PC (Asar 11/30): the 13 real F80 photos in the "F80 pics" folder + a viewer (click to zoom, ‹ › arrows) and a new **ChudFlix** app (every Cave TV video, same CHUDVISION remote) — files: charis_inspect.gd, cave_tv.gd (small additive hooks only, no CHANNELS edits, @ebain), assets/images/f80_pics/*, mart.gd (charis tour only), tools/test_chudflix.gd (new)
 - [ebain] Cave TV: merge live Ch 55 Chipotle + Ch 77 Goblin Tank (+ voices), add Cops Chudmoor + Chudmoor Cribs
 - [ebain] Last robot voice lines (TTS batch) + F80: switch-player phasing fix, mute engine loops/footsteps in the car
@@ -99,6 +98,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 <!-- Files someone is editing right now. Remove your lines when you merge. -->
 
 ## Log (newest first)
+- **11/30 [asar] Lykor + Xylo fall in 3D.** `char3d.gd`: their GLBs have no fall clip, so `_borrow_down()` copies Skorn's `dying_backwards` onto them (same Mixamo skeleton; hips position track shifted by the hip-rest difference, tracks for missing bones disabled). Anywhere `knock()` tips a unit outside fights, all three now fall in 3D instead of a flat 2D sprite. **cave.gd (hot spot):** `_begin` sets the 3D bodies straight to lying down (`set_down(true, true)`) so the landing in the rat cave shows them already face-down, not mid-fall.
 - **[ebain] 11/30 Terrain3D rollout (Ebain: option 2, judge in game).** New `terrain_hills.gd`: textured Terrain3D ground + hills past the walkable edge + tree cards become 3D trees, on camp/trail/village/mart/ruins/summit/boolage (`terrain_hills = true`; Mart also `terrain_style.rect`). **level.gd (hot spot):** 3 vars, TerrainHills.build/finish calls in `_ready`, the painted ground plane skipped when terrain is on (box collision kept), `hill_lift()`, a tree-card hook at the top of `card()`. **models.gd:** `place()` lifts onto the hills. Trees re-merged with gentler leaf LODs. New `tools/terrain_view.gd` (zoomed-out pictures). Tours OK: camp, trail, village→mart, summit, ruins→cave, Boolage, F80. AAA test's 2 Rat King bestiary fails were already there.
 - **[ebain] 11/30 Terrain3D trees fixed.** `tools/merge_trees.gd` merges each tree .glb into one mesh per LOD (`assets/models/trees/merged/*.scn`, 4 LODs, leaves alpha scissor). Hills uses them; oak dropped (too heavy). Rollout test (`TerrainHills` helper, hills round an area) parked on branch `ebain/terrain-rollout`: barely visible behind the card forests, waiting on Ebain's call. No hot-spot changes on foundation.
 - **[ebain] 11/30 1.0 scope (section A done).** Ebain: the Hills is **hidden until Chapter 2** (`camp.gd HILLS_OPEN = false`: no sign, trees fill the side path, no exit; `hills.tscn` kept). Dulbers' door pop-out video + the 100% song → Chapter 2. Content freeze: no date (by ear). New `## Chapter 2` list in HANDOFF §5; Up next trimmed to match. Camp tour OK.
