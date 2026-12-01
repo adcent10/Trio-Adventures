@@ -52,6 +52,18 @@ func _run() -> void:
 		var L = lv()
 		# walk the leader around a bit so some fog clears
 		await wait(0.5)
+		if OS.has_environment("VIEWS"):   # look around the area: 4 directions where you arrive, then wide shots from the middle
+			for spot in ["start", "middle"]:
+				if spot == "middle":
+					var c: Vector2 = L.map_rect().get_center()
+					L.leader.global_position = Vector3(c.x, L.leader.global_position.y + 0.5, c.y)
+					await wait(1.0)
+				for k in 4:
+					L.yaw = k * PI / 2.0
+					L.zoom = 8.0 if spot == "start" else 16.0
+					await wait(0.8)
+					await shot("%s_view_%s_%d" % [area, spot, k])
+			L.zoom = 8.0
 		await shot("%s_minimap" % area)
 		if not headless:
 			for i in 30:
