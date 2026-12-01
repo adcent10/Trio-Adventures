@@ -466,6 +466,8 @@ func card(name: String, height: float, pos: Vector3, flip := false, fade_near :=
 		return StandardMaterial3D.new()   # (1.0) a 3D tree instead of the card (nothing to tint)
 	if name.begins_with("bush"):
 		bush_spots.append([pos, maxf(0.6, height * 0.45)])
+		if folder == "props" and Bushes3D.add(self, name, height, pos):   # (Ebain 11/30) a real CC0 shrub, not the card
+			return StandardMaterial3D.new()
 	var key := folder + "/" + name
 	if not _tex_cache.has(key):
 		_tex_cache[key] = load("res://assets/%s/%s.png" % [folder, name])

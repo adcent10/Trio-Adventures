@@ -22,12 +22,13 @@ void fragment() {
 }
 """
 
-const CAMERA_PRESETS := {
-	"cam_wide":   { "pos": Vector3(0.4, 2.35, 5.15), "look": Vector3(0.0, 1.15, -0.35), "fov": 50.0 },
-	"cam_trio":   { "pos": Vector3(-0.35, 1.78, -0.55), "look": Vector3(0.1, 1.25, 1.35), "fov": 46.0 },
-	"cam_worker": { "pos": Vector3(0.15, 1.65, 1.45), "look": Vector3(0.0, 1.28, -1.05), "fov": 42.0 },
-	"cam_lykor":  { "pos": Vector3(-0.55, 1.58, 0.15), "look": Vector3(-1.05, 1.42, 1.35), "fov": 36.0 },
-	"cam_skorn":  { "pos": Vector3(0.42, 1.62, 0.05), "look": Vector3(0.95, 1.45, 1.35), "fov": 34.0 },
+const CAMERA_PRESETS := {   # (ebain 11/30 video pass) nobody stands between the lens and the speaker any more
+	"cam_wide":   { "pos": Vector3(3.9, 3.1, 4.4), "look": Vector3(-0.5, 0.95, 0.0), "fov": 50.0 },     # high in the front corner: trio + worker    # end of the counter: everyone in profile
+	"cam_trio":   { "pos": Vector3(-0.35, 2.3, -0.75), "look": Vector3(-0.2, 1.25, 1.45), "fov": 54.0 },  # behind the counter, over the glass
+	"cam_worker": { "pos": Vector3(0.48, 1.6, 2.75), "look": Vector3(0.0, 1.3, -1.08), "fov": 30.0 },   # between Xylo and Skorn
+	"cam_lykor":  { "pos": Vector3(-0.85, 2.05, -0.3), "look": Vector3(-1.3, 1.42, 1.4), "fov": 30.0 },
+	"cam_skorn":  { "pos": Vector3(0.6, 2.1, -0.3), "look": Vector3(1.0, 1.55, 1.32), "fov": 30.0 },
+	"cam_xylo":   { "pos": Vector3(-0.15, 2.05, -0.3), "look": Vector3(-0.38, 1.48, 1.55), "fov": 30.0 },
 }
 
 var lv: Node
@@ -173,6 +174,39 @@ func _build_set() -> void:
 	Models.block(_world, Vector3(-4.8, 2.2, 0.5), Vector3(0.25, 4.4, 8.5), wall_m)
 	Models.block(_world, Vector3(4.8, 2.2, 0.5), Vector3(0.25, 4.4, 8.5), wall_m)
 
+	# (11/30) the front of the shop, so close-ups of the trio have a room behind them: wall, windows, door, tables
+	Models.block(_world, Vector3(0, -0.05, 4.6), Vector3(11.0, 0.1, 3.0), floor_m)
+	Models.block(_world, Vector3(-4.8, 2.2, 4.6), Vector3(0.25, 4.4, 3.2), wall_m)
+	Models.block(_world, Vector3(4.8, 2.2, 4.6), Vector3(0.25, 4.4, 3.2), wall_m)
+	Models.block(_world, Vector3(0, 0.45, 6.05), Vector3(11.0, 0.9, 0.25), wall_m)
+	Models.block(_world, Vector3(0, 3.65, 6.05), Vector3(11.0, 1.5, 0.25), wall_m)
+	for wx in [-5.0, -1.9, 1.9, 5.0]:
+		Models.block(_world, Vector3(wx, 1.9, 6.05), Vector3(0.5 if absf(wx) < 4.0 else 1.2, 2.0, 0.25), wall_m)
+	var win_m := StandardMaterial3D.new()   # bright street through the windows
+	win_m.albedo_color = Color(0.72, 0.84, 0.95)
+	win_m.emission_enabled = true
+	win_m.emission = Color(0.62, 0.76, 0.92)
+	win_m.emission_energy_multiplier = 0.8
+	for wx in [-3.45, 3.45]:
+		Models.block(_world, Vector3(wx, 1.9, 6.12), Vector3(2.6, 2.0, 0.05), win_m)
+	Models.block(_world, Vector3(0, 1.9, 6.12), Vector3(3.3, 2.0, 0.05), Util.mat(Color(0.30, 0.20, 0.14), 0.6))   # the door
+	var neon := Label3D.new()
+	neon.text = "OPEN · NO OUTSIDE CHEESE"
+	neon.font_size = 40
+	neon.pixel_size = 0.005
+	neon.modulate = Color("#ff4f6a")
+	neon.outline_size = 6
+	neon.outline_modulate = Color(0.25, 0.02, 0.05)
+	neon.position = Vector3(3.45, 2.6, 5.98)
+	neon.rotation.y = PI
+	_world.add_child(neon)
+	for t in [[-3.2, 4.3], [3.1, 4.4], [-3.4, 2.4]]:
+		Models.place(_world, "round_wooden_table_01", Vector3(t[0], 0, t[1]), 0.0, 0.8)
+		Models.place(_world, "bar_chair_round_01", Vector3(t[0] + 0.75, 0, t[1]), -PI / 2.0, 0.9)
+		Models.place(_world, "bar_chair_round_01", Vector3(t[0] - 0.75, 0, t[1]), PI / 2.0, 0.9)
+	Models.place(_world, "potted_plant_04", Vector3(-4.3, 0, 0.9), 0.0, 1.0)
+	Models.place(_world, "potted_plant_04", Vector3(4.3, 0, 5.4), 0.0, 1.0)
+
 	# Back menu board
 	var board_m := Util.mat(Color(0.11, 0.08, 0.08), 0.75)
 	Models.block(_world, Vector3(0, 2.72, -3.02), Vector3(5.6, 0.82, 0.08), board_m)
@@ -216,9 +250,9 @@ func _build_set() -> void:
 
 	# Trio in front of counter (facing counter / camera)
 	var line_spots := [
-		["lykor",  Vector3(-1.05, 0.0, 1.35), 1.76, 2.85],
-		["xylo",   Vector3(-0.02, 0.0, 1.48), 1.84, PI],
-		["skorn",  Vector3(0.98,  0.0, 1.32), 1.92, -2.82],
+		["lykor",  Vector3(-1.3, 0.0, 1.4), 1.76, 2.85],    # (11/30) spread out: Xylo used to stand right in front of the worker
+		["xylo",   Vector3(-0.38, 0.0, 1.55), 1.84, PI],
+		["skorn",  Vector3(1.0,  0.0, 1.32), 1.92, -2.82],
 	]
 	for sp in line_spots:
 		var node := _spawn_actor(sp[0], sp[2])
@@ -534,7 +568,7 @@ static func _steps() -> Array:
 		{ "who": "skorn", "line": "Hold on! Why is a goblin behind the counter?!" },   # DRAFT
 		{ "do": "cam_worker" },
 		{ "who": "goblin", "line": "Rent went up, mud. I'm the only employed goblin in Chudmoor. Please just order." },   # DRAFT
-		{ "do": "cam_trio" },
+		{ "do": "cam_xylo" },
 		{ "who": "xylo", "line": "Unbelievable. A goblin with a J-O-B. I need to write this in Deloye Lore." },   # DRAFT
 
 		# Choice 1 — How Do You Order?

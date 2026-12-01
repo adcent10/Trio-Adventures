@@ -1,0 +1,56 @@
+# Makes an .mp4 of every video in godot/assets/video (cutscenes + Cave Cable TV episodes) and posts them on the
+# Releases page as "videos" → <id>.mp4. The game's Library / TV "Save" button downloads them from there
+# (VideoCatalog.MP4_URL, Ebain 11/30). Only re-encodes videos that changed or are missing from the release.
+name: Videos as mp4
+
+on:
+  push:
+    branches: [main]
+    paths: ['godot/assets/video/**.ogv', '.github/workflows/videos-mp4.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: videos-mp4
+  cancel-in-progress: false
+
+env:
+  TAG: videos
+
+jobs:
+  mp4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Make sure the release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --latest=false \
+            --title "Trio Adventures videos (.mp4)" \
+            --notes "Every cutscene and Cave Cable TV episode as .mp4, for the in-game Save button. Made by .github/workflows/videos-mp4.yml."
+      - name: Encode + upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          have=$(gh release view "$TAG" --json assets --jq '.assets[].name' || true)
+          changed=$(git diff --name-only HEAD~1 HEAD -- godot/assets/video 2>/dev/null || true)
+          for f in godot/assets/video/*.ogv; do
+            id=$(basename "$f" .ogv)
+            if echo "$have" | grep -qx "$id.mp4" && ! echo "$changed" | grep -q "$id.ogv"; then
+              echo "skip $id"; continue
+            fi
+            echo "encode $id"
+            ffmpeg -v error -y -i "$f" -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p \
+              -c:a aac -b:a 160k -movflags +faststart "out/$id.mp4"
+            gh release upload "$TAG" "out/$id.mp4" --clobber
+            rm "out/$id.mp4"
+          done
