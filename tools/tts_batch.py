@@ -539,13 +539,38 @@ def tidy(src, dst, keep=0.6):
     return max(0.0, duration(src) - duration(dst))
 
 
+def cut_tail(src, dst, line):
+    """Short lines: Chatterbox often says the line, pauses ~1 s, then mumbles/breathes a made-up tail (11/30: "Get lost,
+    folk." came out 4 s long). For lines of <= 24 letters, cut at the first pause >= 0.6 s that comes after >= 0.5 s of
+    sound. Returns the seconds cut (0 = left alone)."""
+    import subprocess
+    if len(re.sub(r"[^A-Za-z0-9]", "", line)) > 24:
+        return 0.0
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(src), "-af", "silencedetect=n=-35dB:d=0.6", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    starts = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", r.stderr)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", r.stderr)]
+    cut, quiet = None, 0.0
+    for i, t in enumerate(starts):   # sound before t = t minus the pauses before it
+        if t - quiet >= 0.5:
+            cut = t
+            break
+        quiet += (ends[i] if i < len(ends) else t) - t
+    total = duration(src)
+    if cut is None or total - cut < 0.8:
+        return 0.0
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-af", f"atrim=0:{cut + 0.15:.3f},afade=t=out:st={cut:.3f}:d=0.15",
+                    str(dst)], check=True)
+    return total - cut
+
+
 def cmd_pack(a):
     """Zip out/<who>/*.wav + manifest.json for import_voices.py. Characters in the FX table (Skorn) get their pitch
     drop + layer applied automatically here (--no-fx to skip), so it can't be forgotten. --who limits the characters."""
     import tempfile
     out = pathlib.Path(a.out)
     want = set(a.who.split(",")) if a.who else None
-    manifest = []
+    manifest, used = [], set()
     with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(a.o, "w", zipfile.ZIP_DEFLATED) as z:
         for meta in sorted(out.glob("*/*.json")):
             wav = meta.with_suffix(".wav")
@@ -568,7 +593,17 @@ def cmd_pack(a):
             cut = tidy(src, tidy_src)
             if cut >= 1.0:
                 print(f"  tidy: cut {cut:.1f}s of dead air  {wav.stem[:60]}")
+            tail_src = pathlib.Path(tmp) / f"tail_{len(manifest)}.wav"
+            tcut = cut_tail(tidy_src, tail_src, m["line"])
+            if tcut:
+                print(f"  tail: cut {tcut:.1f}s after the line  {wav.stem[:60]}")
+                tidy_src = tail_src
             name = f"{m['who']}/{m['who']}_clone_{slug(m['line'])}.wav"   # in-game file: plain slug, no spaces/quotes
+            n = 2
+            while name in used:   # long lines that start the same (Fight Club {name}, Mattias's welcomes) cut to one slug
+                name = f"{m['who']}/{m['who']}_clone_{slug(m['line'])}_{n}.wav"
+                n += 1
+            used.add(name)
             z.write(tidy_src, name)
             manifest.append({"who": m["who"], "line": m["line"], "file": name, "effects": []})
         z.writestr("manifest.json", json.dumps(manifest, indent=1, ensure_ascii=False))
