@@ -9,7 +9,6 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
-- [ebain] Rocks + gentle mounds (3D rocks in the village + on the Terrain3D hills, walkable mounds)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **1.0 polish** (Ebain 11/30): work through `RELEASE_1.0.md` B–E. Trees + Terrain3D rollout done 11/30; next: bug sweep, intro cutscene. Side quests, roaming enemies, missing music, the Hills → `## Chapter 2` in HANDOFF §5.
@@ -17,6 +16,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 - Character art as it arrives (Gemini) — swap into godot/assets/characters/ with tools/key_chars.py
 
 ### Done (recent)
+- 2026-12-01 [ebain] **Rocks + gentle mounds**: ~70 3D rocks on every Terrain3D area's hills, the village's flat rock pictures are real 3D rocks now, and 1–4 gentle walkable mounds per outdoor area (only where nothing stands). **Hot spot level.gd:** `mounds` var + `mound_y()`. Also unit.gd (lift onto a mound), car_drive.gd (car rides on mounds). Test: `tools/test_mounds.gd`.
 - 2026-12-01 [ebain] **TV redesign**: wood CRT set with picture-coloured wall glow, real remote (LCD, number keys, rockers, D-pad, colour keys), cable banner, Prevue-style guide with pictures, power on/off
 - 2026-11-30 [ebain] **Ch 55 Chipotle is a real video now** (re-shot cameras, Ch 77 live Goblin Tank vaulted) + **3D bushes everywhere, 3D tents + campfire** + **Library → Videos** + TV/Boolage **Save as .mp4**
 - 2026-11-30 [ebain] **F80: switching characters while driving no longer drops you through the map** + **quiet car** (cold start only, no engine loops/rev/blip, no footsteps) + **the last 142 robot lines voiced** (find --include-drafts → 0)

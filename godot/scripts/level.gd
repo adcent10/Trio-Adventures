@@ -76,6 +76,7 @@ var world_env: WorldEnvironment
 var use_ground := true          # false = the area makes its own ground (hills.gd: Terrain3D)
 var terrain_hills := false      # (1.0) Terrain3D hills + 3D forest round the play space (terrain_hills.gd)
 var terrain_style := {}         # per-area tweaks for those hills (TerrainHills.DEFAULT)
+var mounds: Array = []         # gentle walkable mounds [centre, rx, rz, angle, h] (TerrainHills, 12/01)
 var terrain3d = null            # the hills' Terrain3D node (untyped: parses without the add-on)
 var bounds := Rect2()           # walkable area in x/z (position = min x,z). Zero size = no limit. Set in _configure.
 var _bounds_toast_t := 0.0
@@ -512,6 +513,10 @@ func card(name: String, height: float, pos: Vector3, flip := false, fade_near :=
 	return m
 
 # (1.0) how far the Terrain3D hills lift something placed at ground level here (0 in the play space / no hills)
+# ground height of a gentle mound at p (0 off the mounds / no mounds)
+func mound_y(p: Vector3) -> float:
+	return 0.0 if mounds.is_empty() else TerrainHills.mound_height(self, Vector2(p.x, p.z))
+
 func hill_lift(p: Vector3) -> float:
 	if terrain3d == null or p.y > 0.3:
 		return 0.0

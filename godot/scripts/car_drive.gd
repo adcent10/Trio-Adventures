@@ -94,7 +94,7 @@ func _spawn(p: Vector3, yaw: float) -> void:
 	car = Node3D.new()
 	car.name = "CharisF80"
 	lv.add_child(car)
-	car.global_position = Vector3(p.x, 0, p.z)
+	car.global_position = Vector3(p.x, lv.mound_y(p), p.z)
 	_yaw = yaw
 	car.rotation.y = yaw
 	if CharisProps._model(car, CharisProps.CAR, CAR_LEN, Vector3.ZERO, PI / 2.0, false, true) == null:
@@ -252,7 +252,7 @@ func _process(delta: float) -> void:
 		var want := atan2(v.x, v.z)
 		_yaw = lerp_angle(_yaw, want, clampf(delta * 7.0, 0.0, 1.0))
 	car.rotation.y = _yaw
-	car.global_position = Vector3(L.global_position.x, 0, L.global_position.z)
+	car.global_position = Vector3(L.global_position.x, lv.mound_y(L.global_position), L.global_position.z)
 	_engine_mix(v.length(), delta)
 	Game.flags["car_area"] = lv.area_key()   # leave the area while driving and the car comes with you
 	Game.flags["car_pos"] = car.global_position

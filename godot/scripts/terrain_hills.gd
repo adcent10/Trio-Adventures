@@ -16,6 +16,8 @@ const FLAT := 0.0      # terrain height inside the play space (= the collision f
 # Poly Haven CC0 (real textures, assets/models/trees/ph/): quiver trees + searsia scrub: the Pass.
 const TREES := [["silver_birch", 8.8, 2], ["olive_tree", 8.2, 1], ["scots_pine", 9.6, 3], ["norway_spruce", 9.6, 3], ["dead_quiver_trunk", 5.2, 1],
 	["quiver_tree_01", 6.5, 3], ["quiver_tree_02", 5.0, 3], ["searsia_lucida", 3.2, 2]]
+# 3D rocks on the hills (Poly Haven CC0, assets/models/<id>/): [model, how often, smallest m, biggest m] (rocks + mounds, Ebain 12/01)
+const ROCKS := [["boulder_01", 3, 0.8, 3.2], ["rock_07", 2, 0.5, 2.4], ["rock_09", 1, 0.4, 1.6]]
 const FOREST := ["silver_birch", "olive_tree", "scots_pine", "norway_spruce", "dead_quiver_trunk"]
 const DEFAULT := {
 	"margin": 6.0,          # flat strip past the walkable edge before the slope starts
@@ -32,6 +34,10 @@ const DEFAULT := {
 	"dirt_tint": Color(0.95, 0.85, 0.72),
 	"card_trees": ["norway_spruce", "scots_pine", "norway_spruce", "olive_tree", "scots_pine", "silver_birch"],   # what tree cards turn into
 	"valleys": [],          # extra valleys: [[Vector2 from, Vector2 to], ...]
+	"rocks": 70,            # 3D rocks on the slopes + along the foot of the hills (0 = none)
+	"mounds": 4,            # gentle walkable mounds inside the play space, only where nothing stands (0 = none)
+	"mound_h": Vector2(0.4, 0.9),   # mound height range (m)
+	"mound_r": Vector2(3.5, 5.5),    # mound radius range (m); max slope ~ h*1.6/r, keep it well under 45 degrees
 	# "rect": Rect2(...)    # the flat play space, for areas with no `bounds` (default: bounds, else map_rect())
 }
 
@@ -144,6 +150,8 @@ static func build(lv) -> Node:
 	_load_tree_assets(lv, t)
 	_paint(lv, t, s, rect, noise)
 	_plant_trees(lv, t, s, rect, vpts)
+	_plant_rocks(lv, t, s, rect, vpts)
+	lv.set_meta("terrain_rect", rect)
 	return t
 
 # dirt where the old ground shader showed it: the clearing (clear_radius round clear_center) and along path_pts
@@ -234,7 +242,28 @@ static func _load_tree_assets(lv, t) -> void:
 		ids[kind] = i
 	lv.set_meta("tree_h", heights)
 	lv.set_meta("tree_ids", ids)
-	lv.set_meta("grass_id", ids.size())
+	var rocks := {}   # rocks next (name -> [id, natural height])
+	if int(s["rocks"]) > 0:
+		for row in ROCKS:
+			var path := "res://assets/models/%s/%s.gltf" % [row[0], row[0]]
+			if not ResourceLoader.exists(path):
+				continue
+			var ps: PackedScene = load(path)
+			var inst := ps.instantiate()
+			var mh := 1.0
+			for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+				mh = maxf(0.01, mi.mesh.get_aabb().size.y)
+				break
+			inst.free()
+			var ma = ClassDB.instantiate("Terrain3DMeshAsset")
+			ma.name = row[0]
+			ma.set_scene_file(ps)
+			ma.lod0_range = 120.0
+			var i := ids.size() + rocks.size()
+			t.assets.set_mesh_asset(i, ma)
+			rocks[row[0]] = [i, mh]
+	lv.set_meta("rock_ids", rocks)
+	lv.set_meta("grass_id", ids.size() + rocks.size())
 	lv.set_meta("tree_xf", {})
 
 static func _row(name: String) -> Array:
@@ -269,6 +298,7 @@ static func add_card_tree(lv, card_name: String, height: float, pos: Vector3, co
 
 static func finish(lv) -> void:
 	var t = lv.terrain3d
+	_raise_mounds(lv, t)   # first: the queued card trees below count as "something stands here"
 	var all: Dictionary = lv.get_meta("tree_xf", {})
 	for id in all:
 		var arr: Array[Transform3D] = []
@@ -330,3 +360,177 @@ static func count_trees(t) -> int:
 			if ma and ma.name != "Grass":
 				n += ma.get_instance_count()
 	return n
+
+# ---------------------------------------------------------------- rocks (Ebain 12/01)
+# 3D rocks through the instancer: out on the slopes and along the flat foot of the hills, never on a path valley or
+# in the walkable space. Sunk a bit so they sit in the ground. No collision (nobody walks out there).
+static func _plant_rocks(lv, t, s: Dictionary, rect: Rect2, vpts: PackedVector2Array) -> void:
+	var rocks: Dictionary = lv.get_meta("rock_ids", {})
+	var want: int = int(float(s["rocks"]) * [0.4, 0.7, 1.0, 1.0][clampi(Game.quality, 0, 3)])
+	if rocks.is_empty() or want <= 0:
+		return
+	var bag := []
+	for row in ROCKS:
+		if rocks.has(row[0]):
+			for n in row[1]:
+				bag.append(row)
+	var walk: Rect2 = rect.grow(-float(s["margin"]))   # the walkable space itself
+	var r := RandomNumberGenerator.new()
+	r.seed = int(s["seed"]) * 53 + 11
+	var outer := rect.grow(55.0)
+	var xfs := {}
+	var placed := 0
+	var tries := 0
+	while placed < want and tries < want * 25:
+		tries += 1
+		var p := Vector3(r.randf_range(outer.position.x, outer.end.x), 0, r.randf_range(outer.position.y, outer.end.y))
+		var p2 := Vector2(p.x, p.z)
+		if walk.grow(1.5).has_point(p2) or absf(p.x) > REGION * 0.5 - 6.0 or absf(p.z) > REGION * 0.5 - 6.0:
+			continue
+		if vpts.size() >= 2 and _path_dist(p2, vpts) < lv.path_width * 1.5 + 1.5:
+			continue
+		var y: float = t.data.get_height(p)
+		if is_nan(y):
+			continue
+		var row: Array = bag[r.randi() % bag.size()]
+		var near := 1.0 - smoothstep(0.5, 10.0, y)   # bigger at the foot of the hills
+		var size := lerpf(float(row[2]), float(row[3]), pow(r.randf(), 1.6) * (0.55 + 0.45 * near))
+		var info: Array = rocks[row[0]]
+		var sc := size / float(info[1])
+		var b := Basis(Vector3.UP, r.randf() * TAU)
+		b = b.rotated(Vector3(r.randf_range(-1, 1), 0, r.randf_range(-1, 1)).normalized(), r.randf_range(0.0, 0.35))
+		xfs.get_or_add(int(info[0]), []).append(Transform3D(b.scaled(Vector3(sc, sc * r.randf_range(0.7, 1.1), sc)), Vector3(p.x, y - size * 0.22, p.z)))
+		placed += 1
+	for id in xfs:
+		var arr: Array[Transform3D] = []
+		arr.assign(xfs[id])
+		t.instancer.add_transforms(id, arr)
+	lv.set_meta("rocks_planted", placed)
+
+# ---------------------------------------------------------------- gentle mounds (Ebain 12/01)
+# A few soft walkable bumps inside the play space, raised after the area is built so they only go where nothing
+# stands: no node (model, card, collision, trigger, NPC) near it, off the paths, the clearing and the party start.
+# Units have gravity, so they walk over them; the collision is a HeightMapShape3D made from the same heights.
+# Level.mounds keeps [centre, rx, rz, angle, h] for level.mound_y() (units/car sit on them).
+static func _mound_h(p: Vector2, m: Array) -> float:
+	var q: Vector2 = (p - m[0]).rotated(-float(m[3]))
+	var d := Vector2(q.x / float(m[1]), q.y / float(m[2])).length()
+	return 0.0 if d >= 1.0 else float(m[4]) * 0.5 * (1.0 + cos(PI * d))
+
+static func mound_height(lv, p: Vector2) -> float:
+	var h := 0.0
+	for m in lv.mounds:
+		h = maxf(h, _mound_h(p, m))
+	return h
+
+# xz footprints of everything standing in the area (models, cards, collision, triggers, NPCs, queued card trees)
+static func _footprints(lv, t) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for n: Node in lv.find_children("*", "Node3D", true, false):
+		if n == t or t.is_ancestor_of(n) or not (n as Node3D).is_inside_tree():
+			continue
+		var n3 := n as Node3D
+		if n3 is Light3D or n3 is Camera3D or n3 is GPUParticles3D or n3 is CPUParticles3D:
+			continue
+		var a := AABB()
+		if n3 is VisualInstance3D:
+			a = n3.global_transform * (n3 as VisualInstance3D).get_aabb()
+		elif n3 is CollisionShape3D:
+			var sh: Shape3D = (n3 as CollisionShape3D).shape
+			var dm = sh.get_debug_mesh() if sh else null
+			if dm == null:
+				continue
+			a = n3.global_transform * dm.get_aabb()
+		else:
+			var gp := n3.global_position
+			if n3.get_child_count() > 0 and gp.length() < 0.01:   # a plain holder at the origin
+				continue
+			out.append(Rect2(gp.x, gp.z, 0.0, 0.0))
+			continue
+		if a.end.y <= 0.05 or a.size.x > 60.0 or a.size.z > 60.0:   # the floor / sky-sized things
+			continue
+		out.append(Rect2(a.position.x, a.position.z, a.size.x, a.size.z))
+	for id in lv.get_meta("tree_xf", {}):   # card trees queued for finish()
+		for xf: Transform3D in lv.get_meta("tree_xf")[id]:
+			out.append(Rect2(xf.origin.x - 1.0, xf.origin.z - 1.0, 2.0, 2.0))
+	return out
+
+static func _blocked(foot: Array[Rect2], c: Vector2, r: float) -> bool:
+	var box := Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0)
+	for f in foot:
+		if box.intersects(f, true) and c.distance_to(f.get_center()) < r + f.size.length() * 0.5:
+			return true
+	return false
+
+static func _raise_mounds(lv, t) -> void:
+	var s := style(lv)
+	var want := int(s["mounds"])
+	if want <= 0 or not lv.has_meta("terrain_rect"):
+		return
+	var rect: Rect2 = lv.get_meta("terrain_rect")
+	var walk := rect.grow(-float(s["margin"]))
+	var pts := PackedVector2Array(lv.path_pts)
+	var hr: Vector2 = s["mound_h"]
+	var rr: Vector2 = s["mound_r"]
+	var r := RandomNumberGenerator.new()
+	r.seed = int(s["seed"]) * 97 + 3
+	var foot := _footprints(lv, t)
+	var tries := 0
+	while lv.mounds.size() < want and tries < 500:
+		tries += 1
+		var rad := r.randf_range(rr.x, rr.y)
+		var inner := walk.grow(-(rad + 1.5))
+		if inner.size.x <= 0.0 or inner.size.y <= 0.0:
+			break
+		var c := Vector2(roundf(r.randf_range(inner.position.x, inner.end.x)), roundf(r.randf_range(inner.position.y, inner.end.y)))
+		# the outer third of a mound is under ~15 cm, so its edge may run up to paths and props
+		if pts.size() >= 2 and _path_dist(c, pts) < lv.path_width * 0.6 + rad * 0.7:
+			continue
+		if c.distance_to(lv.clear_center) < lv.clear_radius * 0.85 + rad * 0.7:
+			continue
+		var bad := false
+		for sp in lv.party_start:
+			if Vector2(sp.x, sp.z).distance_to(c) < rad + 2.5:
+				bad = true
+		for m in lv.mounds:
+			if c.distance_to(m[0]) < rad + maxf(float(m[1]), float(m[2])) + 2.0:
+				bad = true
+		if bad or _blocked(foot, c, rad * 0.7):
+			continue
+		var h := r.randf_range(hr.x, hr.y)
+		var e := r.randf_range(0.75, 1.0)   # a little oval
+		lv.mounds.append([c, rad, rad * e, r.randf() * PI, h])
+	if lv.mounds.is_empty():
+		return
+	for m in lv.mounds:
+		var c: Vector2 = m[0]
+		var R := int(ceil(maxf(float(m[1]), float(m[2])))) + 1
+		var w := R * 2 + 1
+		var heights := PackedFloat32Array()
+		heights.resize(w * w)
+		for iz in w:
+			for ix in w:
+				var p := Vector2(c.x - R + ix, c.y - R + iz)
+				var h := mound_height(lv, p)
+				heights[iz * w + ix] = h
+				if h > 0.0:
+					var q := Vector3(p.x, 0, p.y)
+					t.data.set_height(q, h)
+					if t.data.get_control_auto(q):   # grassy, not the rock the auto shader puts on slopes
+						t.data.set_control_auto(q, false)
+						t.data.set_control_base_id(q, 0)
+						t.data.set_control_blend(q, 0.0)
+		var body := StaticBody3D.new()
+		body.name = "Mound"
+		var cs := CollisionShape3D.new()
+		var hm := HeightMapShape3D.new()
+		hm.map_width = w
+		hm.map_depth = w
+		hm.map_data = heights
+		cs.shape = hm
+		body.add_child(cs)
+		lv.add_child(body)
+		body.global_position = Vector3(c.x, 0, c.y)
+	t.data.update_maps()
+	var a := AABB(Vector3(-REGION / 2.0, -5, -REGION / 2.0), Vector3(REGION, 30, REGION))
+	t.instancer.update_transforms(a)   # grass blades onto the new heights
