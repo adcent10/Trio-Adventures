@@ -554,7 +554,7 @@ func _build_desktop() -> void:
 		["Recycle Bin", "bin", func(): _open_bin()],
 		["Spotify", "music", func(): _open_player()],
 		["notes.txt", "note", func(): _open_notes()],
-		["Homework (DO NOT OPEN)", "folder", func(): _charis(RS.CHARIS_FOLDER_LINE)],
+		["CP", "folder", func(): _charis(RS.CHARIS_FOLDER_LINE)],
 		["F80 pics", "folder", func(): _open_f80_pics()],
 	]
 	var sc := h / 720.0
