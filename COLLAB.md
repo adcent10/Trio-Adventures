@@ -10,6 +10,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
 - [asar] 3D falls for Lykor + Xylo (borrow Skorn's fall clip)
+- [asar] Charis's PC (Asar 11/30): the 13 real F80 photos in the "F80 pics" folder + a viewer (click to zoom, ‹ › arrows) and a new **ChudFlix** app (every Cave TV video, same CHUDVISION remote) — files: charis_inspect.gd, cave_tv.gd (small additive hooks only, no CHANNELS edits, @ebain), assets/images/f80_pics/*, mart.gd (charis tour only), tools/test_chudflix.gd (new)
 - [ebain] Cave TV: merge live Ch 55 Chipotle + Ch 77 Goblin Tank (+ voices), add Cops Chudmoor + Chudmoor Cribs
 - [ebain] Last robot voice lines (TTS batch) + F80: switch-player phasing fix, mute engine loops/footsteps in the car
 
