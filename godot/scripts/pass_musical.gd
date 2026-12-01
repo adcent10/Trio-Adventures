@@ -521,19 +521,22 @@ func _shot(t0: float, t1: float, p0: Vector3, l0: Vector3, p1: Vector3, l1: Vect
 func _vtop(i: int) -> Vector3:
 	return VOLCANOES[i][0] + Vector3(0, VOLCANOES[i][1], 0)
 
-# the angles the drops cut between
+# the angles the drops cut between (re-shot for the sculpted canyon, 12/01: the volcanoes stand in the V over the gorge)
 func _drop_set() -> Array:
 	return [
-		[Vector3(1.5, 0.7, 3.0), Vector3(1.8, 9.0, -40.0), 62.0],       # low hero shot up past the giant to the volcanoes
-		[Vector3(-6.2, 5.6, 3.5), Vector3(2.0, 2.5, -11.0), 50.0],      # high left over the lava (pulled in off the cliffs, Ebain 11/28)
+		[Vector3(1.5, 0.7, 3.0), Vector3(2.5, 16.0, -60.0), 64.0],      # low hero shot up past the giant to the volcanoes
+		[Vector3(-6.0, 6.5, 4.0), Vector3(2.0, 2.5, -11.0), 50.0],      # high left over the lava
 		[Vector3(6.0, 3.4, -4.4), HEAD, 44.0],                          # his face
-		[Vector3(0.5, 6.0, 2.0), _vtop(1) + Vector3(0, 6, 0), 20.0],    # telephoto on the big volcano
-		[Vector3(7.6, 3.8, 0.5), Vector3(1.0, 3.0, -12.0), 52.0],       # right side (was inside the east cliffs, Ebain 11/28)
-		[Vector3(-4.0, 4.0, 3.0), Vector3(-9.4, 0.5, -12.0), 56.0],     # down the lava channel
+		[Vector3(0.5, 9.0, 6.0), _vtop(1) + Vector3(0, 9, 0), 22.0],    # telephoto on the big volcano, through the notch
+		[Vector3(7.6, 3.8, 0.5), Vector3(1.0, 3.0, -12.0), 52.0],       # right side
+		[Vector3(-7.6, 3.0, 9.0), Vector3(-9.6, 0.4, -12.0), 54.0],     # down the left lava channel
+		[Vector3(-15.0, 30.0, 2.0), Vector3(1.6, 0.5, -9.0), 46.0],     # off the west rim, down into the canyon
+		[Vector3(9.2, 4.6, -7.5), LAVA_POOL_R_AT, 56.0],                # into the lava hollow under the north cliff
 		[Vector3(1.0, 13.0, 9.0), Vector3(2.0, 0.0, -11.0), 50.0],      # from up high
-		[Vector3(0.5, 6.0, 2.0), _vtop(0) + Vector3(0, 6, 0), 22.0],    # telephoto on the left volcano
+		[Vector3(7.0, 6.0, 8.0), _vtop(0) + Vector3(0, 14, 0), 24.0],   # telephoto on the left volcano
 		[Vector3(3.5, 1.4, 8.5), Vector3(1.6, 5.0, -20.0), 56.0],       # behind the trio
 	]
+const LAVA_POOL_R_AT := Vector3(8.0, 0.3, -15.6)   # = pass.gd LAVA_POOL_R centre
 
 func _cuts(t0: float, t1: float, every_beats: int, start: int) -> void:
 	var set := _drop_set()
@@ -552,27 +555,28 @@ func _cuts(t0: float, t1: float, every_beats: int, start: int) -> void:
 		_shot(times[j], times[j + 1], p, l, p + drift, l, s[2], s[2] * 0.94, false)
 
 func _build_shots() -> void:
-	# intro: the monks. Slow, wide, then creep in on the sleeping giant.
-	_shot(0.0, 9.0, Vector3(-2.0, 10.0, 12.0), Vector3(1, 7, -40), Vector3(-1.0, 7.5, 7.0), Vector3(1, 12, -60), 55.0, 52.0)
-	_shot(9.0, 17.6, Vector3(-6.8, 1.3, 11.0), Vector3(-6.0, 1.0, -8.0), Vector3(-6.6, 2.2, -2.5), Vector3(2.0, 3.0, -11.0), 55.0, 50.0)
+	# intro (re-shot 12/01 for the sculpted canyon): the monks. A crane down from above the canyon mouth with the
+	# volcanoes smoking behind, a low glide along the lava, then creep in on the sleeping giant.
+	_shot(0.0, 9.0, Vector3(0.0, 30.0, 34.0), Vector3(3.0, 42.0, -66.0), Vector3(0.5, 7.5, 13.0), Vector3(2.0, 10.0, -60.0), 55.0, 52.0)
+	_shot(9.0, 17.6, Vector3(-7.6, 1.3, 11.0), Vector3(-8.0, 1.0, -8.0), Vector3(-6.8, 2.2, -2.0), Vector3(2.0, 3.0, -11.0), 55.0, 50.0)
 	_shot(17.6, 26.0, Vector3(7.0, 3.8, -0.5), HEAD, Vector3(5.6, 3.3, -5.4), HEAD, 46.0, 42.0)
 	_shot(26.0, DROP1, Vector3(5.0, 3.1, -7.2), HEAD, Vector3(4.8, 3.0, -7.7), HEAD, 40.0, 38.0)
 	_cuts(DROP1, VERSE, 16, 0)
 	# verse: sneaking. Cuts land where the bass comes back in.
 	_shot(VERSE, 57.52, Vector3(-1.2, 1.1, 9.8), Vector3(2.0, 2.4, -10.0), Vector3(-0.6, 1.1, 7.8), Vector3(2.0, 2.4, -10.0), 45.0)
-	_shot(57.52, 64.14, Vector3(-4.5, 3.2, 5.0), Vector3(-9.4, 0.6, -6.0), Vector3(-4.0, 3.6, -0.5), Vector3(-3.0, 2.5, -12.0), 55.0)
+	_shot(57.52, 64.14, Vector3(-4.5, 3.2, 5.0), Vector3(-9.4, 0.6, -6.0), Vector3(-4.0, 3.6, -0.5), Vector3(-5.5, 1.0, -15.0), 55.0)
 	_shot(64.14, 70.76, Vector3(3.8, 4.2, -2.6), Vector3(2.6, 2.0, -10.2), Vector3(3.2, 3.6, -4.4), Vector3(2.6, 2.0, -10.2), 50.0)
 	_shot(70.76, 77.38, Vector3(3.5, 1.0, 8.5), Vector3(0.0, 1.2, 3.5), Vector3(2.0, 1.0, 8.0), Vector3(1.0, 2.5, -8.0), 50.0)
 	_shot(77.38, DROP2, Vector3(1.0, 2.6, 4.0), HEAD, Vector3(3.4, 3.0, -3.5), HEAD, 50.0, 38.0)
 	_cuts(DROP2, BREAK, 8, 3)
 	# the break: dead quiet, slow push onto his face
 	_shot(BREAK, SOLO, Vector3(5.4, 3.3, -5.0), HEAD, Vector3(4.7, 3.0, -7.6), HEAD, 42.0, 34.0)
-	# solo: one long sweep across the front of him (he's a flat picture: stay in front)
-	_shot(SOLO, HUSH, Vector3(-8.0, 5.6, 2.5), Vector3(1.6, 3.0, -12.0), Vector3(8.6, 6.6, 1.5), Vector3(1.6, 3.0, -12.0), 54.0, 50.0)   # (ends pulled off the cliffs)
+	# solo: one long rising sweep across the front of him (he's a flat picture: stay in front), the walls wheeling past
+	_shot(SOLO, HUSH, Vector3(-8.0, 4.6, 3.0), Vector3(1.6, 3.0, -12.0), Vector3(8.4, 8.0, 2.0), Vector3(1.6, 4.0, -12.0), 54.0, 48.0)
 	_shot(HUSH, FINAL, Vector3(4.8, 3.0, -7.5), HEAD, Vector3(4.7, 3.0, -7.8), HEAD, 34.0, 32.0)
 	_cuts(FINAL, OUTRO, 4, 6)
-	# outro: the monks again, pull all the way back
-	_shot(OUTRO, LENGTH + 1.0, Vector3(1.5, 3.2, 1.5), Vector3(1.6, 3.0, -12.0), Vector3(-1.0, 9.0, 11.0), Vector3(1, 12, -60), 50.0, 55.0)
+	# outro: the monks again. Pull back and rise out of the canyon until it's a crack under the volcanoes.
+	_shot(OUTRO, LENGTH + 1.0, Vector3(1.5, 3.2, 1.5), Vector3(1.6, 3.0, -12.0), Vector3(0.0, 34.0, 36.0), Vector3(4.0, 44.0, -66.0), 50.0, 55.0)
 
 func _update_camera() -> void:
 	while shot_i < shots.size() - 1 and t >= shots[shot_i]["t1"]:
@@ -708,6 +712,11 @@ func _bomb() -> void:
 	var a: Vector3 = lv.volcanoes[vi]["top"]
 	var side := -1.0 if rng.randf() < 0.5 else 1.0
 	var b := Vector3(side * rng.randf_range(7.0, 12.0), 0.2, rng.randf_range(-19.0, 7.0))
+	var tr = lv.get("terrain3d")
+	if tr != null:   # lands on the sculpted wall feet, not inside them (12/01)
+		var gy: float = tr.data.get_height(b)
+		if not is_nan(gy):
+			b.y = gy + 0.2
 	var rock := MeshInstance3D.new()
 	var sph := SphereMesh.new()
 	sph.radius = 0.7

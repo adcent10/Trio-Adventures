@@ -186,7 +186,7 @@ func _canyon() -> void:
 	_lava(Vector3(9.8, 0.02, 8.5), Vector2(2.0, 9.0))
 	for pool in [LAVA_POOL_L, LAVA_POOL_R]:   # molten pools in hollows at the foot of the north cliff (12/01)
 		var pc: Vector2 = (pool as Rect2).get_center()
-		_lava(Vector3(pc.x, 0.02, pc.y), (pool as Rect2).size)
+		_lava(Vector3(pc.x, 0.035, pc.y), (pool as Rect2).size)   # a hair above the channels where they overlap
 	for p in [Vector3(-9.6, 0.6, -10), Vector3(-9.6, 0.6, 2), Vector3(9.8, 0.6, -8), Vector3(9.8, 0.6, 8), Vector3(-6.6, 0.8, -15.0), Vector3(7.9, 0.8, -16.0)]:
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.45, 0.15)
