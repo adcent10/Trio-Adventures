@@ -9,6 +9,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
+- [ebain] Summit rebuild (sculpted ravine + peak, SUMMIT_REBUILD_PLAN)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **Summit walls** (Ebain 12/01): same fix as the Pass rebuild: ~40 stretched `rock_face_01` walls along the path (`summit.gd` ~line 88) → sculpted Terrain3D (`terrain_style.shape`, see `pass.gd canyon_height`). Then a 1.0 bug sweep (long explorer-bot run + fixes).
