@@ -1,0 +1,63 @@
+# RELEASE_1.0.md — finishing Trio Adventures (Ebain 11/30)
+
+Ebain wants to **wrap Chapter 1 up as a true 1.0**: finishing touches, a polishing run, nothing half-built showing.
+This file is the plan. Any AI picking up 1.0 work reads this after `CLAUDE.md`, `COLLAB.md`, `TIPS.md`, `HANDOFF.md`.
+Tick items here (`[x]`) as they land and log them in COLLAB.md as usual.
+
+## Where things stand (11/30)
+- Chapter 1 is playable start to finish: Camp → Goblin Village → Trail + Bridge Troll → Metocy Mart (+ Charis's house
+  and the F80 questline) → Ruins + Rat Cave / **Rat Hawk Casino** (6 games, chips, Fight Club) → Giant's Pass → Summit /
+  Mattias, plus the secret Deloye Lore library, Boolage Mode, 3 endings + credits roll, 43 achievements.
+- **Cave Cable TV:** 10+ channels with a remote panel (`cave_tv.gd`, list in `cave.gd TV_EPISODES`).
+- **New since 11/29:** 360° camera with fading walls (`level.gd`), Terrain3D add-on + **the Hills test area** south of
+  the camp, 3D trees, ~400+ cloned voice lines, casino polish, Quests page redesign, Fight Club 1v1/spectate.
+- **Repo moved:** `adcent10/Trio-Adventures` (old `aydenit247` URLs redirect). A Claude session must attach
+  **adcent10/Trio-Adventures**; an old checkout named `trio-adventures` from aydenit247 blocks attaching the new one.
+- **TV episode factory** (Ebain, 11/30): `Downloads\trio_tts\tv_factory.py` on Ebain's PC. One command: episode JSON
+  (`[{who, line, bg?, still?}]`) → TTS → stills (auto cutout on backgrounds) → WanGP queue (`--fast`/`--sharp`) or
+  Ken Burns (`--mode kenburns`) → `--stitch` → `.ogv` in `tv_episodes_final`. It needs Ebain's local GPU apps
+  (Ultimate TTS Studio, WanGP), so it runs **in Antigravity on his PC**, not from a Claude cloud session. A Claude
+  session can still write episode JSONs/scripts for it and wire finished `.ogv` files into `TV_EPISODES`.
+
+## 1.0 checklist (suggested order)
+
+### A. Decide the scope (ask Ebain first, no code)
+- [ ] **In or out for 1.0:** the Hills test area (finish it, or hide the sign until 2.0), Batch 2 intro cutscene (not
+  built), village personal side quests (Lykor's hair contest, Xylo's lore class, Skorn's interviews), roaming enemies,
+  Dulbers' door pop-out video, missing music (Camp, Mart + trip, Dulbers boss, Rat King boss, Pass, victory jingle,
+  "YOU GOT COOKED" sting), the 100% song. Anything "out" goes to a `## Chapter 2` list in HANDOFF §5.
+- [ ] **Content freeze date** so new ideas wait for 2.0.
+
+### B. Bug sweep
+- [ ] Run every area's headless tour + `tools/test_*.gd` (HANDOFF §3 Testing); fix every SCRIPT ERROR.
+- [ ] Explorer bot runs green on `main` several times in a row (GitHub Actions); clear old `Crash Reports/` items.
+- [ ] Full playthrough per ending (3) on a fresh save + a save from an older version (save compatibility).
+- [ ] All 43 achievements actually obtainable (write a check that every `when` flag/counter is set somewhere).
+- [ ] Softlock hunt: every interactable, every door both ways, every cutscene skip (Hold E), Boolage Mode, the casino
+  with 0 chips / max chips, F80 driving into every area.
+- [ ] 360° camera: no wall left un-faded, no camera inside geometry (interiors especially).
+
+### C. Polish run
+- [ ] UI consistency pass: fonts, button styles, toasts, tooltips, every menu works with mouse + keyboard + controller.
+- [ ] Typo/text pass on all non-Ebain text (never touch `# Ebain` lines).
+- [ ] Audio mix pass: voice vs music vs SFX levels per area, no clipping, every line that has a file plays.
+- [ ] Settings defaults sane on a mid-range PC; shader warm-up; load times; low graphics preset playable.
+- [ ] Title screen shows **v1.0**; first-run experience (tutorial prompts) reads clean.
+
+### D. Words and credits
+- [ ] **DRAFT review:** list every `# DRAFT` line (dialogue map tool, `tools/dialogue_map`) for Ebain to approve,
+  rewrite, or cut. Approved lines get his tag; voice any that change.
+- [ ] **Credits:** apply Ebain's 11/27 attribution answers (HANDOFF §5 "End credits"), add the TV episodes, music,
+  CC-BY sound credits (HANDOFF lineup bullet + `assets/models/trees/SOURCES.md`), "Made with" tools, and **ask Ebain
+  for Special Thanks**. Remove `# DRAFT` from the roll once approved.
+
+### E. Ship it
+- [ ] Size check: Windows zip size; `.git` is ~1.5 GB and `assets/video` ~0.5 GB. Consider lower `.ogv` bitrate for
+  the longest channels before release (8-minute Chud House Reckoning is 83 MB).
+- [ ] Tag `v1.0` on `main`, release notes / changelog for players, README for players (how to install, SmartScreen).
+- [ ] Ask Ebain + Asar before deleting stale branches (dozens of old `asar/*`, `gemini/*`; Ebain keeps `wangp-inputs`).
+- [ ] Optional: itch.io page (screenshots, trailer from the TV/cutscene clips).
+
+## How to start a 1.0 chat
+Paste to Claude: *"Coding chat, 1.0 polish. Attach adcent10/Trio-Adventures with push access. Follow CLAUDE.md, then
+read RELEASE_1.0.md and do section A with me first."*
