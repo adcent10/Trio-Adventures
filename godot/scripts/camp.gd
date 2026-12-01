@@ -161,7 +161,7 @@ func _build_camp() -> void:
 	if pit:
 		pit.scale = Vector3.ONE * 1.1
 	Fx.campfire_logs(self, FIRE_POS)
-	# camp life — real props (Poly Haven, CC0); the 3D tents are camp_tent.gd (11/30); the bag and sign stay Ebain's art
+	# camp life — real props (Poly Haven, CC0); the 3D tents are camp_tent.gd (11/30); Lykor's bag is 3D since 12/01 (_satchel)
 	for lg in [[Vector3(-3.5, 0.0, 2.7), -0.95], [Vector3(3.6, 0.0, 2.9), 0.85]]:          # sitting logs (made chunkier)
 		var log := Models.place(self, "dead_tree_trunk", lg[0], lg[1], 1.0)
 		log.scale = Vector3(0.7, 1.9, 1.9)
@@ -180,7 +180,7 @@ func _build_camp() -> void:
 	Models.place(self, "wooden_crate_01", Vector3(-7.6, 0.46, -2.6), 1.1, 0.95)
 	Models.place(self, "wooden_crate_01", Vector3(3.3, 0, -1.9), 0.4, 1.0, true)
 	Models.place(self, "wooden_lantern_01", Vector3(3.3, 0.34, -1.9), 0.0, 1.0)
-	card("bag", 0.55, Vector3(-2.7, 0, -1.6))
+	_satchel(Vector3(-2.7, 0, -1.6), 0.45)   # Lykor's bag (Ebain 12/01: 3D now, built after his bag art)
 	# the path sign: a 3D wooden sign on posts (Asar 11/30: was the flat 2D sign card with made-up runes)
 	wood_sign("sign_camp_north", "GOBLIN WOODS\n(NORTH)", Vector3(2.6, 1.25, -8.4), 0.0, 1.7, 0.6, true)   # DRAFT
 	Util.static_cyl(self, Vector3(2.6, 0, -8.4), 0.25)
@@ -657,3 +657,46 @@ func _shot_tour() -> void:
 	await wait(3.0)
 	await shot("camp_06_sleeping")
 	await wait(6.0)   # → the camp reloads in the morning; that run's tour picks up below
+
+# Lykor's bag (Ebain 12/01): a 3D leather satchel built after Ebain's bag art (assets/props/bag.png): tooled flap,
+# brass buckle on a centre strap, two buckled front pockets, a potion bottle in the side pocket, a rolled scroll
+# sticking out, the shoulder strap lying on the ground. Fabric-leather texture (Poly Haven, CC0).
+func _satchel(pos: Vector3, yaw: float) -> void:
+	var root := Node3D.new()
+	add_child(root)
+	root.position = pos + Vector3(0, hill_lift(pos), 0)
+	root.rotation.y = yaw
+	var leather := Models.mat("fabric_leather_01", 0.6, Color(0.82, 0.46, 0.32))   # (night: a bit brighter than the art)
+	var dark := Models.mat("fabric_leather_01", 0.6, Color(0.55, 0.29, 0.2))
+	var light := Models.mat("fabric_leather_01", 0.6, Color(0.95, 0.58, 0.4))
+	var brass := Util.mat(Color(0.72, 0.58, 0.3))
+	brass.metallic = 0.8
+	brass.roughness = 0.35
+	Models.block(root, Vector3(0, 0.15, 0), Vector3(0.5, 0.3, 0.2), leather)             # body
+	var top := Models.cylinder(root, Vector3.ZERO, 0.1, 0.1, 0.5, leather, 14)          # rounded top
+	top.rotation.z = PI / 2.0
+	top.position = Vector3(0, 0.3, 0)
+	var flap := Models.cylinder(root, Vector3.ZERO, 0.115, 0.115, 0.53, dark, 14)      # the flap folds over it
+	flap.rotation.z = PI / 2.0
+	flap.position = Vector3(0, 0.305, 0.004)
+	Models.block(root, Vector3(0, 0.275, 0.11), Vector3(0.53, 0.2, 0.025), dark)          # flap down the front
+	Models.block(root, Vector3(0, 0.2, 0.128), Vector3(0.05, 0.28, 0.012), light)         # centre strap
+	Models.block(root, Vector3(0, 0.215, 0.137), Vector3(0.075, 0.075, 0.012), brass)     # buckle
+	for x in [-0.155, 0.155]:   # front pockets with their own little straps + buckles
+		Models.block(root, Vector3(x, 0.095, 0.12), Vector3(0.15, 0.15, 0.05), light)
+		Models.block(root, Vector3(x, 0.115, 0.147), Vector3(0.03, 0.11, 0.008), dark)
+		Models.block(root, Vector3(x, 0.1, 0.152), Vector3(0.04, 0.03, 0.006), brass)
+	Models.block(root, Vector3(0.265, 0.12, 0), Vector3(0.04, 0.2, 0.16), light)          # side pocket
+	var glass := Util.mat(Color(0.45, 0.6, 0.5, 0.75))
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.1
+	Models.cylinder(root, Vector3(0.275, 0.14, 0.0), 0.035, 0.03, 0.18, glass, 12)        # potion bottle
+	Models.cylinder(root, Vector3(0.275, 0.24, 0.0), 0.016, 0.018, 0.04, Util.mat(Color(0.6, 0.45, 0.3)), 8)   # cork
+	Models.cylinder(root, Vector3(-0.16, 0.36, 0.03), 0.028, 0.028, 0.2, Util.mat(Color(0.88, 0.8, 0.62)), 10)   # rolled scroll
+	# the shoulder strap, lying in a loose loop on the ground beside the bag
+	var pts := [Vector2(-0.26, 0.0), Vector2(-0.42, 0.12), Vector2(-0.5, 0.32), Vector2(-0.38, 0.48), Vector2(-0.12, 0.5), Vector2(0.1, 0.36)]
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var mid := (a + b) * 0.5
+		Models.block(root, Vector3(mid.x, 0.008, mid.y), Vector3(a.distance_to(b) + 0.02, 0.012, 0.045), dark, -atan2(b.y - a.y, b.x - a.x))
