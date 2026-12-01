@@ -74,6 +74,9 @@ var cam_look_h := 1.1           # how high above the leader the camera aims
 var _tex_cache := {}
 var world_env: WorldEnvironment
 var use_ground := true          # false = the area makes its own ground (hills.gd: Terrain3D)
+var terrain_hills := false      # (1.0) Terrain3D hills + 3D forest round the play space (terrain_hills.gd)
+var terrain_style := {}         # per-area tweaks for those hills (TerrainHills.DEFAULT)
+var terrain3d = null            # the hills' Terrain3D node (untyped: parses without the add-on)
 var bounds := Rect2()           # walkable area in x/z (position = min x,z). Zero size = no limit. Set in _configure.
 var _bounds_toast_t := 0.0
 const BOUNDS_LINES := [   # DRAFT
@@ -95,6 +98,8 @@ func _ready() -> void:
 	_build_environment()
 	if use_ground:
 		_build_ground()
+	if terrain_hills:
+		terrain3d = TerrainHills.build(self)
 	_build_level()
 	_build_party()
 	_build_ui()
@@ -102,6 +107,8 @@ func _ready() -> void:
 		objective(_pending_obj[0], _pending_obj[1])
 		_pending_obj = null
 	_after_build()
+	if terrain3d and cam:
+		terrain3d.set_camera(cam)
 	spawn_pet()
 	car_drive = CarDrive.attach(self)   # Charis's F80, once it's yours (null until then / in areas you can't drive)
 	LostPages.spawn(self)   # secret Deloye Lore library: this area's Lost Page, if not found yet
@@ -451,6 +458,7 @@ func _build_ground() -> void:
 # A cutout card of Ebain's art standing in the world (billboard, like the characters).
 var bush_spots: Array = []   # [pos, radius] of every "bush_*" card: walking through one rustles it (area_sfx.gd)
 func card(name: String, height: float, pos: Vector3, flip := false, fade_near := false, collide_r := 0.0, folder := "props", tint := Color.WHITE) -> StandardMaterial3D:
+	pos.y += hill_lift(pos)
 	if name.begins_with("bush"):
 		bush_spots.append([pos, maxf(0.6, height * 0.45)])
 	var key := folder + "/" + name
@@ -495,6 +503,13 @@ func card(name: String, height: float, pos: Vector3, flip := false, fade_near :=
 	if collide_r > 0.0:
 		Util.static_cyl(self, pos, collide_r)
 	return m
+
+# (1.0) how far the Terrain3D hills lift something placed at ground level here (0 in the play space / no hills)
+func hill_lift(p: Vector3) -> float:
+	if terrain3d == null or p.y > 0.3:
+		return 0.0
+	var y: float = terrain3d.data.get_height(p)
+	return 0.0 if is_nan(y) or y < 0.05 else y
 
 # A painted backdrop (Ebain's background art) standing upright like a stage set. Faces +Z (toward the camera).
 func backdrop(path: String, width: float, pos: Vector3, tint := Color.WHITE) -> StandardMaterial3D:
