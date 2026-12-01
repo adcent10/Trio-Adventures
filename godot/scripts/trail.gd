@@ -42,6 +42,7 @@ func _configure() -> void:
 		Vector2(-1.5, -13), Vector2(-5, -24), Vector2(2, -36), Vector2(-1, -48), Vector2(0, -60)])
 	path_width = 1.7
 	bounds = Rect2(-15, -60, 30, 120)
+	terrain_hills = true   # (1.0) Terrain3D hills + 3D forest round the area (terrain_hills.gd)
 	subtitle = "Scene 1.5 — Goblin Woods Trail"
 	party_ids = ["skorn", "lykor", "xylo"]
 	party_start = [START, START + Vector3(-1, 0, 1.6), START + Vector3(1, 0, 1.6)]

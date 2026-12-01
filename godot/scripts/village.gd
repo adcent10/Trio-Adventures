@@ -52,6 +52,7 @@ func _configure() -> void:
 		Game.set_flag("skornAway", Game.flag("skornKing") and not Game.flag("martDone"))   # who's around to talk (village_rooms_script)
 		Game.set_flag("campDone")   # reaching the village means camp is finished (also fixes older saves)
 	bounds = Rect2(-21, -22, 57, 55)   # x -21..36 (exit east at x = 30), z -22..33 (entrance road at z = 27-29)
+	terrain_hills = true   # (1.0) Terrain3D hills + 3D forest round the area (terrain_hills.gd)
 	leader_id = "lykor"
 	switch_enabled = false
 	noise.frequency = 1.0

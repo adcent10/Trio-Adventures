@@ -14,6 +14,8 @@ static func place(parent: Node, id: String, pos: Vector3, rot_y := 0.0, scl := 1
 		_scenes[id] = load("res://assets/models/%s/%s.gltf" % [id, id])
 	var n: Node3D = _scenes[id].instantiate()
 	parent.add_child(n)
+	if parent is Level:
+		pos.y += parent.hill_lift(pos)   # (1.0) out on the Terrain3D hills
 	n.global_position = pos
 	n.rotation.y = rot_y
 	n.scale = Vector3.ONE * scl
