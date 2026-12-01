@@ -53,6 +53,8 @@ var trip_fx: ColorRect       # screen hue shift + wobble
 var letterbox: Array = []
 var dancers: Array = []      # goblin party: [unit, phase]
 var orbit := false
+var _far_sets: Array = []      # nodes built off to the side (the hall, the goblin party): hidden unless you're there
+var _far_side := 0
 var far_volcanoes: Array = []   # (12/01) ChudMusical.build_volcanoes dicts: erupt in the hymn music video
 
 func _configure() -> void:
@@ -152,6 +154,11 @@ func _build_level() -> void:
 	_motes(Vector3(0, 2.0, 30), Vector3(10, 2.0, 32), Color(1.0, 0.55, 0.25), 36)
 
 func _after_build() -> void:
+	# (12/01, the void) the hall (x 400) and the goblin party (x -400) float over the void: only show the one you're in
+	for c in get_children():
+		if c is Node3D and not (c is Unit) and absf((c as Node3D).global_position.x) > 200.0:
+			_far_sets.append(c)
+	_show_far_sets(0)
 	var env: Environment = world_env.environment
 	env.ambient_light_color = Color(0.42, 0.4, 0.62)
 	env.ambient_light_energy = 0.7
@@ -267,6 +274,12 @@ func _void() -> void:
 	var n := Util.add_mesh(self, pm, m, Vector3(0, VOID_Y, 0))
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.set_meta("no_fade", true)
+
+func _show_far_sets(side: int) -> void:
+	_far_side = side
+	for n in _far_sets:
+		if is_instance_valid(n):
+			n.visible = side != 0 and signf(n.global_position.x) == float(side)
 
 # a low stone rim along the summit's edges, so the drop reads as "don't" (the bounds stop you anyway)
 func _peak_rim() -> void:
@@ -933,6 +946,9 @@ func _level_process(delta: float) -> void:
 	if mattias_light:
 		mattias_light.light_energy = 1.5 + sin(t * 2.0) * 0.35
 	_hall_camera(delta)
+	var far_side := 0 if leader == null or absf(leader.global_position.x) < 200.0 else int(signf(leader.global_position.x))
+	if far_side != _far_side:
+		_show_far_sets(far_side)
 	if hymn:
 		hymn.gain_db = move_toward(hymn.gain_db, music_gain, delta * 30.0)
 		_hymn_watch(delta)
