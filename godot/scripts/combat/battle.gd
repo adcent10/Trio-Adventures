@@ -19,7 +19,7 @@ const D = preload("res://scripts/combat/combat_data.gd")
 const BASE := 100.0
 const TIMING := { "perfect": 1.5, "good": 1.2, "mid": 0.9 }
 const BLOCK := { "perfect": 0.35, "good": 0.7, "mid": 1.0 }
-const DURATION := ["mogged", "lorepill", "downbad", "cooked", "gouged", "locked", "copium", "itis", "braced", "poisoned", "guarded"]
+const DURATION := ["mogged", "lorepill", "downbad", "cooked", "gouged", "locked", "copium", "itis", "braced", "poisoned", "guarded", "tripping"]
 
 var key := ""
 var def: Dictionary
@@ -36,6 +36,9 @@ var pullup_used := false          # Charis's Pull Up (once per fight, after his 
 var hype := 0
 var now := 0.0
 var chaos_used := false
+var chaos_pending := ""            # a CHAOS_FIGHT event rolled for this fight (12/02); fires on the 2nd enemy turn
+var chaos_turns := 0               # enemy turns so far (roll_chaos is called once per enemy turn)
+var chaos_faded := {}              # Deloye Floats Through: fighter id -> turns of Faded left
 var bolt_pending := false         # Dulbmeethus' lightning this fight (rolled once in _init)
 const BOLT_CHANCE := 0.067        # Ebain 11/25: 6.7% of fights (was 3%)
 const BOLT_BOSS := 0.4            # bosses aren't one-shot: they lose 40% of their max HP
@@ -157,6 +160,12 @@ func _init(fight: String, o: Dictionary = {}) -> void:
 	# Dulbmeethus' lightning (Ebain 11/24): 6.7% of fights (11/25), he pulls up on the first enemy turn and smites their side.
 	# BOLT=1 forces it (tests).
 	bolt_pending = rnd() < BOLT_CHANCE or OS.get_environment("BOLT") != "" or o.get("dulbmeethus", false)   # o.dulbmeethus: the dev menu toggle (Game.dev_dulbmeethus)
+	# Chaos Events (12/02): rolled once, in order, at most one per fight. CHAOS=<id> (or o.chaos) forces one.
+	var force: String = o.get("chaos", OS.get_environment("CHAOS"))
+	for c in D.CHAOS_FIGHT:
+		if (force != "" and c["id"] == force) or (force == "" and rnd() < c["chance"]):
+			chaos_pending = c["id"]
+			break
 
 # ------------------------------------------------------------------ helpers
 # gear score of one fighter (Mattias' "Out-Mogs your drip" and the milder boss version both use it)
@@ -259,6 +268,13 @@ func next_actor() -> Dictionary:
 			var pd := mini(D.ROLES["poison"], u["hp"] - 1)
 			u["hp"] -= pd
 			ev.append({ "t": "self_hit", "u": u, "amt": pd, "hp": u["hp"], "text": "%s is Poisoned. (-%d)" % [u["name"], pd] }) # DRAFT
+		if chaos_faded.has(u["id"]):   # Deloye Floats Through wears off (12/02)
+			chaos_faded[u["id"]] -= 1
+			if chaos_faded[u["id"]] <= 0:
+				chaos_faded.erase(u["id"])
+				faded_ids.erase(u["id"])
+				u["st"].erase("faded")
+				ev.append({ "t": "say", "text": "%s isn't Faded any more." % u["name"], "ms": 800, "quiet": true }) # DRAFT
 		if faded_ids.has(u["id"]) and u["hp"] > 0:
 			u["st"]["faded"] = 1   # (a KO or a cleanse clears statuses: Faded comes back)
 			var fh := mini(int(round(D.FADED["heal"] * lvl)), u["max_hp"] - u["hp"])
@@ -572,11 +588,11 @@ func party_act(m: Dictionary, a: Dictionary, o: Dictionary = {}) -> Array:
 	var buzzed: bool = m["st"].has("buzzed")
 	m["st"].erase("buzzed")
 	if a["type"] == "move" and a["slot"] != "ult":
-		if m["tripping"] and rnd() < 0.22:
+		if (m["tripping"] or m["st"].has("tripping")) and rnd() < 0.22:
 			return [{ "t": "misfire", "u": m, "text": pick(D.TRIP_MISFIRES[m["id"]]), "sound": "miss", "ms": 1500 }]
 		if buzzed and rnd() < 0.25:
 			return [{ "t": "misfire", "u": m, "text": pick(D.BUZZED_MISFIRES[m["id"]]), "sound": "miss", "ms": 1500 }]
-	var crit := 2.0 if m["tripping"] and rnd() < 0.2 else 1.0
+	var crit := 2.0 if (m["tripping"] or m["st"].has("tripping")) and rnd() < 0.2 else 1.0
 	if crit > 1.0:
 		ev.append({ "t": "float", "u": m, "text": "TWEAK CRIT!", "color": "#ff6bd5", "sound": "crit" })
 	elif float(m.get("gear", {}).get("crit", 0.0)) > 0.0 and rnd() < float(m["gear"]["crit"]):   # Championship Belt
@@ -936,7 +952,9 @@ func damage_enemy(m: Dictionary, e: Dictionary, base: float, o: Dictionary = {})
 	var weak := ""     # "weak" / "resist" (11/26 damage types)
 	var dist := false  # this hit cashed in a Distracted
 	if not o.get("raw", false):
-		dmg *= lvl * (1.25 if hype > 0 else 1.0) * o.get("crit", 1.0) * diff.get("out", 1.0)   # Braindead: ×3   # (HYPED was ×1.5 before 11/26; it doubles break damage now)
+		dmg *= lvl * (1.25 if hype > 0 else 1.0) * o.get("crit", 1.0) * diff.get("out", 1.0)   # Braindead: ×3
+		if not m.is_empty() and m.get("side", "") == "party" and m["st"].has("downbad"):   # Down Bad on our side (12/02 pickpocket)
+			dmg *= 0.5   # (HYPED was ×1.5 before 11/26; it doubles break damage now)
 		var dtype: String = "" if m.is_empty() else o.get("dtype", D.DTYPE.get(m.get("id", ""), ""))
 		var W: Dictionary = D.WEAKNESS.get(e.get("ai", ""), {})
 		if dtype != "" and W.get("weak", "") == dtype:
@@ -1121,9 +1139,12 @@ func grade() -> Dictionary:
 
 # ------------------------------------------------------------------ chaos (very rare)
 func roll_chaos() -> Array:
+	chaos_turns += 1
 	if bolt_pending:
 		return _dulbmeethus_bolt()
-	if chaos_used or rnd() > 0.015:
+	if chaos_pending != "" and chaos_turns >= 2 and not alive(enemies).is_empty() and not alive(party).is_empty():
+		return _chaos_fight()
+	if chaos_used or chaos_pending != "" or rnd() > 0.015:
 		return []
 	var pool := D.CHAOS.filter(func(c): return (not c.has("only_in") or c["only_in"].has(key)) and (not c.has("not_in") or not c["not_in"].has(key)))
 	var c: Dictionary = pick(pool)
@@ -1166,6 +1187,66 @@ func pull_up(m: Dictionary, timing: String) -> Array:
 		var amt: float = e["max_hp"] * (0.12 if e["boss"] else 0.45) * mult
 		ev += damage_enemy({}, e, amt, { "raw": true, "text": "Charis pulled up.", "sound": "blast", "shake": true, "quick": true }) # DRAFT
 	ev += add_meter(m, 10)
+	return ev
+
+# The once-per-fight Chaos Events (D.CHAOS_FIGHT). The view shows the UI + pictures on the "chaos" event.
+func _chaos_fight() -> Array:
+	var id := chaos_pending
+	chaos_pending = ""
+	chaos_used = true
+	var c: Dictionary = D.CHAOS_FIGHT.filter(func(x): return x["id"] == id)[0]
+	var ev := [{ "t": "chaos", "c": c, "id": id, "name": c["name"], "chance": c["chance"] }]
+	match id:
+		"metocy_rain":   # everybody trips for 2 turns (3 = it ticks at the start of their turn)
+			for u in alive(party) + alive(enemies):
+				u["st"]["tripping"] = 3
+				ev.append({ "t": "status", "u": u, "name": "tripping", "text": "%s is TRIPPING." % u["name"], "quiet": true }) # DRAFT
+		"haggle_sale":   # one random fight item into someone's bag
+			var pool: Array = D.FIGHT_ITEMS.filter(func(k): return k != "joint")
+			var item: String = pick(pool)
+			var who: Dictionary = pick(alive(party))
+			if not bags.has(who["id"]):
+				bags[who["id"]] = {}
+			bags[who["id"]][item] = int(bags[who["id"]].get(item, 0)) + 1
+			ev.append({ "t": "say", "text": "%s catches a %s. (+1 in the bag)" % [who["name"], D.ITEMS[item]["name"]], "sound": "grab", "ms": 1300 }) # DRAFT
+		"chief_keg":   # everyone (both sides) +25 HP and Buzzed
+			for p in alive(party):
+				var amt := heal_amt(p, D.CHAOS_KEG_HEAL)
+				p["hp"] += amt
+				ev.append({ "t": "heal", "u": p, "amt": amt, "hp": p["hp"], "text": "%s drinks. (+%d)" % [p["name"], amt], "quiet": true }) # DRAFT
+			for e in alive(enemies):
+				var amt := mini(D.CHAOS_KEG_HEAL, e["max_hp"] - e["hp"])
+				e["hp"] += amt
+				ev.append({ "t": "heal", "u": e, "amt": amt, "hp": e["hp"], "text": "%s drinks too. (+%d)" % [e["name"], amt], "quiet": true }) # DRAFT
+			for u in alive(party) + alive(enemies):
+				u["st"]["buzzed"] = 1
+			ev.append({ "t": "say", "text": "Everybody's a little Buzzed. (25% misfire on the next move)", "ms": 1300 }) # DRAFT
+		"goblin_pickpocket":   # steals a Beezy, or leaves someone Down Bad
+			var has: Array = alive(party).filter(func(p): return item_count(p["id"], "beer") > 0)
+			if not has.is_empty():
+				var p: Dictionary = pick(has)
+				bags[p["id"]]["beer"] -= 1
+				ev.append({ "t": "say", "text": "He swipes a Beezy out of %s's bag and runs." % p["name"], "sound": "throw", "ms": 1400 }) # DRAFT
+			else:
+				var p: Dictionary = pick(alive(party))
+				ev += apply_status(p, "downbad", 2, "No Beezy to steal, so he steals %s's confidence. DOWN BAD: half damage." % p["name"]) # DRAFT
+		"deloye_float":   # the party is Faded for 2 turns
+			for p in alive(party):
+				if not faded_ids.has(p["id"]):
+					chaos_faded[p["id"]] = 3
+					_make_faded(p)
+					ev.append({ "t": "status", "u": p, "name": "faded", "text": "%s is FADED." % p["name"], "quiet": true })
+		"johns_orb":   # Xylo: max Lore Stacks on every enemy + a full meter. No Xylo: +50 meter for everyone
+			var x := member("xylo")
+			if not x.is_empty() and x["hp"] > 0:
+				x["meter"] = 100
+				ev.append({ "t": "meter_full", "u": x, "text": "Xylo's meter: FULL." }) # DRAFT
+				for e in alive(enemies):
+					e["st"]["lore"] = 3
+					ev.append({ "t": "status", "u": e, "name": "lore", "text": "LORE STACK ×3 on %s." % e["name"], "ms": 500 }) # DRAFT
+			else:
+				for p in alive(party):
+					ev += add_meter(p, 50)
 	return ev
 
 # "Y'all could hear me doe?" + a lightning strike on the whole enemy side. Regular enemies drop; bosses lose 40%.
@@ -1259,7 +1340,11 @@ func enemy_plan(e: Dictionary) -> Dictionary:
 				"mattias": "Mattias adjusts his robe. Unbothered.", "rat_king": "The Rat King hides behind his cape." }.get(e["ai"], "%s braces." % e["name"]) # DRAFT
 			return { "kind": "buff", "status": "braced", "turns": 2, "text": why + " BRACED: takes 30% less damage for 2 turns." }
 
-	if mods.get("enemy_tripping", false) and rnd() < 0.3:
+	if e["st"].has("buzzed"):   # the Stray Keg (12/02): enemies get Buzzed too
+		e["st"].erase("buzzed")
+		if rnd() < 0.25:
+			return { "kind": "nothing", "text": "%s is Buzzed and forgets what he was doing." % e["name"] } # DRAFT
+	if (mods.get("enemy_tripping", false) or e["st"].has("tripping")) and rnd() < 0.3:
 		if rnd() < 0.5:
 			return { "kind": "self_hurt", "power": 10, "text": "%s punches a rock that insulted him." % e["name"] }
 		return { "kind": "nothing", "text": "%s yells \"WHY IS THE SKY SO LOUD\" and forgets to attack." % e["name"] }

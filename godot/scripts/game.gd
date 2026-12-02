@@ -39,6 +39,7 @@ var dev_autowin := false          # fights are skipped and count as won
 var dev_dulbmeethus := false      # Dulbmeethus' lightning (and his cutscene) happens in every fight
 
 # settings
+var chaos_explainer_seen := false   # (12/02) "Don't show this again" on the Chaos Event explainer (settings.cfg, every playthrough)
 var difficulty := 1               # 0 Chill · 1 Normal · 2 Crashout · 3 Braindead (combat_data DIFFICULTY)
 var timed_auto := false           # timed hits/blocks resolve on their own
 var battle_speed := 0             # Settings → Gameplay → Battle speed, index into BATTLE_SPEED (Ebain 11/24)
@@ -541,6 +542,7 @@ func load_settings() -> void:
 	music_once = cf.get_value("audio", "music_once", music_once)
 	cam_speed = cf.get_value("game", "cam_speed", cam_speed)
 	difficulty = cf.get_value("game", "difficulty", difficulty)
+	chaos_explainer_seen = cf.get_value("game", "chaos_explainer_seen", chaos_explainer_seen)
 	timed_auto = cf.get_value("game", "timed_auto", timed_auto)
 	battle_speed = clampi(int(cf.get_value("game", "battle_speed", battle_speed)), 0, BATTLE_SPEED.size() - 1)
 	dlg_buffer = clampi(int(cf.get_value("game", "dlg_buffer", dlg_buffer)), 0, 3)
@@ -574,6 +576,7 @@ func save_settings() -> void:
 	cf.set_value("audio", "music_once", music_once)
 	cf.set_value("game", "cam_speed", cam_speed)
 	cf.set_value("game", "difficulty", difficulty)
+	cf.set_value("game", "chaos_explainer_seen", chaos_explainer_seen)
 	cf.set_value("game", "timed_auto", timed_auto)
 	cf.set_value("game", "battle_speed", battle_speed)
 	cf.set_value("game", "dlg_buffer", dlg_buffer)
