@@ -10,6 +10,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
 - [ebain] Better 3D trees (real bark + leaf textures, game-weight)
+- [asar] F80 driving polish (sound, see-through car, car shows on area entry) + Charis photo/line in Rat Hawk
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **1.0 bug sweep** (Ebain 12/01): long explorer-bot run + fixes (the Summit rebuild is done).
