@@ -10,6 +10,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
 - [ebain] Better 3D trees (real bark + leaf textures, game-weight)
+- [asar] Fixes 12/02: camp lore page, troll walk, goblin crate, combat music duck, Jordan desc, bar clerk removal, F80 keys art, Charis PC song lengths
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **1.0 bug sweep** (Ebain 12/01): long explorer-bot run + fixes (the Summit rebuild is done).
