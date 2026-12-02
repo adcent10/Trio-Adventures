@@ -251,6 +251,7 @@ const STATUS := {
 	"bricked": { "label": "BRICKED", "good": false, "desc": "Special cooldown +1." },
 	"braced": { "label": "BRACED", "good": true, "desc": "Takes 30% less damage." },   # bosses (Ebain 11/24: more boss buffs)
 	"buzzed": { "label": "BUZZED", "good": false, "desc": "25% chance the next move misfires." },
+	"tripping": { "label": "TRIPPING", "good": false, "desc": "Metocy Rain. Moves can misfire, sometimes a Tweak Crit. Wears off." },
 }
 
 const THROWABLES := [
@@ -548,16 +549,30 @@ const BANTER := {
 }
 
 # Very rare mid-fight surprises (max once per fight).
+# The old tiny pool: 1.5% on each enemy turn, one picked. "chance" is what the Chaos Event toast shows (12/02): 1.5% ÷ the 4
+# a fight can pick from.
 const CHAOS := [
-	{ "id": "beezy", "portrait": "goblin", "title": "A random goblin sprints through…", "not_in": ["goblins", "goblin_patrol"] },
-	{ "id": "jobhunt", "portrait": "goblin", "title": "A random goblin walks by looking at job postings. He leaves.", "only_in": ["goblins", "goblin_patrol"] },
-	{ "id": "dulbmeethus", "portrait": "", "title": "\"Y'all could hear me doe?\" (Dulbmeethus, from the smoke)" },
-	{ "id": "mattias", "portrait": "mattias", "title": "Metocin Mattias appears. \"Impressive.\"" },
-	{ "id": "rock", "portrait": "", "title": "ACT OF DELOYE: a rock falls out of the sky." },
+	{ "id": "beezy", "name": "Goblin Sprint", "chance": 0.004, "portrait": "goblin", "title": "A random goblin sprints through…", "not_in": ["goblins", "goblin_patrol"] }, # DRAFT (name)
+	{ "id": "jobhunt", "name": "Goblin Job Hunt", "chance": 0.004, "portrait": "goblin", "title": "A random goblin walks by looking at job postings. He leaves.", "only_in": ["goblins", "goblin_patrol"] }, # DRAFT (name)
+	{ "id": "dulbmeethus", "name": "Dulbmeethus Blessing", "chance": 0.004, "portrait": "", "title": "\"Y'all could hear me doe?\" (Dulbmeethus, from the smoke)" }, # DRAFT (name)
+	{ "id": "mattias", "name": "Mattias Drops By", "chance": 0.004, "portrait": "mattias", "title": "Metocin Mattias appears. \"Impressive.\"" }, # DRAFT (name)
+	{ "id": "rock", "name": "Act of Deloye", "chance": 0.004, "portrait": "", "title": "ACT OF DELOYE: a rock falls out of the sky." },
 ]
 
+# Chaos Events rolled ONCE per fight, in this order, at most one (handoff 12/02). It goes off on the 2nd enemy turn.
+# CHAOS=<id> forces one (tests). Effects: battle.gd _chaos_fight(); pictures/UI: battle_view.gd _chaos_fx().
+const CHAOS_FIGHT := [
+	{ "id": "metocy_rain", "name": "Metocy Rain", "chance": 0.07, "title": "It's raining metocy, folk!" }, # DRAFT (line)
+	{ "id": "haggle_sale", "name": "Haggle's Flash Sale", "chance": 0.025, "title": "Haggle: FLASH SALE! No haggling!" }, # DRAFT (line)
+	{ "id": "chief_keg", "name": "Chief Bogdrinker's Stray Keg", "chance": 0.02, "title": "Chief Bogdrinker: Free beezy for everybody, folk!" }, # DRAFT (line)
+	{ "id": "goblin_pickpocket", "name": "Unemployed Goblin Pickpocket", "chance": 0.02, "title": "Goblin: Hella bad for J-O-B, folk. I need this." }, # DRAFT (line)
+	{ "id": "deloye_float", "name": "Deloye Floats Through", "chance": 0.015, "title": "Deloye: My fault, mud. Carry on." }, # DRAFT (line)
+	{ "id": "johns_orb", "name": "John's Orb Flickers", "chance": 0.005, "title": "Xylo: Wait... did John's orb just blink?!" }, # DRAFT (line)
+]
+const CHAOS_KEG_HEAL := 25
+
 # Dulbmeethus' lightning (6.7% of fights, battle.gd _dulbmeethus_bolt). Not in the CHAOS pool. Line: Ebain 11/24
-const BOLT_EVENT := { "id": "dulbmeethus_bolt", "portrait": "", "title": "\"Y'all could hear me doe?\" (Dulbmeethus pulls up)" }
+const BOLT_EVENT := { "id": "dulbmeethus_bolt", "name": "Dulbmeethus", "chance": 0.067, "portrait": "", "title": "\"Y'all could hear me doe?\" (Dulbmeethus pulls up)" }
 
 # Funny penalties when the whole party gets knocked out (you wake up, slightly worse off)
 const PENALTIES := [

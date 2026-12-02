@@ -1847,6 +1847,8 @@ func _event(ev: Dictionary) -> void:
 			var c: Dictionary = ev["c"]
 			flash(0.5, Color(0.8, 0.6, 1.0))
 			_say(c["title"])
+			await _chaos_ui(c)   # (12/02) first time: the explainer; after that the middle-right toast
+			await _chaos_fx(c["id"])
 			await _banner("DULBMEETHUS" if c["id"] == "dulbmeethus_bolt" else "CHAOS EVENT", PURPLE, 1.6)
 		"lightning":   # Dulbmeethus smites the enemy side: Ebain's cutscene, then the white-out fades into a bolt on every enemy
 			Game.achieve("hear_me_doe")
@@ -1993,6 +1995,243 @@ func _float(n: Unit, text: String, c: Color, size := 1.0, up := 0.0) -> void:
 	tw.tween_property(l, "global_position", l.global_position + Vector3(0, 0.9, 0), 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(l, "modulate:a", 0.0, 1.1).set_delay(0.4)
 	tw.chain().tween_callback(l.queue_free)
+
+# ================================================================== Chaos Events (handoff 12/02)
+# One UI for every chaos event (the Dulbmeethus bolt, the old pool, D.CHAOS_FIGHT): the first one of a playthrough opens an
+# explainer (unless "Don't show this again" was picked, saved in settings.cfg for every playthrough); every other one
+# slides a toast in at the middle right: CHAOS EVENT / <name> · <x.x>% chance. No explainer headless, on tours, for the
+# explorer bot (BOT_DIR) or with NO_CUTSCENE.
+static func chaos_pct(c: Dictionary) -> String:
+	return "%.1f%% chance" % (float(c.get("chance", 0.0)) * 100.0)
+
+func _chaos_ui(c: Dictionary) -> void:
+	var automated := DisplayServer.get_name() == "headless" or lv.shots_mode or auto_play or OS.get_environment("BOT_DIR") != "" or OS.get_environment("NO_CUTSCENE") != ""
+	if not automated and not Game.chaos_explainer_seen and not Game.flag("chaosExplained"):
+		Game.set_flag("chaosExplained")
+		await _chaos_explainer(c)
+	else:
+		_chaos_toast(c)
+
+func _chaos_explainer(c: Dictionary) -> void:
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.45)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(dim)
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", UITheme.panel(0.97))
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	box.custom_minimum_size = Vector2(620, 0)
+	box.position = Vector2(-310, 90)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	box.add_child(col)
+	var head := _pl("CHAOS EVENT", 34, PURPLE, 8)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(head)
+	var which := _pl("%s  ·  %s" % [c.get("name", "???"), chaos_pct(c)], 22, Color("#ffe7b0"), 6)
+	which.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(which)
+	var body := _pl("Sometimes Chudmoor just happens. A Chaos Event is a random thing that crashes your fight: it can help you, mess you up, or both. Some are rare. Some are VERY rare. Every one shows its odds when it hits.", 18, Color.WHITE, 4) # DRAFT
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(580, 0)
+	col.add_child(body)
+	root.add_child(box)
+	UITheme.pop_in(box)
+	var v = await _menu("Chaos Event", [
+		{ "text": "Got it", "desc": "Show this again in a new playthrough.", "v": false, "hot": true }, # DRAFT
+		{ "text": "Got it. Don't show this again", "desc": "Never show this explainer again (any playthrough). The small corner popup still shows each event.", "v": true }, # DRAFT
+	], false)
+	if v == true:
+		Game.chaos_explainer_seen = true
+		Game.save_settings()
+	box.queue_free()
+	dim.queue_free()
+
+func _chaos_toast(c: Dictionary) -> void:
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", UITheme.panel(0.94))
+	box.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	box.add_child(col)
+	col.add_child(_pl("CHAOS EVENT", 16, PURPLE, 4))
+	col.add_child(_pl("%s · %s" % [c.get("name", "???"), chaos_pct(c)], 20, Color("#ffe7b0"), 5))
+	root.add_child(box)
+	await get_tree().process_frame
+	var vp := root.get_viewport_rect().size
+	var w := box.size.x
+	var y := vp.y * 0.5 - box.size.y * 0.5   # vertically centered: clear of the top-right achievement popup
+	box.position = Vector2(vp.x + 10.0, y)
+	var tw: Tween = create_tween()
+	tw.tween_property(box, "position:x", vp.x - w - 24.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(3.0 * speed)
+	tw.tween_property(box, "position:x", vp.x + 10.0, 0.3).set_ease(Tween.EASE_IN)
+	tw.tween_callback(box.queue_free)
+
+# A character card (billboard sprite) for a chaos event, sized to `h` metres; freed by the caller.
+func _chaos_card(tex_path: String, at: Vector3, h := 1.8) -> Sprite3D:
+	var s := Sprite3D.new()
+	if ResourceLoader.exists(tex_path):
+		s.texture = load(tex_path)
+		s.pixel_size = h / maxf(1.0, float(s.texture.get_height()))
+	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	s.shaded = false
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	lv.add_child(s)
+	s.global_position = at + Vector3(0, h * 0.5, 0)
+	return s
+
+func _puff(at: Vector3, col := Color(0.85, 0.85, 0.9, 0.8)) -> void:
+	var ps := CPUParticles3D.new()
+	ps.one_shot = true
+	ps.explosiveness = 0.9
+	ps.amount = 14
+	ps.lifetime = 0.9
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.35, 0.35)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = col
+	qm.material = mat
+	ps.mesh = qm
+	ps.direction = Vector3.UP
+	ps.spread = 70.0
+	ps.initial_velocity_min = 0.4
+	ps.initial_velocity_max = 1.2
+	ps.gravity = Vector3(0, 0.3, 0)
+	ps.scale_amount_min = 0.6
+	ps.scale_amount_max = 1.4
+	lv.add_child(ps)
+	ps.global_position = at
+	ps.emitting = true
+	get_tree().create_timer(1.6).timeout.connect(ps.queue_free)
+
+# The pictures for each event (the numbers already happened in battle.gd).
+func _chaos_fx(id: String) -> void:
+	var edge := center + right * 7.0
+	match id:
+		"metocy_rain":
+			var tint := ColorRect.new()
+			tint.color = Color(0.45, 0.4, 1.0, 0.0)
+			tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			root.add_child(tint)
+			var tt: Tween = create_tween()
+			tt.tween_property(tint, "color:a", 0.16, 0.4)
+			var pills: Array = []
+			var path := "res://assets/wangp/metocy_pill.glb"
+			if ResourceLoader.exists(path):
+				var scene: PackedScene = load(path)
+				for i in randi_range(18, 25):
+					if scene == null:
+						break
+					var holder := Node3D.new()
+					lv.add_child(holder)
+					var pill := scene.instantiate() as Node3D
+					holder.add_child(pill)
+					var bx := CharisProps._bounds(pill)
+					pill.scale = Vector3.ONE * (0.32 / maxf(0.001, maxf(bx.size.x, maxf(bx.size.y, bx.size.z))))
+					var p := center + right * randf_range(-6.0, 6.0) + fwd * randf_range(-4.0, 4.0)
+					holder.global_position = p + Vector3(0, randf_range(7.0, 12.0), 0)
+					holder.rotation = Vector3(randf() * TAU, randf() * TAU, 0)
+					var fall: Tween = holder.create_tween().set_parallel(true)   # dies with the pill
+					var t := randf_range(1.0, 1.8) * speed
+					fall.tween_property(holder, "global_position:y", p.y + 0.15, t).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).set_delay(randf() * 0.5)
+					fall.tween_property(holder, "rotation", holder.rotation + Vector3(randf_range(3, 7), randf_range(3, 7), 0), t + 0.5)
+					pills.append(holder)
+			sfx("sparkle", 0.8)
+			await lv.wait(2.2 * speed)
+			for h in pills:
+				if is_instance_valid(h):
+					h.queue_free()
+			var to: Tween = create_tween()
+			to.tween_property(tint, "color:a", 0.0, 0.3)
+			to.tween_callback(tint.queue_free)
+		"haggle_sale":   # (no Haggle art yet: a happy goblin card, DRAFT) pops in at the edge and lobs an item
+			var card := _chaos_card("res://assets/characters/goblin_joy.png", edge, 1.4)
+			card.scale = Vector3.ZERO
+			var pop: Tween = create_tween()
+			pop.tween_property(card, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			await lv.wait(0.35)
+			var box := _chaos_card("res://assets/items/chipotle_bowl.png", edge + Vector3(0, 1.0, 0), 0.4)
+			var to_p := center - right * 2.5
+			var arc: Tween = create_tween()
+			arc.tween_method(func(k: float): box.global_position = (edge + Vector3(0, 1.2, 0)).lerp(to_p + Vector3(0, 0.8, 0), k) + Vector3(0, sin(k * PI) * 2.2, 0), 0.0, 1.0, 0.8 * speed)
+			sfx("throw")
+			await arc.finished
+			sfx("grab")
+			box.queue_free()
+			var out: Tween = create_tween()
+			out.tween_property(card, "scale", Vector3.ZERO, 0.2)
+			out.tween_callback(card.queue_free)
+			await lv.wait(0.25)
+		"chief_keg":
+			var card := _chaos_card("res://assets/characters/goblin_chief.png", edge, 1.6)
+			var keg := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.3
+			cm.bottom_radius = 0.3
+			cm.height = 0.7
+			keg.mesh = cm
+			keg.material_override = Util.mat(Color("#7a4a22"))
+			lv.add_child(keg)
+			keg.global_position = edge - right * 0.8 + Vector3(0, 0.3, 0)
+			keg.rotation = Vector3(0, atan2(right.x, right.z), PI / 2.0)
+			var roll: Tween = create_tween()
+			roll.tween_property(keg, "global_position", center + Vector3(0, 0.3, 0), 1.0 * speed)
+			sfx("throw", 0.7)
+			await roll.finished
+			flash(0.25, Color(1.0, 0.85, 0.45))
+			_puff(center + Vector3(0, 0.4, 0), Color(1.0, 0.85, 0.4, 0.85))
+			sfx("gulp")
+			keg.queue_free()
+			card.queue_free()
+			await lv.wait(0.3)
+		"goblin_pickpocket":
+			var card := _chaos_card("res://assets/characters/goblin.png", center - right * 9.0 + fwd * 1.5, 1.3)
+			var dash: Tween = create_tween()
+			dash.tween_property(card, "global_position", center + right * 9.0 + fwd * 1.5 + Vector3(0, 0.65, 0), 1.1 * speed)
+			sfx("whoosh")
+			await dash.finished
+			card.queue_free()
+		"deloye_float":   # floats + twirls across the back, quarter-turn flip/squash like the library, smoke puffs
+			var a := center - right * 7.0 - fwd * 3.0 + Vector3(0, 1.2, 0)
+			var bpos := center + right * 7.0 - fwd * 3.0 + Vector3(0, 1.6, 0)
+			var card := _chaos_card("res://assets/characters/deloye.png", a, 2.0)
+			var t := 0.0
+			var dur := 2.4 * speed
+			var next_puff := 0.0
+			while t < dur:
+				var k := t / dur
+				card.global_position = a.lerp(bpos, k) + Vector3(0, sin(k * TAU * 1.5) * 0.35 + 1.0, 0)
+				card.scale.x = absf(cos(k * TAU * 2.0)) * 0.9 + 0.1   # the twirl (squash through the quarter turn)
+				card.flip_h = fmod(k * 4.0, 2.0) > 1.0
+				if t >= next_puff:
+					next_puff += 0.35
+					_puff(card.global_position - Vector3(0, 0.8, 0))
+				await get_tree().process_frame
+				t += get_process_delta_time()
+			card.queue_free()
+		"johns_orb":
+			var x: Unit = nodes.get("xylo", null)
+			flash(0.25, Color(0.6, 0.2, 1.0))
+			await lv.wait(0.15)
+			flash(0.2, Color(0.75, 0.35, 1.0))
+			if x != null:
+				var glow := _glow_quad(_vfx("impact"), Vector2(2.6, 2.6), x.global_position + Vector3(0, x.height_m * 0.6, 0))
+				var gm: StandardMaterial3D = glow.material_override
+				var gt: Tween = glow.create_tween()   # a purple flicker (additive, 0..1 colors: gl_compatibility safe)
+				for v in [1.0, 0.4, 0.9, 0.5, 1.0]:
+					gt.tween_property(gm, "albedo_color", Color(0.75 * v, 0.35 * v, 1.0 * v, 1.0), 0.05)
+				gt.tween_property(gm, "albedo_color", Color(0, 0, 0, 1), 0.6)
+				gt.tween_callback(glow.queue_free)
+				_puff(x.global_position + Vector3(0, x.height_m * 0.6, 0), Color(0.7, 0.4, 1.0, 0.9))
+			sfx("sparkle", 0.6)
+			await lv.wait(1.0 * speed)
 
 # Pull Up: the F80 skids in from off-screen, rams through the enemy line (the timing ring is on impact) and keeps going.
 func _pullup_run() -> String:
