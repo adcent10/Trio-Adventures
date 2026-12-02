@@ -9,6 +9,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
+- [ebain] Chaos Events UI + 6 new chaos events (handoff 12/02)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
 - **For Ebain (from Asar 12/02):** the narrator mp3 for the camp opening ("Chudmoor. Night. The night before…") still says **Caelid**. It's the old take `narrator/caelid_night_the_night_before` (`voice_lines.gd`), waiting for a Chudmoor re-record in the intro batch.
