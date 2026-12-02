@@ -6,9 +6,28 @@ extends SceneTree
 func _initialize() -> void:
 	_go.call_deferred()
 
+# (Asar 12/02) VoiceLines can't be loaded from a --script run any more (it uses the Game autoload), so the same lookup
+# is rebuilt here: VoiceIndex.LINES (loaded) + VoiceLines.LINES (read from its source text), hand-added lines win.
+var _vidx := {}
+func _vkey(t: String) -> String:
+	return RegEx.create_from_string("[^a-z0-9]").sub(t.to_lower(), "", true)
+
 func _voice(text: String) -> String:
-	var st := VoiceLines.stream_for(text)
-	return st.resource_path if st else ""
+	if _vidx.is_empty():
+		var vi: Dictionary = (load("res://scripts/voice_index.gd") as GDScript).get_script_constant_map().get("LINES", {})
+		for k in vi:
+			_vidx[k] = "res://assets/voices/" + vi[k]
+		var src := FileAccess.get_file_as_string("res://scripts/voice_lines.gd")
+		var a := src.find("const LINES := {")
+		var b := src.find("\n}", a)
+		var re := RegEx.create_from_string('^\\s*"((?:[^"\\\\]|\\\\.)*)"\\s*:\\s*"([^"]+)"')
+		for ln in src.substr(a, b - a).split("\n"):
+			var m := re.search(ln)
+			if m:
+				var f := m.get_string(2)
+				_vidx[_vkey(m.get_string(1).c_unescape())] = "res://assets/voices/" + (f if f.get_extension() != "" else f + ".mp3")
+	var p: String = _vidx.get(_vkey(text), "")
+	return p if p != "" and ResourceLoader.exists(p) else ""
 
 func _conv(v) -> Variant:
 	if v is Array:

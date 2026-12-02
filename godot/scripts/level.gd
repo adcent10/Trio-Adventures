@@ -1239,7 +1239,7 @@ func _clamp_locked_yaw() -> void:
 # fade_near). Each check tests the camera -> look-point segment against each candidate's own box (in its local space,
 # so diagonal walls don't fade by mistake). Faded meshes get GeometryInstance3D.transparency; the Compatibility
 # renderer (tests) doesn't draw that, so there they're hidden instead. A mesh with meta "no_fade" never fades.
-const OCC_MIN := 1.0          # metres: smaller things never fade
+const OCC_MIN := 0.7          # metres: smaller things never fade (Asar 12/02: was 1.0; bar bottles and potted plants blocked the view)
 const OCC_FADE := 0.75        # how see-through a blocking wall gets
 const OCC_RANGE := 34.0       # only candidates this close to the camera's target
 var occlude_fade := true      # an area can turn it off
@@ -1365,6 +1365,7 @@ func _goal_dir(u: Unit) -> Vector3:
 
 # how much of the camera arm (look point -> camera) is clear of the Terrain3D cliffs (1 = all of it)
 var _cam_arm := 1.0
+var _cam_lift := 0.0   # 0..1: how far the arm is tilted up over a cliff (see _update_camera)
 func _terrain_arm(from: Vector3, to: Vector3) -> float:
 	for i in range(1, 13):
 		var p := from.lerp(to, i / 12.0)
@@ -1398,9 +1399,22 @@ func _update_camera(delta: float) -> void:
 	cam.global_position = cam_target + off
 	if terrain3d != null:   # (12/01, Summit rebuild) Terrain3D has no collision: pull in so the camera never sits in a cliff
 		var look := cam_target + Vector3(0, cam_look_h, 0)
-		var want := _terrain_arm(look, cam.global_position)
+		# (Asar 12/02) right against a canyon wall even a 15% arm is still inside the cliff: tilt the arm up over it
+		# instead (toward looking down from above) until the view is clear
+		var arm_v := cam.global_position - look
+		var lift_want := 0.0
+		if _terrain_arm(look, look + arm_v) < 0.4:
+			lift_want = 1.0
+			for t in [0.2, 0.4, 0.6, 0.8]:
+				if _terrain_arm(look, look + arm_v.slerp(Vector3.UP * arm_v.length(), t)) >= 0.9:
+					lift_want = t
+					break
+		_cam_lift = lerpf(_cam_lift, lift_want, clampf(delta * (8.0 if lift_want > _cam_lift else 2.0), 0.0, 1.0))
+		if _cam_lift > 0.001:
+			arm_v = arm_v.slerp(Vector3.UP * arm_v.length(), minf(_cam_lift, 0.85))
+		var want := _terrain_arm(look, look + arm_v)
 		_cam_arm = lerpf(_cam_arm, want, clampf(delta * (12.0 if want < _cam_arm else 3.0), 0.0, 1.0))
-		cam.global_position = look + (cam.global_position - look) * _cam_arm
+		cam.global_position = look + arm_v * _cam_arm
 	cam.look_at(cam_target + Vector3(0, cam_look_h, 0), Vector3.UP)
 	if shake > 0.0:
 		shake = max(0.0, shake - delta)

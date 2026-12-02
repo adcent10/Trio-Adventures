@@ -137,6 +137,17 @@ const names = {};
 let playing = "";
 const au = v => (DATA && DATA.audio && DATA.audio[v]) || "";
 const audio = new Audio();
+// voice takes come bundled per character ("pack:v/<file>:<offset>:<length>:<ext>"): fetch the pack once, slice the take
+const packs = {}, clipUrls = {};
+async function clipUrl(src) {
+  if (!src.startsWith("pack:")) return src;
+  if (clipUrls[src]) return clipUrls[src];
+  const [, file, off, len, ext] = src.split(":");
+  if (!packs[file]) packs[file] = fetch(file).then(r => { if (!r.ok) throw new Error("pack " + r.status); return r.arrayBuffer(); });
+  const buf = await packs[file];
+  const type = ext === "mp3" ? "audio/mpeg" : ext === "wav" ? "audio/wav" : "audio/ogg";
+  return (clipUrls[src] = URL.createObjectURL(new Blob([buf.slice(+off, +off + +len)], { type })));
+}
 audio.addEventListener("ended", () => setPlaying(""));
 audio.addEventListener("error", () => { setPlaying(""); dbNote("Couldn't play that recording.", true); });
 function setPlaying(src) {
@@ -324,7 +335,7 @@ document.getElementById("main").addEventListener("click", async e => {
   if (pl) {
     const src = pl.dataset.play;
     if (playing === src) { audio.pause(); setPlaying(""); return; }
-    audio.src = src;
+    try { audio.src = await clipUrl(src); } catch (err) { dbNote("Couldn't load that recording.", true); return; }
     setPlaying(src);
     try { await audio.play(); } catch (err) { setPlaying(""); dbNote("Couldn't play that recording.", true); }
     return;

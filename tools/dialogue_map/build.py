@@ -204,18 +204,33 @@ import shutil
 import hashlib
 vdir = os.path.join(OUT, "v")
 os.makedirs(vdir, exist_ok=True)
+# (Asar 12/02) one artifact version holds at most 512 files, and the game has 800+ takes, so they're bundled: one
+# pack per voice folder (character), named by content hash, with "audio" values "pack:<file>:<offset>:<length>:<ext>"
+# that index.html slices out with fetch + Blob. A changed take re-uploads only that character's pack.
 out["audio"] = {}
+groups = {}
 for v in sorted(used_voice | set(out["unused_voice"])):
     srcf = ROOT + v.replace("res://", "")
     if not os.path.exists(srcf):
         continue
-    h = hashlib.sha1(open(srcf, "rb").read()).hexdigest()[:10]
-    name = "v/%s.%s" % (h, srcf.rsplit(".", 1)[-1])
-    out["audio"][v] = name
-    if not os.path.exists(os.path.join(OUT, name)):
-        shutil.copy(srcf, os.path.join(OUT, name))
-for f in os.listdir(vdir):   # drop old takes
-    if "v/" + f not in out["audio"].values():
+    who = v.replace("res://assets/voices/", "").split("/")[0]
+    groups.setdefault((who, srcf.rsplit(".", 1)[-1].lower()), []).append((v, srcf))
+keep = set()
+for (who, gext), items in sorted(groups.items()):
+    blob = bytearray(); spans = []
+    for v, srcf in items:
+        data = open(srcf, "rb").read()
+        spans.append((v, len(blob), len(data), srcf.rsplit(".", 1)[-1]))
+        blob += data
+    # chained Ogg / back-to-back MP3 frames are still valid files of that type, so the pack keeps the takes' extension
+    name = "%s-%s.%s" % (who, hashlib.sha1(bytes(blob)).hexdigest()[:10], gext)
+    keep.add(name)
+    if not os.path.exists(os.path.join(vdir, name)):
+        open(os.path.join(vdir, name), "wb").write(blob)
+    for v, off, ln, ext in spans:
+        out["audio"][v] = "pack:v/%s:%d:%d:%s" % (name, off, ln, ext)
+for f in os.listdir(vdir):   # drop old packs / old single takes
+    if f not in keep:
         os.remove(os.path.join(vdir, f))
 json.dump(out, open(OUT + "/dialogue.json", "w"), ensure_ascii=False)
 shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html"), OUT + "/index.html")
