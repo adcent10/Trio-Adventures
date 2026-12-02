@@ -13,8 +13,11 @@ const DRIVE_AREAS := ["camp", "trail", "village", "mart", "ruins", "pass", "bool
 const DRIVE_SPEED := 11.0
 const BOOST_SPEED := 16.0      # holding Run
 const CAR_LEN := 4.6
-# Ebain 11/30: engine loops + rev/blip are too much ("so the music can play"): only the cold start plays. True = back on.
-const ENGINE_SOUND := false
+# Ebain 11/30 turned the engine loops + rev/blip off ("so the music can play"). Asar 12/02: back on, now that the
+# footsteps/rustles are gone in the car; the whole engine (loops, rev, blip, startup) goes quiet while a song plays.
+const ENGINE_SOUND := true
+var _start_snd: Node           # the startup clip, so a song can cut it
+var _mute_db := 0.0            # 0 → -60 while the stereo plays
 
 var lv: Node
 var car: Node3D                # root: rotates to face where you're going; the GLB sits inside it
@@ -173,7 +176,7 @@ func enter(carry := false) -> void:
 			Game.remove_meta("car_radio")
 		_startup_t = 5.6   # the startup clip (crank, flare, settle) plays out unless you drive off
 		_rev_cd = 2.2
-		lv.play_sound("f80_engine_start", -11.0)   # (Asar 12/02) was -4: too much on top of the music
+		_start_snd = lv.play_sound("f80_engine_start", -4.0)
 	if not Game.flag("f80Drove"):
 		Game.set_flag("f80Drove")
 		lv.show_toast(F80.FS.CAR_GET_IN + "  [E] get out · [R] stereo · hold Run to floor it", 3.5)
@@ -288,6 +291,10 @@ func _engine_mix(speed: float, delta: float) -> void:
 	if not is_instance_valid(engine) or not is_instance_valid(idle):
 		return
 	_rev_cd = maxf(0.0, _rev_cd - delta)
+	var song := is_radio_on()
+	_mute_db = move_toward(_mute_db, -60.0 if song else 0.0, delta * (120.0 if song else 40.0))
+	if song:
+		_rev_cd = maxf(_rev_cd, 0.5)   # no rev/blip one-shots over a song
 	var want := clampf(speed / BOOST_SPEED, 0.0, 1.0)
 	var was := _rpm
 	_rpm = lerpf(_rpm, want, clampf(delta * (3.5 if want > _rpm else 1.8), 0.0, 1.0))   # revs up faster than it drops
@@ -311,6 +318,8 @@ func _engine_mix(speed: float, delta: float) -> void:
 	if lv.busy:   # dialogue / menus: sit under it
 		idle.volume_db -= 10.0
 		engine.volume_db -= 10.0
+	idle.volume_db = maxf(-60.0, idle.volume_db + _mute_db)
+	engine.volume_db = maxf(-60.0, engine.volume_db + _mute_db)
 
 # ---------------------------------------------------------------- the stereo (Ebain: any song you've unlocked)
 func open_stereo() -> void:
@@ -348,6 +357,8 @@ func _radio_play(id: String) -> void:
 	add_child(radio)
 	radio.play()
 	radio_song = id
+	if is_instance_valid(_start_snd):   # a song cuts the engine (Asar 12/02)
+		_start_snd.stop()
 	_duck_area_music(true)
 	_stereo_box_refresh()
 
@@ -433,10 +444,10 @@ func _stereo_box_refresh() -> void:
 			if s["id"] == radio_song:
 				title = s["title"]
 		_box_song.text = title
-		_box_hint.text = "[%s] / X  change song" % key
+		_box_hint.text = "[%s] change song" % key
 	else:
 		_box_song.text = "Off"
-		_box_hint.text = "[%s] / X  play music" % key
+		_box_hint.text = "[%s] to play music" % key
 
 func _stereo_box_tick(delta: float) -> void:
 	if _box == null or not is_instance_valid(_box):

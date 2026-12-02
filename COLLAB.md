@@ -106,6 +106,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 <!-- Files someone is editing right now. Remove your lines when you merge. -->
 
 ## Log (newest first)
+- **12/2 [asar]** F80: engine sounds back on (Asar: fine now that footsteps/rustles are gone), and the engine goes silent while a stereo song plays. Stereo box hint is just "[R] to play music".
 - **12/2 [asar]** Rat Hawk Charis moved out from behind the stool into the slots aisle; talking to him now offers "Look at his win" (his photo full screen, `F80.casino_photo`). **level.gd (hot spot):** one new `do_action` route, `charis_photo`.
 - **12/2 [asar]** Camp bedtime ("From… other fires." → tents → Skorn falls): ~8 s → ~3 s. `camp.gd _go_to_sleep` unfreezes the trio before walking (they were still frozen from the dialogue, so each walk sat out its 4 s timeout), walks faster, shorter pauses.
 - **12/2 [asar]** Camp narrator line "It reads… (Skorn cannot read)" mp3 turned down 7 dB (it was ~8–13 dB louder than the other narrator takes).
