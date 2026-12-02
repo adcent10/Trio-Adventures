@@ -12,6 +12,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 - [ebain] Better 3D trees (real bark + leaf textures, game-weight)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
+- **For Ebain (from Asar 12/02):** the narrator mp3 for the camp opening ("Chudmoor. Night. The night before…") still says **Caelid**. It's the old take `narrator/caelid_night_the_night_before` (`voice_lines.gd`), waiting for a Chudmoor re-record in the intro batch.
 - **1.0 bug sweep** (Ebain 12/01): long explorer-bot run + fixes (the Summit rebuild is done).
 - **1.0 polish** (Ebain 11/30): work through `RELEASE_1.0.md` B–E. Trees + Terrain3D rollout done 11/30; next: bug sweep, intro cutscene. Side quests, roaming enemies, missing music, the Hills → `## Chapter 2` in HANDOFF §5.
 - **Rat Casino** (Asar's, Ebain approved): the rat colony becomes the Rat Hawk Casino (was the Grand Cheese Casino; renamed by Ebain 11/28). Plan + Asar's revised script: Asar's doc "Rat Casino: Script & Plan". Build order: ~~1 room + Wheel Rat + new staff + script~~ (11/27) · ~~2 chips/Cage/Scrounge + chip HUD~~ (11/28) · ~~2½ visual polish~~ (11/28) · ~~3–4 tables, Slots, Cheese Wheel, Rat Race~~ (11/29) · ~~5 Fight Club + bracket + belt~~ (11/29) · **6 Royal Cheese Vault + key in the ruins** · ~~7 Cave Cable TV player (`cave_tv.gd`) + eps 1–2~~ (11/29; more TV eps & TV Remote rework in `BRAINSTORM.md`). Step 5: new fighters need a `Bestiary.ENTRIES` entry.
