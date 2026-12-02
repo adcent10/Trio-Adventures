@@ -1147,6 +1147,8 @@ func roll_chaos() -> Array:
 	if chaos_used or chaos_pending != "" or rnd() > 0.015:
 		return []
 	var pool := D.CHAOS.filter(func(c): return (not c.has("only_in") or c["only_in"].has(key)) and (not c.has("not_in") or not c["not_in"].has(key)))
+	if pool.is_empty():   # (12/02) goblin fights: the beezy goblin doesn't come
+		return []
 	var c: Dictionary = pick(pool)
 	chaos_used = true
 	var ev := [{ "t": "chaos", "c": c }]
@@ -1158,17 +1160,6 @@ func roll_chaos() -> Array:
 			var amt := mini(30, t["max_hp"] - t["hp"])
 			t["hp"] += amt
 			ev.append({ "t": "heal", "u": t, "amt": amt, "hp": t["hp"], "text": "…and throws %s a beezy. +%d. He keeps running." % [t["name"], amt] })
-		"dulbmeethus":
-			var t: Dictionary = pick(alive(party))
-			t["meter"] = 100
-			ev.append({ "t": "meter_full", "u": t, "text": "Dulbmeethus blesses %s. Meter: FULL." % t["name"] })
-		"mattias":
-			for p in alive(party):
-				ev += add_meter(p, 15)
-			ev.append({ "t": "say", "text": "He leaves. Everyone feels weirdly motivated. (+15 meter)", "ms": 1400 })
-		"rock":
-			var t: Dictionary = pick(alive(enemies))
-			ev += damage_enemy({}, t, 25, { "raw": true, "text": "It lands on %s." % t["name"], "sound": "sit", "shake": true })
 	return ev
 
 # Pull Up (Ebain 11/28): Charis drives his F80 through every enemy. Once per fight, any fight (indoors too: chaos).

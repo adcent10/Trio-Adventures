@@ -549,14 +549,9 @@ const BANTER := {
 }
 
 # Very rare mid-fight surprises (max once per fight).
-# The old tiny pool: 1.5% on each enemy turn, one picked. "chance" is what the Chaos Event toast shows (12/02): 1.5% ÷ the 4
-# a fight can pick from.
-const CHAOS := [
-	{ "id": "beezy", "name": "Goblin Sprint", "chance": 0.004, "portrait": "goblin", "title": "A random goblin sprints through…", "not_in": ["goblins", "goblin_patrol"] }, # DRAFT (name)
-	{ "id": "jobhunt", "name": "Goblin Job Hunt", "chance": 0.004, "portrait": "goblin", "title": "A random goblin walks by looking at job postings. He leaves.", "only_in": ["goblins", "goblin_patrol"] }, # DRAFT (name)
-	{ "id": "dulbmeethus", "name": "Dulbmeethus Blessing", "chance": 0.004, "portrait": "", "title": "\"Y'all could hear me doe?\" (Dulbmeethus, from the smoke)" }, # DRAFT (name)
-	{ "id": "mattias", "name": "Mattias Drops By", "chance": 0.004, "portrait": "mattias", "title": "Metocin Mattias appears. \"Impressive.\"" }, # DRAFT (name)
-	{ "id": "rock", "name": "Act of Deloye", "chance": 0.004, "portrait": "", "title": "ACT OF DELOYE: a rock falls out of the sky." },
+# The old tiny pool: 1.5% on each enemy turn. "chance" is what the Chaos Event toast shows.
+const CHAOS := [   # (Ebain 12/02: only the beezy goblin stays; the job-hunt goblin, Dulbmeethus from the smoke, Mattias and the rock are cut)
+	{ "id": "beezy", "name": "Goblin Sprint", "chance": 0.015, "portrait": "goblin", "title": "A random goblin sprints through…", "not_in": ["goblins", "goblin_patrol"] }, # DRAFT (name)
 ]
 
 # Chaos Events rolled ONCE per fight, in this order, at most one (handoff 12/02). It goes off on the 2nd enemy turn.
