@@ -388,8 +388,8 @@ const CASINO_TEX := "res://assets/characters/charis_casino.png"
 static func casino_spawn(lv: Node) -> Unit:
 	if not Game.flag("f80Done") or str(Game.flags.get("ratsDone", "")) == "":
 		return null
-	var spots: Array = lv.get_meta("slot_spots", [])
-	var at: Vector3 = (spots[0][0] + Vector3(-0.9, 0, 0)) if not spots.is_empty() else Vector3(20, 0, -14)
+	# (Asar 12/02) out in the slots aisle between the banks, where nothing blocks him (he used to stand behind a stool)
+	var at := Vector3(18.6, 0, -15.6)
 	var c: Unit = lv.spawn_npc("charis", "Charis", "charis", 1.75, at)
 	var tag := Label3D.new()
 	tag.text = "Charis (On A Heater)" # DRAFT
@@ -406,6 +406,54 @@ static func casino_spawn(lv: Node) -> Unit:
 static func casino_interactable(c: Unit) -> Dictionary:
 	return { "id": "charis_slot", "label": "Charis", "verb": "Talk to", "node": c, "h": 2.1, "r": 2.0,
 		"steps": FS.SLOT_TALK }
+
+# (Asar 12/02) "Look at his win": his photo full screen, like an inspect. Any of E / Esc / click closes it.
+static func casino_photo(lv: Node) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 60
+	lv.add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.01, 0.05, 0.86)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var pic := TextureRect.new()
+	pic.texture = load("res://assets/characters/charis_casino.png")
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pic.offset_top = 40
+	pic.offset_bottom = -70
+	layer.add_child(pic)
+	var cap := UITheme.lbl("Charis, on a heater", 30, Color("#ffcf9a"), UITheme.head_font())   # DRAFT
+	cap.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	cap.offset_top = -64
+	cap.offset_bottom = -30
+	layer.add_child(cap)
+	var hint := UITheme.lbl("[E] / Esc  back", 15, Color(1, 1, 1, 0.65))
+	hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hint.offset_top = -28
+	hint.offset_bottom = -8
+	layer.add_child(hint)
+	UITheme.fade_in(dim)
+	UITheme.fade_in(pic)
+	if lv.ui_sfx: lv.ui_sfx.play()
+	var tree := lv.get_tree()
+	var t := 0.0
+	while is_instance_valid(layer):
+		await tree.process_frame
+		t += lv.get_process_delta_time()
+		if lv.shots_mode and t > 1.0:
+			break
+		if t > 0.25 and (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("ui_cancel") \
+				or Input.is_action_just_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+			break
+	if is_instance_valid(layer):
+		layer.queue_free()
+	await tree.process_frame
 
 static func casino_process(_lv: Node, _c: Unit) -> void:
 	pass   # (Asar 12/02) the off-screen look swap is gone: he's the photo from the start

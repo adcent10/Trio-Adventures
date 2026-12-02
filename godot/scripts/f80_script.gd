@@ -158,6 +158,10 @@ const RIDE_ARRIVE := [
 ]
 const SLOT_TALK := [
 	{ "who": "charis", "mood": "happy", "line": "Ayy we won big boys." }, # Asar
+	{ "choice": [
+		{ "text": "Look at his win", "steps": [{ "do": "charis_photo" }] }, # DRAFT
+		{ "text": "Leave", "leave": true, "steps": [] }, # DRAFT
+	] },
 ]
 
 # ---- Pull Up (combat) + the car

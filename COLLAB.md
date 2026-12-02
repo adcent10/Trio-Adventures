@@ -106,6 +106,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 <!-- Files someone is editing right now. Remove your lines when you merge. -->
 
 ## Log (newest first)
+- **12/2 [asar]** Rat Hawk Charis moved out from behind the stool into the slots aisle; talking to him now offers "Look at his win" (his photo full screen, `F80.casino_photo`). **level.gd (hot spot):** one new `do_action` route, `charis_photo`.
 - **12/2 [asar]** Camp bedtime ("From… other fires." → tents → Skorn falls): ~8 s → ~3 s. `camp.gd _go_to_sleep` unfreezes the trio before walking (they were still frozen from the dialogue, so each walk sat out its 4 s timeout), walks faster, shorter pauses.
 - **12/2 [asar]** Camp narrator line "It reads… (Skorn cannot read)" mp3 turned down 7 dB (it was ~8–13 dB louder than the other narrator takes).
 - **12/2 [asar] F80 driving polish + Charis photo + Bussy Mist art.** `car_drive.gd`: stereo box HUD while driving (Asar picked idea #1 of 4), car never fades (`no_fade`), car shows from the first frame when you drive into an area (was hidden until the opening dialogue ended), quieter startup clip; `area_music.gd` (-6 dB while driving, stereo off) and `area_sfx.gd` (no rustles/ambience in the car). Rat Hawk: Charis is Asar's new full-body photo from the start (Ebain's off-screen swap removed, `F80.casino_process` is now a no-op), line "Ayy we won big boys." (# Asar). **combat/combat_data.gd (hot spot):** Bussy Mist uses its own pose `skorn_bussy_mist.png` (Asar's picture, green screen keyed out), Diddy Slap keeps `skorn_slap`.

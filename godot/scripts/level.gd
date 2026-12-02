@@ -225,6 +225,9 @@ func do_action(n: String) -> void:
 	if n == "lost_page":   # lost_pages.gd (any area)
 		await LostPages.pickup(self)
 		return
+	if n == "charis_photo":   # Rat Hawk: Charis's casino photo up close (f80.gd, Asar 12/02)
+		await F80.casino_photo(self)
+		return
 	if n == "car_enter" or n == "car_exit":   # Charis's F80 (car_drive.gd)
 		if car_drive:
 			if n == "car_enter":
