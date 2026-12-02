@@ -39,15 +39,19 @@ const RUN_SCENES := [
 
 # The roll. Entries:
 #   ["logo"] · ["gap", px] · ["head", "SECTION"] · ["name", "Big Name"] · ["role", "Job", "Name"]
-#   ["cast", "portrait id", "Character", "credit"] · ["note", "small italic-ish line"] · ["end"] (where the roll stops)
-# DRAFT, all of it. Facts about who did what are from HANDOFF / COLLAB.
+#   ["cast", "portrait id", "Character", "credit"] · ["note", "small italic-ish line"]
+#   ["end", ["small print line", …]] (where the roll stops: "Thanks for playing!" + the small print)
+# DRAFT, all of it, until Ebain and Asar approve the final roll (Ebain 12/02: Asar sees it before release).
+# Built from Ebain's 12/02 credits answers (HANDOFF §5 "End credits"). His own wording is verbatim: Xylo's and the troll's
+# cast lines, Morgana's line, the special thanks names. Name on the roll: "Ayden (Ebain)".
+const EB := "Ayden (Ebain)"
 const ROLL := [
 	["logo"],
 	["gap", 40],
-	["note", "Chapter 1"],
+	["note", "Chapter 4: Chudmoor"],   # Ebain 12/02: chapter 4 of his AI series (the first 3 are the AI videos); the ending card still says END OF CHAPTER 1
 	["gap", 160],
 	["head", "A GAME BY"],
-	["name", "Ebain"],
+	["name", EB],
 	["gap", 50],
 	["head", "CO-DEVELOPED WITH"],
 	["name", "Asar"],
@@ -55,84 +59,104 @@ const ROLL := [
 	["head", "STARRING"],
 	["cast", "skorn", "Skorn", "as himself"],
 	["cast", "lykor", "Lykor", "as himself (and his jawline)"],
-	["cast", "xylo", "Xylo", "as himself, citing sources"],
+	["cast", "xylo", "Xylo", "as himself, studying Deloye Lore"],   # Ebain 12/02, verbatim
 	["gap", 90],
-	["head", "ALSO STARRING"],
+	["head", "ALSO STARRING"],   # DRAFT order: importance (Ebain 12/02: "order of importance and significance")
+	["cast", "dulbmeethus", "Dulbmeethus", "watching, 6.7% of the time"],   # Ebain 12/02: "where's dulbmeethus?" (was a plain role line)
 	["cast", "mattias", "Metocin Mattias", "the wizard"],
+	["cast", "giant", "Diddy Chud", "the Giant (mostly asleep)"],
 	["cast", "dulbers", "Dulbers Frint", "Metocy Mart management"],
 	["cast", "chief", "Chief Bogdrinker", "400-year chug champion"],
-	["cast", "giant", "Diddy Chud", "the Giant (mostly asleep)"],
-	["cast", "troll", "The Bridge Troll", "it's good"],
-	["cast", "rat_king", "The Rat King", "lore enjoyer"],
-	["cast", "rat_trader", "Scrounge", "rat businessman"],
 	["cast", "charis", "Charis", "has a house"],
 	["cast", "deloye", "Deloye", "spinning"],
+	["cast", "troll", "The Bridge Troll", "bussy destroyer"],   # Ebain 12/02, verbatim
+	["cast", "rat_king", "The Rat King", "lore enjoyer"],
+	["cast", "rat_trader", "Scrounge", "rat businessman"],
 	["gap", 50],
 	["role", "Haggle, Grubnik, Gulpo, Wuzzle, Big Thumbs, Sludge", "the Goblin Village"],
 	["role", "The Goblin Band", "drums, horn, lute"],
 	["role", "Lil Nibbs", "a good boy"],
-	["role", "Morgana (Bahgoots)", "the cat"],
-	["role", "Dulbmeethus", "watching, 6.7% of the time"],
+	["role", "Morgana", "Oh hai bahgoots!"],   # Ebain 12/02, verbatim
+	["role", "The F80", "0 to Chudmoor in 3.2 seconds"],   # DRAFT car joke (Ebain asked me for one)
 	["gap", 140],
 	["head", "STORY & DIALOGUE"],
-	["name", "Ebain"],
+	["name", EB],
 	["role", "Additional dialogue", "Asar"],
 	["gap", 70],
 	["head", "MUSIC"],
-	["note", "Every song written and made by Ebain"],
-	["role", "Prophecy of Metocy", "Ebain"],
-	["role", "The Mogging Elf", "Ebain"],
-	["role", "The Hymn of Metocin Mattias", "Ebain"],
-	["role", "The Tale of Diddy Chud", "Ebain"],
-	["role", "Deloye Lore", "Ebain"],
+	["note", "Every song by " + EB],
+	["role", "Prophecy of Metocy", EB],
+	["role", "The Mogging Elf", EB],
+	["role", "The Hymn of Metocin Mattias", EB],
+	["role", "Deloye Lore", EB],
+	["role", "The Tale of Diddy Chud", EB],
+	["role", "General Combat", EB],
+	["role", "Diddy Chud (Boss, Phases 1 & 2)", EB],
+	["role", "Metocin Mattias (Boss, Phases 1 & 2)", EB],
+	["role", "On Some Gambling Shi", EB],
+	["role", "Fight Night", EB],
+	["role", "OD Off That Metocy", EB],
+	["role", "Skorn's Song", EB],
+	["role", "Lost In Chudmoor", EB],
 	["gap", 70],
-	["head", "VOICES"],
-	["role", "Narrator", "Asar"],
-	["role", "Lykor & Xylo", "Asar"],
-	["role", "Dulbers Frint", "Asar"],
-	["role", "The Goblins", "Asar"],
-	["role", "Deloye", "Ebain"],
-	["role", "Voice studio (Emberstage)", "Ebain"],
+	["head", "VOICES"],   # Ebain 12/02, one answer per character. Rat King was left blank: not listed yet.
+	["role", "Narrator", EB],
+	["role", "Skorn", EB],
+	["role", "Lykor", EB],
+	["role", "Xylo", EB],
+	["role", "Metocin Mattias", "Asar"],
+	["role", "Dulbers Frint", EB],
+	["role", "Dulbmeethus", EB],
+	["role", "Chief Bogdrinker", "Asar"],
+	["role", "Diddy Chud", "Asar"],
+	["role", "The Bridge Troll", EB],
+	["role", "Scrounge", EB],
+	["role", "Charis", EB],
+	["role", "Deloye", EB],
+	["role", "The Goblins", EB + " & Asar"],
 	["gap", 70],
 	["head", "ART"],
-	["role", "Character art & cutscenes", "Ebain"],
-	["role", "Item art", "Asar"],
-	["role", "3D trio & props", "Asar"],
-	["role", "Dulbmeethus' lightning", "Ebain"],
+	["role", "Character art & cutscenes", EB],
+	["role", "Item art", EB + " & Asar"],
+	["role", "3D trio", "Asar"],
+	["role", "3D props", EB + " & Asar"],
+	["role", "TV episodes", EB],
+	["role", "Dulbmeethus' lightning", EB],
 	["gap", 70],
 	["head", "SOUND"],
-	["role", "Sound effects", "Ebain & Asar"],
+	["role", "Sound design & mixing", EB],
 	["role", "Snoring", "Diddy Chud"],
 	["gap", 70],
 	["head", "DESIGN"],
-	["role", "Story, quests & endings", "Ebain"],
-	["role", "Combat", "Ebain & Asar"],
-	["role", "Achievements", "Ebain"],
-	["role", "Explorer bot & dialogue map", "Asar"],
-	["gap", 70],
-	["head", "BUILT WITH HELP FROM"],
-	["role", "Code, cutouts & sounds", "Claude (Anthropic)"],
-	["role", "Docs", "Grok"],
+	["role", "Game design", EB + ", with help from Asar"],
+	["role", "Story, quests & endings", EB],
+	["role", "Combat", EB + " & Asar"],
+	["role", "Achievements", EB],
 	["gap", 70],
 	["head", "MADE WITH"],
 	["name", "Godot Engine"],
-	["note", "godotengine.org · MIT license"],
+	["note", "godotengine.org"],
 	["gap", 24],
-	["role", "Models & textures", "Poly Haven (CC0)"],
-	["role", "Combat sound packs", "Kenney, rubberduck, StarNinjas (OpenGameArt, CC0)"],
-	["role", "Grass footsteps", "swuing via congusbongus (CC-BY 3.0) + Fantozzi, kdd (CC0)"],
-	["role", "Birds, rustles, zipper, gear sounds", "isaiah658, syncopika, qubodup, Kenney + the RPG Sound Pack (OpenGameArt, CC0)"],
-	["role", "Fonts", "Cinzel, Pinyon Script (SIL OFL)"],
-	["role", "3D models", "Meshy"],
-	["role", "Pictures & video", "Gemini"],
-	["role", "Songs", "Google Flow Music"],
-	["role", "Voice cloning", "ChatterboxTTS"],
+	["role", "Songs", EB + ", made with Google Flow Music"],
+	["role", "Pictures & video", EB + ", made with Gemini"],
+	["role", "3D models", "Asar, made with Meshy"],
+	["role", "Voices", "made with ChatterboxTTS"],
+	["role", "Also made with", "Claude, Grok"],
+	["gap", 30],
+	["note", "Models, textures and sounds from Poly Haven, Kenney, OpenGameArt contributors and more"],
+	["note", "Grass footsteps: swuing via congusbongus (CC-BY 3.0)"],
+	["note", "Every source and license: Credits & licenses on the main menu"],
 	["gap", 140],
 	["head", "SPECIAL THANKS"],
-	["name", "Everyone who played"],
-	["note", "and the goblins, who were harmed (several)"],
+	["name", "Mason"],
+	["name", "Charis"],
+	["name", "Asar"],
+	["name", "Justin Spradling"],
+	["gap", 24],
+	["name", "Everyone who played"],   # DRAFT: kept from the old roll, Ebain didn't tick it
+	["note", "and the goblins, who were harmed (several)"],   # kept exactly (Ebain 12/02)
 	["gap", 260],
-	["end"],
+	["end", ["© 2026 Ayden (Ebain) & Asar", "Parody. Not affiliated with Larian Studios or Wizards of the Coast."]],
 ]
 
 var lv: Node
@@ -194,6 +218,7 @@ func _run() -> void:
 		await _scroll()
 	if not _skipped and not _fast:
 		await _wait_continue()
+		await _post_clip()
 	await _close()
 
 # ---------------------------------------------------------------- part 1: this run
@@ -443,6 +468,28 @@ func _process(delta: float) -> void:
 		_skip_armed -= delta
 		if _skip_armed <= 0.0:
 			create_tween().tween_property(skip_lbl, "modulate:a", 0.0, 0.4)
+
+# After the roll (Ebain 12/02): black, Dulbmeethus says his line, then silence. The clip is a hand-added voice line
+# (voice_lines.gd LINES); no file yet = it's skipped.
+const POST_LINE := "Y\u2019all could hear me doe? I had said\u2026"
+func _post_clip() -> void:
+	var st := VoiceLines.stream_for(POST_LINE)
+	if st == null:
+		return
+	var tw := create_tween().set_parallel()
+	tw.tween_property(stage, "modulate:a", 0.0, 1.0)
+	if music:
+		tw.tween_property(music, "volume_db", -60.0, 1.0)
+	await tw.finished
+	await _wait(1.2)
+	voice.stream = st
+	voice.play()
+	while voice.playing and not _skipped:
+		await get_tree().process_frame
+	var t := 0.0
+	while t < 4.0 and not _skipped:   # and then silence
+		t += get_process_delta_time()
+		await get_tree().process_frame
 
 func _close() -> void:
 	var tw := create_tween().set_parallel()
