@@ -1697,13 +1697,13 @@ func _f80_tour() -> void:
 	await _tour_talk("f80_hub", [])
 	ok = ok and Game.flag("f80Hub")
 	await _tour_talk("house_exit", [])
-	# hand it in: the fix → keys hunt
+	# (Ebain 12/02) keys first: hand in the parts without the keys → just the "Get the keys first!" prompt
 	place_party(F80.CHARIS_SPOT + Vector3(-1.2, 0, 1.4), Vector3(0, 0, -1))
 	await wait(0.4)
 	await _tour_talk("f80_charis", [])
-	print("F80 TOUR fixed=", Game.flag("f80Fixed"), " hunt=", has_meta("f80_hunt"))
-	ok = ok and Game.flag("f80Fixed") and has_meta("f80_hunt")
-	await shot("f80_04_fixed")
+	print("F80 TOUR no keys yet: fixed=", Game.flag("f80Fixed"), " hunt=", has_meta("f80_hunt"), " toast=", toast.text)
+	ok = ok and not Game.flag("f80Fixed") and has_meta("f80_hunt") and toast.text == "Get the keys first!"
+	await shot("f80_04_keys_first")
 	# follow Morgana: stay close to him until he stops at the end
 	var hunt: Node = get_meta("f80_hunt") if has_meta("f80_hunt") else null
 	var guard := 0
@@ -1737,18 +1737,19 @@ func _f80_tour() -> void:
 		ok = ok and kid == "f80_keys"
 		await _tour_talk("f80_keys", [])
 	ok = ok and Game.flag("f80Keys")
-	# back to Charis: the ride (would travel to the ruins: just check the flags, don't leave the area)
+	# back to Charis with everything: narrator line + the video (skipped headless) → the trio in the car at the Mart
 	place_party(F80.CHARIS_SPOT + Vector3(-1.2, 0, 1.4), Vector3(0, 0, -1))
 	await wait(0.4)
-	var it := _tour_it("f80_charis")
-	ok = ok and not it.is_empty() and it["steps"] == F80.FS.KEYS_BACK
-	Game.set_flag("f80Done")
+	print("F80 TOUR tracker before the fix:\n     ", F80.tracker())
+	await _tour_talk("f80_charis", [])
+	await wait(1.5)
+	print("F80 TOUR fixed=", Game.flag("f80Fixed"), " done=", Game.flag("f80Done"), " in car=", car_drive != null and car_drive.driving, " charis visible=", charis.visible, " prop car gone=", not has_meta("f80_prop_car") or not is_instance_valid(get_meta("f80_prop_car")))
+	ok = ok and Game.flag("f80Fixed") and Game.flag("f80Done") and car_drive != null and car_drive.driving and not charis.visible
+	await shot("f80_05c_in_the_car")
+	if car_drive and car_drive.driving:   # out, so the drive test below starts on foot
+		car_drive.exit()
+		await wait(0.4)
 	print("F80 TOUR quest note=", Game.quests.get(F80.QUEST, {}).get("note", ""))
-	# driving: a car in the Mart, get in, drive, the stereo list, get out
-	Game.flags["car_area"] = "mart"
-	Game.flags["car_pos"] = Vector3(4, 0, -2)
-	car_drive = CarDrive.attach(self)
-	await wait(1.0)
 	ok = ok and car_drive != null and car_drive.car != null
 	if car_drive and car_drive.car:
 		place_party(Vector3(4, 0, 0.5), Vector3(0, 0, -1))

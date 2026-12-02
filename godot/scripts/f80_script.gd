@@ -106,20 +106,9 @@ const SHELF_TOUCH := [   # E on the collector shelf: he storms in
 	{ "do": "f80_storm_out" },
 ]
 
-# ---- the fix (black screen + tool sounds + narrator)
-const FIX_BLACK := [
-	{ "who": "charis", "line": "BRO." }, # DRAFT (over the black screen, after something gets dropped)
-]
+# ---- the fix (Ebain 12/02): his narrator line, then his video (f80.gd FIX_VIDEO). Keys come first now (Morgana has them from the quest start).
 const FIX_NARRATOR := [
 	{ "who": "narrator", "line": "The trio and Charis fix up the F80 M3 Sakhir Orange and finally get the watermarks off of the hood with the product that actually works." }, # Ebain
-]
-const FIX_AFTER := [
-	{ "who": "charis", "mood": "happy", "line": "Y'all had said Rat Hawk?" }, # Ebain (his hype line, exact wording)
-	{ "who": "charis", "line": "...Where my keys?" }, # DRAFT
-	{ "do": "f80_cat_jingle" },
-	{ "do": "cam_cut:morgana" },   # (12/02) camera: DRAFT placement
-	{ "who": "lykor", "line": "Bro, the cat got the keys." }, # DRAFT
-	{ "do": "f80_keys_start" },
 ]
 
 # ---- Morgana's keys hunt

@@ -17,7 +17,9 @@ const MS = preload("res://scripts/mart_script.gd")
 const QUEST := "charis_f80"
 const TITLE := "Stage 0: Shiny Lawn Ornament"   # Ebain
 const CAR_POS := Vector3(11.8, 0, -10.6)          # CharisProps.CAR_POS (the driveway)
-const CAR_TALK := Vector3(8.9, 0, -10.6)          # where you press E on it: the car sits past the street's east wall (x 9.5), so the spot is on your side of it
+const CAR_TALK := Vector3(8.9, 0, -10.6)
+const FINISH_POS := Vector3(6.0, 0, -9.0)          # (12/02) where the trio are in the car after the fix video (on the street)
+const FIX_VIDEO := "res://assets/video/f80_fix.ogv"   # Ebain's fix cutscene (12/02, 51 s)          # where you press E on it: the car sits past the street's east wall (x 9.5), so the spot is on your side of it
 const CHARIS_SPOT := Vector3(8.2, 0, -9.2)         # where Charis stands by his car while it's broken (street side of the east wall, x < 9.5)
 const TABLE := Vector3(338.0, 0, 0.4)              # the round table in his house (mart.gd HOUSE + (-2, 0, 0.4))
 const SHELF := Vector3(335.8, 0, -3.3)             # the collector shelf (HOUSE + (-4.2, 0, -4.1)), a step in front of it
@@ -43,7 +45,7 @@ static func car_unlocked() -> bool:
 
 # ---------------------------------------------------------------- the tracker (Tab → Quests, and the toasts)
 static func tracker() -> String:
-	if Game.flag("f80Fixed"):
+	if Game.flag("f80Fixed"):   # (old saves: fixed before the keys)
 		if Game.flag("f80Keys"):
 			return "Bring Charis his keys."
 		return "Follow Morgana (Bahgoots). He has Charis's keys."
@@ -51,11 +53,16 @@ static func tracker() -> String:
 		["Product that actually works", Game.flag("f80Product"), "Haggle's Stall"],
 		["Crank locking tool", Game.flag("f80Tool"), "a big ugly guy's chest"],
 		["Crank hub", Game.flag("f80Hub"), "on Charis's table"],
+		["Charis's keys", Game.flag("f80Keys"), "Morgana has them"],   # (Ebain 12/02) keys before the fix
 	]
 	var out := []
 	for r in rows:
 		out.append(("✓ " if r[1] else "✗ ") + r[0] + ("" if r[1] else "  (%s)" % r[2]))
 	return "\n     ".join(out)
+
+static func got_part_toast(lv: Node) -> void:   # the keys count as a part too (12/02)
+	var n := int(Game.flag("f80Product")) + int(Game.flag("f80Tool")) + int(Game.flag("f80Hub")) + int(Game.flag("f80Keys"))
+	lv.show_toast("%s: Charis's keys  (%d/4)" % [TITLE, n], 2.4)
 
 static func refresh_note() -> void:
 	if Game.quests.has(QUEST):
@@ -67,9 +74,9 @@ static func got_part(lv: Node, flag: String, name: String) -> void:
 		return
 	Game.set_flag(flag)
 	refresh_note()
-	var n := int(Game.flag("f80Product")) + int(Game.flag("f80Tool")) + int(Game.flag("f80Hub"))
+	var n := int(Game.flag("f80Product")) + int(Game.flag("f80Tool")) + int(Game.flag("f80Hub")) + int(Game.flag("f80Keys"))
 	if lv.has_method("show_toast"):
-		lv.show_toast("%s: %s  (%d/3)" % [TITLE, name, n] if Game.flag("f80Started") else "Got: %s" % name, 2.6)
+		lv.show_toast("%s: %s  (%d/4)" % [TITLE, name, n] if Game.flag("f80Started") else "Got: %s" % name, 2.6)
 	if lv.has_method("play_sound"):
 		lv.play_sound("sting_quest", -6.0)
 
@@ -102,10 +109,10 @@ static func interactables(lv: Node) -> Array:
 		var steps: Array
 		if not Game.flag("f80Started"):
 			steps = FS.AGAIN_NOT_STARTED
-		elif Game.flag("f80Keys"):
-			steps = FS.KEYS_BACK
+		elif Game.flag("f80Fixed") and Game.flag("f80Keys"):   # old saves (fixed before the keys, pre-12/02): straight into the car
+			steps = [{ "do": "f80_finish" }]
 		elif Game.flag("f80Fixed"):
-			steps = [{ "who": "charis", "line": "Bro. Get my keys back from that cat." }] # DRAFT
+			steps = [{ "who": "charis", "line": "Bro. Get my keys back from that cat." }] # DRAFT (old saves only)
 		else:
 			steps = FS.CHATTER
 		list.append({ "id": "f80_charis", "label": "Charis", "verb": "Talk to", "node": lv.charis, "h": 2.1, "r": 2.4, "major": true, "steps": steps })
@@ -170,8 +177,8 @@ static func place_charis(lv: Node) -> void:
 		c.global_position = Vector3(400, -50, 0)
 	if keys_by_door():
 		after_mart(lv)
-	elif Game.flag("f80Fixed") and not Game.flag("f80Keys") and not Game.flag("f80KeysMart"):
-		_start_hunt(lv, false)
+	elif Game.flag("f80Started") and not Game.flag("f80Done") and not Game.flag("f80Keys") and not Game.flag("f80KeysMart"):
+		_start_hunt(lv, false, false)   # (12/02) Morgana has the keys from the quest start
 	refresh_note()
 
 # ---------------------------------------------------------------- per frame (Lykor's bubble)
@@ -224,10 +231,15 @@ static func action(lv: Node, n: String) -> void:
 			lv.play_sound("sting_quest", -4.0)
 			lv.show_toast("New quest: " + TITLE, 2.6)
 			refresh_note()
+			_start_hunt(lv, false, false)   # (Ebain 12/02) Morgana has the keys from the start: follow him any time
 		"f80_parts_check":
 			var steps: Array
 			if Game.flag("f80Fixed"):
 				steps = [{ "who": "charis", "line": "Bro. Get my keys back from that cat." }] # DRAFT
+			elif Game.flag("f80Hub") and not Game.flag("f80Keys"):   # (Ebain 12/02) no dialogue: just the prompt
+				lv.show_toast("Get the keys first!", 2.6) # Ebain
+				lv.objective("Get Charis's keys from Morgana.", _cat(lv).global_position if _cat(lv).visible else CAT_PATH[0])
+				steps = []
 			elif Game.flag("f80Hub"):
 				steps = FS.HUB_IN_HAND
 			elif Game.flag("f80Product") and Game.flag("f80Tool"):
@@ -281,12 +293,13 @@ static func action(lv: Node, n: String) -> void:
 			if lv.has_meta("f80_door_keys") and is_instance_valid(lv.get_meta("f80_door_keys")):
 				lv.get_meta("f80_door_keys").visible = false
 			lv.play_sound("f80_keys", -2.0)
-			lv.show_toast("%s: Charis's keys" % TITLE, 2.4)
 			var hunt: Node = lv.get_meta("f80_hunt") if lv.has_meta("f80_hunt") else null
-			if hunt:
-				hunt.set("waiting_keys", false)
+			if hunt:   # the hunt's over (Morgana stays sitting there)
+				hunt.queue_free()
+				lv.remove_meta("f80_hunt")
 			refresh_note()
-			lv.objective("Bring Charis his keys.", CHARIS_SPOT)
+			lv.objective("Bring Charis everything." if Game.flag("f80Hub") else "", CHARIS_SPOT)
+			got_part_toast(lv)
 		"f80_cam_door":   # (Ebain 12/02) cut to the Mart door for Dulbers' pop-out
 			lv.focus_override = DULBERS_SPOT + Vector3(1.2, 0, 1.6)
 			lv.cam_target = lv.focus_override
@@ -300,6 +313,8 @@ static func action(lv: Node, n: String) -> void:
 			refresh_note()
 		"f80_ride":
 			await _ride(lv)
+		"f80_finish":
+			await _finish(lv)
 
 # Walk an NPC during a conversation (run_dialogue freezes everyone, so unfreeze him for the walk), and if a wall or
 # the timeout stops him, just put him there.
@@ -315,28 +330,48 @@ static func _walk(lv: Node, u: Unit, target: Vector3, speed: float, timeout: flo
 static func _fix(lv: Node) -> void:
 	if Game.flag("f80Fixed"):
 		return
-	Game.set_flag("f80Fixed")
-	await lv.fade_out(0.8)
-	lv.dialogue.hide_box()
-	for s in [["f80_ratchet", 1.1], ["f80_drill", 1.5], ["f80_ratchet", 0.9], ["f80_clank", 0.7]]:
-		lv.play_sound(s[0], -3.0)
-		await lv.wait(s[1])
-	await lv.run_nested(FS.FIX_BLACK)
-	lv.play_sound("f80_drill", -3.0)
-	await lv.wait(1.4)
+	# (Ebain 12/02) his narrator line, then his video (the fix, "Y'all had said Rat Hawk?", everyone piling in),
+	# then the trio are in the car at the Mart. The video's own sound plays as is.
 	await lv.run_nested(FS.FIX_NARRATOR)
-	lv.play_sound("f80_engine_start", 0.0)
-	await lv.wait(2.4)
+	await lv.fade_out(0.6)
+	lv.dialogue.hide_box()
 	Game.set_flag("f80Fixed")
-	refresh_note()
+	var cover: ColorRect = await VideoCutscene.play(lv.hud, FIX_VIDEO, Color.BLACK, 60.0)
+	if cover:
+		cover.queue_free()
+	Boolage.mark_seen(FIX_VIDEO)
+	await _finish(lv, false)
+
+# The car is the party's: Charis heads to Rat Hawk (he's at the slots there), the trio are in the F80 at the Mart.
+static func _finish(lv: Node, fade := true) -> void:
+	if fade:
+		await lv.fade_out(0.6)
+	Game.set_flag("f80Fixed")
+	Game.set_flag("f80Keys")
+	Game.set_flag("f80Done")
+	Game.finish_quest(QUEST)
+	place_charis(lv)
+	if lv.has_meta("f80_prop_car"):   # the parked prop car goes; the drivable one takes over
+		for k in ["f80_prop_car", "f80_prop_body"]:
+			var n = lv.get_meta(k)
+			if is_instance_valid(n):
+				n.queue_free()
+	var at := FINISH_POS
+	lv.leader.global_position = at
+	Game.flags["car_area"] = "mart"
+	Game.flags["car_pos"] = Vector3.INF
+	Game.flags["car_yaw"] = PI
+	Game.set_flag("inCar")
+	if lv.get("car_drive") == null:
+		lv.car_drive = CarDrive.attach(lv)
+	lv.objective("")
 	lv.fade_in(0.8)
-	lv.shake = 0.3
-	await lv.wait(0.9)
-	await lv.run_nested(FS.FIX_AFTER)
+	await lv.wait(0.8)
+	lv.show_toast("The F80 is yours to drive. [E] to get out, [R] for the stereo.", 4.0) # DRAFT
 
 # ---- Morgana runs off with the keys
-static func _start_hunt(lv: Node, fresh: bool) -> void:
-	if lv.has_meta("f80_hunt"):
+static func _start_hunt(lv: Node, fresh: bool, objective := true) -> void:
+	if lv.has_meta("f80_hunt") or Game.flag("f80Keys") or Game.flag("f80KeysMart"):
 		return
 	var h := F80Hunt.new()
 	h.lv = lv
@@ -348,7 +383,8 @@ static func _start_hunt(lv: Node, fresh: bool) -> void:
 		h.cat.global_position = CAT_PATH[0]
 		_ground(lv, h.cat)
 		h.cat.visible = true
-	lv.objective("Follow Morgana (Bahgoots).", CAT_PATH[0])
+	if objective:
+		lv.objective("Follow Morgana (Bahgoots).", CAT_PATH[0])
 
 static func _cat(lv: Node) -> Node3D:
 	if lv.has_meta("f80_cat") and is_instance_valid(lv.get_meta("f80_cat")):
@@ -549,7 +585,7 @@ class F80Hunt extends Node:
 			_animate(delta, false)
 			return
 		if not close:
-			if not _wait_said and lead.distance_to(cat.global_position) > 10.0:
+			if not _wait_said and i > 0 and lead.distance_to(cat.global_position) > 10.0:   # (only once he's actually running)
 				_wait_said = true
 				F80.bubble(lv, "lykor", F80.FS.CAT_WAIT["line"])
 				lv.play_sound("f80_meow", -6.0)
