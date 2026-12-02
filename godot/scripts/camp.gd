@@ -444,21 +444,27 @@ func _go_to_sleep() -> void:
 		if u.id == "skorn": sk = u
 		elif u.id == "lykor": ly = u
 		elif u.id == "xylo": xy = u
-	# Lykor to his tent, Xylo takes Skorn's (he's "staying up"), Skorn plops down by the fire
-	walk_to(ly, LYKOR_TENT + Vector3(0, 0, 1.6), 1.0, 4.0)
-	walk_to(xy, SKORN_TENT + Vector3(0, 0, 1.6), 1.0, 4.0)
-	await walk_to(sk, FIRE_POS + Vector3(-1.6, 0, 1.6), 1.0, 4.0)
-	await wait(0.4)
+	# Lykor to his tent, Xylo takes Skorn's (he's "staying up"), Skorn plops down by the fire.
+	# (Asar 12/02) Was slow: the units were still frozen from the dialogue, so each walk sat out its 4 s timeout.
+	# Unfrozen now, walking faster, and the pauses before the fall are shorter.
+	var t0 := Time.get_ticks_msec()
+	for u in [sk, ly, xy]:
+		u.frozen = false
+	walk_to(ly, LYKOR_TENT + Vector3(0, 0, 1.6), 1.6, 2.5)
+	walk_to(xy, SKORN_TENT + Vector3(0, 0, 1.6), 1.6, 2.5)
+	await walk_to(sk, FIRE_POS + Vector3(-1.6, 0, 1.6), 1.6, 2.5)
 	ly.visible = false
 	xy.visible = false
 	sk.set_view("back")
-	await wait(1.4)
-	knock(sk, 80.0, 0.5)   # out cold, mid-guard
 	await wait(0.6)
+	knock(sk, 80.0, 0.4)   # out cold, mid-guard
+	await wait(0.4)
 	for k in 3:
 		char_label(sk, "z" if k % 2 == 0 else "Z", 1.2, 2.0 + k * 0.4)
-		await wait(0.5)
-	await fade_out(1.6)
+		await wait(0.35)
+	if shots_mode:
+		print("SLEEP SCENE took %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	await fade_out(1.2)
 	Game.set_flag("campSlept")
 	if not shots_mode:
 		Game.save_game("auto", self)
