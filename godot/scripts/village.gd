@@ -150,9 +150,9 @@ func _build_forest() -> void:
 func _build_village() -> void:
 	# The huts are now real places — see village_buildings.gd (placeholder art until the hut art arrives)
 	# junk & seating
-	card("log", 0.8, Vector3(4.2, 0, 5.2), true)
+	_log_seat(Vector3(4.2, 0, 5.2), 0.3)   # (Ebain 12/01) the log seats are 3D now (were Ebain's log card)
 	Util.static_box(self, Vector3(4.2, 0.3, 5.2), Vector3(1.6, 0.6, 0.5), 0.3)
-	card("log", 0.8, Vector3(9.0, 0, 4.6))
+	_log_seat(Vector3(9.0, 0, 4.6), -0.4)
 	Util.static_box(self, Vector3(9.0, 0.3, 4.6), Vector3(1.6, 0.6, 0.5), -0.4)
 	# a 3D wooden sign on posts (Asar 11/30: was the flat 2D sign card with made-up runes)
 	wood_sign("sign_goblin_village", "GOBLIN VILLAGE\nPOP: TOO MANY", Vector3(12.9, 1.25, -4.2), 0.25, 1.8, 0.62, true)   # DRAFT
@@ -1127,3 +1127,41 @@ func _goblin_chatter(delta: float) -> void:
 # footsteps (Ebain's sfx pack): wood floors inside the buildings, grass outside
 func floor_at(_p: Vector3) -> String:
 	return "wood" if vb and vb.room != "" else "grass"
+
+# a fat old log to sit on (Ebain 12/01, after his mossy log card): bark all round, pale cut ends, mossy on top,
+# a broken-off branch stub. Lies along its local x (same yaw as its collision box).
+func _log_seat(pos: Vector3, yaw: float) -> void:
+	var root := Node3D.new()
+	add_child(root)
+	root.position = pos + Vector3(0, hill_lift(pos), 0)
+	root.rotation.y = yaw
+	var bark := StandardMaterial3D.new()   # the cylinder's own UVs (not world triplanar): grain runs along the log
+	bark.albedo_texture = load("res://assets/textures/wood_trunk_wall/albedo.jpg")
+	bark.normal_enabled = true
+	bark.normal_texture = load("res://assets/textures/wood_trunk_wall/normal.jpg")
+	bark.roughness_texture = load("res://assets/textures/wood_trunk_wall/rough.jpg")
+	bark.albedo_color = Color(0.9, 0.8, 0.68)
+	bark.uv1_scale = Vector3(2.0, 1.2, 1.0)
+	var r := 0.27
+	var body := Models.cylinder(root, Vector3.ZERO, r, r * 0.93, 1.7, bark, 18)
+	body.rotation.z = PI / 2.0
+	body.position = Vector3(0, r - 0.04, 0)
+	var cut := Util.mat(Color(0.72, 0.58, 0.4))
+	for e in [-1.0, 1.0]:   # the sawn ends: pale wood
+		var cap := Models.cylinder(root, Vector3.ZERO, r * (0.94 if e > 0 else 0.99), r * (0.94 if e > 0 else 0.99), 0.02, cut, 18)
+		cap.rotation.z = PI / 2.0
+		cap.position = Vector3(e * 0.855, r - 0.04, 0)
+	var moss := StandardMaterial3D.new()
+	moss.albedo_texture = load("res://assets/textures/grass.jpg")
+	moss.albedo_color = Color(0.42, 0.5, 0.3)
+	moss.uv1_scale = Vector3(0.6, 0.6, 0.6)
+	moss.roughness = 1.0
+	for m in [[-0.42, 0.18, 0.05], [-0.18, 0.12, -0.07], [0.3, 0.16, 0.04], [0.55, 0.1, -0.08]]:   # thin moss patches on top
+		var sm := SphereMesh.new()
+		sm.radius = m[1]
+		sm.height = m[1] * 2.0
+		var clump := Util.add_mesh(root, sm, moss, Vector3(m[0], r * 2.0 - 0.075, m[2]))
+		clump.scale = Vector3(1.0, 0.16, 0.8)
+	var stub := Models.cylinder(root, Vector3.ZERO, 0.06, 0.035, 0.32, bark, 8)   # a broken branch
+	stub.position = Vector3(0.45, r + 0.12, 0.17)
+	stub.rotation = Vector3(0.9, 0, -0.3)
