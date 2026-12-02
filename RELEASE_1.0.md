@@ -54,7 +54,7 @@ Tick items here (`[x]`) as they land and log them in COLLAB.md as usual.
   "YOU GOT COOKED" sting), the 100% song. Anything "out" goes to a `## Chapter 2` list in HANDOFF §5.
 - [x] **Content freeze date** so new ideas wait for 2.0. *(no date: Ebain plays it by ear)*
 
-### B. Bug sweep
+### B. Bug sweep — DONE (Ebain 12/02: mark it done; the unticked items below are closed, not pending)
 - [x] Run every area's headless tour + `tools/test_*.gd` (HANDOFF §3 Testing); fix every SCRIPT ERROR. *(11/30 night: all 7 test scripts + ~60 tour variants (every choice in every area, casino, TV, F80, fights) green, 0 script errors. Fixed on the way: the AAA test's Rat King bestiary match.)*
 - [ ] Explorer bot runs green on `main` several times in a row (GitHub Actions); clear old `Crash Reports/` items. *(11/30 night: 3 local runs, ~6 h of play, Chapter 1 finished 4x, no game problems; fixed a bot bug in the library. GitHub runs keep getting cancelled by back-to-back pushes.)*
 - [ ] Full playthrough per ending (3) on a fresh save + a save from an older version (save compatibility). *(Ebain 11/30: hold the manual checks until after 1.0)*
