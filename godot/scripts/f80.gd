@@ -60,6 +60,20 @@ static func tracker() -> String:
 		out.append(("✓ " if r[1] else "✗ ") + r[0] + ("" if r[1] else "  (%s)" % r[2]))
 	return "\n     ".join(out)
 
+# (Ebain 12/02) The first time the trio get out of the F80: Charis hops out too, "See you at Rat Hawk folk!",
+# and poofs off to the slots (casino_spawn). Works in any drivable area.
+static func charis_leaves(lv: Node) -> void:
+	if not Game.flag("charisInCar") or not is_instance_valid(lv) or lv.car_drive == null or lv.car_drive.car == null:
+		return
+	Game.set_flag("charisInCar", false)
+	var car: Node3D = lv.car_drive.car
+	var at: Vector3 = car.global_position - car.global_transform.basis.x.normalized() * 1.9   # out the passenger side
+	var c: Unit = lv.spawn_npc("charis_ride", "Charis", "charis", 1.75, at)
+	await lv.wait(0.3)
+	await lv.run_dialogue(FS.CHARIS_LEAVES)
+	if is_instance_valid(c):
+		lv._poof_out(c)
+
 static func got_part_toast(lv: Node) -> void:   # the keys count as a part too (12/02)
 	var n := int(Game.flag("f80Product")) + int(Game.flag("f80Tool")) + int(Game.flag("f80Hub")) + int(Game.flag("f80Keys"))
 	lv.show_toast("%s: Charis's keys  (%d/4)" % [TITLE, n], 2.4)
@@ -362,6 +376,7 @@ static func _finish(lv: Node, fade := true) -> void:
 	Game.flags["car_pos"] = Vector3.INF
 	Game.flags["car_yaw"] = PI
 	Game.set_flag("inCar")
+	Game.set_flag("charisInCar")   # (Ebain 12/02) he rides with them until they first get out
 	if lv.get("car_drive") == null:
 		lv.car_drive = CarDrive.attach(lv)
 	lv.objective("")

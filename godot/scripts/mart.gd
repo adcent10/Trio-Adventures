@@ -1746,9 +1746,14 @@ func _f80_tour() -> void:
 	print("F80 TOUR fixed=", Game.flag("f80Fixed"), " done=", Game.flag("f80Done"), " in car=", car_drive != null and car_drive.driving, " charis visible=", charis.visible, " prop car gone=", not has_meta("f80_prop_car") or not is_instance_valid(get_meta("f80_prop_car")))
 	ok = ok and Game.flag("f80Fixed") and Game.flag("f80Done") and car_drive != null and car_drive.driving and not charis.visible
 	await shot("f80_05c_in_the_car")
-	if car_drive and car_drive.driving:   # out, so the drive test below starts on foot
+	ok = ok and Game.flag("charisInCar")
+	if car_drive and car_drive.driving:   # out, so the drive test below starts on foot: Charis says bye and poofs (12/02)
 		car_drive.exit()
-		await wait(0.4)
+		await wait(0.5)
+		var saw := dialogue.active
+		await _tour_click([])
+		print("F80 TOUR got out: Charis said bye=", saw, " still in car=", Game.flag("charisInCar"), " his poof unit gone=", not npcs.any(func(u): return is_instance_valid(u) and u.id == "charis_ride"))
+		ok = ok and saw and not Game.flag("charisInCar")
 	print("F80 TOUR quest note=", Game.quests.get(F80.QUEST, {}).get("note", ""))
 	ok = ok and car_drive != null and car_drive.car != null
 	if car_drive and car_drive.car:

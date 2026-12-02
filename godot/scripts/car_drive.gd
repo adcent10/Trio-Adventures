@@ -52,6 +52,7 @@ func _setup() -> void:
 	var here: String = lv.area_key()
 	if not allowed():
 		Game.set_flag("inCar", false)   # walked in from a drivable area: the car waits back there
+		Game.set_flag("charisInCar", false)   # (12/02) and Charis has gone on to Rat Hawk
 		return
 	var arrive := Game.flag("f80RideArrive")
 	if Game.flag("inCar") or (arrive and str(Game.flags.get("car_area", "")) == here):
@@ -184,9 +185,11 @@ func enter(carry := false) -> void:
 	for n in lv.find_children("*", "AreaMusic", true, false):
 		n.set_meta("car_quiet", true)
 
-func exit() -> void:
+func exit(for_fight := false) -> void:
 	if not driving:
 		return
+	if not for_fight and Game.flag("charisInCar"):   # (Ebain 12/02) the first time you get out, Charis heads to Rat Hawk
+		F80.charis_leaves.call_deferred(lv)
 	driving = false
 	Game.set_flag("inCar", false)
 	var L: Unit = lv.leader
@@ -250,7 +253,7 @@ func swap_driver(old: Unit, u: Unit) -> void:
 
 func exit_for_fight() -> void:   # level.gd fight(): step out, the car idles where you stopped
 	if driving:
-		exit()
+		exit(true)   # (Charis stays in the car through a fight)
 
 func _park_save() -> void:
 	Game.flags["car_area"] = lv.area_key()
