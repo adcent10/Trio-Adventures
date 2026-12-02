@@ -148,18 +148,20 @@ func _fireflies() -> void:
 func _build_camp() -> void:
 	if HILLS_OPEN:
 		wood_sign("sign_camp_hills", "THE HILLS\n(TEST AREA)", HILLS_EXIT + Vector3(2.4, 1.2, -1.5), -0.2, 1.6, 0.58, true)   # Terrain3D test area (11/30)
-	card("tent_green", 3.0, SKORN_TENT)
-	Util.static_box(self, SKORN_TENT + Vector3(0, 1, 0), Vector3(4.4, 2, 2.8), 0.6)
-	card("tent_purple", 3.3, LYKOR_TENT)
-	Util.static_box(self, LYKOR_TENT + Vector3(0, 1, 0), Vector3(4.4, 2, 2.8), -0.6)
+	for t in [[SKORN_TENT, Color("#5d8a3f")], [LYKOR_TENT, Color("#7a4aa6")]]:   # (Ebain 11/30) 3D tents in his art's colours, doors to the fire
+		var tent := CampTent.build(self, t[0], FIRE_POS, t[1])
+		Util.static_box(self, t[0] + Vector3(0, 1, 0), Vector3(2.7, 2, 3.2), tent.rotation.y)
 	var lan := OmniLight3D.new()
 	lan.light_color = Color(1.0, 0.72, 0.4)
 	lan.light_energy = 0.9
 	lan.omni_range = 4.5
 	lan.position = LANTERN
 	add_child(lan)
-	card("campfire", 1.37, FIRE_POS)
-	# camp life — real props (Poly Haven, CC0); the tents, fire, bag and sign stay Ebain's art
+	var pit := Models.place(self, "stone_fire_pit", FIRE_POS, 0.0, 1.0)   # (Ebain 11/30) a 3D campfire: CC0 pit + log teepee
+	if pit:
+		pit.scale = Vector3.ONE * 1.1
+	Fx.campfire_logs(self, FIRE_POS)
+	# camp life — real props (Poly Haven, CC0); the 3D tents are camp_tent.gd (11/30); the bag and sign stay Ebain's art
 	for lg in [[Vector3(-3.5, 0.0, 2.7), -0.95], [Vector3(3.6, 0.0, 2.9), 0.85]]:          # sitting logs (made chunkier)
 		var log := Models.place(self, "dead_tree_trunk", lg[0], lg[1], 1.0)
 		log.scale = Vector3(0.7, 1.9, 1.9)
@@ -179,8 +181,9 @@ func _build_camp() -> void:
 	Models.place(self, "wooden_crate_01", Vector3(3.3, 0, -1.9), 0.4, 1.0, true)
 	Models.place(self, "wooden_lantern_01", Vector3(3.3, 0.34, -1.9), 0.0, 1.0)
 	card("bag", 0.55, Vector3(-2.7, 0, -1.6))
-	card("sign", 2.6, Vector3(2.7, 0, -8.4))
-	Util.static_cyl(self, Vector3(2.4, 0, -8.4), 0.2)
+	# the path sign: a 3D wooden sign on posts (Asar 11/30: was the flat 2D sign card with made-up runes)
+	wood_sign("sign_camp_north", "GOBLIN WOODS\n(NORTH)", Vector3(2.6, 1.25, -8.4), 0.0, 1.7, 0.6, true)   # DRAFT
+	Util.static_cyl(self, Vector3(2.6, 0, -8.4), 0.25)
 	var scrap := PlaneMesh.new()
 	scrap.size = Vector2(0.5, 0.36)
 	var sm := Util.mat(Color(0.08, 0.06, 0.05))
@@ -221,8 +224,8 @@ func _level_process(delta: float) -> void:
 	fire_light.light_energy = fire_base * (1.0 + noise.get_noise_1d(t * 9.0) * 0.33 + noise.get_noise_1d(t * 31.0) * 0.13)
 	var to_cam := cam.global_position - FIRE_POS
 	to_cam.y = 0.0
-	var front := FIRE_POS + to_cam.normalized() * 0.45
-	flames.global_position = front + Vector3(0, 0.38, 0)
+	var front := FIRE_POS + to_cam.normalized() * 0.12   # (11/30) in the log teepee, nudged toward the camera
+	flames.global_position = front + Vector3(0, 0.3, 0)
 	embers.global_position = front + Vector3(0, 0.6, 0)
 	if paper and paper.get_parent() == party[0]:
 		paper.position.y = 1.15 + sin(t * 3.0) * 0.04
@@ -276,7 +279,15 @@ func _dark_interactables() -> Array:
 	return list
 
 func current_interactables() -> Array:
-	return _level_interactables() if stage != "lit" else super()
+	if stage == "lit":
+		return super()
+	# (Asar 12/02) the other stages skip Level's extras, which left the Lost Page behind Skorn's tent impossible to
+	# pick up (only the "lit" stage listed it). Keep the page in every stage.
+	var list: Array = _level_interactables().duplicate()
+	var lp := LostPages.interactable(self)
+	if not lp.is_empty():
+		list.append(lp)
+	return list
 
 # ---------------------------------------------------------------- dialogue actions
 func _on_action(n: String) -> void:
@@ -552,9 +563,22 @@ func _chapter_card() -> void:
 	title_box.visible = true
 	minimap.visible = true
 
+const INTRO_VIDEO := "res://assets/video/intro_caelid.ogv"   # New Game intro: Ebain's 2 Flow clips (11/30)
+
 func _begin() -> void:
 	busy = true
 	fade.color.a = 1.0
+	var shots_at := OS.get_environment("INTRO_SHOTS")   # e.g. INTRO_SHOTS="1,10,18,23" (xvfb): pictures of the intro, then quit
+	if not shots_mode or shots_at != "":
+		if shots_at != "":
+			_intro_shots(shots_at)
+		var cover := await VideoCutscene.play(self, INTRO_VIDEO, Color.BLACK, 30.0, CampScript.INTRO_SUBS)   # nothing headless
+		if cover:
+			cover.queue_free()   # the level's fade is black behind it
+		if shots_at != "":
+			print("INTRO SHOTS done")
+			get_tree().quit()
+			return
 	await _chapter_card()
 	zoom = 17.0
 	yaw = 0.9
@@ -568,7 +592,17 @@ func _begin() -> void:
 	objective("Get the fire going.", FIRE_POS)
 
 # ---------------------------------------------------------------- automated screenshots
+func _intro_shots(times: String) -> void:
+	var t0 := Time.get_ticks_msec()
+	for ts in times.split(","):
+		while (Time.get_ticks_msec() - t0) / 1000.0 < float(ts):
+			await get_tree().process_frame
+		await shot("intro_%05.1f" % float(ts))
+
 func _shot_tour() -> void:
+	if OS.get_environment("INTRO_SHOTS") != "":   # the New Game intro on its own
+		_begin()
+		return
 	if Game.flag("campSlept") and Game.pending_resume.get("from", "") == "morning":   # second half: the morning
 		_resume(Game.pending_resume)
 		await wait(1.5)

@@ -77,3 +77,47 @@ static func poof(color := Color(0.85, 0.8, 0.7)) -> CPUParticles3D:
 	p.scale_amount_curve = curve([[0.0, 0.5], [1.0, 1.4]])
 	p.color_ramp = ramp([[0.0, Color(color, 0.7)], [1.0, Color(color, 0.0)]])
 	return p
+
+# (Ebain 11/30: 3D campfire) a teepee of logs (Poly Haven dead_tree_trunk, CC0) leaning in over the pit, plus a few
+# split logs lying in it. Returns the holder node.
+static func campfire_logs(parent: Node, pos: Vector3, n := 6) -> Node3D:
+	var root := Node3D.new()
+	root.name = "CampfireLogs"
+	parent.add_child(root)
+	root.global_position = pos
+	for i in n:
+		var a := TAU * float(i) / float(n) + 0.3
+		var inward := -Vector3(cos(a), 0, sin(a))
+		var tilt := deg_to_rad(58.0 + float(i % 3) * 4.0)
+		var xa := (inward * cos(tilt) + Vector3.UP * sin(tilt)).normalized()   # the log's long axis points up and in
+		var za := xa.cross(Vector3.UP).normalized()
+		var ya := za.cross(xa).normalized()
+		var lg := Models.place(root, "dead_tree_trunk", Vector3.ZERO, 0.0, 1.0)
+		if lg == null:
+			continue
+		var s := 0.24 + float(i % 2) * 0.03
+		lg.transform = Transform3D(Basis(xa * s, ya * s * 1.9, za * s * 1.9), -inward * 0.24 + Vector3(0, 0.33, 0))
+	for k in 2:   # two lying in the pit
+		var lg := Models.place(root, "dead_tree_trunk", Vector3(0, 0.06, -0.12 + k * 0.24), 0.5 + k * 1.3, 1.0)
+		if lg:
+			lg.scale = Vector3(0.22, 0.4, 0.4)
+	return root
+
+# A whole 3D campfire for spots that used the old campfire card: CC0 stone pit + log teepee + flames (+ embers).
+static func campfire_3d(parent: Node, pos: Vector3, scl := 1.0) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Campfire3D"
+	parent.add_child(root)
+	root.global_position = pos
+	var pit := Models.place(root, "stone_fire_pit", Vector3.ZERO, 0.0, 1.0)
+	if pit:
+		pit.scale = Vector3.ONE * 1.1
+	campfire_logs(root, pos)
+	var fl := flames(0.85)
+	fl.position = Vector3(0, 0.32, 0)
+	root.add_child(fl)
+	var em := embers()
+	em.position = Vector3(0, 0.6, 0)
+	root.add_child(em)
+	root.scale = Vector3.ONE * scl
+	return root

@@ -58,7 +58,7 @@ const ENTRIES := [
 	  "tag": "(Royal Guard)",
 	  "text": "Guards the Rat King with a bottle cap shield. Takes his job more seriously than any goblin ever has.",
 	  "cite": "Deloye Lore Vol. 514, sec. Guard Duty" },
-	{ "id": "rat_king", "name": "King Nibsworth III", "match": ["King Nibsworth III", "King Nibbsworth III"], "tex": "rat_king", "group": "The Rat Cave",
+	{ "id": "rat_king", "name": "King Nibsworth III", "match": ["King Nibsworth III", "rat_king"], "tex": "rat_king", "group": "The Rat Cave",
 	  "tag": "(Rat King) (Musty)",
 	  "text": "Runs the Rat Hawk Casino from his VIP balcony, in more gold chains than his customers. Thinks he knows lore. He does not know lore. When he calls a STAMPEDE, get out of the way. What happened to Nibsworths I and II: nobody asks.",
 	  "cite": "Deloye Lore Vol. 515, sec. III" },

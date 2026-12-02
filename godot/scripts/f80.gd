@@ -232,6 +232,9 @@ static func action(lv: Node, n: String) -> void:
 			_start_hunt(lv, true)
 		"f80_take_keys":
 			Game.set_flag("f80Keys")
+			var fob := _cat_keys(lv)
+			if fob:
+				fob.visible = false
 			lv.play_sound("f80_keys", -2.0)
 			lv.show_toast("%s: Charis's keys" % TITLE, 2.4)
 			var hunt: Node = lv.get_meta("f80_hunt") if lv.has_meta("f80_hunt") else null
@@ -339,9 +342,26 @@ static func _cat(lv: Node) -> Node3D:
 	tag.no_depth_test = true
 	tag.position = Vector3(0, 0.75 / maxf(cat.scale.y, 0.001), 0)
 	cat.add_child(tag)
+	# (Asar 12/02) Charis's real M3 key fob (the item picture) in Morgana's mouth while he runs
+	var keys := Sprite3D.new()
+	keys.name = "Keys"
+	var kt := "res://assets/items/f80_keys.png"
+	if ResourceLoader.exists(kt):
+		keys.texture = load(kt)
+		keys.pixel_size = 0.16 / maxf(1.0, float(keys.texture.get_height())) / maxf(cat.scale.y, 0.001)
+	keys.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	keys.position = Vector3(0, 0.28 / maxf(cat.scale.y, 0.001), 0.22 / maxf(cat.scale.z, 0.001))
+	keys.visible = not Game.flag("f80Keys")
+	cat.add_child(keys)
 	cat.visible = false
 	lv.set_meta("f80_cat", cat)
 	return cat
+
+# the key fob Morgana carries (null if he has none)
+static func _cat_keys(lv: Node) -> Sprite3D:
+	if not lv.has_meta("f80_cat") or not is_instance_valid(lv.get_meta("f80_cat")):
+		return null
+	return (lv.get_meta("f80_cat") as Node3D).get_node_or_null("Keys") as Sprite3D
 
 # ---- the ride to Rat Hawk: Charis drives the trio to the Old Ruins and parks there; the car is theirs now
 static func _ride(lv: Node) -> void:
@@ -462,6 +482,9 @@ class F80Hunt extends Node:
 		waiting_keys = true
 		lv.play_sound("f80_keys", -3.0)
 		if dulbers_mode:   # Dulbers is alive: Morgana drops them at his feet
+			var fob := F80._cat_keys(lv)
+			if fob:
+				fob.visible = false
 			lv.dulbers.global_position = F80.DULBERS_SPOT
 			lv.dulbers.visible = true
 			lv.hop(lv.dulbers, 0.4)

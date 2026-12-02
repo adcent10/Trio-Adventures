@@ -99,7 +99,7 @@ func _outside() -> void:
 	lv.wood_sign("job_board", "JOB BOARD", BOARD_POS + Vector3(0, 2.12, 0.06), 0.0, 1.7, 0.42)
 	npc["grubnik"] = _goblin("grubnik", "Grubnik (Lost His Lucky Spoon)", BOARD_POS + Vector3(1.3, 0, 0.9), 1.05, Color(0.9, 1.0, 0.85))
 	# little bits of village life
-	Models.place(lv, "wooden_crate_01", Vector3(2.0, 0, 6.2), 0.6, 1.0, true)
+	Models.place(lv, "wooden_crate_01", Vector3(3.0, 0, 7.5), 0.6, 1.0, true)   # (Asar 12/02) moved off village.gd ROUND_LOGS, where goblins walking to the throne got stuck on it
 	Models.place(lv, "wooden_bucket_01", Vector3(7.8, 0, 4.4), 0.0, 1.0)
 	Models.place(lv, "wine_barrel_01", Vector3(-7.4, 0, 7.6), 0.0, 1.0, true)
 	Models.place(lv, "wooden_crate_02", Vector3(9.0, 0, -9.6), 1.1, 1.0, true)
@@ -259,14 +259,10 @@ func _bar_room() -> void:
 	Models.place(lv, "round_wooden_table_01", o + Vector3(4.4, 0, -2.6), 0.6, 0.8, true)
 	for a2 in [0.4, 2.5, 4.4]:
 		Models.place(lv, "wooden_stool_01", o + Vector3(4.4, 0, -2.6) + Vector3(cos(a2) * 0.95, 0, sin(a2) * 0.95), randf() * TAU, 1.0)
-	# unemployment window
-	Models.block(lv, o + Vector3(-6.2, 1.0, 1.9), Vector3(0.6, 2.0, 1.6), Models.mat("clay_plaster", 1.5), 0.0, true)
-	_label3d("UNEMPLOYMENT\nTAKE A NUMBER\nNOW SERVING: 3", o + Vector3(-5.85, 2.4, 1.9), 22, Color("#ffffff"))
 	# people
 	npc["sludge"] = _goblin("sludge", "Sludge (Bartender) (Waters Down Everything)", o + Vector3(-3.4, 0, -3.3), 1.15, Color(0.95, 0.9, 0.8))
 	npc["thumbs"] = _goblin("thumbs", "Big Thumbs (Bouncer) (Has a Gym Membership)", o + Vector3(-2.6, 0, 3.3), 1.75, Color(0.85, 0.95, 0.85), "goblin_fight")
 	npc["gulpo"] = _goblin("gulpo", "Gulpo (Bar Champion) (Liver of Steel)", o + Vector3(2.1, 0, 0.9), 1.25, Color(1.0, 0.92, 0.75))
-	npc["clerk"] = _goblin("clerk", "Unemployment Clerk (On Break Since 1987)", o + Vector3(-5.3, 0, 1.6), 1.1, Color(0.85, 0.85, 0.9))
 	npc["patron"] = _goblin("patron", "Goblin (Regular) (Very Regular)", o + Vector3(-1.0, 0, 1.9), 1.15, Color.WHITE)
 
 func _shaman_room() -> void:
@@ -544,7 +540,6 @@ func interactables() -> Array:
 			list.append({ "id": "sludge", "label": "Sludge", "verb": "Talk to", "node": npc["sludge"], "h": 1.6, "r": 2.2, "steps": _sludge_steps() })
 			list.append({ "id": "thumbs", "label": "Big Thumbs", "verb": "Talk to", "node": npc["thumbs"], "h": 2.2, "r": 1.7, "steps": R.THUMBS_BEATEN if Game.flag("thumbsBeaten") else R.THUMBS_TALK })
 			list.append({ "id": "gulpo", "label": "Gulpo", "verb": "Talk to", "node": npc["gulpo"], "h": 1.7, "r": 1.7, "steps": R.GULPO_WON if Game.flag("chugRematchWon") else R.GULPO_CHALLENGE })
-			list.append({ "id": "clerk", "label": "the Unemployment window", "verb": "Visit", "node": npc["clerk"], "h": 1.6, "r": 1.6, "steps": R.CLERK_TALK })
 		"shaman":
 			var steps: Array = R.WUZZLE_DONE if Game.flag("loreOffWon") else (R.WUZZLE_MENU if Game.flag("loreOffOpen") else R.WUZZLE_FIRST + R.WUZZLE_MENU)
 			list.append({ "id": "wuzzle", "label": "Shaman Wuzzle", "verb": "Talk to", "node": npc["wuzzle"], "h": 1.7, "r": 2.4, "steps": steps })

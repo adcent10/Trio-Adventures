@@ -1,0 +1,44 @@
+[
+ {
+  "who": "narrator",
+  "line": "Long ago, this land was called Caelid.",
+  "src": "godot/scripts/camp_script.gd",
+  "tag": "Ebain-approved 11/30"
+ },
+ {
+  "who": "narrator",
+  "line": "A scorched, untamed realm of ash and fire.",
+  "src": "godot/scripts/camp_script.gd",
+  "tag": "Ebain-approved 11/30"
+ },
+ {
+  "who": "narrator",
+  "line": "Then, slowly, civilization took root... and spread into the wilds.",
+  "src": "godot/scripts/camp_script.gd",
+  "tag": "Ebain-approved 11/30"
+ },
+ {
+  "who": "narrator",
+  "line": "Caelid was gone. In its place rose a new realm... Chudmoor.",
+  "src": "godot/scripts/camp_script.gd",
+  "tag": "Ebain-approved 11/30"
+ },
+ {
+  "who": "narrator",
+  "line": "Three travelers set out in search of one thing.",
+  "src": "godot/scripts/camp_script.gd",
+  "tag": "Ebain-approved 11/30"
+ },
+ {
+  "who": "narrator",
+  "line": "The metocy.",
+  "src": "godot/scripts/camp_script.gd",
+  "tag": "Ebain-approved 11/30"
+ },
+ {
+  "who": "narrator",
+  "line": "Chudmoor. Night. The night before the greatest quest of their lives.",
+  "src": "godot/scripts/camp_script.gd",
+  "tag": "Ebain-approved 11/30"
+ }
+]

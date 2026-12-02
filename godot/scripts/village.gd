@@ -81,10 +81,7 @@ func _build_level() -> void:
 	chief.visible = false
 
 func _build_fire() -> void:
-	card("campfire", 1.37, FIRE_POS)
-	var fl := Fx.flames(0.75)
-	fl.position = FIRE_POS + Vector3(0, 0.4, 0.45)
-	add_child(fl)
+	Fx.campfire_3d(self, FIRE_POS)   # (Ebain 11/30) 3D campfire: CC0 pit + log teepee + flames
 	fire_light = OmniLight3D.new()
 	fire_light.light_color = Color(1.0, 0.6, 0.3)
 	fire_light.light_energy = 2.0
@@ -143,7 +140,12 @@ func _build_forest() -> void:
 		var p := Vector3(cos(a) * r, 0, sin(a) * r - 2.0)
 		if _on_path(p) or p.distance_to(VB.STALL_POS) < 4.5:
 			continue
-		card("rock_%d" % [1, 2, 4][rng.randi() % 3], rng.randf_range(1.2, 2.4), p, rng.randf() < 0.5, true, 0.45)
+		var hgt := rng.randf_range(0.9, 1.8)   # (12/01) real 3D rocks instead of the flat rock pictures
+		if rng.randf() < 0.6:
+			Models.place(self, "boulder_01", p + Vector3(0, -0.1, 0), rng.randf() * TAU, hgt)
+		else:
+			Models.place(self, "rock_07", p + Vector3(0, -0.05, 0), rng.randf() * TAU, hgt / 0.144, false, Color(0.85, 0.85, 0.82))
+		Util.static_cyl(self, p, 0.45 * hgt + 0.15)
 
 func _build_village() -> void:
 	# The huts are now real places — see village_buildings.gd (placeholder art until the hut art arrives)
@@ -152,8 +154,9 @@ func _build_village() -> void:
 	Util.static_box(self, Vector3(4.2, 0.3, 5.2), Vector3(1.6, 0.6, 0.5), 0.3)
 	card("log", 0.8, Vector3(9.0, 0, 4.6))
 	Util.static_box(self, Vector3(9.0, 0.3, 4.6), Vector3(1.6, 0.6, 0.5), -0.4)
-	card("sign", 2.6, Vector3(13.5, 0, -4.2))
-	Util.static_cyl(self, Vector3(13.2, 0, -4.2), 0.2)
+	# a 3D wooden sign on posts (Asar 11/30: was the flat 2D sign card with made-up runes)
+	wood_sign("sign_goblin_village", "GOBLIN VILLAGE\nPOP: TOO MANY", Vector3(12.9, 1.25, -4.2), 0.25, 1.8, 0.62, true)   # DRAFT
+	Util.static_cyl(self, Vector3(12.9, 0, -4.2), 0.25)
 	wood_sign("sign_metocy_mart", "METOCY MART →\n(PROBABLY)", Vector3(14.6, 1.35, -2.9), -0.35, 1.6, 0.65, true)   # facing the village, arrow east
 
 func _bone(parent: Node3D, pos: Vector3, yaw: float, size: float, m: Material) -> void:

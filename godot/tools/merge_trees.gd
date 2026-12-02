@@ -12,9 +12,20 @@ const LOD_TARGETS := [1.0, 0.35, 0.12, 0.04]   # share of the full triangle coun
 const LEAF_TARGETS := [1.0, 0.7, 0.45, 0.22]  # leaves are real geometry (no alpha cards): simplify them gently
 const MAX_LOD0_TRIS := 60000                   # heavier trees (the oak is 213k) get a simplified LOD0 too
 
+# MERGE_SRC=res://_phtrees MERGE_LIST=a,b MERGE_MAX=25000: merge other sources (e.g. Poly Haven .gltf downloads,
+# res://<src>/<name>/<name>_1k.gltf) instead of the default list, with a different LOD0 triangle budget.
+var src_dir := ""
+var max_lod0 := MAX_LOD0_TRIS
+
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	for n in TREES:
+	var list: Array = TREES
+	if OS.has_environment("MERGE_LIST"):
+		list = Array(OS.get_environment("MERGE_LIST").split(","))
+		src_dir = OS.get_environment("MERGE_SRC")
+	if OS.has_environment("MERGE_MAX"):
+		max_lod0 = int(OS.get_environment("MERGE_MAX"))
+	for n in list:
 		_merge(n)
 	quit()
 
@@ -41,6 +52,8 @@ func _fix_material(m: Material) -> Material:
 
 func _merge(n: String) -> void:
 	var src := "res://assets/models/trees/%s.glb" % n
+	if src_dir != "":
+		src = "%s/%s/%s_1k.gltf" % [src_dir, n, n]
 	if not ResourceLoader.exists(src):
 		print("MERGE skip ", n)
 		return
@@ -80,7 +93,7 @@ func _merge(n: String) -> void:
 	var out_root := Node3D.new()
 	out_root.name = n
 	var lod_tris := []
-	var scale0 := minf(1.0, float(MAX_LOD0_TRIS) / maxf(1.0, lod0_tris))
+	var scale0 := minf(1.0, float(max_lod0) / maxf(1.0, lod0_tris))
 	for li in LOD_TARGETS.size():
 		var mesh := ArrayMesh.new()
 		var tris := 0

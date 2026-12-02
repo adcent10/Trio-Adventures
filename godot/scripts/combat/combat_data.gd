@@ -189,7 +189,7 @@ const GEAR := {
 	"spoon_mail": { "slot": "armor", "name": "Spoon Mail Armor", "desc": "Armor made of spoons. Goes 'clink.' +3 armor.", "armor": 3 },
 	# sold at Haggle's stall in the village (ShopUI, Asar's list)
 	"pot_lid": { "slot": "shield", "name": "Pot Lid Shield", "desc": "Somebody's pot is missing a lid. +2 armor.", "armor": 2 }, # DRAFT desc
-	"jordan9s": { "slot": "shoes", "name": "Jordan 9's", "desc": "Fresh out the box. Don't step in anything. +1 speed.", "spd": 1 }, # DRAFT desc
+	"jordan9s": { "slot": "shoes", "name": "Jordan 9's", "desc": "They still work.. just a little dirty and creased. +1 speed.", "spd": 1 }, # Asar (desc)
 	# S-rank trinkets (11/26): the first S grade on each boss. Names/descs: DRAFT
 	"clearance_tag": { "slot": "trinket", "name": "Dulbers' \"Employee of the Month\" Lanyard", "desc": "He's the only employee. +8% damage, +5 armor.", "power": 0.08, "armor": 5 },
 	"giant_crumb": { "slot": "trinket", "name": "Giant's Half-Eaten Chipotle Burrito", "desc": "Still warm. Somehow. +20 max HP.", "hp": 20 },

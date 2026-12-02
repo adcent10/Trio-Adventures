@@ -46,6 +46,16 @@ func _configure() -> void:
 	clear_radius = 6.0
 	path_pts = PackedVector2Array([Vector2(0, 16), Vector2(0.5, 6), Vector2(0, 0), Vector2(1.6, -6), Vector2(1.2, -12), Vector2(1.1, -18), Vector2(1.0, -26)])
 	path_width = 1.8
+	# (1.0) Terrain3D. The Pass rebuild (Ebain 12/01): the canyon is sculpted into the terrain itself (canyon_height:
+	# steep layered rock walls rising straight off the floor, the gorge cut behind the giant, the volcanoes as real
+	# mountains). Where you walk it's still flat at y 0, same collision. Quiver trees + scrub up on the rims.
+	terrain_hills = true
+	terrain_style = { "rect": Rect2(-11.5, -27, 23, 43), "margin": 0.5, "shape": canyon_height,
+		"mound_rect": Rect2(-8, -9, 16, 19), "mounds": 1,
+		"tree_kinds": ["quiver_tree_01", "quiver_tree_02", "searsia_lucida", "dead_quiver_trunk"],
+		"card_trees": [], "trees": 130, "rocks": 60, "max_h": 30.0, "auto_slope": 0.35, "grass": 0.0, "grass_tint": Color(0.75, 0.58, 0.46),
+		"dirt_tint": Color(1.1, 0.88, 0.72), "rock_tint": Color(0.4, 0.33, 0.33), "projection": true,
+		"dirt_rects": [BASIN.grow_individual(0, 0, 0, 6), Rect2(GORGE.position.x, -27, GORGE.size.x, 15)] }
 	subtitle = "Scene 4 — The Pass"
 	party_ids = ["skorn", "lykor", "xylo"]
 	party_start = [Vector3(0, 0, 10), Vector3(-1, 0, 12), Vector3(1, 0, 12)]
@@ -58,21 +68,28 @@ func _configure() -> void:
 		"lykor": [{ "who": "lykor", "mood": "shocked", "line": "The ash is getting in my hair. I can feel it judging me." }], # DRAFT
 	}
 
-# Golden hour: warm low sun, soft blue-violet shade, light dusty haze instead of thick red fog
+# Look (Ebain 12/01): deep red/orange sunset sky, dark rock, bright lava, but a floor you can still read. Not the old
+# all-red haze: the fog stays thin and only the sky and the light are red; the floor keeps its warm sand colour.
 func _after_build() -> void:
 	var env: Environment = world_env.environment
-	env.ambient_light_color = Color(0.62, 0.6, 0.72)
-	env.ambient_light_energy = 0.8
-	env.tonemap_exposure = 1.0
-	env.glow_intensity = 0.6
-	env.glow_hdr_threshold = 1.1
-	env.fog_light_color = Color(0.82, 0.68, 0.58)
-	env.fog_density = 0.007
-	env.volumetric_fog_density = 0.003
-	env.volumetric_fog_albedo = Color(1.0, 0.9, 0.82)
-	env.adjustment_saturation = 1.05
-	sun_light.light_color = Color(1.0, 0.8, 0.58)
-	sun_light.light_energy = 1.45
+	var sky_mat := ShaderMaterial.new()
+	sky_mat.shader = Shader.new()
+	sky_mat.shader.code = SUNSET_SKY
+	sky_mat.set_shader_parameter("light_dir", light_dir.normalized())
+	env.sky.sky_material = sky_mat
+	env.ambient_light_color = Color(0.62, 0.54, 0.58)
+	env.ambient_light_energy = 0.9
+	env.tonemap_exposure = 1.05
+	env.glow_intensity = 0.75
+	env.glow_hdr_threshold = 1.0
+	env.fog_light_color = Color(0.5, 0.3, 0.26)
+	env.fog_density = 0.004
+	env.fog_aerial_perspective = 0.35
+	env.volumetric_fog_density = 0.0025
+	env.volumetric_fog_albedo = Color(1.0, 0.78, 0.66)
+	env.adjustment_saturation = 1.08
+	sun_light.light_color = Color(1.0, 0.74, 0.55)
+	sun_light.light_energy = 1.5
 	# matte rocks: their shiny material mirrored the blue sky and looked like ice in daylight
 	for m in find_children("*", "MeshInstance3D", true, false):
 		for i in m.get_surface_override_material_count():
@@ -90,12 +107,7 @@ func _after_build() -> void:
 			sm.set_shader_parameter("grass_tint", Color(0.62, 0.5, 0.38))
 
 func _build_level() -> void:
-	var cliff := Color(0.58, 0.45, 0.36)
 	_canyon()
-	for side in [-1.0, 1.0]:   # …and real rock faces (Poly Haven) sit in front of them, darkened and lava-lit
-		Models.place(self, "rock_face_01", Vector3(side * 14.0, -0.3, -11.5), (0.0 if side < 0 else PI) + side * 0.5, 3.0, false, cliff)
-		Models.place(self, "rock_face_01", Vector3(side * 17.5, -0.3, -6.0), (0.0 if side < 0 else PI) + side * 1.2, 2.4, false, cliff * 0.9)
-		Models.place(self, "rock_07", Vector3(side * 12.0, 0, -4.5), randf() * TAU, 20.0, true, cliff * Color(0.9, 0.85, 0.8))
 	# burnt ground + dark rock patches over the path
 	Models.patch(self, Vector3(0.5, 0, -2.0), Vector2(20, 28), "burned_ground_01", 2.5, Color(0.85, 0.72, 0.6), 0.0, 0.3)
 	Models.patch(self, Vector3(-4.0, 0, -7.5), Vector2(8, 6), "dark_rock", 2.0, Color(0.75, 0.62, 0.52), 0.7, 0.45)
@@ -110,16 +122,16 @@ func _build_level() -> void:
 		add_child(l)
 		lava_lights.append(l)
 		add_glow(p, Color(1.0, 0.55, 0.3), 7.0, func(): return 1.0)
-	var rock_tint := Color(0.56, 0.4, 0.3)   # rock_07/09 textures are pale grey: tint them warm
-	for k in 16:
+	var rock_tint := Color(0.42, 0.3, 0.25)   # rock_07/09 textures are pale grey: tint them dark (12/01: detail only, the walls are terrain now)
+	for k in 8:
 		var side := -1.0 if k % 2 == 0 else 1.0
-		var p := Vector3(side * rng.randf_range(6.5, 13.0), 0, rng.randf_range(-11, 13))
-		if p.x > 0 and abs(p.z) < 3.2:
+		var p := Vector3(side * rng.randf_range(6.0, 8.0), 0, rng.randf_range(-11, 12))
+		if (p.x > 0 and abs(p.z) < 3.2) or p.distance_to(REST_POS) < 2.5:
 			continue
-		match k % 3:
-			0: Models.place(self, "rock_07", p, rng.randf() * TAU, rng.randf_range(8.0, 13.0), true, rock_tint)
-			1: Models.place(self, "rock_07", p, rng.randf() * TAU, rng.randf_range(7.0, 12.0), true, rock_tint)
-			_: Models.place(self, "rock_09", p, rng.randf() * TAU, rng.randf_range(14.0, 22.0), true, rock_tint)
+		if k % 2 == 0:
+			Models.place(self, "rock_07", p, rng.randf() * TAU, rng.randf_range(4.0, 6.5), true, rock_tint)
+		else:
+			Models.place(self, "rock_09", p, rng.randf() * TAU, rng.randf_range(7.0, 11.0), true, rock_tint)
 	# burnt logs + charred branches
 	var burnt := Color(0.32, 0.25, 0.2)
 	Models.place(self, "dead_tree_trunk_02", Vector3(-6.8, 0.1, 2.5), 0.5, 0.9, true, burnt)
@@ -129,7 +141,7 @@ func _build_level() -> void:
 	_ash()
 	_walls()
 	volcanoes = ChudMusical.build_volcanoes(self)   # (Asar's musical-cutscene idea, 11/25)
-	card("campfire", 1.0, REST_POS)   # the rest spot
+	Fx.campfire_3d(self, REST_POS, 0.75)   # the rest spot (3D campfire, Ebain 11/30)
 	var rest_light := OmniLight3D.new()
 	rest_light.light_color = Color(1.0, 0.6, 0.3)
 	rest_light.light_energy = 1.4
@@ -167,34 +179,15 @@ const GIANT_BLOCK_OFS := Vector3(0, 1.5, -0.6)
 var giant_lying: Sprite3D
 
 func _canyon() -> void:
-	var rock := Color(0.6, 0.47, 0.38)    # warm sandstone (was near-black red)
-	var rock2 := Color(0.56, 0.42, 0.32)
-	# canyon walls: real rock faces stacked into tall dark cliffs on both sides and behind
-	for i in 7:
-		var z := -16.0 + i * 4.6
-		for side in [-1.0, 1.0]:
-			var x: float = side * (12.5 + randf_range(0.0, 2.5))
-			var r := Models.place(self, "rock_face_01", Vector3(x, -0.5, z), (PI / 2.0 if side < 0 else -PI / 2.0) + randf_range(-0.4, 0.4), 1.0, false, rock if i % 2 == 0 else rock2)
-			r.scale = Vector3(randf_range(1.6, 2.2), randf_range(2.4, 3.6), randf_range(1.6, 2.2))
-			_no_shadow(r)
-	for i in 6:   # the far wall behind the giant, with the path continuing up between spires
-		var x := -14.0 + i * 5.6
-		if abs(x - 1.0) < 2.5:
-			continue
-		var r := Models.place(self, "rock_face_01", Vector3(x, -0.5, -21.0 - randf_range(0, 3)), randf_range(-0.3, 0.3), 1.0, false, rock)
-		r.scale = Vector3(2.0, randf_range(3.0, 4.6), 1.8)
-		_no_shadow(r)
-	for p in [Vector3(-7.5, 0, -15.5), Vector3(8.5, 0, -16.5), Vector3(-10.5, 0, -8.0), Vector3(11.0, 0, -9.0), Vector3(-6.5, 0, -19.0), Vector3(8.5, 0, -19.5)]:
-		var sp := Models.place(self, "rock_07", p, randf() * TAU, 1.0, true, rock2)   # jagged spires
-		sp.scale = Vector3(randf_range(9.0, 12.0), randf_range(26.0, 40.0), randf_range(6.0, 8.0))
-		_no_shadow(sp)
+	var rock2 := Color(0.4, 0.29, 0.24)   # the rocks he's lying on (12/01: dark rock; the canyon walls are terrain now)
 	# lava: channels down both sides + a molten pool behind the giant
 	_lava(Vector3(-9.6, 0.02, -2.0), Vector2(2.2, 26.0))
 	_lava(Vector3(9.8, 0.02, -8.0), Vector2(2.0, 10.0))
 	_lava(Vector3(9.8, 0.02, 8.5), Vector2(2.0, 9.0))
-	_lava(Vector3(-5.6, 0.02, -15.5), Vector2(6.0, 3.0))
-	_lava(Vector3(7.4, 0.02, -17.5), Vector2(5.0, 2.5))
-	for p in [Vector3(-9.6, 0.6, -10), Vector3(-9.6, 0.6, 2), Vector3(9.8, 0.6, -8), Vector3(9.8, 0.6, 8), Vector3(-5.6, 0.8, -15.5), Vector3(7.4, 0.8, -17.5)]:
+	for pool in [LAVA_POOL_L, LAVA_POOL_R]:   # molten pools in hollows at the foot of the north cliff (12/01)
+		var pc: Vector2 = (pool as Rect2).get_center()
+		_lava(Vector3(pc.x, 0.035, pc.y), (pool as Rect2).size)   # a hair above the channels where they overlap
+	for p in [Vector3(-9.6, 0.6, -10), Vector3(-9.6, 0.6, 2), Vector3(9.8, 0.6, -8), Vector3(9.8, 0.6, 8), Vector3(-6.6, 0.8, -15.0), Vector3(7.9, 0.8, -16.0)]:
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.45, 0.15)
 		l.light_energy = 1.3
@@ -229,6 +222,68 @@ func _canyon() -> void:
 		char_label_at(GIANT_LIE + Vector3(0, 6.0, 0.4), "Diddy Chud Giant (Asleep) (Using a Rock as a Pillow)", 6.0)   # DRAFT (old art had his eyes open)
 		giant_label = get_child(get_child_count() - 1)   # the music video removes it (it floated over the first shots)
 
+# ---------------------------------------------------------------- the sculpted canyon (Ebain 12/01)
+# Terrain3D heights for the whole Pass (terrain_style "shape"). Every open space is a box with a floor height; the
+# ground is the lowest "floor + wall profile" over all of them, so the walls rise straight off each floor's edge.
+# Where you walk it's 0 (the collision floor). Volcanoes (ChudMusical.volcano_height) stand out past the rims.
+const BASIN := Rect2(-11.2, -12.4, 22.4, 26.8)       # the canyon floor (lava channels hug the wall feet at |x| ~10)
+const GORGE := Rect2(-1.35, -60.0, 4.85, 48.0)      # the cut behind the giant (walk x -1.05..3.25 up to z -25), climbing to a saddle
+const LAVA_POOL_L := Rect2(-9.6, -17.3, 6.0, 5.0)    # pools in hollows at the foot of the north cliff
+const LAVA_POOL_R := Rect2(5.7, -18.6, 4.8, 6.3)
+var _cn: FastNoiseLite
+var _cn2: FastNoiseLite
+
+static func _sd_box(p: Vector2, r: Rect2) -> float:
+	var c := r.get_center()
+	var q := (p - c).abs() - r.size * 0.5
+	return Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0)
+
+# a rock wall rising off a floor edge: steep face (over `steep` m), soft ledges every 4 m, a rough top
+func _wall(d: float, steep: float, tall: float) -> float:
+	if d <= 0.0:
+		return 0.0
+	var h := tall * 0.62 * pow(smoothstep(0.0, steep, d), 0.75) + tall * 0.38 * smoothstep(steep * 0.8, steep * 5.0, d)
+	var f := h / 4.0
+	var k := floorf(f)
+	h = lerpf(h, (k + smoothstep(0.3, 0.7, f - k)) * 4.0, 0.5)   # layered sandstone ledges
+	return h
+
+func canyon_height(x: float, z: float) -> float:
+	if _cn == null:
+		_cn = FastNoiseLite.new()
+		_cn.seed = 41
+		_cn.frequency = 0.11
+		_cn.fractal_octaves = 3
+		_cn2 = FastNoiseLite.new()
+		_cn2.seed = 7
+		_cn2.frequency = 0.018
+	var p := Vector2(x, z)
+	var big := _cn2.get_noise_2d(x, z) * 0.5 + 0.5          # taller and lower stretches of rim
+	var tall := lerpf(17.0, 27.0, big)
+	if z < BASIN.position.y:   # a V-notch round the gorge, so the volcanoes show over the north rim
+		tall *= lerpf(0.55, 1.0, smoothstep(5.0, 24.0, absf(x - 1.1)))
+	# the floor widens a little toward the south (the way in from the Mart trail), so the camera side stays open
+	var basin := BASIN
+	var south := maxf(0.0, z - BASIN.end.y)
+	var dw := 0.0 if z <= BASIN.end.y else south * 0.3
+	var bd := _sd_box(p, Rect2(basin.position.x - dw, basin.position.y, basin.size.x + dw * 2.0, basin.size.y + 200.0))
+	bd += _cn2.get_noise_2d(x * 3.0, z * 3.0) * 2.0 * smoothstep(0.0, 2.0, bd)   # no ruler-straight wall feet
+	var h := _wall(bd, 3.5, tall) + south * 0.05
+	var dfloor := bd   # how far from any floor (volcano slopes must never reach one)
+	# the gorge: flat where you walk (to z -26), then climbing toward the Summit Path
+	var gfloor := maxf(0.0, -26.0 - z) * 0.4
+	var gp := Vector2(x - sin((z + 27.0) * 0.12) * 4.0 * smoothstep(-27.0, -36.0, z), z)   # winds once it's out of reach
+	var gd := _sd_box(gp, GORGE)
+	h = minf(h, gfloor + _wall(gd, 2.0, tall * 0.9))
+	dfloor = minf(dfloor, gd)
+	# lava pools: hollows with sheer sides (thin rock fins between them and the gorge)
+	h = minf(h, _wall(_sd_box(p, LAVA_POOL_L.grow(0.3)), 1.2, tall * 0.7))
+	h = minf(h, _wall(_sd_box(p, LAVA_POOL_R.grow(0.3)), 1.2, tall * 0.7))
+	if h > 0.0:   # crags: rough faces, never on the floor itself
+		h += _cn.get_noise_2d(x, z) * 2.2 * smoothstep(0.0, 3.0, h)
+	h = maxf(h, ChudMusical.volcano_height(x, z) * smoothstep(2.0, 14.0, dfloor))
+	return maxf(0.0, h)
+
 # Far scenery doesn't need to cast shadows (big savings on lower-end PCs).
 func _no_shadow(n: Node) -> void:
 	if n is GeometryInstance3D:
@@ -244,6 +299,22 @@ func _lava(c: Vector3, size: Vector2) -> void:
 	pm.size = size
 	Util.add_mesh(self, pm, sm, c)
 	lava_mats.append(sm)
+
+# red-orange sunset: dark wine-red overhead, burning orange at the horizon, a hot glow round the low sun
+const SUNSET_SKY := """
+shader_type sky;
+uniform vec3 light_dir = vec3(-0.55, 0.28, -0.8);
+void sky() {
+	vec3 d = normalize(EYEDIR);
+	float y = max(d.y, 0.0);
+	float m = max(dot(d, normalize(light_dir)), 0.0);
+	vec3 col = mix(vec3(1.0, 0.42, 0.14), vec3(0.42, 0.08, 0.07), pow(y, 0.45));
+	col = mix(col, vec3(0.16, 0.04, 0.07), smoothstep(0.35, 1.0, y));
+	col += vec3(1.0, 0.55, 0.2) * pow(m, 8.0) * 0.6 + vec3(1.0, 0.85, 0.55) * pow(m, 220.0) * 2.5;
+	if (d.y < 0.0) { col = vec3(0.35, 0.12, 0.07); }
+	COLOR = col;
+}
+"""
 
 const LAVA_SHADER := """
 shader_type spatial;
@@ -306,14 +377,7 @@ func _walls() -> void:
 	Util.static_box(self, Vector3(3.25, 1, -18.5), Vector3(0.5, 2, 13))
 	Util.static_box(self, Vector3(1.1, 1, -25.2), Vector3(5, 2, 0.5))
 	Util.static_box(self, Vector3(0, 1, 13.5), Vector3(19, 2, 0.5))
-	# the gorge: tall rock either side, climbing away behind the giant
-	var rock := Color(0.6, 0.47, 0.38)
-	for z in [-14.0, -18.5, -23.0]:
-		for side in [-1.0, 1.0]:
-			var x: float = 1.1 + side * 4.6
-			var r := Models.place(self, "rock_face_01", Vector3(x, -0.4, z), (PI / 2.0 if side < 0 else -PI / 2.0) + randf_range(-0.25, 0.25), 1.0, false, rock * randf_range(0.85, 1.0))
-			r.scale = Vector3(randf_range(1.2, 1.5), randf_range(2.6, 3.4), randf_range(1.2, 1.5))
-			_no_shadow(r)
+	# (the gorge's rock walls are sculpted into the terrain: canyon_height)
 	Models.patch(self, Vector3(1.1, 0, -18.5), Vector2(4.2, 14), "dark_rock", 2.0, Color(0.72, 0.6, 0.5), 0.0, 0.4)
 
 # ---------------------------------------------------------------- per frame

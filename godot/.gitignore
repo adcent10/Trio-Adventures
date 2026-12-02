@@ -1,1 +1,6 @@
 .godot/
+
+# Poly Haven tree downloads: only the textures are kept (the merged .scn files use them), not the huge raw geometry
+assets/models/trees/ph/**/*.gltf
+assets/models/trees/ph/**/*.gltf.import
+assets/models/trees/ph/**/*.bin

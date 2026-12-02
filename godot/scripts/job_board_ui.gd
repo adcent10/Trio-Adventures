@@ -98,12 +98,14 @@ func _build() -> void:
 	mat.shader = sh
 	dim.material = mat
 	add_child(dim)
+	UITheme.fade_in(dim)
 
 	root = Control.new()
 	root.anchor_left = 0.5; root.anchor_right = 0.5; root.anchor_top = 0.5; root.anchor_bottom = 0.5
 	root.offset_left = -W / 2; root.offset_right = W / 2; root.offset_top = -H / 2; root.offset_bottom = H / 2
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	UITheme.pop_in(root)
 	# the board: dark wood frame, planks inside
 	board = Control.new()
 	board.size = Vector2(W, H)
@@ -285,7 +287,7 @@ func close() -> void:
 	MenuUI.stack.erase(self)
 	UITheme.play("back")
 	closed.emit()
-	queue_free()
+	UITheme.fade_free(self)
 
 func _exit_tree() -> void:
 	MenuUI.stack.erase(self)
@@ -332,6 +334,7 @@ func _button(text: String) -> Button:
 		sb.set_corner_radius_all(6)
 		b.add_theme_stylebox_override(st, sb)
 	b.add_theme_color_override("font_color", Color("#ffdf8a"))
+	UITheme.hook_button(b)
 	return b
 
 func _lbl(text: String, size: int, color: Color, font: Font, outline: int) -> Label:

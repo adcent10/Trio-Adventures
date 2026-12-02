@@ -323,6 +323,17 @@ func _menu(m: Node, delta: float) -> void:
 	if press_t > 0.0:
 		return
 	press_t = rng.randf_range(0.6, 1.1)
+	if m.get("rows") == null:   # not a list menu (the Deloye library's BookUI sits on MenuUI.stack too): read a bit, close
+		if ui_t > 3.0:
+			_crumb("Closed %s" % m.get_class())
+			if m.get("on_back") is Callable and m.on_back.is_valid():
+				m.on_back.call()
+			elif m.has_method("close"):
+				m.close()
+			else:
+				MenuUI.stack.erase(m)
+				m.queue_free()
+		return
 	var rows: Array = m.rows
 	var ok := []
 	for i in rows.size():
@@ -367,7 +378,7 @@ func _other_ui(delta: float) -> bool:
 
 func _find_ui(n: Node) -> Node:
 	for c in n.get_children():
-		if c is ShopUI or c is JobBoardUI or c is InventoryUI or c is MapUI:
+		if (c is ShopUI or c is JobBoardUI or c is InventoryUI or c is MapUI) and not c.has_meta("fading"):   # (12/01) closing screens fade out first
 			return c
 		if c is CanvasLayer or c is Control:
 			var f := _find_ui(c)

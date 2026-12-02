@@ -53,6 +53,9 @@ var trip_fx: ColorRect       # screen hue shift + wobble
 var letterbox: Array = []
 var dancers: Array = []      # goblin party: [unit, phase]
 var orbit := false
+var _far_sets: Array = []      # nodes built off to the side (the hall, the goblin party): hidden unless you're there
+var _far_side := 0
+var far_volcanoes: Array = []   # (12/01) ChudMusical.build_volcanoes dicts: erupt in the hymn music video
 
 func _configure() -> void:
 	if not Game.title_mode:
@@ -65,7 +68,16 @@ func _configure() -> void:
 		Vector2(1, -6), Vector2(-3, -18), Vector2(0, -30), Vector2(1, -40), Vector2(0, -50), Vector2(0, -63)])
 	path_width = 1.8
 	bounds = Rect2(-13.5, -61.6, 27, 125)
-	terrain_hills = true   # (1.0) Terrain3D ground + 3D trees (terrain_hills.gd)
+	# (1.0) Terrain3D. The Summit rebuild (Ebain 12/01): the ravine walls are sculpted into the terrain (summit_height):
+	# low at the bottom, towering by the plaza, bays at the 3 clearings, the east wall dipping to a ledge by the shrine
+	# (the Pass's volcanoes glow far off), then the ravine opens onto the mountaintop and the ground falls away on every
+	# side into a valley far below. Snow on the high flat ground. Where you walk it's still flat at y 0.
+	terrain_hills = true
+	terrain_style = { "rect": Rect2(-14.0, -62.0, 28.0, 126.0), "margin": 0.5, "shape": summit_height, "min_h": -100.0, "extent": 256,
+		"mounds": 0, "snow": Vector2(12.0, 22.0), "projection": true, "auto_slope": 0.4, "grass": 0.0,
+		"tree_kinds": ["dead_quiver_trunk", "scots_pine"], "card_trees": ["scots_pine", "dead_quiver_trunk"], "trees": 30, "max_h": 10.0,
+		"rocks": 50, "grass_tint": Color(0.62, 0.66, 0.7), "rock_tint": Color(0.66, 0.7, 0.82), "dirt_tint": Color(0.7, 0.7, 0.78),
+		"dirt_rects": [Rect2(-19.0, -92.0, 38.0, 160.0)], "seed": 23 }
 	subtitle = "Scene 5 — The Summit Path"
 	party_ids = ["skorn", "lykor", "xylo"]
 	party_start = [START, START + Vector3(-1, 0, 1.6), START + Vector3(1, 0, 1.6)]
@@ -84,14 +96,11 @@ func _build_level() -> void:
 	var rng2 := RandomNumberGenerator.new()
 	rng2.seed = 7731
 	var cliff := Color(0.5, 0.5, 0.6)
-	# mountain walls both sides: real rock faces stacked tall, cool moonlit stone
-	for k in 20:
-		var z := 66.0 - k * 6.8
-		for side in [-1.0, 1.0]:
-			var x: float = side * rng2.randf_range(13.5, 16.5)
-			var r := Models.place(self, "rock_face_01", Vector3(x, -0.4, z), (PI / 2.0 if side < 0 else -PI / 2.0) + rng2.randf_range(-0.4, 0.4), 1.0, false, cliff * rng2.randf_range(0.8, 1.0))
-			r.scale = Vector3(rng2.randf_range(1.8, 2.4), rng2.randf_range(2.6, 4.2), rng2.randf_range(1.8, 2.4))
-			_no_shadow(r)
+	# (the ravine walls are sculpted into the terrain: summit_height. Asar's stretched rock_face walls are gone, 12/01)
+	if terrain3d:
+		far_volcanoes = ChudMusical.build_volcanoes(self, FAR_VOLCANOES)   # the Pass's volcanoes, seen from the vista ledge
+	_peak_rim()
+	_void()
 	Util.static_box(self, Vector3(-13.8, 1, 0), Vector3(0.5, 2, 130))
 	Util.static_box(self, Vector3(13.8, 1, 0), Vector3(0.5, 2, 130))
 	# boulders, rocks and dead trees along the way (kept off the path and out of the event clearings)
@@ -104,7 +113,7 @@ func _build_level() -> void:
 		match k % 5:
 			0: Models.place(self, "namaqualand_boulder_03", p, rng2.randf() * TAU, rng2.randf_range(0.8, 1.6), true, cliff)
 			1: Models.place(self, "namaqualand_boulder_05", p, rng2.randf() * TAU, rng2.randf_range(0.8, 1.5), true, cliff)
-			2: Models.place(self, "rock_07", p, rng2.randf() * TAU, rng2.randf_range(10.0, 18.0), true, cliff * Color(0.85, 0.85, 0.95))
+			2: Models.place(self, "namaqualand_boulder_03", p, rng2.randf() * TAU, rng2.randf_range(0.4, 0.75), true, cliff * Color(0.85, 0.85, 0.95))
 			3: Models.place(self, "dead_tree_trunk", p, rng2.randf() * TAU, rng2.randf_range(0.8, 1.1), false, Color(0.35, 0.32, 0.36))
 			_: card("tree_%d" % (1 + k % 4), rng2.randf_range(6.0, 8.5), p, rng2.randf() < 0.5, true, 0.5, "props", Color(0.42, 0.4, 0.55))
 	Models.patch(self, Vector3(0, 0, 10), Vector2(22, 110), "dark_rock", 3.0, Color(0.62, 0.62, 0.72), 0.0, 0.5)
@@ -145,11 +154,16 @@ func _build_level() -> void:
 	_motes(Vector3(0, 2.0, 30), Vector3(10, 2.0, 32), Color(1.0, 0.55, 0.25), 36)
 
 func _after_build() -> void:
+	# (12/01, the void) the hall (x 400) and the goblin party (x -400) float over the void: only show the one you're in
+	for c in get_children():
+		if c is Node3D and not (c is Unit) and absf((c as Node3D).global_position.x) > 200.0:
+			_far_sets.append(c)
+	_show_far_sets(0)
 	var env: Environment = world_env.environment
 	env.ambient_light_color = Color(0.42, 0.4, 0.62)
 	env.ambient_light_energy = 0.7
-	env.fog_light_color = Color(0.32, 0.26, 0.5)
-	env.fog_density = 0.008
+	env.fog_light_color = Color(0.17, 0.14, 0.3)   # (12/01) darker + thinner: the valley below the peak reads deep, not a purple floor
+	env.fog_density = 0.0055
 	env.volumetric_fog_density = 0.004
 	env.glow_intensity = 0.9
 	sun_light.light_color = Color(0.7, 0.74, 1.0)
@@ -159,6 +173,126 @@ func _after_build() -> void:
 		if sm is ShaderMaterial and sm.get_shader_parameter("dirt_tint") != null:
 			sm.set_shader_parameter("dirt_tint", Color(0.5, 0.48, 0.55))
 			sm.set_shader_parameter("grass_tint", Color(0.34, 0.36, 0.42))
+
+# ---------------------------------------------------------------- the sculpted ravine + peak (Ebain 12/01)
+# Terrain3D heights for the whole Summit (terrain_style "shape"), same idea as pass.gd canyon_height. 0 wherever you
+# walk (the collision floor). Ravine walls rise off |x| = WALL_X, growing with the climb; past MOUTH_Z the walls end
+# and the mountaintop (PEAK) falls away on every side into the void (terrain may go below 0 here: "min_h").
+const WALL_X := 14.2                                # wall foot (the collision walls are at 13.8)
+const MOUTH_Z := -44.0                              # the ravine opens onto the mountaintop here
+const PEAK := Rect2(-17.0, -91.0, 34.0, 50.0)       # the flat summit: plaza, tower, the side towers
+const WALK := Rect2(-14.4, -63.0, 28.8, 128.0)      # always exactly 0 (bounds + a little)
+const VALLEY_Y := -100.0                            # the cliffs fall past the void (VOID_Y) and out of sight
+const VOID_Y := -55.0                               # (Ebain 12/01) round the castle it's an endless dark void, not a valley
+const VISTA_Z := 6.0                                # the east wall dips to a ledge here, by the shrine (HALFWAY_Z)
+const LOWLAND_Y := -46.0                            # the dark lowlands below the start (just above the void)
+const VISTA_FLOOR := -44.0                          # the low ground out east, where the far volcanoes stand
+# [base, height]: the Pass's volcanoes, glowing far off through the vista (ChudMusical.build_volcanoes)
+const FAR_VOLCANOES := [[Vector3(98, -44, 2), 82.0], [Vector3(112, -44, 42), 60.0], [Vector3(104, -44, -38), 56.0]]
+var _sn: FastNoiseLite
+var _sn2: FastNoiseLite
+
+static func _sd_box(p: Vector2, r: Rect2) -> float:
+	var c := r.get_center()
+	var q := (p - c).abs() - r.size * 0.5
+	return Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0)
+
+# a cliff rising off a floor edge: steep face (over `steep` m), soft ledges every 3 m, a rough top
+func _wall(d: float, steep: float, tall: float) -> float:
+	if d <= 0.0:
+		return 0.0
+	var h := tall * 0.62 * pow(smoothstep(0.0, steep, d), 0.75) + tall * 0.38 * smoothstep(steep * 0.8, steep * 5.0, d)
+	var f := h / 3.0
+	var k := floorf(f)
+	return lerpf(h, (k + smoothstep(0.3, 0.7, f - k)) * 3.0, 0.45)
+
+func summit_height(x: float, z: float) -> float:
+	var p := Vector2(x, z)
+	if WALK.has_point(p):
+		return 0.0
+	if _sn == null:
+		_sn = FastNoiseLite.new()
+		_sn.seed = 53
+		_sn.frequency = 0.1
+		_sn.fractal_octaves = 3
+		_sn2 = FastNoiseLite.new()
+		_sn2.seed = 9
+		_sn2.frequency = 0.02
+	var big := _sn2.get_noise_2d(x, z) * 0.5 + 0.5
+	# the ravine: walls grow as you climb (6 m at the start, 35 m by the plaza: Ebain)
+	var climb := smoothstep(58.0, -40.0, z)
+	var tall := lerpf(6.0, 35.0, pow(climb, 1.2)) * lerpf(0.85, 1.15, big)
+	var half := WALL_X
+	for k in EVENT_SPOTS:   # the walls step back into a bay at each clearing
+		var sp: Vector3 = EVENT_SPOTS[k]
+		if signf(x) == signf(sp.x):
+			half += 4.5 * exp(-pow((z - sp.z) / 5.0, 2.0))
+	var d := absf(x) - half
+	d += _sn2.get_noise_2d(x * 3.0, z * 3.0) * 1.6 * smoothstep(0.0, 2.0, d)   # no ruler-straight wall feet
+	var h := _wall(d, 3.0, tall)
+	h -= maxf(0.0, d - 30.0) * 0.12   # the mountain's shoulders fall off slowly
+	if z > 62.0:   # behind the start: the mountain falls away downhill toward dark lowlands far below (not the void)
+		h -= (z - 62.0) * 0.45
+		h = maxf(h, LOWLAND_Y + big * 10.0 + _sn.get_noise_2d(x * 0.3, z * 0.3) * 4.0)
+	# the vista: the east wall dips to a low ledge by the shrine, then drops away to the far volcanoes
+	if x > 0.0:
+		var dv := x - half
+		var w := 6.0 + maxf(dv, 0.0) * 0.55
+		var m := 1.0 - smoothstep(w - 3.0, w + 2.5, absf(z - VISTA_Z) + _sn.get_noise_2d(x * 1.3, z * 1.3) * 2.0)
+		if m > 0.0:
+			var vh := 1.4 * smoothstep(0.0, 1.5, dv) + _sn.get_noise_2d(x * 2.0, z * 2.0) * 0.3 * smoothstep(1.0, 3.0, dv)
+			vh = lerpf(vh, VISTA_FLOOR + big * 8.0, smoothstep(7.0, 22.0, dv))
+			h = lerpf(h, vh, m)
+	if h > 0.0:   # crags: rough faces
+		h += _sn.get_noise_2d(x, z) * 2.0 * smoothstep(0.0, 3.0, h)
+	# the mountaintop: past the mouth the walls end and the ground falls away on every side
+	var dp := _sd_box(p, PEAK.grow(-4.0)) - 4.0
+	dp += _sn2.get_noise_2d(x * 2.5, z * 2.5) * 2.0 * smoothstep(0.0, 2.0, dp)
+	var drop := 0.0
+	if dp > 0.0:
+		drop = VALLEY_Y * (0.6 * pow(smoothstep(0.0, 6.0, dp), 0.8) + 0.4 * smoothstep(4.0, 25.0, dp))
+		drop += _sn.get_noise_2d(x * 0.5, z * 0.5) * 3.0 * smoothstep(0.0, 4.0, dp)
+	var mouth := smoothstep(MOUTH_Z - 5.0, MOUTH_Z + 1.0, z + _sn.get_noise_2d(x * 1.5, z * 1.5) * 2.5)
+	h = lerpf(drop, h, mouth)
+	for v in FAR_VOLCANOES:
+		var c := ChudMusical.volcano_cone(x, z, v[0], v[1], 0.75)
+		if c > 0.0:
+			h = maxf(h, (v[0] as Vector3).y + c)
+	return h
+
+# the void (Ebain 12/01): a flat black sheet far below, no fog on it, out to the horizon. The cliffs fall through it,
+# so past the summit's rim there's nothing but dark, meeting the night sky. (The hall and the goblin party sit at
+# y 0 with their own floors, far above it.)
+func _void() -> void:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.012, 0.008, 0.025)
+	m.disable_fog = true
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(3000, 3000)
+	var n := Util.add_mesh(self, pm, m, Vector3(0, VOID_Y, 0))
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.set_meta("no_fade", true)
+
+func _show_far_sets(side: int) -> void:
+	_far_side = side
+	for n in _far_sets:
+		if is_instance_valid(n):
+			n.visible = side != 0 and signf(n.global_position.x) == float(side)
+
+# a low stone rim along the summit's edges, so the drop reads as "don't" (the bounds stop you anyway)
+func _peak_rim() -> void:
+	var stone := Models.mat("medieval_blocks_05", 1.0, Color(0.55, 0.55, 0.64))
+	for side in [-1.0, 1.0]:
+		var k := 0
+		var z := MOUTH_Z - 3.0
+		while z > -88.0:
+			var tall := 0.7 if k % 3 else 1.1   # a taller merlon every third stone
+			Models.block(self, Vector3(side * (PEAK.end.x - 1.2), tall * 0.5, z), Vector3(0.7, tall, 1.6), stone)
+			z -= 2.1
+			k += 1
+	for x in range(-14, 15, 3):
+		Models.block(self, Vector3(x, 0.4, PEAK.position.y + 1.2), Vector3(1.6, 0.8, 0.7), stone)
 
 func _near_spot(p: Vector3, r: float) -> bool:
 	for k in EVENT_SPOTS:
@@ -811,6 +945,9 @@ func _level_process(delta: float) -> void:
 	if mattias_light:
 		mattias_light.light_energy = 1.5 + sin(t * 2.0) * 0.35
 	_hall_camera(delta)
+	var far_side := 0 if leader == null or absf(leader.global_position.x) < 200.0 else int(signf(leader.global_position.x))
+	if far_side != _far_side:
+		_show_far_sets(far_side)
 	if hymn:
 		hymn.gain_db = move_toward(hymn.gain_db, music_gain, delta * 30.0)
 		_hymn_watch(delta)
@@ -856,9 +993,20 @@ func _begin() -> void:
 	tw.tween_property(self, "focus_override", START + Vector3(0, 0, -16), 9.0).set_trans(Tween.TRANS_SINE)
 	await wait(1.6)
 	await run_dialogue(_fill(SS.ARRIVE))
+	tw.kill()
+	if not hymn_heard():   # (Ebain 12/01) the hymn's music video, once (HymnMusical: also marks the hymn heard)
+		var mv := HymnMusical.new()
+		add_child(mv)
+		await mv.run(self)
+		mv.queue_free()
+		if fade.color.a > 0.5:
+			zoom = z0
+			cam_look_h = h0
+			focus_override = leader.global_position
+			cam_target = leader.global_position
+			fade_in(1.4)
 	busy = true
 	freeze_all(true)
-	tw.kill()
 	tw = create_tween().set_parallel(true)
 	tw.tween_property(self, "zoom", z0, 1.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(self, "cam_look_h", h0, 1.4).set_trans(Tween.TRANS_SINE)
@@ -1672,7 +1820,7 @@ func _build_party_set() -> void:
 		card("tree_%d" % (1 + k % 4), 8.0 + (k % 3), c + Vector3(sin(a) * 17.0, 0, cos(a) * 17.0), k % 2 == 0, false, 0.0, "props", Color(0.5, 0.5, 0.6))
 	for k in 4:
 		var a := TAU * k / 4.0 + 0.6
-		card("tent_green" if k % 2 == 0 else "tent_purple", 3.0, c + Vector3(sin(a) * 10.0, 0, cos(a) * 10.0), k % 2 == 1, false, 0.0, "props", Color(0.75, 0.7, 0.75))
+		CampTent.build(self, c + Vector3(sin(a) * 10.0, 0, cos(a) * 10.0), c, Color("#5d8a3f") if k % 2 == 0 else Color("#7a4aa6"))   # 3D tents (Ebain 11/30)
 	var gob_tex := ["goblin", "goblin_fight", "goblin", "goblin_chief", "goblin", "goblin_fight", "goblin", "goblin"]
 	for k in 8:   # the goblins, dancing round the fire
 		var a := PI * 0.55 + TAU * k / 11.0
@@ -1848,6 +1996,11 @@ func map_place_door() -> Vector3:
 
 # ================================================================ automated screenshots (SUMMIT_TOUR=1)
 func _shot_tour() -> void:
+	if OS.get_environment("HYMN_SHOTS") != "":   # the hymn music video at the given times (summit_musical.gd)
+		var mv := HymnMusical.new()
+		add_child(mv)
+		await mv.run(self)
+		return
 	if OS.get_environment("SUMMIT_TOUR") == "finale":
 		await _finale_tour()
 		return

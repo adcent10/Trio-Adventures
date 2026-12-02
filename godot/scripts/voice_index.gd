@@ -5,11 +5,14 @@ class_name VoiceIndex
 const LINES := {
 	"andiboughtthisnewdetailingsprayrightleftwatermarksallovermyhoodivebeenscrubbingallafternoon": "charis/charis_clone_and_i_bought_this_new_detailing_spray_right_left.ogg",  # AND I bought this new detailing spray, right? Left watermarks all over my hood. I've been scrubbing all afternoon.
 	"bethagglesgottheproductthetoolidontknowsomebodybiganduglywithachestfullofjunk": "charis/charis_clone_bet_haggle_s_got_the_product_the_tool_i_don_t_kn.ogg",  # Bet. Haggle's got the product. The tool, I don't know. Somebody big and ugly with a chest full of junk.
+	"betletsshakeonitmud": "charis/charis_clone_bet_let_s_shake_on_it_mud.ogg",  # Bet. Let's shake on it, mud.
 	"bro": "charis/charis_clone_bro.ogg",  # BRO.
 	"brogetmykeysbackfromthatcat": "charis/charis_clone_bro_get_my_keys_back_from_that_cat.ogg",  # Bro. Get my keys back from that cat.
 	"crankhubitsaknownthingdontworryaboutititwontstart": "charis/charis_clone_crank_hub_it_s_a_known_thing_don_t_worry_about_i.ogg",  # Crank hub. It's a known thing, don't worry about it. It won't start.
+	"deadahhsaylessfolkimparkedoutfrontanyway": "charis/charis_clone_deadahh_say_less_folk_i_m_parked_out_front_anywa.ogg",  # Deadahh? Say less, folk. I'm parked out front anyway.
 	"dontlookatitseriouslydontlookatit": "charis/charis_clone_don_t_look_at_it_seriously_don_t_look_at_it.ogg",  # Don't look at it. Seriously, don't look at it.
 	"donttalktomeiminthezone": "charis/charis_clone_don_t_talk_to_me_i_m_in_the_zone.ogg",  # Don't talk to me. I'm in the zone.
+	"donttouchmysetupimmidmatch": "charis/charis_clone_don_t_touch_my_setup_i_m_mid_match.ogg",  # Don't touch my setup. I'm mid-match.
 	"donttouchthat": "charis/charis_clone_don_t_touch_that.ogg",  # Don't touch that.
 	"greatnowitsjustashinylawnornament": "charis/charis_clone_great_now_it_s_just_a_shiny_lawn_ornament.ogg",  # Great. Now it's just a shiny lawn ornament.
 	"heywhoareyouguysdonttouchmym3ipaid50kforthatshitwhatthefuckiswedoin": "charis/charis_clone_hey_who_are_you_guys_don_t_touch_my_m3_i_paid_50.ogg",  # Hey, who are you guys? Don't touch my M3. I paid $50K for that shit. What the fuck is we doin?
@@ -23,8 +26,10 @@ const LINES := {
 	"mykeysightloadupwegoingtorathawk": "charis/charis_clone_my_keys_ight_load_up_we_going_to_rat_hawk.ogg",  # MY KEYS. Ight, load up. We going to Rat Hawk.
 	"noabsolutelynotnotwhilemybabyslikethis": "charis/charis_clone_no_absolutely_not_not_while_my_baby_s_like_this.ogg",  # No. Absolutely not. Not while my baby's like this.
 	"notyetbringmethestufffirst": "charis/charis_clone_not_yet_bring_me_the_stuff_first.ogg",  # Not yet! Bring me the stuff first!
+	"ohyallactuallyfoundmyhousecomeindonttouchnothing": "charis/charis_clone_oh_y_all_actually_found_my_house_come_in_don_t_t.ogg",  # Oh, y'all actually found my house. Come in. Don't touch nothing.
 	"ohyouactuallydiditightcrankhubsonthetableinsidegograbitdonttouchnothingelse": "charis/charis_clone_oh_you_actually_did_it_ight_crank_hub_s_on_the_t.ogg",  # Oh you actually did it?? Ight. Crank hub's on the table inside. Go grab it. Don't touch NOTHING else.
 	"productsathagglesthetoolsinsomebiguglyguyschestcrankhubsinsideonthetable": "charis/charis_clone_product_s_at_haggle_s_the_tool_s_in_some_big_ugl.ogg",  # Product's at Haggle's. The tool's in some big ugly guy's chest. Crank hub's inside, on the table.
+	"stillherestilldonttouchnothing": "charis/charis_clone_still_here_still_don_t_touch_nothing.ogg",  # Still here. Still don't touch nothing.
 	"thatsmorganabahgootshestheonlyonewhounderstandsmerightnow": "charis/charis_clone_that_s_morgana_bahgoots_he_s_the_only_one_who_un.ogg",  # That's Morgana. Bahgoots. He's the only one who understands me right now.
 	"thengetoffmydriveway": "charis/charis_clone_then_get_off_my_driveway.ogg",  # Then get off my driveway.
 	"wheremykeys": "charis/charis_clone_where_my_keys.ogg",  # ...Where my keys?
@@ -32,20 +37,30 @@ const LINES := {
 	"whydoesyourbookknowthat": "charis/charis_clone_why_does_your_book_know_that.ogg",  # ...Why does your book know that.
 	"yallhadsaidrathawk": "charis/charis_clone_y_all_had_said_rat_hawk.ogg",  # Y'all had said Rat Hawk?
 	"yeahkeepwalking": "charis/charis_clone_yeah_keep_walking.ogg",  # Yeah. Keep walking.
+	"yowhatsgoodsharksonemilliongoldfortenpercentofmetocyjuiceiblendedbeezywithrealbluemetocydatbihcompy": "charis/charis_clone_yo_what_s_good_sharks_one_million_gold_for_ten_p.ogg",  # Yo, what's good sharks. One million gold for ten percent of... Metocy Juice. I blended Beezy with real blue metocy. Dat bih compy.
 	"youagainwhat": "charis/charis_clone_you_again_what.ogg",  # You again. What.
-	"donttouchmysetupimmidmatch": "charis/charis_clone_don_t_touch_my_setup_i_m_mid_match.ogg",  # Don't touch my setup. I'm mid-match.
-	"ohyallactuallyfoundmyhousecomeindonttouchnothing": "charis/charis_clone_oh_y_all_actually_found_my_house_come_in_don_t_t.ogg",  # Oh, y'all actually found my house. Come in. Don't touch nothing.
-	"stillherestilldonttouchnothing": "charis/charis_clone_still_here_still_don_t_touch_nothing.ogg",  # Still here. Still don't touch nothing.
 	"aightimnottrippinigotdaplugontheway": "deloye/deloye_clone_aight_im_not_trippin_i_got_da_plug_on_the_way.ogg",  # Aight. Im not trippin i got da plug on the way
 	"alrightimgonnacatchyalllater": "deloye/deloye_clone_alright_i_m_gonna_catch_y_all_later.ogg",  # Alright I'm gonna catch y'all later
 	"thankyouhereyougomud": "deloye/deloye_clone_thank_you_here_you_go_mud.ogg",  # Thank you. Here you go, mud.
 	"youcouldpassthatshit": "deloye/deloye_clone_you_could_pass_that_shit.ogg",  # You could pass that shit?
 	"youhadletsburnitpullupmytrio": "deloye/deloye_clone_you_had_let_s_burn_it_pull_up_my_trio.ogg",  # You had let's burn it? Pull up my trio.
 	"aightaightheretellyourboyisaidwassup": "dulbers/dulbers_clone_aight_aight_here_tell_your_boy_i_said_wassup.ogg",  # Aight, aight. Here. Tell your boy I said wassup.
+	"andiknowyallstillgotmymidtocy": "dulbers/dulbers_clone_and_i_know_y_all_still_got_my_midtocy.ogg",  # And I KNOW y'all still got my midtocy.
 	"ayytheseyoursholdonholdonbeforeigivethesebackletmetalktoyallrealquick": "dulbers/dulbers_clone_ayy_these_yours_hold_on_hold_on_before_i_give_th.ogg",  # Ayy, these yours? Hold on, hold on. Before I give these back, let me talk to y'all real quick.
 	"comeoncomeonwaitcomeinreallyquick": "dulbers/dulbers_clone_come_on_come_on_wait_come_in_really_quick.ogg",  # Come on, come on, wait, come in really quick.
+	"freemidtocyyallfinallylearning": "dulbers/dulbers_clone_free_midtocy_y_all_finally_learning.ogg",  # …Free midtocy? Y'all finally learning.
+	"goodboy": "dulbers/dulbers_clone_good_boy.ogg",  # Good boy.
+	"heyguysitsyourboydulbersfrintonemilliongoldforfivepercentofonehundredpercentrealmetocynorefunds": "dulbers/dulbers_clone_hey_guys_it_s_your_boy_dulbers_frint_one_million.ogg",  # Hey guys, it's your boy Dulbers Frint! One million gold for five percent of one hundred percent real... metocy. No refunds.
 	"itsnotwhatyouthinkitsbetteritsmetocy": "dulbers/dulbers_clone_it_s_not_what_you_think_it_s_better_it_s_metocy.ogg",  # It's not what you think. It's better. It's metocy.
+	"lookyallcouldeitherinvestorgetthefuckoutmypitchdoefoicallupdulbmeethus": "dulbers/dulbers_clone_look_y_all_could_either_invest_or_get_the_fuck_o.ogg",  # Look, y'all could either invest or get the fuck out my pitch, doe! Fo' I call up Dulbmeethus!
+	"lorereadingahhdragonexposedmywholebusiness": "dulbers/dulbers_clone_lore_reading_ahh_dragon_exposed_my_whole_busines.ogg",  # Lore-reading ahh dragon exposed my whole business.
+	"losersayssorightonyourforeheadmyboy": "dulbers/dulbers_clone_loser_says_so_right_on_your_forehead_my_boy.ogg",  # …"Loser"? Says so right on your forehead, my boy.
+	"ohhellnoimout": "dulbers/dulbers_clone_oh_hell_no_i_m_out.ogg",  # Oh, hell no. I'm out!
+	"snifflingyallgonhearfromdulbmeethusaboutthis": "dulbers/dulbers_clone_sniffling_y_all_gon_hear_from_dulbmeethus_about.ogg",  # *sniffling* Y'all gon' hear from Dulbmeethus about this…
 	"sometocyletmetellyallaboutsomemetocy": "dulbers/dulbers_clone_so_metocy_let_me_tell_y_all_about_some_metocy.ogg",  # So. Metocy. Let me tell y'all about some metocy.
+	"wherethegoblinsatyallscaredwithoutthegoblins": "dulbers/dulbers_clone_where_the_goblins_at_y_all_scared_without_the_go.ogg",  # Where the goblins at? Y'all scared without the goblins?
+	"yallarecookednorefunds": "dulbers/dulbers_clone_y_all_are_cooked_no_refunds.ogg",  # Y'all are cooked! No refunds!
+	"yallwalkedoutmystoreinfrontofcustomers": "dulbers/dulbers_clone_y_all_walked_out_my_store_in_front_of_customers.ogg",  # Y'all walked out my store. In front of customers.
 	"butnobodygetspastthegiant": "dulbers_demon/dulbers_demon_but_nobody_gets_past_the_giant.ogg",  # …but nobody gets past the giant.
 	"nobodyleavesmetocymartnorefundsnoexchanges": "dulbers_demon/dulbers_demon_nobody_leaves_metocy_mart_no_refunds_no.ogg",  # NOBODY LEAVES METOCY MART. NO REFUNDS. NO EXCHANGES.
 	"ughfinetherealmetocyispastthemountainpass": "dulbers_demon/dulbers_demon_ugh_fine_the_real_metocy_is_past_the_mou.ogg",  # Ugh… fine… the REAL metocy… is past the mountain pass…
@@ -64,46 +79,122 @@ const LINES := {
 	"yalldisturbinmynap": "giant/giant_y_all_disturbin_my_nap.ogg",  # Y'all disturbin' my nap.
 	"ayoyallgotalight": "goblin/goblin_ayo_y_all_got_a_light.ogg",  # Ayo. Y'all got a light?
 	"ayoyallhiring": "goblin/goblin_ayo_y_all_hiring.ogg",  # Ayo. Y'all hiring?
+	"aightyallhiringthough": "goblin/goblin_clone_aight_y_all_hiring_though.ogg",  # Aight... y'all hiring though?
+	"aightyouwantguaconthatjustsoyouknowguacisextra": "goblin/goblin_clone_aight_you_want_guac_on_that_just_so_you_know_gua.ogg",  # Aight, you want guac on that? Just so you know... guac is extra.
+	"betimafoundernowmud": "goblin/goblin_clone_bet_i_m_a_founder_now_mud.ogg",  # Bet! I'm a founder now, mud!
+	"finallyhaveamiddayfolk": "goblin/goblin_clone_finally_have_a_mid_day_folk.ogg",  # Finally! Have a mid day, folk!
+	"folkitcomesoutofaplasticbaginthebacktherearesixratsbehindyou": "goblin/goblin_clone_folk_it_comes_out_of_a_plastic_bag_in_the_back_t.ogg",  # Folk, it comes out of a plastic bag in the back. There are six rats behind you.
+	"folkyouliterallystolethatwarmbeerfrommyhut": "goblin/goblin_clone_folk_you_literally_stole_that_warm_beer_from_my.ogg",  # Folk, you literally stole that warm beer from my hut.
+	"imnotlightingyourbowlonfirebigbro": "goblin/goblin_clone_i_m_not_lighting_your_bowl_on_fire_big_bro.ogg",  # I'm not lighting your bowl on fire, big bro.
+	"iquitlookingforajobjusttoinventthischiefmywholevillageishellabadforjob": "goblin/goblin_clone_i_quit_looking_for_a_job_just_to_invent_this_chi.ogg",  # I quit looking for a job just to invent this, Chief! My whole village is hella bad for J-O-B!
+	"manimakefourgoldanhourtaketheguacandleave": "goblin/goblin_clone_man_i_make_four_gold_an_hour_take_the_guac_and_l.ogg",  # Man, I make four gold an hour. Take the guac and leave.
+	"okayokaytabsclearedheretwoonthehousepleasestophittingmystaff": "goblin/goblin_clone_okay_okay_tab_s_cleared_here_two_on_the_house_pl.ogg",  # Okay! Okay. Tab's cleared. Here, two on the house. Please stop hitting my staff.
+	"pleasuredoingbusinessmoggingelfcomebackwhenyourerich": "goblin/goblin_clone_pleasure_doing_business_mogging_elf_come_back_wh.ogg",  # Pleasure doing business, Mogging Elf. Come back when you're rich.
+	"rentwentupmudimtheonlyemployedgoblininchudmoorpleasejustorder": "goblin/goblin_clone_rent_went_up_mud_i_m_the_only_employed_goblin_in.ogg",  # Rent went up, mud. I'm the only employed goblin in Chudmoor. Please just order.
+	"soaboutthattab": "goblin/goblin_clone_so_about_that_tab.ogg",  # So. About that tab.
+	"soyourethemoggingelfprettyfacebetyoucantevenholdyourbeezy": "goblin/goblin_clone_so_you_re_the_mogging_elf_pretty_face_bet_you_ca.ogg",  # So YOU'RE the Mogging Elf. Pretty face. Bet you can't even hold your beezy.
+	"tabsclearmoggingelfwereoutofbeezyanywaywerealwaysoutofbeezy": "goblin/goblin_clone_tab_s_clear_mogging_elf_we_re_out_of_beezy_anywa.ogg",  # Tab's clear, Mogging Elf. We're out of beezy anyway. We're always out of beezy.
+	"thetabaintgoinganywhereitsearninginterest": "goblin/goblin_clone_the_tab_ain_t_going_anywhere_it_s_earning_intere.ogg",  # The tab ain't going anywhere. It's earning interest.
+	"threegoldextracorporatepolicy": "goblin/goblin_clone_three_gold_extra_corporate_policy.ogg",  # Three gold extra. Corporate policy.
+	"toughcrowdfolk": "goblin/goblin_clone_tough_crowd_folk.ogg",  # Tough crowd, folk.
+	"waityoucombinedthefirsttwopitches": "goblin/goblin_clone_wait_you_combined_the_first_two_pitches.ogg",  # Wait... you combined the first two pitches?
+	"wetakerequestsweknowonesong": "goblin/goblin_clone_we_take_requests_we_know_one_song.ogg",  # We take requests. We know one song.
+	"welcometochudpotlewhatcanigetstartedforyallfolk": "goblin/goblin_clone_welcome_to_chud_potle_what_can_i_get_started_for.ogg",  # Welcome to Chud-potle. What can I get started for y'all... folk.
+	"yohisjawlineisinsaneyeahbettakethewholepanbro": "goblin/goblin_clone_yo_his_jawline_is_insane_yeah_bet_take_the_whole.ogg",  # Yo... his jawline is insane. Yeah, bet. Take the whole pan, bro.
+	"yoseekingfivehundredthousandgoldfortwopercentofmyinventionbeezy": "goblin/goblin_clone_yo_seeking_five_hundred_thousand_gold_for_two_pe.ogg",  # Yo. Seeking five hundred thousand gold for two percent of my invention... Beezy.
+	"youknowwhatimhellabadforjobanywayiquit": "goblin/goblin_clone_you_know_what_i_m_hella_bad_for_j_o_b_anyway_i_q.ogg",  # You know what? I'm hella bad for J-O-B anyway. I quit.
 	"damnaightmyvillageisupnorthifyallchangeyourmind": "goblin/goblin_damn_aight_my_village_is_up_north_if_y_a.ogg",  # Damn. Aight. My village is up north if y'all change your mind.
 	"icanholdaspoon": "goblin/goblin_i_can_hold_a_spoon.ogg",  # I can hold a spoon.
 	"oooohastore": "goblin/goblin_ooooh_a_store.ogg",  # Ooooh. A STORE.
 	"wegowherethemoggingelfgoes": "goblin/goblin_we_go_where_the_mogging_elf_goes.ogg",  # We go where the Mogging Elf goes.
 	"yallhiring": "goblin/goblin_y_all_hiring.ogg",  # Y'all hiring?
 	"yayyouareallowedtomogthathardrightcooldudethatsfuckingfair": "goblin/goblin_yay_you_are_allowed_to_mog_that_hard_rig.ogg",  # Yay.. you are allowed to mog that hard, right? Cool dude, that's fucking fair.
+	"toughcrowdwellbeatthebardontcomelooking": "goblins/goblins_clone_tough_crowd_we_ll_be_at_the_bar_don_t_come_looki.ogg",  # …Tough crowd. We'll be at the bar. Don't come looking.
+	"westayjammin": "goblins/goblins_clone_we_stay_jammin.ogg",  # WE STAY JAMMIN'.
 	"arockwithhomeworkonitxyloyourrock": "lykor/lykor_clone_a_rock_with_homework_on_it_xylo_your_rock.ogg",  # A rock with homework on it. Xylo. Your rock.
+	"avelvetropeclassyimsteppingoverit": "lykor/lykor_clone_a_velvet_rope_classy_i_m_stepping_over_it.ogg",  # A velvet rope. Classy. I'm stepping over it.
 	"allowme": "lykor/lykor_clone_allow_me.ogg",  # Allow me.
 	"betherewegofolk": "lykor/lykor_clone_bet_here_we_go_folk.ogg",  # Bet. Here we go, folk
 	"brothecatgotthekeys": "lykor/lykor_clone_bro_the_cat_got_the_keys.ogg",  # Bro, the cat got the keys.
+	"browedidntevengetourbowls": "lykor/lykor_clone_bro_we_didn_t_even_get_our_bowls.ogg",  # Bro, we didn't even get our bowls!
+	"closedwecameinthroughatoilet": "lykor/lykor_clone_closed_we_came_in_through_a_toilet.ogg",  # Closed? We came in through a TOILET.
 	"deadahh": "lykor/lykor_clone_deadahh.ogg",  # Deadahh.
+	"doesithelpmyjawlinenodoesitconditionmyhairnoimout": "lykor/lykor_clone_does_it_help_my_jawline_no_does_it_condition_my.ogg",  # Does it help my jawline? No. Does it condition my hair? No. I'm out.
 	"dumbassskornburningouronlymaptothemetocyfuckyouskornyouonsomebullshitiputthatontheset": "lykor/lykor_clone_dumbass_skorn_burning_our_only_map_to_the_metocy.ogg",  # Dumbass Skorn burning our only map to the metocy, fuck you Skorn, you on some bullshit, I put that on the set.
+	"earbudsinspinningnohairproductrespecthonestly": "lykor/lykor_clone_earbuds_in_spinning_no_hair_product_respect_hone.ogg",  # Earbuds in, spinning, no hair product. Respect, honestly.
+	"excusemefolkyouregonnahookmeupwiththatdoublechickenright": "lykor/lykor_clone_excuse_me_folk_you_re_gonna_hook_me_up_with_that.ogg",  # Excuse me, folk. You're gonna hook me up with that double chicken, right?
 	"holdonheswaitingonus": "lykor/lykor_clone_hold_on_he_s_waiting_on_us.ogg",  # Hold on, he's waiting on us.
-	"ialwaysknewyouwereonthattypetiming": "lykor/lykor_clone_i_always_knew_you_were_on_that_type_timing.ogg",  # I always knew you were on that type timing
-	"isthatanf80sakhirorangem3withacarbonfiberroofandheadsupdisplayiwonderiftshasastage2tune": "lykor/lykor_clone_is_that_an_f80_sakhir_orange_m3_with_a_carbon_fi.ogg",  # Is that an F80 Sakhir Orange M3? With a carbon fiber roof and heads-up display? I wonder if T S has a stage 2 tune.
 	"iaintriskingmyhairgettingstuckonthisrope": "lykor/lykor_clone_i_ain_t_risking_my_hair_getting_stuck_on_this_ro.ogg",  # I ain't risking my hair getting stuck on this rope.
+	"ialwaysknewyouwereonthattypetiming": "lykor/lykor_clone_i_always_knew_you_were_on_that_type_timing.ogg",  # I always knew you were on that type timing
 	"idontreadigetreadabout": "lykor/lykor_clone_i_don_t_read_i_get_read_about.ogg",  # I don't read. I get read about.
 	"imgivingthepuzzleasecondchancetoappreciatemyjawline": "lykor/lykor_clone_i_m_giving_the_puzzle_a_second_chance_to_appreci.ogg",  # I'm giving the puzzle a second chance to appreciate my jawline.
+	"isthatanf80sakhirorangem3withacarbonfiberroofandheadsupdisplayiwonderiftshasastage2tune": "lykor/lykor_clone_is_that_an_f80_sakhir_orange_m3_with_a_carbon_fi.ogg",  # Is that an F80 Sakhir Orange M3? With a carbon fiber roof and heads-up display? I wonder if T S has a stage 2 tune.
 	"itsgoodfolkletstakealookaround": "lykor/lykor_clone_it_s_good_folk_let_s_take_a_look_around.ogg",  # It's good folk, let's take a look around.
 	"itsmellslikecheeseandbaddecisionsdownhere": "lykor/lykor_clone_it_smells_like_cheese_and_bad_decisions_down_her.ogg",  # It smells like cheese and bad decisions down here.
 	"itwontbudgeandimnotbreakinganailforarock": "lykor/lykor_clone_it_won_t_budge_and_i_m_not_breaking_a_nail_for_a.ogg",  # It won't budge. And I'm NOT breaking a nail for a rock.
 	"lemmepeepwhatthislevertalmbout": "lykor/lykor_clone_lemme_peep_what_this_lever_talm_bout.ogg",  # Lemme peep what this lever talm bout.
+	"lookdown": "lykor/lykor_clone_look_down.ogg",  # Look down.
+	"nahthisplaceismidletsgoseewhatdulbershas": "lykor/lykor_clone_nah_this_place_is_mid_let_s_go_see_what_dulbers.ogg",  # Nah, this place is mid. Let's go see what Dulbers has.
 	"obviously": "lykor/lykor_clone_obviously.ogg",  # Obviously.
 	"outthewayfatfuckslemmeshowyouhowamoisturizedmfdoesit": "lykor/lykor_clone_out_the_way_fat_fucks_lemme_show_you_how_a_moist.ogg",  # Out the way fat fucks, lemme show you how a moisturized mf does it.
 	"pipedownchud": "lykor/lykor_clone_pipe_down_chud.ogg",  # Pipe down chud.
+	"pleasedonotreturndeloyeloregotit": "lykor/lykor_clone_please_do_not_return_deloye_lore_got_it.ogg",  # "Please do not return Deloye Lore." Got it.
+	"popswhatareyouevendoinghere": "lykor/lykor_clone_pops_what_are_you_even_doing_here.ogg",  # Pops, what are you even doing here?!
 	"ruinsarejustoldhousesthatgaveuprespect": "lykor/lykor_clone_ruins_are_just_old_houses_that_gave_up_respect.ogg",  # Ruins are just old houses that gave up. Respect.
-	"lookdown": "lykor/lykor_clone_look_down.ogg",  # Look down.
+	"savedseatthebookmarkinthischairisolderthanme": "lykor/lykor_clone_saved_seat_the_bookmark_in_this_chair_is_older_t.ogg",  # "SAVED SEAT." The bookmark in this chair is older than me.
 	"shlooksfolk": "lykor/lykor_clone_shlooks_folk.ogg",  # Shlooks folk.
+	"somebodyleftamagnifyingglassforreadinglorethissmallyoudneedit": "lykor/lykor_clone_somebody_left_a_magnifying_glass_for_reading_lor.ogg",  # Somebody left a magnifying glass. For reading lore this small, you'd need it.
+	"staffpicksitsonebookpickedbydeloyewrittenbydeloye": "lykor/lykor_clone_staff_picks_it_s_one_book_picked_by_deloye_writt.ogg",  # "Staff Picks." It's one book. Picked by Deloye. Written by Deloye.
 	"sunlightfinallymyhairneedssunlight": "lykor/lykor_clone_sunlight_finally_my_hair_needs_sunlight.ogg",  # Sunlight. Finally. My hair needs sunlight.
+	"thatsthepipewefelloutofwecouldclimbbackup": "lykor/lykor_clone_that_s_the_pipe_we_fell_out_of_we_could_climb_ba.ogg",  # That's the pipe we fell out of. We could climb back up.
 	"theplatesclickedthennothingthecarvingsglowing": "lykor/lykor_clone_the_plates_clicked_then_nothing_the_carving_s_gl.ogg",  # The plates clicked. Then… nothing. The carving's glowing.
 	"theyslidetilltheyhitsomethingfolkusethepillarseachofusgotourownrock": "lykor/lykor_clone_they_slide_till_they_hit_something_folk_use_the.ogg",  # They slide till they hit something, folk. Use the pillars. Each of us got our own rock.
 	"whatthefuckfolktsismassivelikethelowtaperfadememe": "lykor/lykor_clone_what_the_fuck_folk_t_s_is_massive_like_the_low_t.ogg",  # What the fuck folk? T S is massive like the low taper fade meme
+	"whoopensawindowinanundergroundlibrarymyhair": "lykor/lykor_clone_who_opens_a_window_in_an_underground_library_my.ogg",  # Who opens a window in an underground library? My HAIR.
 	"yallwelcome": "lykor/lykor_clone_yall_welcome.ogg",  # Yall welcome.
 	"youboutdumbasamuhfucka": "lykor/lykor_clone_you_bout_dumb_as_a_muhfucka.ogg",  # You bout dumb as a muhfucka.
+	"youfightlikeyoumog": "lykor/lykor_clone_you_fight_like_you_mog.ogg",  # You fight like you mog.
+	"aightnowimlockedin": "mattias/mattias_clone_aight_now_i_m_locked_in.ogg",  # Aight. Now I'm locked in.
+	"bet": "mattias/mattias_clone_bet.ogg",  # Bet.
+	"exceptmeivebeenaroundforalmost500yearslearningaboutdeloyeloreandtakingmetocywithdulbmeethusnshibutifearonedayiwillsuccumbtotheinevitablepowerofdeathhimself": "mattias/mattias_clone_except_me_i_ve_been_around_for_almost_500_years.ogg",  # Except me, i've been around for almost 500 years learning about Deloye Lore and taking metocy with Dulbmeethus n shi, but i fear one day I will succumb to the inevitable power of Death, himself.
+	"followmefolk": "mattias/mattias_clone_follow_me_folk.ogg",  # Follow me folk.
+	"getlostfolk": "mattias/mattias_clone_get_lost_folk.ogg",  # Get lost, folk.
+	"getlostmidgetfucker": "mattias/mattias_clone_get_lost_midget_fucker.ogg",  # Get lost midget fucker!
+	"getupfolk": "mattias/mattias_clone_get_up_folk.ogg",  # Get up folk.
+	"hereyallgofolkhaveatit": "mattias/mattias_clone_here_yall_go_folk_have_at_it.ogg",  # Here yall go folk, have at it.
+	"imgoodfolklowkeynotgood": "mattias/mattias_clone_i_m_good_folk_lowkey_not_good.ogg",  # I'm good folk. Lowkey not good.
+	"ishouldhaveneverunderestimatedthetrio": "mattias/mattias_clone_i_should_have_never_underestimated_the_trio.ogg",  # I should have never underestimated the trio.
+	"ithinkweneedtofindallthematerialsfortsletmeknowifyouneedmorehelp": "mattias/mattias_clone_i_think_we_need_to_find_all_the_materials_for_t.ogg",  # I think we need to find all the materials for T S. Let me know if you need more help.
+	"iwilltakeonehundredpercentforthebeezy": "mattias/mattias_clone_i_will_take_one_hundred_percent_for_the_beezy.ogg",  # I will take one hundred percent. For the beezy.
+	"myfaultfolklookoverherefollowme": "mattias/mattias_clone_my_fault_folk_look_over_here_follow_me.ogg",  # My fault folk, Look over here. Follow me.
+	"nowpeepthisfolkwhatifwegaveeverygoblinsomemetocy": "mattias/mattias_clone_now_peep_this_folk_what_if_we_gave_every_goblin.ogg",  # Now peep this, folk. What if we gave every goblin some metocy?
+	"ohokay": "mattias/mattias_clone_oh_okay.ogg",  # Oh okay.
+	"overheremybelovedthree": "mattias/mattias_clone_over_here_my_beloved_three.ogg",  # Over here, my beloved three.
+	"peepthesongfirstfolkshitisgas": "mattias/mattias_clone_peep_the_song_first_folk_shit_is_gas.ogg",  # Peep the song first folk, shit is gas
+	"thankyoufolk": "mattias/mattias_clone_thank_you_folk.ogg",  # Thank you folk.
+	"thatsod": "mattias/mattias_clone_that_s_od.ogg",  # That's OD.
+	"thatsodfolk": "mattias/mattias_clone_that_s_od_folk.ogg",  # That's OD, folk.
+	"watchtherobefolk": "mattias/mattias_clone_watch_the_robe_folk.ogg",  # Watch the robe, folk.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyallbeatdulbersassinhisownstorewhiletrippingthatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all beat Dulbers' ass in his own store, while tripping. That's OD.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyallsworeloyaltytodulbmeethusonthewayupthatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo_10.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all swore loyalty to Dulbmeethus on the way up. ...That's OD.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyalltoldatrollhisbridgewasbadthatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo_11.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all told a troll his bridge was bad. That's OD.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyallbeatupbigthumbsthatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo_2.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all beat up Big Thumbs. That's OD.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyallbeenthroughsomeshitthatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo_3.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all been through some shit. That's OD.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyallgavedulbersfentocythatscrazythatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo_4.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all gave Dulbers fentocy. That's crazy. That's OD.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyallhadthegoblinshandledulbersthatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo_5.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all had the goblins handle Dulbers. That's OD.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyallmadedulberscryonamountainthatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo_6.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all made Dulbers cry on a mountain. That's OD.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyallmadeskornkingofthegoblinsthatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo_7.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all made Skorn king of the goblins. That's OD.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyalloutdrankchiefbogdrinkerthatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo_8.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all outdrank Chief Bogdrinker. That's OD.
+	"welcometodacribfolkyouhadsaidyouwaslookingformetocyyouhaveearneditihadheardthatyallreadagianttosleepthatsod": "mattias/mattias_clone_welcome_to_da_crib_folk_you_had_said_you_was_loo_9.ogg",  # Welcome to da crib folk, you had said you was looking for metocy? You have earned it. I had heard that y'all read a giant to sleep. That's OD.
+	"yallhadsaiddeloyeloreeastereggiaintgonholduigottapeeptswithyall": "mattias/mattias_clone_y_all_had_said_deloye_lore_easter_egg_i_ain_t_go.ogg",  # Y'all had said Deloye Lore easter egg? I ain't gon hold u I gotta peep T S with y'all
+	"yallmustbegeekingoffthatmidtocytothinkyoucoulddefeatme": "mattias/mattias_clone_y_all_must_be_geeking_off_that_midtocy_to_think.ogg",  # Y'all must be geeking off that midtocy to think you could defeat me.
 	"echoingimpressivemybelovedtriocomecloser": "mattias/mattias_impressive_my_beloved_trio_come_closer.ogg",  # *echoing* Impressive, my beloved trio. Come closer…
 	"mybelovedtrioivecametotellyouyoumustgetpastthismountainpassandcomefindmeinordertofindyourillustriousmetocydowhateveryoucantogetpast": "mattias/mattias_my_beloved_trio_i_ve_came_to_tell_you_yo.ogg",  # My beloved trio. I've came to tell you, you must get past this mountain pass and come find me in order to find your illustrious "Metocy." Do whatever you can to get past.
 	"youhadcalled": "mattias/mattias_you_had_called.ogg",  # You had called?
 	"andonthelastpageofthefirstvolumeiswrittentheoldestprophecyofallthreeshallrisefromcaelidtoseekthemetocyonepurpleandfulloffurywhocannotreadonegoldenhairedwhosebeautyshallbendwholekingdomsandoneredwhoseeswhatotherscannotandspeaksofitfartoooftenonthenightbeforetheirjourneytheonewhocannotreadshallfindtheonlymapandheshall": "narrator/narrator_clone_and_on_the_last_page_of_the_first_volume_is_writ.ogg",  # And on the last page of the first volume is written the oldest prophecy of all: three shall rise from Caelid to seek the metocy. One purple and full of fury, who cannot read. One golden-haired, whose beauty shall bend whole kingdoms. And one red, who sees what others cannot — and speaks of it far too often. On the night before their journey, the one who cannot read shall find the only map, and he shall…
 	"andsothetriofoundthemetocyandchapter1comestoaclose": "narrator/narrator_clone_and_so_the_trio_found_the_metocy_and_chapter_1_c.ogg",  # And so, the trio found the metocy, and Chapter 1 comes to a close.
 	"andwhenthesmokeclearsthethreeshallhearavoicefrominsideitthevoiceshallaskiftheycanhearittheyshallsayyesitshallnotbelievethemanditshallaskagainthevoiceshallhaveataskthetaskshallbesimpleitshallnotstaysimpletheyshallbelosttheyshallbefoundtheyshallbelostagainworsesomewherewithnogoblinsatall": "narrator/narrator_clone_and_when_the_smoke_clears_the_three_shall_hear_a.ogg",  # And when the smoke clears, the three shall hear a voice from inside it. The voice shall ask if they can hear it. They shall say yes. It shall not believe them, and it shall ask again.  The voice shall have a task. The task shall be simple. It shall not stay simple.  They shall be lost. They shall be found. They shall be lost again, worse, somewhere with no goblins at all.
+	"anothercompletelynormalnightongoblintankchudmooredition": "narrator/narrator_clone_another_completely_normal_night_on_goblin_tank_c.ogg",  # Another completely normal night on Goblin Tank: Chudmoor Edition.
 	"behindtheplacewherehesleepsthereisagorgeandthegorgeleadsuptothemountainandthemountainleadstothewizardsoeveryherowhohaseverreachedthemetocyhashadtodealwiththegiantfirstsomefoughthimsometiptoedonereadhimloreuntilhegaveuphedoesnotholditagainstanyofthemhejustgoesbacktosleep": "narrator/narrator_clone_behind_the_place_where_he_sleeps_there_is_a_gorg.ogg",  # Behind the place where he sleeps, there is a gorge, and the gorge leads up to the mountain, and the mountain leads to the wizard.  So every hero who has ever reached the metocy has had to deal with the Giant first. Some fought him. Some tiptoed. One read him lore until he gave up.  He does not hold it against any of them. He just goes back to sleep.
 	"charisdrivesthetriototheoldruinsheparksitverycarefully": "narrator/narrator_clone_charis_drives_the_trio_to_the_old_ruins_he_parks.ogg",  # Charis drives the trio to the Old Ruins. He parks it very carefully.
 	"deathisnothuntinganyonehedoesnotwantyoursoulyourgoldoryourmetocyheonlyshowsupwhensomeonehasdiedsothatnobodyhastogowherevertheygonextalonehesaysthefirstthinghetellseveryoneisheyyouregoodtakeyourtimethesecondthingisusuallydirections": "narrator/narrator_clone_death_is_not_hunting_anyone_he_does_not_want_you.ogg",  # Death is not hunting anyone. He does not want your soul, your gold or your metocy. He only shows up when someone has died, so that nobody has to go wherever they go next alone.  He says the first thing he tells everyone is "Hey. You're good. Take your time."  The second thing is usually directions.
@@ -118,12 +209,15 @@ const LINES := {
 	"intheagebeforeageswhencaelidwasstillmostlysoupthefirstmetocyfellfromtheskylikeatearfromaboredstaritwassmallitwasovalitglowedabluesoholythatthreekingdomswenttowarjusttolookatitthesageswhofirsthelditwrotethatitsshellwasdryasdesertboneandwarmasagrandmothershandandthatwhoeverhelditsawthewholeuniverseatonceandtheuniverseforthefirsttimesawthembackandsoitwaswrittenforalltheagestocomethattruemetocyshallforeverbe": "narrator/narrator_clone_in_the_age_before_ages_when_caelid_was_still_mos.ogg",  # In the age before ages, when Caelid was still mostly soup, the first metocy fell from the sky like a tear from a bored star. It was small. It was oval. It glowed a blue so holy that three kingdoms went to war just to look at it. The sages who first held it wrote that its shell was dry as desert bone and warm as a grandmother's hand, and that whoever held it saw the whole universe at once — and the universe, for the first time, saw them back. And so it was written, for all the ages to come, that true metocy shall forever be…
 	"inthebeginningtherewassmokenotfromafiretherewasnofireyetjustsmokeeverywhereforevermindingitsownbusinessthenavoicecamefrominsideitandthevoicesaidyallcouldhearmedoetherewasnobodytohearhimsohesaiditlouder": "narrator/narrator_clone_in_the_beginning_there_was_smoke_not_from_a_fire.ogg",  # In the beginning there was smoke.  Not from a fire. There was no fire yet. Just smoke, everywhere, forever, minding its own business.  Then a voice came from inside it, and the voice said: "Y'all could hear me doe?"  There was nobody to hear him. So he said it louder.
 	"latefeesowed14208gold3beezyone1chipotlebowlburritostylenotesfromthelibrarianthereisnolibrarianpatronreturnedvolume9signednobodyknowswhosigneditpatronwasaskedtostopteleportingintotherestrictedsectionpatronsaidbetanddiditagainpatronfellasleepinthesavedseatfor11years": "narrator/narrator_clone_late_fees_owed_14_208_gold_3_beezy_one_1_chipotl.ogg",  # Late fees owed: 14,208 gold, 3 beezy, "one (1) Chipotle Bowl, burrito style"  Notes from the librarian (there is no librarian):  • Patron returned Volume 9 signed. Nobody knows who signed it.  • Patron was asked to stop teleporting into the Restricted Section. Patron said "bet" and did it again.  • Patron fell asleep in the SAVED SEAT for 11 years.
+	"livefromtherathawkbasementwelcometogoblintankchudmooredition": "narrator/narrator_clone_live_from_the_rat_hawk_basement_welcome_to_gobli.ogg",  # Live from the Rat Hawk basement... welcome to Goblin Tank: Chudmoor Edition.
+	"liveoncavecablethetriogoestochipotle": "narrator/narrator_clone_live_on_cave_cable_the_trio_goes_to_chipotle.ogg",  # Live on Cave Cable... The Trio Goes to Chipotle.
 	"lockedsomebodysgooninginthere": "narrator/narrator_clone_locked_somebody_s_gooning_in_there.ogg",  # Locked. Somebody's gooning in there.
 	"longbeforescaleshadnamesthedragonmamasleptatopthehighestmountainincaelidcurledaroundthemoontokeepitwarmforathousandyearsshedidnotmovethenonewinterasinglegrainofcosmicpepperdriftedintohernostrilthemountaintrembledthemoonhelditsbreathandwithasneezesomightyitcrackedtheskyintosevenpiecesoutflewtheveryfirstdragonsmallredandalreadyoffendedthisiswhytothisdayeverydragonwhoswearsatrueoathsays": "narrator/narrator_clone_long_before_scales_had_names_the_dragon_mama_sle.ogg",  # Long before scales had names, the Dragon Mama slept atop the highest mountain in Caelid, curled around the moon to keep it warm. For a thousand years she did not move. Then one winter, a single grain of cosmic pepper drifted into her nostril. The mountain trembled. The moon held its breath. And with a sneeze so mighty it cracked the sky into seven pieces, out flew the very first dragon — small, red, and already offended. This is why, to this day, every dragon who swears a true oath says…
 	"mattiasanddulbmeethushavebeentakingmetocytogetherforalmost500yearstheytalkabouteverythingtheytalkaboutnothingmostlytheysitonceathirdguestjoinedthemhewastallworeahoodandcarriedascytheandhewasthepolitestpersoneitherofthemhadevermethebroughtsnacksheaskedhowtheirdaywasandlistenedtotheansweritwasdeathhewasoffwork": "narrator/narrator_clone_mattias_and_dulbmeethus_have_been_taking_metocy.ogg",  # Mattias and Dulbmeethus have been taking metocy together for almost 500 years. They talk about everything. They talk about nothing. Mostly they sit.  Once, a third guest joined them. He was tall, wore a hood and carried a scythe, and he was the politest person either of them had ever met. He brought snacks. He asked how their day was and listened to the answer.  It was Death. He was off work.
 	"metocyisthemostsacredsubstanceinchudmooritissmallblueandovalitfitsinthepalmofagoblinwhichistosayitisverysmallitwasnotfounditwasnotgrownitwasmadeinthesmokebydulbmeethusbeforetherewasanyonearoundtoaskhimwhythosewhotakeitaresaidtoseefurtherthinkdeeperandinmostcasessitdownforawhile": "narrator/narrator_clone_metocy_is_the_most_sacred_substance_in_chudmoor.ogg",  # Metocy is the most sacred substance in Chudmoor. It is small, blue and oval. It fits in the palm of a goblin, which is to say it is very small.  It was not found. It was not grown. It was made, in the smoke, by Dulbmeethus, before there was anyone around to ask him why.  Those who take it are said to see further, think deeper and, in most cases, sit down for a while.
 	"morganasitsnexttothekeyshelooksveryproudofhimself": "narrator/narrator_clone_morgana_sits_next_to_the_keys_he_looks_very_prou.ogg",  # Morgana sits next to the keys. He looks very proud of himself.
 	"onmidtocyafakeitlookscloseenoughtofoolanorcitissoldmostlybypeoplewhointroducethemselvesoncamerathosewhotakeitseecolorsthatarenotthereandhearasongthatisnotplayingitwearsoffusuallyonfentocydonotnotevenasajokeespeciallynottoademon": "narrator/narrator_clone_on_midtocy_a_fake_it_looks_close_enough_to_fool.ogg",  # On midtocy: a fake. It looks close enough to fool an orc. It is sold, mostly, by people who introduce themselves on camera. Those who take it see colors that are not there and hear a song that is not playing. It wears off. Usually.  On fentocy: do not. Not even as a joke. Especially not to a demon.
+	"staytunedformorelivecavecableprogramming": "narrator/narrator_clone_stay_tuned_for_more_live_cave_cable_programming.ogg",  # Stay tuned for more live Cave Cable programming.
 	"thatwasdulbmeethushewasagodfromthestarthedidnotclimbtoitearnitorwinitinabethewassimplytherefirstandbeingtherefirsthedecidedthingshedecidedthereshouldbegroundsopeoplewouldhavesomewheretosithedecidedthereshouldbepeoplesosomebodycouldhearhimhedecidedthegoblinsshouldhavejobsthatonedidnotworkout": "narrator/narrator_clone_that_was_dulbmeethus_he_was_a_god_from_the_start.ogg",  # That was Dulbmeethus. He was a god from the start. He did not climb to it, earn it or win it in a bet. He was simply there first, and being there first, he decided things.  He decided there should be ground, so people would have somewhere to sit. He decided there should be people, so somebody could hear him. He decided the goblins should have jobs. That one did not work out.
 	"thebackofthecardinmattiasshandwritingthingstoaskdulbmeethusnexttime1whythegoblinsdonthavejobs2isdeloyeok3whoisjohnthingstobringmetocyobviouslysnacksfordeathhealwaysbringssomeandifeelbadreminderdeloyelorevol10000isjustthewordrockdonottellxylolethimfindouthimself": "narrator/narrator_clone_the_back_of_the_card_in_mattias_s_handwriting_th.ogg",  # The back of the card, in Mattias's handwriting:  Things to ask Dulbmeethus next time: 1. Why the goblins don't have jobs 2. Is Deloye ok 3. Who is John  Things to bring: • metocy (obviously) • snacks for Death, he always brings some and I feel bad  Reminder: Deloye Lore Vol. 10,000 is just the word "rock." Do NOT tell Xylo, let him find out himself.
 	"thegiantissaidtowakeforonlyafewthingsbeinghitveryhardthesmellofmidtocyagoodenoughquestionaboutdeloyeloreorarelativeheisdistantlyrelatedtochiefbogdrinkerneitherofthemlikestotalkaboutitatfamilygatheringsthechiefsitsonthefarsideofthegiantwhichisaboutamileaway": "narrator/narrator_clone_the_giant_is_said_to_wake_for_only_a_few_things.ogg",  # The Giant is said to wake for only a few things: being hit very hard, the smell of midtocy, a good enough question about Deloye Lore, or a relative.  He is, distantly, related to Chief Bogdrinker. Neither of them likes to talk about it. At family gatherings, the Chief sits on the far side of the giant, which is about a mile away.
@@ -139,40 +233,103 @@ const LINES := {
 	"whendulbmeethusgrewboredwhichwasoftenhewouldreachdownthroughthesmokeandmakethingsmountainsriversafrogwithopinionsoneafternoonhefoundnothingonhistablebutasinglesilverspoonhebreathedonithenameditandthespoonstoodupblinkedtwiceandaskedforasnackthatwasthefirstgoblinitschildrenwerebornsmallhungryandloyalandtheyneverforgotwheretheycamefromthatiswhyineverygoblinvillagethemostsacredtreasuresarealways": "narrator/narrator_clone_when_dulbmeethus_grew_bored_which_was_often_he_w.ogg",  # When Dulbmeethus grew bored — which was often — he would reach down through the smoke and make things. Mountains. Rivers. A frog with opinions. One afternoon he found nothing on his table but a single silver spoon. He breathed on it. He named it. And the spoon stood up, blinked twice, and asked for a snack. That was the first goblin. Its children were born small, hungry and loyal, and they never forgot where they came from. That is why, in every goblin village, the most sacred treasures are always…
 	"whendulbmeethusmademetocyheknewsomeoneinthisrealityhadtoholditnotownitholdithechoseawizardhegavethewizardthemetocyspellsthewordsthatcallitkeepitandknowitthewizardhaswieldediteversinceforalmost500yearsandkeepsitfromtheunworthynobodyknowsexactlywhatmakessomeoneunworthythewizardsaysyoucantellthewizardsaysyoujustknowfolk": "narrator/narrator_clone_when_dulbmeethus_made_metocy_he_knew_someone_in.ogg",  # When Dulbmeethus made metocy, he knew someone in this reality had to hold it. Not own it. Hold it.  He chose a wizard. He gave the wizard the metocy spells: the words that call it, keep it and know it. The wizard has wielded it ever since, for almost 500 years, and keeps it from the unworthy.  Nobody knows exactly what makes someone unworthy. The wizard says you can tell. The wizard says "you just know, folk."
 	"whenhedoeswakehealwayssaysthesametwowordsslowlyasifhehasbeensavingthemaightbetscholarshavearguedforcenturiesaboutwhathemeanssomesayitisawarningsomesayitisagreetingmostagreehesaysitrightbeforesomethinghitsyou": "narrator/narrator_clone_when_he_does_wake_he_always_says_the_same_two_wo.ogg",  # When he does wake, he always says the same two words, slowly, as if he has been saving them:  "Aight. Bet."  Scholars have argued for centuries about what he means. Some say it is a warning. Some say it is a greeting. Most agree he says it right before something hits you.
+	"andlykorisdownsomebodygetamopsignupagainwheneverchampwellnotchamp": "rat/rat_clone_and_lykor_is_down_somebody_get_a_mop_sign_up_aga.ogg",  # AND Lykor IS DOWN! Somebody get a mop! ...Sign up again whenever, champ. Well. Not champ.
+	"andskornisdownsomebodygetamopsignupagainwheneverchampwellnotchamp": "rat/rat_clone_and_skorn_is_down_somebody_get_a_mop_sign_up_aga.ogg",  # AND Skorn IS DOWN! Somebody get a mop! ...Sign up again whenever, champ. Well. Not champ.
+	"andtheyredowndragemoutyallcansignupagainwheneverweloverepeatcustomers": "rat/rat_clone_and_they_re_down_drag_em_out_y_all_can_sign_up_a.ogg",  # AND THEY'RE DOWN! Drag 'em out! ...Y'all can sign up again whenever. We love repeat customers.
+	"andxyloisdownsomebodygetamopsignupagainwheneverchampwellnotchamp": "rat/rat_clone_and_xylo_is_down_somebody_get_a_mop_sign_up_agai.ogg",  # AND Xylo IS DOWN! Somebody get a mop! ...Sign up again whenever, champ. Well. Not champ.
+	"backtothewheelalwaysbacktothewheel": "rat/rat_clone_back_to_the_wheel_always_back_to_the_wheel.ogg",  # Back to the wheel. Always back to the wheel.
 	"caniatleastgetmycrackerback": "rat/rat_clone_can_i_at_least_get_my_cracker_back.ogg",  # …Can I at least get my cracker back?
+	"changeofplansrodentsthepossumsplayingdeadforrealtonightsolykortakeshisspotoneononeallnight": "rat/rat_clone_change_of_plans_rodents_the_possum_s_playing_dea.ogg",  # CHANGE OF PLANS, RODENTS! The Possum's playing dead for real tonight, so Lykor takes his spot! ONE ON ONE, ALL NIGHT!
+	"changeofplansrodentsthepossumsplayingdeadforrealtonightsoskorntakeshisspotoneononeallnight": "rat/rat_clone_change_of_plans_rodents_the_possum_s_playing_dea_2.ogg",  # CHANGE OF PLANS, RODENTS! The Possum's playing dead for real tonight, so Skorn takes his spot! ONE ON ONE, ALL NIGHT!
+	"changeofplansrodentsthepossumsplayingdeadforrealtonightsoxylotakeshisspotoneononeallnight": "rat/rat_clone_change_of_plans_rodents_the_possum_s_playing_dea_3.ogg",  # CHANGE OF PLANS, RODENTS! The Possum's playing dead for real tonight, so Xylo takes his spot! ONE ON ONE, ALL NIGHT!
+	"checkyourpocketsjustsaying": "rat/rat_clone_check_your_pockets_just_saying.ogg",  # Check your pockets. Just saying.
+	"didntevengetthenutsworstnightofmylife": "rat/rat_clone_didn_t_even_get_the_nuts_worst_night_of_my_life.ogg",  # Didn't even get the nuts. Worst night of my life.
 	"episode412isdoingnumbersfourlisteners": "rat/rat_clone_episode_412_is_doing_numbers_four_listeners.ogg",  # Episode 412 is doing NUMBERS. Four listeners.
 	"evereatenacrumbsogoodyoucriedmeneitherstilllooking": "rat/rat_clone_ever_eaten_a_crumb_so_good_you_cried_me_neither.ogg",  # Ever eaten a crumb so good you cried? Me neither. Still looking.
+	"fallsoverpsychbetyouthoughtiwasdead": "rat/rat_clone_falls_over_psych_bet_you_thought_i_was_dead.ogg",  # *falls over* ...Psych. Bet you thought I was dead.
+	"fortheking": "rat/rat_clone_for_the_king.ogg",  # For the King!
 	"freebottlecapdrink": "rat/rat_clone_free_bottle_cap_drink.ogg",  # Free bottle-cap drink?
+	"freshmeatfourroundsnobreaksnorefundsbeatthechampandwalkoutwith350goldandthebelt": "rat/rat_clone_fresh_meat_four_rounds_no_breaks_no_refunds_beat.ogg",  # Fresh meat! Four rounds, no breaks, no refunds. Beat the Champ and walk out with 350 gold AND the belt.
+	"fromthefloorimresting": "rat/rat_clone_from_the_floor_i_m_resting.ogg",  # *from the floor* ...I'm resting.
 	"goldinchipsout": "rat/rat_clone_gold_in_chips_out.ogg",  # Gold in, chips out…
+	"imfinnabuildadamouttayourbones": "rat/rat_clone_i_m_finna_build_a_dam_outta_your_bones.ogg",  # I'm finna build a dam outta your bones.
+	"imjustherecauseeverybodylikesme": "rat/rat_clone_i_m_just_here_cause_everybody_likes_me.ogg",  # ...I'm just here 'cause everybody likes me.
+	"imnothurtimplayingdeadtheresadifference": "rat/rat_clone_i_m_not_hurt_i_m_playing_dead_there_s_a_differen.ogg",  # I'm not hurt. I'm playing dead. There's a difference.
 	"imnotoverit": "rat/rat_clone_i_m_not_over_it.ogg",  # I'm not over it.
+	"imonlyhereforthenuts": "rat/rat_clone_i_m_only_here_for_the_nuts.ogg",  # I'm only here for the nuts.
+	"imightbiteyodickoff": "rat/rat_clone_i_might_bite_yo_dick_off.ogg",  # I might bite yo dick off.
 	"iputmywholetailonblackonce": "rat/rat_clone_i_put_my_whole_tail_on_black_once.ogg",  # I put my whole tail on black once.
 	"iwillfollowyouforever": "rat/rat_clone_i_will_follow_you_forever.ogg",  # I will follow you forever.
 	"ladiesgentlemenandrodents": "rat/rat_clone_ladies_gentlemen_and_rodents.ogg",  # LADIES, GENTLEMEN AND RODENTS!
+	"ladiesgentlemenandrodentstonightthreeidiotsfromupstairsversustheentirefightclub": "rat/rat_clone_ladies_gentlemen_and_rodents_tonight_three_idiot.ogg",  # LADIES, GENTLEMEN AND RODENTS! TONIGHT! THREE IDIOTS FROM UPSTAIRS VERSUS THE ENTIRE FIGHT CLUB!
+	"losingsfineeverybodystilllikesme": "rat/rat_clone_losing_s_fine_everybody_still_likes_me.ogg",  # Losing's fine. Everybody still likes me.
 	"lykorissoprettyihaveneverseenaprettybefore": "rat/rat_clone_lykor_is_so_pretty_i_have_never_seen_a_pretty_be.ogg",  # Lykor is so pretty. I have never seen a pretty before.
 	"mybad": "rat/rat_clone_my_bad.ogg",  # My bad.
+	"nicejewelrywouldbeashameifyoulostit": "rat/rat_clone_nice_jewelry_would_be_a_shame_if_you_lost_it.ogg",  # Nice jewelry. Would be a shame if you lost it.
+	"nochipsnobetsthecageisupstairsgogetsomebrokeboy": "rat/rat_clone_no_chips_no_bets_the_cage_is_upstairs_go_get_som.ogg",  # No chips, no bets. The Cage is upstairs. Go get some, broke boy.
 	"nooutsidecheese": "rat/rat_clone_no_outside_cheese.ogg",  # No outside cheese.
+	"nowayoneidiotfromupstairsjustbeatthewholefightclublykortakesthebelt": "rat/rat_clone_no_way_one_idiot_from_upstairs_just_beat_the_who.ogg",  # NO WAY! ONE IDIOT FROM UPSTAIRS JUST BEAT THE WHOLE FIGHT CLUB! Lykor TAKES THE BELT!
+	"nowayoneidiotfromupstairsjustbeatthewholefightclubskorntakesthebelt": "rat/rat_clone_no_way_one_idiot_from_upstairs_just_beat_the_who_2.ogg",  # NO WAY! ONE IDIOT FROM UPSTAIRS JUST BEAT THE WHOLE FIGHT CLUB! Skorn TAKES THE BELT!
+	"nowayoneidiotfromupstairsjustbeatthewholefightclubxylotakesthebelt": "rat/rat_clone_no_way_one_idiot_from_upstairs_just_beat_the_who_3.ogg",  # NO WAY! ONE IDIOT FROM UPSTAIRS JUST BEAT THE WHOLE FIGHT CLUB! Xylo TAKES THE BELT!
 	"onemorespinonemore": "rat/rat_clone_one_more_spin_one_more.ogg",  # One more spin. ONE more.
 	"placeyourbetsnosniffingthecards": "rat/rat_clone_place_your_bets_no_sniffing_the_cards.ogg",  # Place your bets. No sniffing the cards.
+	"quarterfinallykorversusahamsterwhohasneverstoppedrunning": "rat/rat_clone_quarterfinal_lykor_versus_a_hamster_who_has_neve.ogg",  # QUARTERFINAL! Lykor versus a hamster who has NEVER stopped running!
+	"quarterfinalskornversusahamsterwhohasneverstoppedrunning": "rat/rat_clone_quarterfinal_skorn_versus_a_hamster_who_has_neve.ogg",  # QUARTERFINAL! Skorn versus a hamster who has NEVER stopped running!
+	"quarterfinalxyloversusahamsterwhohasneverstoppedrunning": "rat/rat_clone_quarterfinal_xylo_versus_a_hamster_who_has_never.ogg",  # QUARTERFINAL! Xylo versus a hamster who has NEVER stopped running!
+	"rematchsametimenextweekillstillbenaked": "rat/rat_clone_rematch_same_time_next_week_i_ll_still_be_naked.ogg",  # Rematch. Same time next week. I'll still be naked.
+	"roundoneinthiscornerapossumwhosbeendeadfourtimesthisweekandahamsterwhoneverstopsrunning": "rat/rat_clone_round_one_in_this_corner_a_possum_who_s_been_dea.ogg",  # ROUND ONE! In this corner: a possum who's been dead four times this week, and a hamster who never stops running!
+	"roundtwoamoleratwithnoshameasquirrelwithnochillandacapybarawithnoideawhereheis": "rat/rat_clone_round_two_a_mole_rat_with_no_shame_a_squirrel_wi.ogg",  # ROUND TWO! A mole rat with no shame, a squirrel with no chill, and a capybara with no idea where he is!
+	"scaredmoneydontmakemoneycomebackwhenyourehungry": "rat/rat_clone_scared_money_don_t_make_money_come_back_when_you.ogg",  # Scared money don't make money. Come back when you're hungry.
+	"semifinallykorversuswhoevercrawledoutoftheotherbracket": "rat/rat_clone_semifinal_lykor_versus_whoever_crawled_out_of_th.ogg",  # SEMIFINAL! Lykor versus whoever crawled out of the other bracket!
+	"semifinalskornversuswhoevercrawledoutoftheotherbracket": "rat/rat_clone_semifinal_skorn_versus_whoever_crawled_out_of_th.ogg",  # SEMIFINAL! Skorn versus whoever crawled out of the other bracket!
+	"semifinalxyloversuswhoevercrawledoutoftheotherbracket": "rat/rat_clone_semifinal_xylo_versus_whoever_crawled_out_of_the.ogg",  # SEMIFINAL! Xylo versus whoever crawled out of the other bracket!
+	"sixyearsonawheelmycardioisunholy": "rat/rat_clone_six_years_on_a_wheel_my_cardio_is_unholy.ogg",  # Six years on a wheel. My cardio is UNHOLY.
+	"soloohilovealonewolfwhossteppinginthering": "rat/rat_clone_solo_oh_i_love_a_lone_wolf_who_s_stepping_in_the.ogg",  # Solo?! Oh, I LOVE a lone wolf. Who's stepping in the ring?
+	"spinthecheesewheeleverywedgeawinnerexceptthemoldyones": "rat/rat_clone_spin_the_cheese_wheel_every_wedge_a_winner_excep.ogg",  # Spin the Cheese Wheel! Every wedge a winner! (Except the moldy ones.)
 	"spinthecheesewheelopeningsoon": "rat/rat_clone_spin_the_cheese_wheel_opening_soon.ogg",  # Spin the Cheese Wheel! Opening soon.
+	"squeak": "rat/rat_clone_squeak.ogg",  # SQUEAK.
+	"squeaksqueak": "rat/rat_clone_squeak_squeak.ogg",  # SQUEAK SQUEAK!
+	"thechampionssigningautographsnoaight": "rat/rat_clone_the_champions_signing_autographs_no_aight.ogg",  # THE CHAMPIONS! Signing autographs? No? Aight.
+	"thedamwasgonnabebeautiful": "rat/rat_clone_the_dam_was_gonna_be_beautiful.ogg",  # The dam was gonna be beautiful.
 	"theholeupstairsthatsmarketing": "rat/rat_clone_the_hole_upstairs_that_s_marketing.ogg",  # The hole upstairs? That's marketing.
+	"themaineventlykorallaloneversusratbigbaaaaack": "rat/rat_clone_the_main_event_lykor_all_alone_versus_rat_big_ba.ogg",  # THE MAIN EVENT! Lykor, all alone, versus RAT. BIG. BAAAAACK!
+	"themaineventskornallaloneversusratbigbaaaaack": "rat/rat_clone_the_main_event_skorn_all_alone_versus_rat_big_ba.ogg",  # THE MAIN EVENT! Skorn, all alone, versus RAT. BIG. BAAAAACK!
+	"themaineventundefeatedunbotheredunfathomablylargeratbigbaaaaack": "rat/rat_clone_the_main_event_undefeated_unbothered_unfathomabl.ogg",  # THE MAIN EVENT! Undefeated! Unbothered! Unfathomably large! RAT. BIG. BAAAAACK!
+	"themaineventxyloallaloneversusratbigbaaaaack": "rat/rat_clone_the_main_event_xylo_all_alone_versus_rat_big_baa.ogg",  # THE MAIN EVENT! Xylo, all alone, versus RAT. BIG. BAAAAACK!
+	"thesemifinalaraccoonwhollrobyoublindandabeaverwhollbuildyouacoffin": "rat/rat_clone_the_semifinal_a_raccoon_who_ll_rob_you_blind_and.ogg",  # THE SEMIFINAL! A raccoon who'll rob you blind and a beaver who'll build you a coffin!
+	"theyrestillstandingcornerratspatchemupnextround": "rat/rat_clone_they_re_still_standing_corner_rats_patch_em_up_n.ogg",  # THEY'RE STILL STANDING! Corner rats, patch 'em up! NEXT ROUND!
 	"thismycrackerdontlookatit": "rat/rat_clone_this_my_cracker_don_t_look_at_it.ogg",  # This my cracker. Don't look at it.
+	"unbelievablethechampisdownyournewchampionstheidiotsfromupstairs": "rat/rat_clone_unbelievable_the_champ_is_down_your_new_champion.ogg",  # UNBELIEVABLE! THE CHAMP IS DOWN! YOUR NEW CHAMPIONS: THE IDIOTS FROM UPSTAIRS!
 	"vipbalconyroyalsonly": "rat/rat_clone_vip_balcony_royals_only.ogg",  # VIP balcony. Royals only.
+	"wearthatbeltwithprideandmaybeabiggershirt": "rat/rat_clone_wear_that_belt_with_pride_and_maybe_a_bigger_shi.ogg",  # Wear that belt with pride. And maybe a bigger shirt.
+	"yallcameallthewaydownheretoloseinfrontofmyfansrespect": "rat/rat_clone_y_all_came_all_the_way_down_here_to_lose_in_fron.ogg",  # Y'all came all the way down here to lose in front of my fans? Respect.
 	"yoyalltrynarecordapodcast": "rat/rat_clone_yo_y_all_tryna_record_a_podcast.ogg",  # Yo, y'all tryna record a podcast?
+	"yourcrumbshandemover": "rat/rat_clone_your_crumbs_hand_em_over.ogg",  # Your crumbs. Hand 'em over.
 	"yourholynibblenessgreatvaluethanosjuststolemycracker": "rat/rat_clone_your_holy_nibbleness_great_value_thanos_just_sto.ogg",  # Your holy nibbleness.. Great-Value Thanos just stole my cracker.
 	"aightaightyallcanstayjuststophittingthestaffandgolosesomemoneylikeeverybodyelse": "rat_king/rat_king_clone_aight_aight_y_all_can_stay_just_stop_hitting_the.ogg",  # Aight, aight! Y'all can stay. Just stop hitting the staff and go lose some money like everybody else.
 	"businessisgoodlosesomethingscroungehasawifeandkidz": "rat_king/rat_king_clone_business_is_good_lose_something_scrounge_has_a_w.ogg",  # Business is good. Lose something. Scrounge has a wife and kidz.
+	"fetchthecorn": "rat_king/rat_king_clone_fetch_the_corn.ogg",  # Fetch… the CORN.
 	"finescroungeshowemaroundtheylookloaded": "rat_king/rat_king_clone_fine_scrounge_show_em_around_they_look_loaded.ogg",  # Fine. Scrounge, show em' around, they look loaded.
+	"fivelegendszerorealbusinessessendinthefirstidiot": "rat_king/rat_king_clone_five_legends_zero_real_businesses_send_in_the_fi.ogg",  # Five legends. Zero real businesses. Send in the first idiot.
+	"forgetequityillgiveyouunlimitedchipsandyourowncheddarslotmachine": "rat_king/rat_king_clone_forget_equity_i_ll_give_you_unlimited_chips_and.ogg",  # Forget equity. I'll give you unlimited chips and your own Cheddar Slot machine.
 	"formerkingcurrentadvisorlonglivekingskorn": "rat_king/rat_king_clone_former_king_current_advisor_long_live_king_skorn.ogg",  # Former king, current advisor. Long live King Skorn.
 	"guardsgetthatcracker": "rat_king/rat_king_clone_guards_get_that_cracker.ogg",  # GUARDS. GET THAT CRACKER!!!
 	"guardsnibblethem": "rat_king/rat_king_clone_guards_nibble_them.ogg",  # GUARDS. NIBBLE THEM.
+	"halfamillionforalukewarmmuggetoffmycarpet": "rat_king/rat_king_clone_half_a_million_for_a_lukewarm_mug_get_off_my_car.ogg",  # Half a million for a lukewarm mug? Get off my carpet.
+	"ihaveeatenbetterthanyou": "rat_king/rat_king_clone_i_have_eaten_better_than_you.ogg",  # I have eaten better than you.
 	"ihaveneverfeltsouglyandiamarat": "rat_king/rat_king_clone_i_have_never_felt_so_ugly_and_i_am_a_rat.ogg",  # I have never felt so ugly. And I am a rat.
+	"kneelbeforethecrust": "rat_king/rat_king_clone_kneel_before_the_crust.ogg",  # Kneel before the crust.
 	"notevengonholdyouibeenshmokinstraightcrackersnlintforyears": "rat_king/rat_king_clone_not_even_gon_hold_you_i_been_shmokin_straight_cr.ogg",  # Not even gon' hold you.. I been shmokin' straight crackers n lint for years.
+	"nowyougotmyattention": "rat_king/rat_king_clone_now_you_got_my_attention.ogg",  # Now you got my attention.
 	"pleasestoplookingatmeiminsecurenow": "rat_king/rat_king_clone_please_stop_looking_at_me_i_m_insecure_now.ogg",  # Please stop looking at me. I'm insecure now.
+	"securitythrowthisdemonoutmycave": "rat_king/rat_king_clone_security_throw_this_demon_out_my_cave.ogg",  # Security! Throw this demon out my cave!
 	"silencescroungestrangersyoustandinmykingdomexplainyourselves": "rat_king/rat_king_clone_silence_scrounge_strangers_you_stand_in_my_kingd.ogg",  # Silence Scrounge. Strangers.. you stand in my Kingdom. Explain yourselves.
+	"somebodygetabucketbeforethewheelratblacksusout": "rat_king/rat_king_clone_somebody_get_a_bucket_before_the_wheel_rat_black.ogg",  # Somebody get a bucket before the Wheel Rat blacks us out!
 	"thatwashisonlycrackeryallaremonsterswelcometothecasino": "rat_king/rat_king_clone_that_was_his_only_cracker_y_all_are_monsters_wel.ogg",  # That was his only cracker. Y'all are monsters. Welcome to the casino.
 	"thesecretwaysinthebackloremasterneuralinknugsigottafindmesome": "rat_king/rat_king_clone_the_secret_way_s_in_the_back_lore_master_neurali.ogg",  # The secret way's in the back, lore master. Neuralink Nugs… I gotta find me some.
 	"uhcheesewaitnouhionevenknowfolk": "rat_king/rat_king_clone_uh_cheese_wait_no_uh_ion_even_know_folk.ogg",  # Uh.... Cheese? Wait no.. uh... Ion even know folk.
 	"whodaresenterthecourtofkingnibsworththethirdthisisarodentonlyclub": "rat_king/rat_king_clone_who_dares_enter_the_court_of_king_nibsworth_the.ogg",  # Who dares enter the court of King Nibsworth the Third? This is a Rodent only club..
+	"whoaicanseemycasinoroyaltiesinthefourthdimensiontwomilliongolddeal": "rat_king/rat_king_clone_whoa_i_can_see_my_casino_royalties_in_the_fourth.ogg",  # Whoa... I can see my casino royalties in the fourth dimension. Two million gold! Deal!
 	"yallstillheregolosesomemoneyquietly": "rat_king/rat_king_clone_y_all_still_here_go_lose_some_money_quietly.ogg",  # Y'all still here? Go lose some money. Quietly.
 	"yallheknowsthedeeptextsdismfgotauradontdonunstupid": "rat_king/rat_king_clone_yall_he_knows_the_deep_texts_dis_mf_got_aura_don.ogg",  # Yall.. He knows the deep texts. Dis mf got aura, don't do nun stupid.
 	"yodumbahhfellforthechestshiaintyou": "rat_king/rat_king_clone_yo_dumbahh_fell_for_the_chest_shi_aint_you.ogg",  # Yo dumbahh fell for the chest shi, aint you?
@@ -181,34 +338,6 @@ const LINES := {
 	"yallhadsaidpullupnbuysomeshiigotawifeandkidzineedtofeed": "rat_trader/rat_trader_clone_yall_had_said_pull_up_n_buy_some_shi_i_got_a_wif.ogg",  # Yall had said pull up n buy some shi? I got a wife and kidz I need to feed.
 	"hessobeautiful": "rats/rats_clone_he_s_so_beautiful.ogg",  # …He's so beautiful.
 	"intruderssqueak": "rats/rats_clone_intruders_squeak.ogg",  # Intruders *squeak*
-	"andtheyredowndragemoutyallcansignupagainwheneverweloverepeatcustomers": "rat/rat_clone_and_they_re_down_drag_em_out_y_all_can_sign_up_a.ogg",  # AND THEY'RE DOWN! Drag 'em out! ...Y'all can sign up again whenever. We love repeat customers.
-	"backtothewheelalwaysbacktothewheel": "rat/rat_clone_back_to_the_wheel_always_back_to_the_wheel.ogg",  # Back to the wheel. Always back to the wheel.
-	"checkyourpocketsjustsaying": "rat/rat_clone_check_your_pockets_just_saying.ogg",  # Check your pockets. Just saying.
-	"didntevengetthenutsworstnightofmylife": "rat/rat_clone_didn_t_even_get_the_nuts_worst_night_of_my_life.ogg",  # Didn't even get the nuts. Worst night of my life.
-	"fallsoverpsychbetyouthoughtiwasdead": "rat/rat_clone_falls_over_psych_bet_you_thought_i_was_dead.ogg",  # *falls over* ...Psych. Bet you thought I was dead.
-	"freshmeatfourroundsnobreaksnorefundsbeatthechampandwalkoutwith350goldandthebelt": "rat/rat_clone_fresh_meat_four_rounds_no_breaks_no_refunds_beat.ogg",  # Fresh meat! Four rounds, no breaks, no refunds. Beat the Champ and walk out with 350 gold AND the belt.
-	"imfinnabuildadamouttayourbones": "rat/rat_clone_i_m_finna_build_a_dam_outta_your_bones.ogg",  # I'm finna build a dam outta your bones.
-	"imjustherecauseeverybodylikesme": "rat/rat_clone_i_m_just_here_cause_everybody_likes_me.ogg",  # ...I'm just here 'cause everybody likes me.
-	"imnothurtimplayingdeadtheresadifference": "rat/rat_clone_i_m_not_hurt_i_m_playing_dead_there_s_a_differen.ogg",  # I'm not hurt. I'm playing dead. There's a difference.
-	"imonlyhereforthenuts": "rat/rat_clone_i_m_only_here_for_the_nuts.ogg",  # I'm only here for the nuts.
-	"imightbiteyodickoff": "rat/rat_clone_i_might_bite_yo_dick_off.ogg",  # I might bite yo dick off.
-	"ladiesgentlemenandrodentstonightthreeidiotsfromupstairsversustheentirefightclub": "rat/rat_clone_ladies_gentlemen_and_rodents_tonight_three_idiot.ogg",  # LADIES, GENTLEMEN AND RODENTS! TONIGHT! THREE IDIOTS FROM UPSTAIRS VERSUS THE ENTIRE FIGHT CLUB!
-	"losingsfineeverybodystilllikesme": "rat/rat_clone_losing_s_fine_everybody_still_likes_me.ogg",  # Losing's fine. Everybody still likes me.
-	"nicejewelrywouldbeashameifyoulostit": "rat/rat_clone_nice_jewelry_would_be_a_shame_if_you_lost_it.ogg",  # Nice jewelry. Would be a shame if you lost it.
-	"rematchsametimenextweekillstillbenaked": "rat/rat_clone_rematch_same_time_next_week_i_ll_still_be_naked.ogg",  # Rematch. Same time next week. I'll still be naked.
-	"roundoneinthiscornerapossumwhosbeendeadfourtimesthisweekandahamsterwhoneverstopsrunning": "rat/rat_clone_round_one_in_this_corner_a_possum_who_s_been_dea.ogg",  # ROUND ONE! In this corner: a possum who's been dead four times this week, and a hamster who never stops running!
-	"roundtwoamoleratwithnoshameasquirrelwithnochillandacapybarawithnoideawhereheis": "rat/rat_clone_round_two_a_mole_rat_with_no_shame_a_squirrel_wi.ogg",  # ROUND TWO! A mole rat with no shame, a squirrel with no chill, and a capybara with no idea where he is!
-	"scaredmoneydontmakemoneycomebackwhenyourehungry": "rat/rat_clone_scared_money_don_t_make_money_come_back_when_you.ogg",  # Scared money don't make money. Come back when you're hungry.
-	"sixyearsonawheelmycardioisunholy": "rat/rat_clone_six_years_on_a_wheel_my_cardio_is_unholy.ogg",  # Six years on a wheel. My cardio is UNHOLY.
-	"spinthecheesewheeleverywedgeawinnerexceptthemoldyones": "rat/rat_clone_spin_the_cheese_wheel_every_wedge_a_winner_excep.ogg",  # Spin the Cheese Wheel! Every wedge a winner! (Except the moldy ones.)
-	"thechampionssigningautographsnoaight": "rat/rat_clone_the_champions_signing_autographs_no_aight.ogg",  # THE CHAMPIONS! Signing autographs? No? Aight.
-	"thedamwasgonnabebeautiful": "rat/rat_clone_the_dam_was_gonna_be_beautiful.ogg",  # The dam was gonna be beautiful.
-	"themaineventundefeatedunbotheredunfathomablylargeratbigbaaaaack": "rat/rat_clone_the_main_event_undefeated_unbothered_unfathomabl.ogg",  # THE MAIN EVENT! Undefeated! Unbothered! Unfathomably large! RAT. BIG. BAAAAACK!
-	"thesemifinalaraccoonwhollrobyoublindandabeaverwhollbuildyouacoffin": "rat/rat_clone_the_semifinal_a_raccoon_who_ll_rob_you_blind_and.ogg",  # THE SEMIFINAL! A raccoon who'll rob you blind and a beaver who'll build you a coffin!
-	"theyrestillstandingcornerratspatchemupnextround": "rat/rat_clone_they_re_still_standing_corner_rats_patch_em_up_n.ogg",  # THEY'RE STILL STANDING! Corner rats, patch 'em up! NEXT ROUND!
-	"unbelievablethechampisdownyournewchampionstheidiotsfromupstairs": "rat/rat_clone_unbelievable_the_champ_is_down_your_new_champion.ogg",  # UNBELIEVABLE! THE CHAMP IS DOWN! YOUR NEW CHAMPIONS: THE IDIOTS FROM UPSTAIRS!
-	"wearthatbeltwithprideandmaybeabiggershirt": "rat/rat_clone_wear_that_belt_with_pride_and_maybe_a_bigger_shi.ogg",  # Wear that belt with pride. And maybe a bigger shirt.
-	"yallcameallthewaydownheretoloseinfrontofmyfansrespect": "rat/rat_clone_y_all_came_all_the_way_down_here_to_lose_in_fron.ogg",  # Y'all came all the way down here to lose in front of my fans? Respect.
 	"actnatural": "skorn/skorn_act_natural.ogg",  # Act natural.
 	"aightfuckallatwakeupchud": "skorn/skorn_aight_fuck_allat_wake_up_chud.ogg",  # Aight, fuck allat. WAKE UP, CHUD!
 	"aightnowimmad": "skorn/skorn_aight_now_i_m_mad.ogg",  # Aight now I'm mad.
@@ -228,54 +357,92 @@ const LINES := {
 	"bunchofsquigglyasslinesyeahthatsfirestarter": "skorn/skorn_bunch_of_squiggly_ass_lines_yeah_that_s.ogg",  # Bunch of squiggly ass lines. Yeah, that's fire starter.
 	"cantstartafirewithnothingneedsomefirestarter": "skorn/skorn_can_t_start_a_fire_with_nothing_need_som.ogg",  # Can't start a fire with nothing. Need some fire starter.
 	"awholeboulderjustrolledoutthewall": "skorn/skorn_clone_a_whole_boulder_just_rolled_out_the_wall.ogg",  # A whole boulder just rolled out the wall!
+	"aightaightmyfaultdulberswefwdulbmeethusoneverything": "skorn/skorn_clone_aight_aight_my_fault_dulbers_we_fw_dulbmeethus_o.ogg",  # Aight, aight. My fault, Dulbers. We fw Dulbmeethus. On everything.
+	"aightbackuptothevillagehopefullynotthroughthetoilet": "skorn/skorn_clone_aight_back_up_to_the_village_hopefully_not_throu.ogg",  # Aight, back up to the village. Hopefully NOT through the toilet.
 	"areallofthesebooksdeloyelorescripture": "skorn/skorn_clone_are_all_of_these_books_deloye_lore_scripture.ogg",  # Are all of these books Deloye Lore scripture?
+	"ayopeaceofferingheregosomemidtocyonthehouse": "skorn/skorn_clone_ayo_peace_offering_here_go_some_midtocy_on_the_h.ogg",  # Ayo, peace offering. Here go some midtocy. On the house.
 	"ayyyythiswhatimtalmbout": "skorn/skorn_clone_ayyyy_this_what_im_talm_bout.ogg",  # Ayyyy this what im TALM BOUT.
 	"bestholeieverfellin": "skorn/skorn_clone_best_hole_i_ever_fell_in.ogg",  # Best hole I ever fell in.
+	"betbestcustomerserviceinchudmoor": "skorn/skorn_clone_bet_best_customer_service_in_chudmoor.ogg",  # Bet! Best customer service in Chudmoor!
 	"biggestshiniestchestieverseenmiddleofthefloornobodyguardingit": "skorn/skorn_clone_biggest_shiniest_chest_i_ever_seen_middle_of_the.ogg",  # Biggest, shiniest chest I ever seen. Middle of the floor. Nobody guarding it.
+	"bookreturnpleasedonotreturndeloyelorenobodyhaseverfinishedone": "skorn/skorn_clone_book_return_please_do_not_return_deloye_lore_nob.ogg",  # "BOOK RETURN. Please do not return Deloye Lore. Nobody has ever finished one."
+	"bringingwhat": "skorn/skorn_clone_bringing_what.ogg",  # Bringing what?
+	"broisnotcomingdown": "skorn/skorn_clone_bro_is_not_coming_down.ogg",  # Bro is NOT coming down.
+	"broitsjustamirrorball": "skorn/skorn_clone_bro_it_s_just_a_mirror_ball.ogg",  # Bro it's just a mirror ball.
 	"bronoshot": "skorn/skorn_clone_bro_no_shot.ogg",  # Bro.. no shot
 	"bruhitsastoremudyoufeelastore": "skorn/skorn_clone_bruh_it_s_a_store_mud_you_feel_a_store.ogg",  # Bruh, it's a store, mud. You feel a store?
+	"bunchofsquigglyasslines": "skorn/skorn_clone_bunch_of_squiggly_ass_lines.ogg",  # Bunch of squiggly ass lines.
 	"damnbroyouaintgonnamakeitsadindebih": "skorn/skorn_clone_damn_bro_you_ain_t_gonna_make_it_sad_in_de_bih.ogg",  # Damn bro, you ain't gonna make it sad in de bih
+	"dealonegoldforninetyninepercenthandthatbihover": "skorn/skorn_clone_deal_one_gold_for_ninety_nine_percent_hand_that.ogg",  # Deal! One gold for ninety-nine percent! Hand that bih over!
+	"deloyelorevolume4019thewindbrowrotefourthousandbooksaboutwind": "skorn/skorn_clone_deloye_lore_volume_4_019_the_wind_bro_wrote_four.ogg",  # "Deloye Lore, Volume 4,019: The Wind." Bro wrote four thousand books about wind.
+	"dontworryaboutmeimakingnowigotspoons": "skorn/skorn_clone_don_t_worry_about_me_i_m_a_king_now_i_got_spoons.ogg",  # Don't worry about me. I'm a king now. I got spoons.
+	"eventheonethatsaysz": "skorn/skorn_clone_even_the_one_that_says_z.ogg",  # Even the one that says Z?
 	"finebutitscallingmyname": "skorn/skorn_clone_fine_but_it_s_calling_my_name.ogg",  # Fine. But it's calling my name.
+	"fivelostpagesandatoiletchainidontlikewherethisisgoing": "skorn/skorn_clone_five_lost_pages_and_a_toilet_chain_i_don_t_like.ogg",  # Five lost pages and a toilet chain. I don't like where this is going.
+	"foundachipotlebowlinthereitwassealeddontworryaboutit": "skorn/skorn_clone_found_a_chipotle_bowl_in_there_it_was_sealed_don.ogg",  # Found a Chipotle Bowl in there. It was sealed. Don't worry about it.
 	"fromotherfires": "skorn/skorn_clone_from_other_fires.ogg",  # From… other fires.
-	"hesnotintherepleasetellmehesnotinthere": "skorn/skorn_clone_he_s_not_in_there_please_tell_me_he_s_not_in_the.ogg",  # He's not in there. Please tell me he's not in there.
 	"fucktheloreimtrynagetsomelootmud": "skorn/skorn_clone_fuck_the_lore_i_m_tryna_get_some_loot_mud.ogg",  # Fuck the lore, I'm tryna get some loot mud.
+	"goodthingigotthefiregoingthough": "skorn/skorn_clone_good_thing_i_got_the_fire_going_though.ogg",  # Good thing I got the fire going though.
 	"greatmoresquigglyasslinesanybodygotalight": "skorn/skorn_clone_great_more_squiggly_ass_lines_anybody_got_a_ligh.ogg",  # Great.. more squiggly ass lines. Anybody got a light?
+	"hedoesntevensellfood": "skorn/skorn_clone_he_doesn_t_even_sell_food.ogg",  # He doesn't even sell food!
+	"hesnotintherepleasetellmehesnotinthere": "skorn/skorn_clone_he_s_not_in_there_please_tell_me_he_s_not_in_the.ogg",  # He's not in there. Please tell me he's not in there.
+	"holdonwhyisagoblinbehindthecounter": "skorn/skorn_clone_hold_on_why_is_a_goblin_behind_the_counter.ogg",  # Hold on! Why is a goblin behind the counter?!
 	"iaintfittinintheremudimbigboned": "skorn/skorn_clone_i_ain_t_fittin_in_there_mud_i_m_big_boned.ogg",  # I ain't fittin' in there, mud. I'm big boned.
 	"iaintfittingintheremudimbigboned": "skorn/skorn_clone_i_aint_fitting_in_there_mud_im_big_boned.ogg",  # I aint fitting in there mud, im big boned.
 	"iam": "skorn/skorn_clone_i_am.ogg",  # I am?
 	"ididtheheavyliftingthatwasprettymuchallme": "skorn/skorn_clone_i_did_the_heavy_lifting_that_was_pretty_much_all.ogg",  # I did the heavy lifting.. that was pretty much all me.
 	"idontwannatalkaboutit": "skorn/skorn_clone_i_don_t_wanna_talk_about_it.ogg",  # I don't wanna talk about it.
+	"imburningthiswholestudiodown": "skorn/skorn_clone_i_m_burning_this_whole_studio_down.ogg",  # I'm burning this whole studio down!
 	"imnottiredimfinnastayupandguardthefire": "skorn/skorn_clone_i_m_not_tired_i_m_finna_stay_up_and_guard_the_fi.ogg",  # I'm not tired. I'm finna stay up and guard the fire.
+	"imnottouchinganyofthesebookstheylooklikehomework": "skorn/skorn_clone_i_m_not_touching_any_of_these_books_they_look_li.ogg",  # I'm not touching any of these books. They look like homework.
+	"imsittinginit": "skorn/skorn_clone_i_m_sitting_in_it.ogg",  # I'm sitting in it.
 	"ipushedthebigonesoididmostofit": "skorn/skorn_clone_i_pushed_the_big_one_so_i_did_most_of_it.ogg",  # I pushed the big one. So I did most of it.
 	"ififindaswordinhereimkeepingit": "skorn/skorn_clone_if_i_find_a_sword_in_here_i_m_keeping_it.ogg",  # If I find a sword in here, I'm keeping it.
 	"itgotabookonitthatsxylosrockidonttouchbooks": "skorn/skorn_clone_it_got_a_book_on_it_that_s_xylo_s_rock_i_don_t_t.ogg",  # It got a book on it. That's Xylo's rock, I don't touch books.
+	"itsjuststatic": "skorn/skorn_clone_it_s_just_static.ogg",  # It's just static.
+	"loosepageseverywhereiaintreadingthose": "skorn/skorn_clone_loose_pages_everywhere_i_ain_t_reading_those.ogg",  # Loose pages everywhere. I ain't reading those.
 	"loot": "skorn/skorn_clone_loot.ogg",  # Loot.
 	"mahfault": "skorn/skorn_clone_mah_fault.ogg",  # Mah fault.
 	"manitsaboutcoldasamufug": "skorn/skorn_clone_man_it_s_about_cold_as_a_mufug.ogg",  # Man, it's about cold as a mufug.
 	"mantheserocksdontstoptilltheyhitsomethinsomakeemhitsomethin": "skorn/skorn_clone_man_these_rocks_don_t_stop_till_they_hit_somethi.ogg",  # Man, these rocks don't stop till they hit somethin'. So… make 'em hit somethin'.
+	"mattiasweneedyoufolk": "skorn/skorn_clone_mattias_we_need_you_folk.ogg",  # MATTIAS! We need you, folk!
+	"mattiasyouwasfuckinwitonethiswholetime": "skorn/skorn_clone_mattias_you_was_fuckin_wit_one_this_whole_time.ogg",  # Mattias you was fuckin wit one this whole time?
 	"moresquigglyasslinesanybodygotalighter": "skorn/skorn_clone_more_squiggly_ass_lines_anybody_got_a_lighter.ogg",  # More squiggly ass lines. Anybody got a lighter?
 	"myfatahhcantclimbupthere": "skorn/skorn_clone_my_fat_ahh_can_t_climb_up_there.ogg",  # My fat ahh can't climb up there.
 	"myhandstoogreasynowthatslykorsrock": "skorn/skorn_clone_my_hands_too_greasy_now_that_s_lykor_s_rock.ogg",  # My hands too greasy now. That's Lykor's rock.
 	"nailedthelandingthattime": "skorn/skorn_clone_nailed_the_landing_that_time.ogg",  # Nailed the landing that time.
 	"no": "skorn/skorn_clone_no.ogg",  # No.
 	"oldruinsyouknowwhatthatmean": "skorn/skorn_clone_old_ruins_you_know_what_that_mean.ogg",  # Old ruins. You know what that mean.
+	"puteverythinginthebowldoublemeatdoublecheeseandlightitonfire": "skorn/skorn_clone_put_everything_in_the_bowl_double_meat_double_ch.ogg",  # Put everything in the bowl. Double meat. Double cheese. And light it on fire.
 	"putthatonthejumbotron": "skorn/skorn_clone_put_that_on_the_jumbotron.ogg",  # Put that on the jumbotron.
+	"restrictedsectionloretoolore": "skorn/skorn_clone_restricted_section_lore_too_lore.ogg",  # "RESTRICTED SECTION. Lore too lore."
+	"saylesswellgetyourspoonlilbro": "skorn/skorn_clone_say_less_we_ll_get_your_spoon_lil_bro.ogg",  # Say less. We'll get your spoon, lil bro.
 	"secondthronethisweekimonaroll": "skorn/skorn_clone_second_throne_this_week_i_m_on_a_roll.ogg",  # Second throne this week. I'm on a roll.
+	"sendyourbiggestguy": "skorn/skorn_clone_send_your_biggest_guy.ogg",  # Send your biggest guy.
 	"shopsclosedguessbeatingupthelandlordwasbadforbusiness": "skorn/skorn_clone_shop_s_closed_guess_beating_up_the_landlord_was.ogg",  # Shop's closed. Guess beating up the landlord was bad for business.
 	"shutyoovergrownlizardassup": "skorn/skorn_clone_shut_yo_overgrown_lizard_ass_up.ogg",  # Shut yo overgrown lizard ass up.
+	"smart": "skorn/skorn_clone_smart.ogg",  # Smart.
 	"somebodygottareaditnotit": "skorn/skorn_clone_somebody_gotta_read_it_not_it.ogg",  # Somebody gotta READ it. Not it.
+	"somebodygottareadthatcarvingonthewestwallfirstthatsaxylojob": "skorn/skorn_clone_somebody_gotta_read_that_carving_on_the_west_wal.ogg",  # Somebody gotta read that carving on the west wall first. That's a Xylo job.
 	"stolethatshit": "skorn/skorn_clone_stole_that_shit.ogg",  # Stole that shit.
+	"thatsinsane": "skorn/skorn_clone_that_s_insane.ogg",  # That's insane
 	"thechestwasemptyanyway": "skorn/skorn_clone_the_chest_was_empty_anyway.ogg",  # The chest was empty anyway.
+	"thelotionbouldersstuckbehindthatrubbletheresacrackintheeastwallonlylykorfitsthrough": "skorn/skorn_clone_the_lotion_boulder_s_stuck_behind_that_rubble_th.ogg",  # The lotion boulder's stuck behind that rubble. There's a crack in the east wall only Lykor fits through.
+	"therockasdescribedinchapter10000itsarock": "skorn/skorn_clone_the_rock_as_described_in_chapter_10_000_it_s_a_r.ogg",  # "THE ROCK. As described in Chapter 10,000." ...It's a rock.
 	"thenwhyitssoshinymud": "skorn/skorn_clone_then_why_it_s_so_shiny_mud.ogg",  # Then why it's so shiny, mud?
 	"thisshitodashellimrestarting": "skorn/skorn_clone_this_shit_od_as_hell_im_restarting.ogg",  # This shit OD as hell, im restarting.
-	"weboutaexplainwiththesehandsfolk": "skorn/skorn_clone_we_bouta_explain_with_these_hands_folk.ogg",  # We bouta explain with these hands folk.
+	"threegoldnahimburningthiswholebitdown": "skorn/skorn_clone_three_gold_nah_i_m_burning_this_whole_bit_down.ogg",  # THREE GOLD?! Nah, I'm burning this whole bit down!
 	"threeidiotswhosthethirdone": "skorn/skorn_clone_three_idiots_who_s_the_third_one.ogg",  # Three idiots? Who's the third one?
+	"webeenattheserocksaminutewanttojustnot": "skorn/skorn_clone_we_been_at_these_rocks_a_minute_want_to_just_not.ogg",  # We been at these rocks a minute. Want to just… not?
+	"weboutaexplainwiththesehandsfolk": "skorn/skorn_clone_we_bouta_explain_with_these_hands_folk.ogg",  # We bouta explain with these hands folk.
 	"wedidthat": "skorn/skorn_clone_we_did_that.ogg",  # WE DID THAT.
 	"weexplainwithourhands": "skorn/skorn_clone_we_explain_with_our_hands.ogg",  # We explain with our hands.
 	"wefellinahole": "skorn/skorn_clone_we_fell_in_a_hole.ogg",  # We fell in a hole.
 	"wehadfellinaholemud": "skorn/skorn_clone_we_had_fell_in_a_hole_mud.ogg",  # We had fell in a hole mud.
+	"whatdidyoujustsaytome": "skorn/skorn_clone_what_did_you_just_say_to_me.ogg",  # What did you just say to me?
 	"wizardjitwhatareyoudoinghere": "skorn/skorn_clone_wizard_jit_what_are_you_doing_here.ogg",  # Wizard jit? What are you doing here?
 	"woahhhongodithinkwemadeitboys": "skorn/skorn_clone_woahhh_on_god_i_think_we_made_it_boys.ogg",  # Woahhh.. on God, I think we made it boys
+	"yeahwecookeditabouldersstuckwhereitcantcomebackpulltheresetrope": "skorn/skorn_clone_yeah_we_cooked_it_a_boulder_s_stuck_where_it_can.ogg",  # Yeah, we cooked it. A boulder's stuck where it can't come back. Pull the reset rope.
 	"yepjustsomeoldahhruins": "skorn/skorn_clone_yep_just_some_old_ahh_ruins.ogg",  # Yep, just some old ahh ruins.
 	"yepwejustgetanotherrock": "skorn/skorn_clone_yep_we_just_get_another_rock.ogg",  # Yep, we just get another rock..
 	"youwouldadonethesameshitwasmadshiny": "skorn/skorn_clone_you_woulda_done_the_same_shit_was_mad_shiny.ogg",  # You woulda done the same, shit was mad shiny.
@@ -338,6 +505,7 @@ const LINES := {
 	"yoyowhythefloorbreathing": "skorn/skorn_yo_yo_why_the_floor_breathing.ogg",  # Yo. YO. Why the floor breathing?
 	"youlaceduswithmidtocy": "skorn/skorn_you_laced_us_with_midtocy.ogg",  # YOU LACED US WITH MIDTOCY?!
 	"youthinktheygotsnacks": "skorn/skorn_you_think_they_got_snacks.ogg",  # You think they got snacks?
+	"bad": "troll/troll_clone_bad.ogg",  # BAD?!
 	"yallhadsaidicouldgetsomebussy": "troll/troll_clone_y_all_had_said_i_could_get_some_bussy.ogg",  # Y'all had said i could get some bussy?
 	"aboulderonlystopswhensomethingstopsitthepillarsarethekeyalsotheresacrackintheeastwallonlyaslimmancouldfitthrough": "xylo/xylo_clone_a_boulder_only_stops_when_something_stops_it_the.ogg",  # A boulder only stops when something stops it. The pillars are the key. Also: there's a crack in the east wall only a slim man could fit through.
 	"atragicchapter": "xylo/xylo_clone_a_tragic_chapter.ogg",  # A tragic chapter.
@@ -352,29 +520,46 @@ const LINES := {
 	"canwehavethekeysnow": "xylo/xylo_clone_can_we_have_the_keys_now.ogg",  # Can we have the keys now.
 	"causetheythinkhesexyashelllikeyep": "xylo/xylo_clone_cause_they_think_he_sexy_as_hell_like_yep.ogg",  # Cause they think he sexy as hell… like, yep.
 	"chapter5609page63section8thelevershallbepulledandoutwillcomeanotherboulderclassicdeloye": "xylo/xylo_clone_chapter_5609_page_63_section_8_the_lever_shall_b.ogg",  # Chapter 5609, Page 63, Section 8, The lever shall be pulled and out will come another boulder.. Classic Deloye.
+	"chaptereightthousandsevenhundredeightyfoursectionbtwelvetruemetocyisdryandbluenevermoistthisismidtocy": "xylo/xylo_clone_chapter_eight_thousand_seven_hundred_eighty_four.ogg",  # Chapter eight thousand seven hundred eighty-four, section B twelve. True metocy is dry and blue. Never moist! This is midtocy!
 	"chillthemgoblinsupnorthknoweveryroadincaelidwejustaskthem": "xylo/xylo_clone_chill_them_goblins_up_north_know_every_road_in_c.ogg",  # Chill. Them goblins up north know every road in Caelid. We just ask them.
 	"chudout": "xylo/xylo_clone_chud_out.ogg",  # CHUD. OUT.
 	"crackinthewallididenoughcrackinforoneday": "xylo/xylo_clone_crack_in_the_wall_i_did_enough_crackin_for_one_d.ogg",  # Crack in the wall? I did enough crackin' for one day.
 	"crackinthewallyallhadsaidicouldcracksum": "xylo/xylo_clone_crack_in_the_wall_yall_had_said_i_could_crack_su.ogg",  # Crack in the wall? Yall had said I could crack sum?
 	"damnhewasdigginginmefolk": "xylo/xylo_clone_damn_he_was_digging_in_me_folk.ogg",  # Damn he was digging in me, folk
+	"damnthatwasodtogethereandthattrollstillmadwetoldhimbad": "xylo/xylo_clone_damn_that_was_od_to_get_here_and_that_troll_stil.ogg",  # Damn that was OD to get here, and that troll still mad we told him Bad.
+	"damnthatwasodtogethereiputagianttosleepwithlorethatdontexist": "xylo/xylo_clone_damn_that_was_od_to_get_here_i_put_a_giant_to_sl.ogg",  # Damn that was OD to get here, I put a giant to sleep with lore that don't exist.
 	"damnthatwasodtogetheremywingshurtandidontevenusethem": "xylo/xylo_clone_damn_that_was_od_to_get_here_my_wings_hurt_and_i.ogg",  # Damn that was OD to get here, my wings hurt and I don't even use them.
+	"damnthatwasodtogethereskornthrewapillatagiantanditworked": "xylo/xylo_clone_damn_that_was_od_to_get_here_skorn_threw_a_pill.ogg",  # Damn that was OD to get here, Skorn threw a pill at a giant and it worked.
+	"damnthatwasodtogetherethegiantwasthechiefscousinthatstheonlyreasonwealive": "xylo/xylo_clone_damn_that_was_od_to_get_here_the_giant_was_the_c.ogg",  # Damn that was OD to get here, the giant was the Chief's cousin. That's the only reason we alive.
+	"damnthatwasodtogetherewethrewhandswithawholegiant": "xylo/xylo_clone_damn_that_was_od_to_get_here_we_threw_hands_with.ogg",  # Damn that was OD to get here, we threw hands with a whole giant.
+	"damnthatwasodtogetherewetiptoedacrossagiantswholebody": "xylo/xylo_clone_damn_that_was_od_to_get_here_we_tiptoed_across_a.ogg",  # Damn that was OD to get here, we tiptoed across a giant's whole body.
 	"datbihcompy": "xylo/xylo_clone_dat_bih_compy.ogg",  # Dat bih compy
 	"deloyelorechapter80sectionm3thecrankhubitslips": "xylo/xylo_clone_deloye_lore_chapter_80_section_m3_the_crank_hub.ogg",  # Deloye Lore, chapter 80, section M3. The crank hub. It slips.
 	"deloyeloresaysfollowthecat": "xylo/xylo_clone_deloye_lore_says_follow_the_cat.ogg",  # Deloye Lore says follow the cat.
 	"deloyelorevol88hewhotakesthebeltkeepsthebeltimadethatup": "xylo/xylo_clone_deloye_lore_vol_88_he_who_takes_the_belt_keeps_t.ogg",  # Deloye Lore Vol. 88: "He who takes the belt, keeps the belt." I made that up.
 	"deloyelorevolume4saysthenightbeforeaquestissacred": "xylo/xylo_clone_deloye_lore_volume_4_says_the_night_before_a_que.ogg",  # Deloye Lore, Volume 4, says the night before a quest is sacred.
 	"deloyewasright": "xylo/xylo_clone_deloye_was_right.ogg",  # Deloye was right.
+	"dont": "xylo/xylo_clone_don_t.ogg",  # Don't.
 	"donttouchthatshitbroitsobviouslyatrap": "xylo/xylo_clone_don_t_touch_that_shit_bro_it_s_obviously_a_trap.ogg",  # Don't touch that shit bro, it's obviously a trap.
+	"especiallythatone": "xylo/xylo_clone_especially_that_one.ogg",  # Especially that one.
+	"fascinatingtrulydeeplore": "xylo/xylo_clone_fascinating_truly_deep_lore.ogg",  # Fascinating. Truly deep lore.
+	"goodimnotdonesmellingthesebooks": "xylo/xylo_clone_good_i_m_not_done_smelling_these_books.ogg",  # Good. I'm not done smelling these books.
 	"guarditfromwhat": "xylo/xylo_clone_guard_it_from_what.ogg",  # Guard it from what.
+	"hallofwindwesttherockroomeastrestrictedsectionpastthewindreadingroomstraightahead": "xylo/xylo_clone_hall_of_wind_west_the_rock_room_east_restricted.ogg",  # "Hall of Wind: west. The Rock Room: east. Restricted Section: past the wind. Reading Room: straight ahead."
 	"ididnotseetscomingtswasnotinthedeloyelorescripture": "xylo/xylo_clone_i_did_not_see_ts_coming_ts_was_not_in_the_deloye.ogg",  # I did not see ts coming. Ts was not in the Deloye Lore scripture.
 	"imleadingfromhere": "xylo/xylo_clone_i_m_leading_from_here.ogg",  # I'm leading from here.
+	"imneverleavingokayimleavingbutspirituallynever": "xylo/xylo_clone_i_m_never_leaving_okay_i_m_leaving_but_spiritual.ogg",  # I'm never leaving. ...Okay, I'm leaving. But spiritually, never.
 	"imrunninglowonlorepoints": "xylo/xylo_clone_i_m_running_low_on_lore_points.ogg",  # I'm running low on Lore Points.
 	"ineedtoreaduponmylorerestartthisshit": "xylo/xylo_clone_i_need_to_read_up_on_my_lore_restart_this_shit.ogg",  # I need to read up on my lore. Restart this shit.
+	"ivefinishedseveral": "xylo/xylo_clone_i_ve_finished_several.ogg",  # I've finished several.
+	"ismostlyblank": "xylo/xylo_clone_is_mostly_blank.ogg",  # ...is mostly blank.
 	"itdoesnotmoveiamaloreguynotamovingguy": "xylo/xylo_clone_it_does_not_move_i_am_a_lore_guy_not_a_moving_gu.ogg",  # It does not move. I am a lore guy, not a moving guy.
 	"ithadsaidtoplacethelorebookwestbytheratscripturetheoneonlymoveablebyanorcshallresideinthemiddleofthearenatheitemthatmakesallshinyandsmoothbelongsinacorner": "xylo/xylo_clone_it_had_said_to_place_the_lore_book_west_by_the_r.ogg",  # It had said to place the lore book west, by the rat scripture. The one only moveable by an orc shall reside in the middle of the arena. The item that makes all shiny and smooth belongs in a corner.
 	"itisperfectlycanon": "xylo/xylo_clone_it_is_perfectly_canon.ogg",  # It is PERFECTLY canon.
 	"itiswritteninchapter8784sectionb12thattruemetocyglowsfromwithinitsshelldryasdesertbonesmoothasasagesforeheadtruemetocyisnevermoist": "xylo/xylo_clone_it_is_written_in_chapter_8_784_section_b12_that.ogg",  # It is written, in chapter 8,784, section B12, that true metocy glows from within — its shell dry as desert bone, smooth as a sage's forehead. True metocy is NEVER moist.
 	"itscavedinwhateversdownthereyoucantgetinfromthisside": "xylo/xylo_clone_it_s_caved_in_whatever_s_down_there_you_can_t_ge.ogg",  # It's caved in. Whatever's down there, you can't get in from this side.
+	"itsloreaccurateinvolume4019thewindjusthappens": "xylo/xylo_clone_it_s_lore_accurate_in_volume_4_019_the_wind_just.ogg",  # It's lore accurate. In Volume 4,019 the wind just... happens.
+	"itstherock": "xylo/xylo_clone_it_s_the_rock.ogg",  # It's THE rock.
 	"itshows": "xylo/xylo_clone_it_shows.ogg",  # It shows.
 	"justwatchfolk": "xylo/xylo_clone_just_watch_folk.ogg",  # Just watch, folk.
 	"lykorfocusaskhim": "xylo/xylo_clone_lykor_focus_ask_him.ogg",  # Lykor. Focus. Ask him.
@@ -393,24 +578,35 @@ const LINES := {
 	"onmyunborndragoneggicanseesoundsthesoundsispurple": "xylo/xylo_clone_on_my_unborn_dragon_egg_i_can_see_sounds_the_sou.ogg",  # On my Unborn dragon egg… I can see sounds. The sounds is purple.
 	"propheciesbeweirdlikethat": "xylo/xylo_clone_prophecies_be_weird_like_that.ogg",  # Prophecies be weird like that.
 	"ratsarementionedindeloyeloreexactlyonceasafont": "xylo/xylo_clone_rats_are_mentioned_in_deloye_lore_exactly_once_a.ogg",  # Rats are mentioned in Deloye Lore exactly once. As a font.
+	"readingroomclosed": "xylo/xylo_clone_reading_room_closed.ogg",  # "Reading Room: closed."
+	"readingroomdonotdisturbunlessyourebringingsomething": "xylo/xylo_clone_reading_room_do_not_disturb_unless_you_re_bringi.ogg",  # "READING ROOM. Do not disturb. Unless you're bringing something."
 	"rude": "xylo/xylo_clone_rude.ogg",  # Rude.
 	"shutuplykor": "xylo/xylo_clone_shut_up_lykor.ogg",  # Shut up Lykor
 	"standbackherequireslore": "xylo/xylo_clone_stand_back_he_requires_lore.ogg",  # Stand back! He requires… lore.
 	"sumdontfeelrightfolk": "xylo/xylo_clone_sum_don_t_feel_right_folk.ogg",  # Sum don't feel right, folk.
+	"tellmescribeofthecounterdoesthiscrimsonsalsahailfromtheashesofcaelid": "xylo/xylo_clone_tell_me_scribe_of_the_counter_does_this_crimson.ogg",  # Tell me, scribe of the counter—does this crimson salsa hail from the ashes of Caelid?
 	"thatisthemoisturizedrocklykorsdepartment": "xylo/xylo_clone_that_is_the_moisturized_rock_lykor_s_department.ogg",  # That is the moisturized rock. Lykor's department.
 	"thatwasunlorelike": "xylo/xylo_clone_that_was_un_lore_like.ogg",  # That was un-lore-like.
 	"thebipedaleggplantspittingnonsense": "xylo/xylo_clone_the_bipedal_eggplant_spitting_non_sense.ogg",  # The bipedal eggplant spitting non-sense.
+	"thecardcatalogeverysingledrawersaysdeloyelore": "xylo/xylo_clone_the_card_catalog_every_single_drawer_says_deloye.ogg",  # The card catalog. Every single drawer says "Deloye Lore."
+	"thedeloyelorethemesongisntoutyetpatience": "xylo/xylo_clone_the_deloye_lore_theme_song_isn_t_out_yet_patienc.ogg",  # The Deloye Lore theme song isn't out yet. Patience.
 	"theloredidnotpreparemeforthis": "xylo/xylo_clone_the_lore_did_not_prepare_me_for_this.ogg",  # The lore did not prepare me for this.
 	"thelorehasfinallyserveditspurpose": "xylo/xylo_clone_the_lore_has_finally_served_its_purpose.ogg",  # The lore… has finally served its purpose.
+	"theoriginaldeloyeloremanuscripteverypage": "xylo/xylo_clone_the_original_deloye_lore_manuscript_every_page.ogg",  # The original Deloye Lore manuscript. Every page...
+	"therockfromchapter10000": "xylo/xylo_clone_the_rock_from_chapter_10_000.ogg",  # THE rock. From Chapter 10,000.
 	"thesecretloretunnelstraightbacktothemetocymartroad": "xylo/xylo_clone_the_secret_lore_tunnel_straight_back_to_the_meto.ogg",  # The secret lore tunnel. Straight back to the Metocy Mart road.
 	"thereicanfeelitthemetocyisnear": "xylo/xylo_clone_there_i_can_feel_it_the_metocy_is_near.ogg",  # There. I can feel it. The metocy is near.
 	"thesecarvingspredatedeloyelorevolumeonebarely": "xylo/xylo_clone_these_carvings_predate_deloye_lore_volume_one_ba.ogg",  # These carvings predate Deloye Lore volume one. Barely.
+	"theyreallpageonehekeptstartingover": "xylo/xylo_clone_they_re_all_page_one_he_kept_starting_over.ogg",  # They're all page one. He kept starting over.
 	"theysellit": "xylo/xylo_clone_they_sell_it.ogg",  # They… sell it?
 	"thiswasnotinthescripture": "xylo/xylo_clone_this_was_not_in_the_scripture.ogg",  # This was… not in the scripture…
+	"unbelievableagoblinwithajobineedtowritethisindeloyelore": "xylo/xylo_clone_unbelievable_a_goblin_with_a_j_o_b_i_need_to_wri.ogg",  # Unbelievable. A goblin with a J-O-B. I need to write this in Deloye Lore.
+	"volume4019thewindaclassic": "xylo/xylo_clone_volume_4_019_the_wind_a_classic.ogg",  # Volume 4,019: The Wind. A classic.
 	"waitasecondsumdontfeelrightfolk": "xylo/xylo_clone_wait_a_second_sum_don_t_feel_right_folk.ogg",  # Wait a second… sum don't feel right, folk.
 	"wearesimplyheretoconductbusiness": "xylo/xylo_clone_we_are_simply_here_to_conduct_business.ogg",  # We are simply here to conduct business.
 	"wearentleavinghimherearewe": "xylo/xylo_clone_we_aren_t_leaving_him_here_are_we.ogg",  # We aren't leaving him here, are we?
 	"wechillinthesemfsdontknowigottieswithdulbmeethus": "xylo/xylo_clone_we_chillin_these_mfs_don_t_know_i_got_ties_with.ogg",  # We chillin' these mfs don't know I got ties with Dulbmeethus
+	"willyouacceptonehalfeatencrackerfromrathawkcasino": "xylo/xylo_clone_will_you_accept_one_half_eaten_cracker_from_rat.ogg",  # Will you accept... one half-eaten cracker from Rat Hawk Casino?
 	"wishihadsomefuckinwings": "xylo/xylo_clone_wish_i_had_some_fuckin_wings.ogg",  # Wish I had some fuckin' wings.
 	"wonderwhatkindofancientlorewecanfindhere": "xylo/xylo_clone_wonder_what_kind_of_ancient_lore_we_can_find_her.ogg",  # Wonder what kind of ancient lore we can find here.
 	"yesthedepthofthisloreistoodeepforonehumantobeabletolearnoringestitall": "xylo/xylo_clone_yes_the_depth_of_this_lore_is_too_deep_for_one_h.ogg",  # Yes. The depth of this lore is too deep for one human to be able to learn or ingest it all

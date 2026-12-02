@@ -76,6 +76,7 @@ var world_env: WorldEnvironment
 var use_ground := true          # false = the area makes its own ground (hills.gd: Terrain3D)
 var terrain_hills := false      # (1.0) Terrain3D hills + 3D forest round the play space (terrain_hills.gd)
 var terrain_style := {}         # per-area tweaks for those hills (TerrainHills.DEFAULT)
+var mounds: Array = []         # gentle walkable mounds [centre, rx, rz, angle, h] (TerrainHills, 12/01)
 var terrain3d = null            # the hills' Terrain3D node (untyped: parses without the add-on)
 var bounds := Rect2()           # walkable area in x/z (position = min x,z). Zero size = no limit. Set in _configure.
 var _bounds_toast_t := 0.0
@@ -466,6 +467,8 @@ func card(name: String, height: float, pos: Vector3, flip := false, fade_near :=
 		return StandardMaterial3D.new()   # (1.0) a 3D tree instead of the card (nothing to tint)
 	if name.begins_with("bush"):
 		bush_spots.append([pos, maxf(0.6, height * 0.45)])
+		if folder == "props" and Bushes3D.add(self, name, height, pos):   # (Ebain 11/30) a real CC0 shrub, not the card
+			return StandardMaterial3D.new()
 	var key := folder + "/" + name
 	if not _tex_cache.has(key):
 		_tex_cache[key] = load("res://assets/%s/%s.png" % [folder, name])
@@ -510,6 +513,10 @@ func card(name: String, height: float, pos: Vector3, flip := false, fade_near :=
 	return m
 
 # (1.0) how far the Terrain3D hills lift something placed at ground level here (0 in the play space / no hills)
+# ground height of a gentle mound at p (0 off the mounds / no mounds)
+func mound_y(p: Vector3) -> float:
+	return 0.0 if mounds.is_empty() else TerrainHills.mound_height(self, Vector2(p.x, p.z))
+
 func hill_lift(p: Vector3) -> float:
 	if terrain3d == null or p.y > 0.3:
 		return 0.0
@@ -762,6 +769,7 @@ func _build_ui() -> void:
 	toast.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	toast.modulate.a = 0.0
+	toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud.add_child(toast)
 	_hud_restyle()
 	Game.ui_changed.connect(_hud_restyle)
@@ -830,6 +838,7 @@ func _hud_restyle() -> void:
 	objective_lbl.add_theme_font_override("font", UITheme.row_font())
 	objective_lbl.add_theme_stylebox_override("normal", _plate() if objective_lbl.text != "" else StyleBoxEmpty.new())
 	toast.add_theme_color_override("font_color", UITheme.c("text"))
+	toast.add_theme_font_override("font", UITheme.row_font())
 	toast.add_theme_stylebox_override("normal", _plate(true))
 	var pf := StyleBoxFlat.new()
 	pf.bg_color = Color(UITheme.c("bg2"), 0.7)
@@ -941,12 +950,22 @@ func fade_out(secs := 0.8) -> void:
 	tw.tween_property(fade, "color:a", 1.0, secs)
 	await tw.finished
 
+var _toast_tw: Tween
 func show_toast(msg: String, secs := 1.6) -> void:
 	toast.text = msg
-	var tw := create_tween()
-	tw.tween_property(toast, "modulate:a", 1.0, 0.2)
-	tw.tween_interval(secs)
-	tw.tween_property(toast, "modulate:a", 0.0, 0.4)
+	# (12/01 UI polish) the plate fits the text, and slides in a touch
+	var f := toast.get_theme_font("font")
+	var w := minf(f.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, toast.get_theme_font_size("font_size")).x + 52.0, 720.0)
+	toast.offset_left = -w * 0.5; toast.offset_right = w * 0.5
+	if _toast_tw: _toast_tw.kill()
+	var fresh := toast.modulate.a < 0.5
+	_toast_tw = create_tween()
+	if fresh:
+		toast.offset_top = 122
+		_toast_tw.parallel().tween_property(toast, "offset_top", 132.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_toast_tw.parallel().tween_property(toast, "modulate:a", 1.0, 0.2)
+	_toast_tw.tween_interval(secs)
+	_toast_tw.tween_property(toast, "modulate:a", 0.0, 0.4)
 
 # at = where the objective is (gold star on the maps); leave it out for no star
 var _pen_t := -10.0
@@ -1220,7 +1239,7 @@ func _clamp_locked_yaw() -> void:
 # fade_near). Each check tests the camera -> look-point segment against each candidate's own box (in its local space,
 # so diagonal walls don't fade by mistake). Faded meshes get GeometryInstance3D.transparency; the Compatibility
 # renderer (tests) doesn't draw that, so there they're hidden instead. A mesh with meta "no_fade" never fades.
-const OCC_MIN := 1.0          # metres: smaller things never fade
+const OCC_MIN := 0.7          # metres: smaller things never fade (Asar 12/02: was 1.0; bar bottles and potted plants blocked the view)
 const OCC_FADE := 0.75        # how see-through a blocking wall gets
 const OCC_RANGE := 34.0       # only candidates this close to the camera's target
 var occlude_fade := true      # an area can turn it off
@@ -1344,6 +1363,17 @@ func _goal_dir(u: Unit) -> Vector3:
 		return Vector3.ZERO
 	return to.normalized() * float(u.get_meta("goal_speed", 1.0))
 
+# how much of the camera arm (look point -> camera) is clear of the Terrain3D cliffs (1 = all of it)
+var _cam_arm := 1.0
+var _cam_lift := 0.0   # 0..1: how far the arm is tilted up over a cliff (see _update_camera)
+func _terrain_arm(from: Vector3, to: Vector3) -> float:
+	for i in range(1, 13):
+		var p := from.lerp(to, i / 12.0)
+		var h: float = terrain3d.data.get_height(p)
+		if not is_nan(h) and h + 0.8 > p.y:
+			return maxf(0.15, (i - 1) / 12.0)
+	return 1.0
+
 func _update_camera(delta: float) -> void:
 	if Game.title_mode:
 		target_yaw += delta * 0.06
@@ -1367,6 +1397,24 @@ func _update_camera(delta: float) -> void:
 	cam_target = cam_target.lerp(focus, clamp(delta * 4.0, 0.0, 1.0))
 	var off := Vector3(0, zoom * cam_height, zoom).rotated(Vector3.UP, yaw)
 	cam.global_position = cam_target + off
+	if terrain3d != null:   # (12/01, Summit rebuild) Terrain3D has no collision: pull in so the camera never sits in a cliff
+		var look := cam_target + Vector3(0, cam_look_h, 0)
+		# (Asar 12/02) right against a canyon wall even a 15% arm is still inside the cliff: tilt the arm up over it
+		# instead (toward looking down from above) until the view is clear
+		var arm_v := cam.global_position - look
+		var lift_want := 0.0
+		if _terrain_arm(look, look + arm_v) < 0.4:
+			lift_want = 1.0
+			for t in [0.2, 0.4, 0.6, 0.8]:
+				if _terrain_arm(look, look + arm_v.slerp(Vector3.UP * arm_v.length(), t)) >= 0.9:
+					lift_want = t
+					break
+		_cam_lift = lerpf(_cam_lift, lift_want, clampf(delta * (8.0 if lift_want > _cam_lift else 2.0), 0.0, 1.0))
+		if _cam_lift > 0.001:
+			arm_v = arm_v.slerp(Vector3.UP * arm_v.length(), minf(_cam_lift, 0.85))
+		var want := _terrain_arm(look, look + arm_v)
+		_cam_arm = lerpf(_cam_arm, want, clampf(delta * (12.0 if want < _cam_arm else 3.0), 0.0, 1.0))
+		cam.global_position = look + arm_v * _cam_arm
 	cam.look_at(cam_target + Vector3(0, cam_look_h, 0), Vector3.UP)
 	if shake > 0.0:
 		shake = max(0.0, shake - delta)
@@ -2095,8 +2143,9 @@ func _check_back_exit() -> void:
 	if _back_sign == null:
 		_back_sign = Label3D.new()
 		_back_sign.font_size = 40
-		_back_sign.pixel_size = 0.008
-		_back_sign.outline_size = 12
+		_back_sign.pixel_size = 0.0055   # (12/01) game font, same size as the E prompts (was huge default font)
+		_back_sign.outline_size = 10
+		_back_sign.font = UITheme.row_font()
 		_back_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_back_sign.modulate = Color("#ffdf8a")
 		add_child(_back_sign)

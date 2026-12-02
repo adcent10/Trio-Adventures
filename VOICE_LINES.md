@@ -60,6 +60,15 @@ take, then -4 semitones (`FX["troll"]`, applied by `pack`); "bussy" is respelled
 "You had let's burn it? Pull up my trio.", "You could pass that shit?", "Thank you. Here you go, mud.",
 "Aight. Im not trippin i got da plug on the way", "Alright I'm gonna catch y'all later".
 
+## The last robot lines (Ebain's PC, 2026-11-30)
+Ebain: "finish all the remaining robot voicelines". **142 clones, DRAFTs included**, so `tts_batch.py find --include-drafts`
+now returns 0 lines. Batch: `tools/voice_batches/2026-11-30_rest` (ChatterboxTTS, same settings). Covers the Deloye
+library DRAFTs, the summit (every per-run variant of Xylo's arrival, Dulbers' ambush and Mattias's welcome), Mattias's
+combat lines, the goblin bar/band, the Fight Club solo announcer (each `{name}` line three times: Skorn, Lykor, Xylo),
+the Possum, rat/rat_king battle shouts, Skorn's camp/village leftovers, the troll's "BAD?!". Mattias = his takes,
+-3 st (FX). `pack` now also cuts a made-up tail after short lines (`cut_tail`) and keeps file names unique.
+**The two lists below are history:** every line in them has a voice now (re-check with `find`).
+
 ## Skorn lines still on the robot voice (checked 2026-11-22, Asar)
 These have no generated file yet, so they fall back to TTS. Generate + approve them in the studio and re-import:
 - camp: "Man, it's about cold as a motherfucker." · "Good thing I got the fire going though." · "Bunch of squiggly ass lines." ·
@@ -82,7 +91,7 @@ Asar records them. Lines marked *dynamic* change per run: the studio sees the fa
   exposed my whole business.") · "And I KNOW y'all still got my midtocy." · "Where the goblins at? Y'all scared without
   the goblins?" · "Good boy." · "…Free midtocy? Y'all finally learning." · "*sniffling* Y'all gon' hear from Dulbmeethus
   about this…"
-- **Mattias:** "Welcome to da crib folk, …" (*dynamic* middle, see `DYN_MATTIAS_WELCOME`) · "Thank you folk." · "Here yall
+- **Mattias (real voice: Asar 12/1, all but "You had called?", the Pass speech and the echoing Summit line):** "Welcome to da crib folk, …" (*dynamic* middle, see `DYN_MATTIAS_WELCOME`) · "Thank you folk." · "Here yall
   go folk, have at it." · "Bet." · "Oh okay." · "Get lost midget fucker!" · "I should have never underestimated the trio." ·
   "Y'all must be geeking off that midtocy to think you could defeat me." · "Now peep this, folk. What if we gave every
   goblin some metocy?" (plus "Peep the song first folk, shit is gas", still unrecorded)

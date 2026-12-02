@@ -38,6 +38,28 @@ func _play(id: String) -> AudioStreamPlayer:
 	LibraryUI.mark_heard(id)   # unlocks it in the Library (no toast mid-fight)
 	return p
 
+# (Asar 12/02) the trio's fight lines got buried under the music: while one plays the music drops way down, then comes
+# back to where it was. duck(secs) can be called again mid-duck (it just extends it).
+const DUCK_DB := -16.0
+const DUCK_IN := 0.12
+const DUCK_OUT := 0.7
+var _duck_until := 0.0
+var _duck_db := 0.0   # current duck offset (0 = full volume)
+
+func duck(secs: float) -> void:
+	_duck_until = maxf(_duck_until, Time.get_ticks_msec() / 1000.0 + secs + 0.15)
+
+func _process(delta: float) -> void:
+	if player == null or not is_instance_valid(player):
+		return
+	var want := DUCK_DB if Time.get_ticks_msec() / 1000.0 < _duck_until else 0.0
+	var rate := absf(DUCK_DB) / (DUCK_IN if want < _duck_db else DUCK_OUT)
+	var before := _duck_db
+	_duck_db = move_toward(_duck_db, want, rate * delta)
+	if absf(_duck_db - before) > 0.0001 or _duck_db != 0.0:
+		# keep fades/crossfades (volume tweens) working: apply the change in duck, not an absolute value
+		player.volume_db += _duck_db - before
+
 # called every turn: a boss in his last stand flips the music to phase 2 (once)
 func watch(b) -> void:
 	if phase == 2 or tracks[1] == tracks[0]:

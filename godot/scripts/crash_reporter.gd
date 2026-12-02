@@ -414,9 +414,21 @@ func _show_notice(text: String) -> void:
 	l.add_theme_constant_override("outline_size", 6)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.position = Vector2(140, 14)
-	l.size = Vector2(1000, 60)
-	layer.add_child(l)
+	l.custom_minimum_size = Vector2(760, 0)
+	# (Asar 12/02) on a dark panel under the top HUD, centred: it used to sit at the very top, on top of the
+	# minimap/"CONTROLLING" labels
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0.72)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = 16; sb.content_margin_right = 16; sb.content_margin_top = 8; sb.content_margin_bottom = 8
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.anchor_left = 0.5; panel.anchor_right = 0.5
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.offset_top = 96
+	panel.add_child(l)
+	layer.add_child(panel)
 	get_tree().create_timer(12.0).timeout.connect(func(): layer.queue_free())
 
 # Catches every print, warning and error from the engine and scripts (any thread).

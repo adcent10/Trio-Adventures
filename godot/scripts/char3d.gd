@@ -12,7 +12,8 @@ const IDLE_AFTER := 15.0   # seconds standing still before the idle clip starts 
 
 # Clip names as Meshy exported them (same for all three).
 const CLIPS := { "idle": "Idle", "walk": "Walking", "run": "Running", "down": "dying_backwards", "sit": "Chair_Sit_Idle_M" }
-# "down" (falling over backward) is only in Skorn's GLB for now: his tent nap in camp (Asar). Others stay 2D on a knock.
+# "down" (falling over backward) is only in Skorn's GLB: the others borrow it from him (_borrow_down, Asar 11/30), so
+# Lykor and Xylo fall in 3D too (the camp tent nap, landing face-down in the rat cave).
 
 var id := ""
 var model: Node3D
@@ -62,6 +63,8 @@ func setup(_id: String, height: float) -> void:
 	if anim == null:
 		push_warning("Char3D %s: no AnimationPlayer in the GLB" % _id)
 		return
+	if not (CLIPS["down"] in anim.get_animation_list()):
+		_borrow_down()
 	var have := anim.get_animation_list()
 	for role in CLIPS:
 		if CLIPS[role] in have:
@@ -126,6 +129,46 @@ func set_sitting(on: bool) -> void:
 		anim.play(clips["idle"], 0.25)
 		anim.seek(0.0, true)
 		anim.speed_scale = 1.0
+
+# Lykor's and Xylo's GLBs have no fall clip, but all three share the same Mixamo skeleton (mixamorig_* bones under
+# SmartRigArmature/Skeleton3D), so Skorn's "dying_backwards" plays on them as is. Only the hips' position track is
+# shifted by the difference in hip rest positions (Xylo's hips sit further back), so they don't slide when it starts.
+static var _down_src: Animation = null
+static var _down_hips_rest := Vector3.ZERO
+
+func _borrow_down() -> void:
+	if _down_src == null:
+		var p := DIR % "skorn"
+		if id == "skorn" or not ResourceLoader.exists(p):
+			return
+		var src: Node = (load(p) as PackedScene).instantiate()
+		var aps := src.find_children("*", "AnimationPlayer", true, false)
+		var sks := src.find_children("*", "Skeleton3D", true, false)
+		if not aps.is_empty() and (aps[0] as AnimationPlayer).has_animation(CLIPS["down"]):
+			_down_src = (aps[0] as AnimationPlayer).get_animation(CLIPS["down"]).duplicate(true)
+			if not sks.is_empty():
+				var hb := (sks[0] as Skeleton3D).find_bone("mixamorig_Hips")
+				if hb >= 0:
+					_down_hips_rest = (sks[0] as Skeleton3D).get_bone_rest(hb).origin
+		src.free()
+		if _down_src == null:
+			return
+	var a: Animation = _down_src.duplicate(true)
+	if _skel:
+		var hb := _skel.find_bone("mixamorig_Hips")
+		var delta := (_skel.get_bone_rest(hb).origin - _down_hips_rest) if hb >= 0 else Vector3.ZERO
+		for t in a.get_track_count():
+			var path := str(a.track_get_path(t))
+			if a.track_get_type(t) == Animation.TYPE_POSITION_3D and path.ends_with(":mixamorig_Hips"):
+				for k in a.track_get_key_count(t):
+					a.track_set_key_value(t, k, (a.track_get_key_value(t, k) as Vector3) + delta)
+			elif _skel.find_bone(path.get_slice(":", 1)) < 0 and path.contains(":"):
+				a.track_set_enabled(t, false)   # a bone this body doesn't have
+	var lib: AnimationLibrary = anim.get_animation_library("") if anim.has_animation_library("") else null
+	if lib == null:
+		lib = AnimationLibrary.new()
+		anim.add_animation_library("", lib)
+	lib.add_animation(CLIPS["down"], a)
 
 func can_fall() -> bool:
 	return clips.has("down")

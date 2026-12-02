@@ -81,6 +81,11 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.5
 	move_and_slide()
+	var lv := get_parent() as Level
+	if lv and not lv.mounds.is_empty():   # placed at y 0 inside a mound (fight lineups, teleports): stand on top
+		var g := lv.mound_y(global_position)
+		if global_position.y < g - 0.08:
+			global_position.y = g
 	if body3d:
 		_sync_body(delta)
 

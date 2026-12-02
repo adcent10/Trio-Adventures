@@ -9,7 +9,7 @@ extends RefCounted
 # ---------------- Scene 1, playable: "The Map" ----------------
 # Same beats as the web game's scene1_the_map.js, but you walk Skorn to the bag and the fire yourself.
 const INTRO := [
-	{ "who": "narrator", "line": "Caelid. Night. The night before the greatest quest of their lives." }, # Ebain
+	{ "who": "narrator", "line": "Chudmoor. Night. The night before the greatest quest of their lives." }, # Ebain (11/30: Caelid → Chudmoor, after the new intro)
 	{ "who": "narrator", "line": "The quest for the metocy." }, # Ebain
 	{ "who": "lykor", "mood": "flattered", "line": "Dat metocy gon be gah tomorrow, on the absolute." }, # Ebain
 	{ "who": "skorn", "line": "Man, it's about cold as a motherfucker. We could get the fire going, though." }, # Ebain
@@ -167,4 +167,16 @@ const MATTIAS := [
 	{ "who": "skorn", "mood": "shocked", "line": "Wizard jit? What are you doing here?" }, # Ebain (11/25 reword)
 	{ "do": "mattias_vanish" },
 	{ "who": "xylo", "mood": "shocked", "line": "I did not see ts coming. Ts was not in the Deloye Lore scripture." }, # Ebain
+]
+
+# New Game intro (camp.gd _begin, over intro_caelid.ogv = Ebain's 2 Flow Studio clips, 25 s): [from s, to s, line].
+# Ebain approved this serious script 11/30 (BRAINSTORM "From Caelid to Chudmoor"). Narrator voice: voice batch
+# tools/voice_batches/2026-11-30_intro; until it's imported the lines show as subtitles only.
+const INTRO_SUBS := [
+	[0.3, 2.4, "Long ago, this land was called Caelid."], # Ebain
+	[2.5, 4.5, "A scorched, untamed realm of ash and fire."], # Ebain
+	[4.6, 7.9, "Then, slowly, civilization took root... and spread into the wilds."], # Ebain
+	[8.4, 13.2, "Caelid was gone. In its place rose a new realm... Chudmoor."], # Ebain
+	[15.8, 20.6, "Three travelers set out in search of one thing."], # Ebain
+	[22.4, 24.6, "The metocy."], # Ebain
 ]
