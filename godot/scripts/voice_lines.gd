@@ -206,7 +206,6 @@ const LINES := {
 	"So YOU'RE the elf who passed out chugging with the Chief. It's still on your forehead, bro. LOSER.": "goblins_asar/so_you_are_the_elf_who_passed_out_chugging",
 	"Spoon time!": "goblins_asar/spoon_time",
 	"STEEL. LIVER. Night night, pretty boy.": "goblins_asar/steel_liver_night_night_pretty_boy",
-	"Take a number.": "goblins_asar/take_a_number",
 	"The Goblin Patrol on the east road jacked it. Said it was a \"spoon tax.\" There's no spoon tax! I checked!": "goblins_asar/the_goblin_patrol_on_the_east_road",
 	"WE WORSHIP THE PURPLE ONE NOW!": "goblins_asar/we_worship_the_purple_one_now",
 	"*from inside* WE'RE NAPPING.": "goblins_asar/we_re_napping",

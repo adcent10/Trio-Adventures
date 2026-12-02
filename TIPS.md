@@ -44,6 +44,8 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
   `"voice": "none"` until it has its own take; the dialogue map then shows it as "no mp3".
 
 ## Godot gotchas
+- [asar] A level that overrides `current_interactables()` (camp.gd) must still add `LostPages.interactable(self)` etc., or lore pages there can't be picked up.
+- [asar] Walking units across the trail creek: route them over the bridge with waypoints (`trail.gd _walk_route`); the creek's static boxes at x ±9 stop a straight `walk_to`, and the unit just times out.
 - [ebain] `Bestiary.ENTRIES[].match` is positional: `[name, tex, ai]`. An alternate spelling goes in a separate entry or the name check, never in slot 2 (it's compared to the enemy's `tex`).
 - [ebain] `const X := { "a": SomeClassName }` fails ("isn't a constant expression") when the value is a script class: use a function that returns it.
 - [ebain] A Node3D needs to be in the tree before `look_at()`; add_child first, then set up cameras (the LIVE TV shows did it the other way round).

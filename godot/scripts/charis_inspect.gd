@@ -82,21 +82,22 @@ void fragment() {
 
 # Tame Impala's popular songs (Asar 11/28). The audio files go in res://assets/music/charis_pc/<file> (not included:
 # they're real records). A track without its file still shows and "plays" silently with a note.
+# 4th field: the album version's real length in seconds (Asar 12/02), used when the audio file isn't there.
 const TRACKS := [
-	["The Less I Know the Better", "Currents", "the_less_i_know_the_better"],
-	["Let It Happen", "Currents", "let_it_happen"],
-	["Mind Mischief", "Lonerism", "mind_mischief"],
-	["Borderline", "The Slow Rush", "borderline"],
-	["Eventually", "Currents", "eventually"],
-	["New Person, Same Old Mistakes", "Currents", "new_person_same_old_mistakes"],
-	["Elephant", "Lonerism", "elephant"],
-	["Lost in Yesterday", "The Slow Rush", "lost_in_yesterday"],
-	["Breathe Deeper", "The Slow Rush", "breathe_deeper"],
-	["Apocalypse Dreams", "Lonerism", "apocalypse_dreams"],
+	["The Less I Know the Better", "Currents", "the_less_i_know_the_better", 218.0],
+	["Let It Happen", "Currents", "let_it_happen", 467.0],
+	["Mind Mischief", "Lonerism", "mind_mischief", 271.0],
+	["Borderline", "The Slow Rush", "borderline", 237.0],
+	["Eventually", "Currents", "eventually", 319.0],
+	["New Person, Same Old Mistakes", "Currents", "new_person_same_old_mistakes", 363.0],
+	["Elephant", "Lonerism", "elephant", 211.0],
+	["Lost in Yesterday", "The Slow Rush", "lost_in_yesterday", 249.0],
+	["Breathe Deeper", "The Slow Rush", "breathe_deeper", 372.0],
+	["Apocalypse Dreams", "Lonerism", "apocalypse_dreams", 356.0],
 ]
 const MUSIC_DIR := "res://assets/music/charis_pc/"
 const PICS_DIR := "res://assets/images/f80_pics/"
-const FAKE_LEN := 210.0   # seconds shown for a track whose file isn't there
+const FAKE_LEN := 210.0   # fallback if a track has no length listed
 
 var lv: Level
 var layer: CanvasLayer
@@ -1259,7 +1260,10 @@ func _on_track_end() -> void:
 		_next()
 
 func _track_len() -> float:
-	return _music.stream.get_length() if _music and _music.stream else FAKE_LEN
+	return _music.stream.get_length() if _music and _music.stream else _listed_len()
+
+func _listed_len() -> float:
+	return float(TRACKS[_track][3]) if TRACKS[_track].size() > 3 else FAKE_LEN
 
 func _cur_pos() -> float:
 	return _music.get_playback_position() if _music and _music.stream else _pos
@@ -1267,7 +1271,7 @@ func _cur_pos() -> float:
 func _tick_music(delta: float) -> void:
 	if _music.stream == null:
 		_pos += delta
-		if _pos >= FAKE_LEN:
+		if _pos >= _listed_len():
 			_on_track_end()
 	if _player_win and is_instance_valid(_player_win):
 		_seek_lock = true

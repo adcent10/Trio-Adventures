@@ -279,7 +279,15 @@ func _dark_interactables() -> Array:
 	return list
 
 func current_interactables() -> Array:
-	return _level_interactables() if stage != "lit" else super()
+	if stage == "lit":
+		return super()
+	# (Asar 12/02) the other stages skip Level's extras, which left the Lost Page behind Skorn's tent impossible to
+	# pick up (only the "lit" stage listed it). Keep the page in every stage.
+	var list: Array = _level_interactables().duplicate()
+	var lp := LostPages.interactable(self)
+	if not lp.is_empty():
+		list.append(lp)
+	return list
 
 # ---------------------------------------------------------------- dialogue actions
 func _on_action(n: String) -> void:

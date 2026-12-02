@@ -264,17 +264,31 @@ func _on_action(n: String) -> void:
 				set_leader(_member("lykor"))
 			var out := (HUT_DOOR - HUT).normalized()
 			focus_override = (troll.global_position + HUT_DOOR) * 0.5
-			walk_to(xylo, HUT_DOOR + out * 1.5, 0.75, 9.0)   # right behind him
-			walk_to(troll, HUT_DOOR, 0.7, 9.0)
+			# (Asar 12/02) the dialogue freezes everyone, so they used to stand still through Lykor's and Xylo's lines and
+			# then the game sat frozen for 6 s before the cut: let these two walk while the lines play
+			xylo.frozen = false
+			troll.frozen = false
+			# the hut is across the creek: both cross the bridge (the bridge blocker stops them otherwise)
+			if is_instance_valid(blocker):
+				blocker.process_mode = Node.PROCESS_MODE_DISABLED
+				for c in blocker.get_children():
+					if c is CollisionShape3D:
+						(c as CollisionShape3D).disabled = true
+			_walk_route(troll, [BRIDGE + Vector3(0, 0, 2.6), BRIDGE + Vector3(0, 0, -2.6), HUT_DOOR], 0.7, 0.0)
+			_walk_route(xylo, [BRIDGE + Vector3(0, 0, 2.6), BRIDGE + Vector3(0, 0, -2.6), HUT_DOOR + out * 1.5], 0.75, 0.5)   # right behind him
 			play_sound_at("sfx_giant_steps", troll.global_position + Vector3(0, 1, 0), -6.0, 1.25, 6.0)   # (sfx pack) heavy guy
 			await wait(0.6)
 		"troll_enter":   # the troll goes in first, Xylo after him (Ebain's video when it's there)
 			var xylo := _member("xylo")
 			var stand := HUT_DOOR + (HUT_DOOR - HUT).normalized() * 1.5
+			xylo.frozen = false
+			troll.frozen = false
 			var tw := 0.0
-			while tw < 6.0 and (troll.global_position.distance_to(HUT_DOOR) > 0.5 or xylo.global_position.distance_to(stand) > 0.7):
+			while tw < 8.0 and (troll.global_position.distance_to(HUT_DOOR) > 0.5 or xylo.global_position.distance_to(stand) > 0.7):
 				await get_tree().process_frame
 				tw += get_process_delta_time()
+			if shots_mode:
+				print("TROLL ENTER waited %.1f s (troll %.1f m from the door)" % [tw, troll.global_position.distance_to(HUT_DOOR)])
 			play_sound("sfx_door", -6.0)
 			play_sound("sfx_boing", -7.0, 0.75)   # big guy, small door
 			troll.visible = false
@@ -354,6 +368,16 @@ const LOVE_CLIPS := ["love_and_light_1", "love_and_light_2", "love_and_light_3"]
 # (Ebain 11/26) the same three clips baked into a video of the hut shaking: his Gemini clip's shaking half, looped with
 # crossfades to the clips' 49 s, plus extra camera shake that follows how loud the audio is. Plays instead of the black
 # screen + separate clips when present (not on tours).
+# walk a unit along waypoints (Asar 12/02: the troll + Xylo cross the bridge to the hut instead of walking into the creek)
+func _walk_route(u: Unit, pts: Array, speed: float, delay: float) -> void:
+	if delay > 0.0:
+		await wait(delay)
+	for i in pts.size():
+		var p: Vector3 = pts[i]
+		if i < pts.size() - 1 and u.global_position.z < BRIDGE.z - 1.0 and p.z > BRIDGE.z:
+			continue   # already across: skip the south-end point
+		await walk_to(u, p, speed, 7.0)
+
 const TROLL_IN_VIDEO := "res://assets/video/troll_hut_in.ogv"
 const LOVE_VIDEO := "res://assets/video/troll_hut_love.ogv"
 const SKIP_FILL_S := 1.2     # hold this long to skip

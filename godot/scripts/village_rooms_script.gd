@@ -14,7 +14,6 @@ const THUMBS := "Big Thumbs (Bouncer)"
 const GULPO := "Gulpo (Bar Champion)"
 const GRUBNIK := "Grubnik"
 const WUZZLE := "Shaman Wuzzle"
-const CLERK := "Unemployment Clerk"
 
 # Quest log entries: id -> [title, how-to]
 const QUESTS := {
@@ -77,9 +76,6 @@ const THUMBS_TALK := [
 ]
 const THUMBS_BEATEN := [
 	{ "who": "goblin", "name": THUMBS, "line": "I'm cancelling my gym membership. Shi did not work." }, # DRAFT
-]
-const CLERK_TALK := [
-	{ "who": "goblin", "name": CLERK, "line": "Take a number." }, # DRAFT
 ]
 
 

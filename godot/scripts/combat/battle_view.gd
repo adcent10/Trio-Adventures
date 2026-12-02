@@ -1756,6 +1756,10 @@ func _event(ev: Dictionary) -> void:
 			lv.char_label(n, "\"%s\"" % ev["line"], 2.2, n.height_m + 0.55, Color("#fff4c9"))
 			if lv.dialogue.tts_on:
 				lv.dialogue._speak(who, ev["line"], false)
+				# (Asar 12/02) the trio's lines duck the fight music way down until they finish
+				if who in ["skorn", "lykor", "xylo"] and music and Game.voice_vol > 0.01:
+					var rec := VoiceLines.stream_for(ev["line"])
+					music.duck(rec.get_length() / maxf(Game.dlg_speed, 0.1) if rec else 1.6)
 			await lv.wait(0.5 * speed)
 		"misfire":
 			var tw_tex := _tex("%s_tweaking" % ev["u"]["id"])
