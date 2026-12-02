@@ -31,7 +31,16 @@ static func build_outside(lv: Node3D) -> void:
 		return
 	var car := _model(lv, CAR, 4.6, CAR_POS, PI / 2.0)   # the GLB is long along X, nose at -X: turned so the nose points down the driveway (+Z)
 	if car:
-		Util.static_box(lv, CAR_POS + Vector3(0, 0.7, 0), Vector3(2.0, 1.4, 4.6))
+		var body := StaticBody3D.new()   # (12/02) kept so the fix scene can swap in the drivable car (F80._finish)
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(2.0, 1.4, 4.6)
+		cs.shape = bs
+		body.add_child(cs)
+		lv.add_child(body)
+		body.global_position = CAR_POS + Vector3(0, 0.7, 0)
+		lv.set_meta("f80_prop_car", car)
+		lv.set_meta("f80_prop_body", body)
 
 # ---------------------------------------------------------------- inside
 static func build_inside(lv: Node3D, house: Vector3) -> void:

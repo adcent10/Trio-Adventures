@@ -18,6 +18,7 @@ const SCENES := [
 	["pipe_ride", "Down the Outhouse Pipe", "libEntered"],
 	["neuralink", "The Deloye Lore Neuralink", "deloyeGift"],
 	["pipe_exit", "Out the Other End", "deloyeMet"],
+	["f80_fix", "Charis Fixes the F80", "f80Fixed"],   # (Ebain 12/02)
 	["dulbmeethus_strike", "Dulbmeethus Strikes", ""],
 	["squeak_easy", "The Squeak Easy, Ep. 412", "podcastWatched"],
 ]
