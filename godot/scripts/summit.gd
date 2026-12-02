@@ -1469,22 +1469,147 @@ func _send_off(u: Unit, speed: float) -> void:
 	u.frozen = true
 	dialogue.show_box()
 
+# (Ebain 12/02) Fentocy = the 3D metocy pill covered in white sprinkles. Skorn holds it up first: letterbox bars, a
+# slow orbit close-up while it turns in a cold light with sparkles, a sting; then he lobs it to Dulbers.
+const FENTOCY_PILL := "res://assets/wangp/metocy_pill.glb"
+
+static func fentocy_pill(parent: Node3D, size := 0.3) -> Node3D:
+	var holder := Node3D.new()
+	parent.add_child(holder)
+	if not ResourceLoader.exists(FENTOCY_PILL):
+		return holder
+	var pill := (load(FENTOCY_PILL) as PackedScene).instantiate() as Node3D
+	holder.add_child(pill)
+	var box := CharisProps._bounds(pill)
+	var s := size / maxf(0.001, maxf(box.size.x, maxf(box.size.y, box.size.z)))
+	pill.scale = Vector3.ONE * s
+	pill.position = -box.get_center() * s   # turn round its middle
+	# the sprinkles: little white rods all over both faces (+ a few round the rim). The pill is a disc: its thinnest
+	# axis is the one the faces point along.
+	var half := box.size * s * 0.5
+	var ax := 0
+	for k in 3:
+		if half[k] < half[ax]:
+			ax = k
+	var u_ax := (ax + 1) % 3
+	var v_ax := (ax + 2) % 3
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var cap := CapsuleMesh.new()
+	cap.radius = size * 0.016
+	cap.height = size * 0.11
+	cap.radial_segments = 6
+	cap.rings = 2
+	mm.mesh = cap
+	mm.instance_count = 110
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4040
+	for i in mm.instance_count:
+		var p := Vector3.ZERO
+		var n := Vector3.ZERO
+		if i < 96:   # on a face, anywhere inside the disc (a bit in from the edge)
+			var side := 1.0 if i % 2 == 0 else -1.0
+			var r := sqrt(rng.randf()) * 0.86
+			var a := rng.randf() * TAU
+			p[u_ax] = cos(a) * r * half[u_ax]
+			p[v_ax] = sin(a) * r * half[v_ax]
+			p[ax] = side * half[ax] * (1.0 - 0.35 * r * r) + side * size * 0.01   # faces dome a little toward the middle
+			n[ax] = side
+		else:   # round the rim
+			var a := rng.randf() * TAU
+			p[u_ax] = cos(a) * half[u_ax] * 1.01
+			p[v_ax] = sin(a) * half[v_ax] * 1.01
+			n[u_ax] = cos(a)
+			n[v_ax] = sin(a)
+		n = n.normalized()
+		var t := n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized().rotated(n, rng.randf() * TAU)   # lying flat on the surface
+		var basis := Basis(n.cross(t), t, n).orthonormalized()
+		mm.set_instance_transform(i, Transform3D(basis, p))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.98, 0.98, 1.0)
+	m.roughness = 0.4
+	m.emission_enabled = true
+	m.emission = Color(1, 1, 1)
+	m.emission_energy_multiplier = 0.9
+	mi.material_override = m
+	holder.add_child(mi)
+	return holder
+
 func _fentocy() -> void:
 	dialogue.hide_box()
 	var sk := _member("skorn")
-	var p := Sprite3D.new()   # looks just like midtocy (that's the point)
-	p.texture = load("res://assets/items/midtocy.png")
-	p.pixel_size = 0.4 / 792.0
-	p.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	p.shaded = false
-	add_child(p)
-	p.global_position = sk.global_position + Vector3(0, 1.4, 0)
+	var p := fentocy_pill(self, 0.34)   # looks like metocy... with sprinkles
+	var to_cam := Vector3(sin(yaw), 0, cos(yaw))   # held out in front of him, toward the camera, above his head height
+	p.global_position = sk.global_position + to_cam * 0.9 + Vector3(0, sk.height_m + 0.15, 0)
+	p.scale = Vector3.ZERO
+	create_tween().tween_property(p, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# the cinematic moment
+	var bars: Array = []   # letterbox: two black bars grow in
+	for top in [true, false]:
+		var r := ColorRect.new()
+		r.color = Color.BLACK
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.anchor_left = 0.0
+		r.anchor_right = 1.0
+		r.anchor_top = 0.0 if top else 1.0
+		r.anchor_bottom = 0.0 if top else 1.0
+		r.offset_top = 0.0
+		r.offset_bottom = 0.0
+		hud.add_child(r)
+		create_tween().tween_property(r, "offset_bottom" if top else "offset_top", 90.0 if top else -90.0, 0.45)
+		bars.append(r)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.95, 0.88)
+	glow.light_energy = 0.0
+	glow.omni_range = 2.5
+	add_child(glow)
+	glow.global_position = p.global_position + Vector3(0, 0.4, 0.3)
+	create_tween().tween_property(glow, "light_energy", 1.3, 0.6)
+	var sparkle := CPUParticles3D.new()
+	sparkle.amount = 26
+	sparkle.lifetime = 1.2
+	sparkle.mesh = Fx.quad(0.03, true)
+	sparkle.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	sparkle.emission_sphere_radius = 0.22
+	sparkle.gravity = Vector3(0, 0.15, 0)
+	sparkle.initial_velocity_min = 0.02
+	sparkle.initial_velocity_max = 0.12
+	sparkle.color = Color(1, 1, 1, 0.9)
+	add_child(sparkle)
+	sparkle.global_position = p.global_position
+	play_sound("sting_boss", -6.0, 1.3)
+	var start_a := yaw + 0.6
+	var t := 0.0
+	var dur := 3.0
+	while t < dur:
+		var k := t / dur
+		var a := start_a - 1.3 * smoothstep(0.0, 1.0, k)
+		var r_cam := lerpf(1.25, 0.85, k)
+		cam_shot = { "pos": p.global_position + Vector3(sin(a) * r_cam, 0.12 + 0.1 * k, cos(a) * r_cam), "look": p.global_position, "snap": true }
+		p.rotation.y += get_process_delta_time() * 1.4
+		p.rotation.x = sin(t * 1.3) * 0.25
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	cam_shot = null
+	var gl := create_tween()
+	gl.tween_property(glow, "light_energy", 0.0, 0.3)
+	gl.tween_callback(glow.queue_free)
+	sparkle.emitting = false
+	get_tree().create_timer(1.5).timeout.connect(sparkle.queue_free)
+	for r in bars:
+		var out := create_tween()
+		out.tween_property(r, "modulate:a", 0.0, 0.35)
+		out.tween_callback(r.queue_free)
+	# the toss
 	var to := dulbers.global_position + Vector3(0, 1.0, 0)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(p, "global_position:x", to.x, 0.6)
 	tw.tween_property(p, "global_position:z", to.z, 0.6)
 	tw.tween_property(p, "global_position:y", to.y + 1.2, 0.3).set_ease(Tween.EASE_OUT)
 	tw.chain().tween_property(p, "global_position:y", to.y, 0.3).set_ease(Tween.EASE_IN)
+	tw.tween_property(p, "rotation:x", p.rotation.x + 8.0, 0.6)
 	await tw.finished
 	p.queue_free()
 	play_sound("sfx_chug_loop", -8.0, 1.6)   # (gulp)
@@ -2013,6 +2138,20 @@ func _shot_tour() -> void:
 		ending = "party"
 		await _credits()
 		print("CREDITS DONE")
+		get_tree().quit()
+		return
+	if OS.get_environment("SUMMIT_TOUR") == "fentocy":   # just the fentocy moment (12/02): pictures mid close-up + Dulbers gone
+		fade.color.a = 0.0
+		busy = false
+		place_party(EVENT_SPOTS["shrine"] + Vector3(-3.0, 0, 3.0), Vector3(1, 0, -1))
+		dulbers = spawn_npc("dulbers", "Dulbers Frint", "dulbers", 1.3, leader.global_position + Vector3(2.5, 0, -1.5))
+		await wait(1.0)
+		_fentocy()
+		await wait(1.6)
+		await shot("fentocy_1_closeup")
+		while dulbers.visible:
+			await wait(0.2)
+		print("FENTOCY dulbersDead=", Game.flag("dulbersDead"), " cam back=", cam_shot == null)
 		get_tree().quit()
 		return
 	if OS.get_environment("SUMMIT_TOUR") == "og":   # just the OG Metocy close-up (Ebain 11/24)
