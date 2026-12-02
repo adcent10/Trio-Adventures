@@ -21,6 +21,7 @@ const CAR_POS := Vector3(-6.5, 0, 6.0)
 const CAR_YAW := 0.5
 const SIGN_POS := Vector3(-2.6, 0, 9.5)
 const BOOMBOX_POS := Vector3(-2.9, 0, -2.2)
+var course: BoolageCourse
 
 # The TV's videos: VideoCatalog (scenes + Cave TV episodes, 11/30)
 
@@ -136,16 +137,18 @@ func _configure() -> void:
 	night = true
 	light_dir = Vector3(-0.45, 0.32, -0.83)
 	clear_radius = 8.5
-	for i in 12:   # a dirt road south, where the F80 parks
+	for i in 20:   # a dirt road south, where the F80 parks, on to the speedway (12/02)
 		var z := 4.0 + i * 2.4
-		path_pts.append(Vector2(-4.0 + sin(z * 0.3) * 1.4, z))
+		path_pts.append(Vector2(-4.0 + sin(z * 0.3) * 1.4 * clampf((46.0 - z) / 10.0, 0.0, 1.0), z))
+	path_pts.append(Vector2(-4.5, 54.0))
 	path_width = 3.2
 	subtitle = "Boolage Mode — the spot"
 	party_ids = ["skorn", "lykor", "xylo"]
 	party_start = [Vector3(-1.2, 0, 3.4), Vector3(-3.4, 0, 1.0), Vector3(1.6, 0, 2.6)]
 	leader_id = "skorn"
 	noise.frequency = 1.0
-	bounds = Rect2(-24, -22, 48, 54)
+	bounds = Rect2(-44, -22, 88, 126)   # (12/02) down to the speedway (boolage_course.gd)
+	terrain_style = { "mound_rect": Rect2(-20, -18, 40, 30), "dirt_rects": [BoolageCourse.RECT] }   # no mounds on the course, all dirt
 	terrain_hills = true   # (1.0) Terrain3D ground + 3D trees (terrain_hills.gd)
 
 func _build_level() -> void:
@@ -153,6 +156,7 @@ func _build_level() -> void:
 	add_glow(FIRE_POS, Color(1.0, 0.72, 0.48), 11.0, func(): return fire_light.light_energy / 3.0, true)
 	_build_forest()
 	_build_hangout()
+	course = BoolageCourse.build(self)   # (Ebain 12/02) the driving course, down the road south
 	amb = Ambience.new()   # the ASMR: Ebain's campfire recording + crickets (no spooky night bed here)
 	add_child(amb)
 	amb.setup(FIRE_POS)
@@ -197,13 +201,15 @@ func _build_forest() -> void:
 		var p := Vector3(cos(a) * r, 0, sin(a) * r)
 		if p.z > 2.0 and absf(p.x + 4.0) < 5.0:   # keep the road clear
 			continue
+		if BoolageCourse.RECT.grow(4.0).has_point(Vector2(p.x, p.z)):   # and the speedway
+			continue
 		card("tree_%d" % (rng.randi() % 4 + 1), rng.randf_range(6.0, 9.5), p, rng.randf() < 0.5, true, 0.5 if r < 32.0 else 0.0)
 		placed += 1
 	for k in 40:
 		var a := rng.randf() * TAU
 		var r := rng.randf_range(9.0, 36.0)
 		var p := Vector3(cos(a) * r, 0, sin(a) * r)
-		if p.z > 2.0 and absf(p.x + 4.0) < 4.0:
+		if (p.z > 2.0 and absf(p.x + 4.0) < 4.0) or BoolageCourse.RECT.grow(2.0).has_point(Vector2(p.x, p.z)):
 			continue
 		card("bush_%d" % (rng.randi() % 3 + 1), rng.randf_range(1.3, 2.2), p, rng.randf() < 0.5, true)
 	for k in 14:
@@ -218,7 +224,7 @@ func _build_forest() -> void:
 	var mtn_m := Util.mat(Color(0.03, 0.035, 0.06))
 	for k in 16:
 		var a := k / 16.0 * TAU + rng.randf_range(-0.15, 0.15)
-		var r := rng.randf_range(85, 110)
+		var r := rng.randf_range(85, 110) + (75.0 if sin(a) > 0.1 else 0.0)   # (12/02) pushed back behind the speedway
 		var cmh := CylinderMesh.new()
 		cmh.top_radius = 0.0
 		cmh.bottom_radius = rng.randf_range(22, 38)
@@ -325,8 +331,23 @@ func _build_hangout() -> void:
 		sl.position = p
 		add_child(sl)
 	# the road sign
-	wood_sign("boolage_sign", "WHERE TO?", SIGN_POS, 0.4, 2.0, 0.6, true)   # DRAFT
+	wood_sign("boolage_sign", "WHERE TO?", SIGN_POS + Vector3(0, 1.25, 0), 0.4, 2.0, 0.6, true)   # DRAFT (12/02: was at y 0, half in the ground)
 	Util.static_cyl(self, SIGN_POS, 0.2)
+	# (12/02) a little lantern hanging on the sign so you can read it at night
+	var lantern := Util.mat(Color(1.0, 0.75, 0.4))
+	lantern.emission_enabled = true
+	lantern.emission = Color(1.0, 0.7, 0.35)
+	lantern.emission_energy_multiplier = 3.0
+	var lb := BoxMesh.new()
+	lb.size = Vector3(0.16, 0.22, 0.16)
+	var fwd := Vector3(sin(0.4), 0, cos(0.4))
+	Util.add_mesh(self, lb, lantern, SIGN_POS + Vector3(0, 1.85, 0) + fwd * 0.25)
+	var sl := OmniLight3D.new()
+	sl.light_color = Color(1.0, 0.75, 0.45)
+	sl.light_energy = 1.4
+	sl.omni_range = 4.5
+	add_child(sl)
+	sl.global_position = SIGN_POS + Vector3(0, 1.8, 0) + fwd * 0.7
 
 func _level_process(_delta: float) -> void:
 	fire_light.light_energy = 3.0 * (1.0 + noise.get_noise_1d(t * 9.0) * 0.33 + noise.get_noise_1d(t * 31.0) * 0.13)
@@ -397,14 +418,30 @@ func _drive_menu() -> void:
 	for a in open_areas():
 		var area: Array = a
 		rows.append({ "text": area[1], "pick": func(): go["a"] = area; _close_m() })
+	rows.append({ "text": BoolageCourse.NAME.capitalize() + " (down the road)", "pick": func(): go["a"] = ["speedway"]; _close_m() })   # DRAFT name
 	rows.append({ "text": "Stay here", "pick": func(): _close_m() })
 	await _bl_menu("WHERE TO?", rows, "Places your run has opened up. Get in the F80 first if you want to bring it.")
 	if go["a"].is_empty():
+		return
+	if go["a"][0] == "speedway":   # same area: hop to the start line, in the car
+		await fade_out(0.4)
+		_to_speedway()
+		fade_in(0.5)
 		return
 	busy = true
 	freeze_all(true)
 	await fade_out(0.6)
 	Game.travel(go["a"][2], go["a"][3], leader.id)
+
+func _to_speedway() -> void:
+	var at := Vector3(BoolageCourse.START_X - 6.0, 0, BoolageCourse.C.z - 16.0)
+	if car_drive and car_drive.car and not car_drive.driving:
+		car_drive.car.global_position = at
+		leader.global_position = at
+		car_drive.enter()
+	for u in party:
+		u.global_position = at
+	cam_target = at
 
 func _boombox_menu() -> void:
 	var rows := []
@@ -458,12 +495,52 @@ func _resume(r: Dictionary) -> void:   # driving back in from an area (fast trav
 	objective("Chill by the fire, watch the TV, or take the F80 out. No fights, no saves.", Vector3.INF)
 
 # ---------------------------------------------------------------- test tour
+# The speedway (12/02): hop to the start in the car, hit the big jump (airtime), drive a lap through every zone.
+func _course_test() -> bool:
+	var good := true
+	_to_speedway()
+	await wait(0.6)
+	print("COURSE in car=", car_drive.driving, " hud=", course.hud.visible)
+	good = good and car_drive.driving
+	await shot("bl_4_speedway")
+	leader.global_position = Vector3(-17.5, 0, BoolageCourse.C.z)
+	target_yaw = 0.0
+	yaw = 0.0
+	await wait(0.4)
+	auto_dir = Vector3(1, 0, 0)
+	var top := 0.0
+	var car_top := 0.0
+	var t0 := 0.0
+	while t0 < 2.4:
+		await get_tree().physics_frame
+		t0 += get_physics_process_delta_time()
+		top = maxf(top, leader.global_position.y)
+		car_top = maxf(car_top, car_drive.car.global_position.y)
+	auto_dir = Vector3.ZERO
+	print("COURSE jump: highest driver y %.2f, car y %.2f, landed at x %.1f y %.2f" % [top, car_top, leader.global_position.x, leader.global_position.y])
+	good = good and top > 2.0 and car_top > 2.0 and leader.global_position.y < 0.6 and leader.global_position.x > 0.0   # cleared the gap
+	await shot("bl_5_after_jump")
+	for p in [Vector3(BoolageCourse.START_X - 4, 0, 58), Vector3(BoolageCourse.START_X, 0, 58), Vector3(28, 0, 74), Vector3(0, 0, 90), Vector3(-28, 0, 74), Vector3(BoolageCourse.START_X - 4, 0, 58), Vector3(BoolageCourse.START_X, 0, 58)]:
+		leader.global_position = p
+		await wait(1.3)
+	print("COURSE laps=", course.laps, " last=", BoolageCourse.fmt(course.last))
+	good = good and course.laps == 1
+	return good
+
 func _shot_tour() -> void:
 	if OS.get_environment("BOOLAGE_TOUR") == "":
 		get_tree().quit()
 		return
 	var ok := true
 	fade.color.a = 0.0
+	if OS.get_environment("BOOLAGE_TOUR") == "sign":   # just the WHERE TO? sign, up close
+		place_party(SIGN_POS + Vector3(0.8, 0, -2.2), Vector3(0, 0, 1))
+		target_yaw = 0.4
+		yaw = 0.4
+		await wait(1.0)
+		await shot("bl_sign")
+		get_tree().quit()
+		return
 	await wait(1.0)
 	await shot("bl_1_spot")
 	place_party(COUCH_POS + Vector3(-1.5, 0, 2.5), Vector3(1, 0, -1))
@@ -478,6 +555,7 @@ func _shot_tour() -> void:
 	if car_drive == null or car_drive.car == null:
 		print("BOOLAGE FAIL: no F80 at the spot")
 		ok = false
+	ok = ok and await _course_test()
 	var res := await fight("goblins")
 	print("BOOLAGE fight -> ", res)
 	if res != "fled":
