@@ -91,7 +91,7 @@ Asar records them. Lines marked *dynamic* change per run: the studio sees the fa
   exposed my whole business.") · "And I KNOW y'all still got my midtocy." · "Where the goblins at? Y'all scared without
   the goblins?" · "Good boy." · "…Free midtocy? Y'all finally learning." · "*sniffling* Y'all gon' hear from Dulbmeethus
   about this…"
-- **Mattias:** "Welcome to da crib folk, …" (*dynamic* middle, see `DYN_MATTIAS_WELCOME`) · "Thank you folk." · "Here yall
+- **Mattias (real voice: Asar 12/1, all but "You had called?", the Pass speech and the echoing Summit line):** "Welcome to da crib folk, …" (*dynamic* middle, see `DYN_MATTIAS_WELCOME`) · "Thank you folk." · "Here yall
   go folk, have at it." · "Bet." · "Oh okay." · "Get lost midget fucker!" · "I should have never underestimated the trio." ·
   "Y'all must be geeking off that midtocy to think you could defeat me." · "Now peep this, folk. What if we gave every
   goblin some metocy?" (plus "Peep the song first folk, shit is gas", still unrecorded)

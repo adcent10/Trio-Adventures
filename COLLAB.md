@@ -9,7 +9,6 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
-- [asar] Mattias: Asar's own voice takes (34 lines) replace the cloned voice
 - [ebain] Better 3D trees (real bark + leaf textures, game-weight)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
@@ -106,6 +105,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 <!-- Files someone is editing right now. Remove your lines when you merge. -->
 
 ## Log (newest first)
+- **12/1 [asar] Metocin Mattias is Asar's real voice now (34 of 37 lines).** Asar's recordings replace the cloned takes in `assets/voices/mattias/` (same file names, so `voice_index.gd` is unchanged). FX on every take: pitch -2 st (formants kept), speed 1.01x, warmer EQ, light campfire reverb + faint 155 ms echo, loudness matched (-15.8 LUFS). Still cloned: "You had called?", "My beloved trio. I've came to tell you…" (the Pass), "*echoing* Impressive, my beloved trio…" (Summit). Don't regenerate Mattias lines with TTS over these.
 - **[ebain] 11/30 night: explorer bot runs + a bot fix.** 3 local runs at 10x (~6 h of play from camp, the Mart and the library): Chapter 1 finished 4 times, no game problems. The only problem was the bot's own: the library's `BookUI` sits on `MenuUI.stack` but has no `rows`, so `explorer_bot_player.gd _menu` errored in a loop (6,485x); it now reads ~3 s and closes non-list UIs. Also: `FIGHT=goblins AUTO_LOSE=1` loops forever by design (story fights retry), noted in TIPS.
 - **[ebain] 11/30 night: 1.0 ship prep + sweep done.** Title footer shows `v1.0` (+ `(build <commit>)` in downloads): **project.godot (hot spot): `config/version="1.0"` only**; `export_presets.cfg` exe file/product version 1.0.0.0; `title.gd version_text()`. `README.md` rewritten for players (download, SmartScreen, controls, saves, crash reports) + a short dev section; new `RELEASE_NOTES.md`. Sweep: 7 test scripts + ~60 tours, 0 script errors (details in RELEASE_1.0 B). Size: zip 1.27 GB / pck 1.42 GB, nothing big unused, TV re-encode not worth it. v1.0 tag waits for Ebain.
 - **[ebain] 11/30 New Game intro cutscene.** Ebain's 2 Flow Studio clips (`Downloads/brainstorming session with gemini/cinematic intro cutscene 1+2.mp4`) stitched → `assets/video/intro_caelid.ogv` (25 s), plays at the very start of a new game (camp `_begin`, before the chapter card). Ebain approved the serious "From Caelid to Chudmoor" script: `CampScript.INTRO_SUBS`, shown as subtitles; `VideoCutscene.play()` got an optional `subs` arg that also plays each line's narrator file once it exists. Camp opener now "Chudmoor. Night. ..." (Ebain), still on the old Caelid take until the new one is imported. Voice batch: `tools/voice_batches/2026-11-30_intro` (also copied to Ebain's `trio_tts`: `intro.bat`).
