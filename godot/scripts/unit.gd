@@ -76,7 +76,10 @@ func setup(_id: String, _name: String, tex: Texture2D, h: float) -> void:
 		sprite.visible = false   # _sync_body shows it again in fights / poses
 
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
+	if has_meta("kick_vy"):   # a launch (Boolage speedway kickers, 12/02): beats the on-floor reset for one frame
+		velocity.y = float(get_meta("kick_vy"))
+		remove_meta("kick_vy")
+	elif not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
 		velocity.y = -0.5

@@ -11,6 +11,7 @@ const MP4_URL := "https://github.com/adcent10/Trio-Adventures/releases/download/
 
 # Story scenes (cutscenes): [id, title, story flag that means you saw it ("" = only Game.progress)]
 const SCENES := [
+	["intro_caelid", "The Opening · Chudmoor", "campLit"],   # (12/02) the New Game intro (camp.gd INTRO_VIDEO)
 	["map_burn", "Scene 1 · The Map Burns", "campLit"],
 	["troll_hut_in", "The Troll's Hut", "xyloInHut"],
 	["troll_hut_love", "Love & Light", "xyloInHut"],

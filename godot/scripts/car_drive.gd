@@ -276,7 +276,7 @@ func _process(delta: float) -> void:
 		var want := atan2(v.x, v.z)
 		_yaw = lerp_angle(_yaw, want, clampf(delta * 7.0, 0.0, 1.0))
 	car.rotation.y = _yaw
-	car.global_position = Vector3(L.global_position.x, lv.mound_y(L.global_position), L.global_position.z)
+	car.global_position = Vector3(L.global_position.x, maxf(lv.mound_y(L.global_position), L.global_position.y), L.global_position.z)   # (12/02) follows the driver up ramps / in the air
 	_engine_mix(v.length(), delta)
 	Game.flags["car_area"] = lv.area_key()   # leave the area while driving and the car comes with you
 	Game.flags["car_pos"] = car.global_position
