@@ -383,7 +383,7 @@ static func _ride(lv: Node) -> void:
 
 
 # ---------------------------------------------------------------- Rat Hawk: Charis on a slot the whole time (Ebain 11/28)
-# Once you've seen him there and he's off screen, he switches to Ebain's new picture (charis_casino.png), for good.
+# (Asar 12/02) He's Asar's full-body photo (charis_casino.png: ticket + shot) from the start, no more off-screen swap.
 const CASINO_TEX := "res://assets/characters/charis_casino.png"
 static func casino_spawn(lv: Node) -> Unit:
 	if not Game.flag("f80Done") or str(Game.flags.get("ratsDone", "")) == "":
@@ -400,29 +400,21 @@ static func casino_spawn(lv: Node) -> Unit:
 	tag.modulate = Color("#ffcf9a")
 	tag.position = Vector3(0, 2.05, 0)
 	c.add_child(tag)
-	if Game.flag("charisSwapped"):
-		_casino_swap(c)
+	_casino_swap(c)
 	return c
 
 static func casino_interactable(c: Unit) -> Dictionary:
 	return { "id": "charis_slot", "label": "Charis", "verb": "Talk to", "node": c, "h": 2.1, "r": 2.0,
-		"steps": FS.SLOT_TALK_SWAPPED if Game.flag("charisSwapped") else FS.SLOT_TALK }
+		"steps": FS.SLOT_TALK }
 
-static func casino_process(lv: Node, c: Unit) -> void:
-	if c == null or Game.flag("charisSwapped") or lv.leader == null:
-		return
-	var seen: bool = lv.cam.is_position_in_frustum(c.global_position + Vector3(0, 1.0, 0)) and lv.leader.global_position.distance_to(c.global_position) < 14.0
-	if seen:
-		Game.set_flag("charisSlotSeen")
-	elif Game.flag("charisSlotSeen") and (not lv.cam.is_position_in_frustum(c.global_position + Vector3(0, 1.0, 0)) or lv.leader.global_position.distance_to(c.global_position) > 24.0):
-		Game.set_flag("charisSwapped")
-		_casino_swap(c)
+static func casino_process(_lv: Node, _c: Unit) -> void:
+	pass   # (Asar 12/02) the off-screen look swap is gone: he's the photo from the start
 
 static func _casino_swap(c: Unit) -> void:
 	if ResourceLoader.exists(CASINO_TEX):
 		c.base_tex = load(CASINO_TEX)
-		c.base_h = 1.6
-		c.set_pose(c.base_tex, 1.6)
+		c.base_h = 1.8   # full-body photo now (was a waist-up crop at 1.6)
+		c.set_pose(c.base_tex, 1.8)
 
 # Morgana's run: he trots to the next spot when you're close, waits for you at each stop, and sits at the end.
 class F80Hunt extends Node:

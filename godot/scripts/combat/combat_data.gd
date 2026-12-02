@@ -17,7 +17,7 @@ const PARTY := {
 			"bonus": { "name": "Throw Sum Shi", "desc": "Rolls a d6 for what he throws: 1 his own boot (ow), 2 a rock, 3 Lykor's conditioner (Down Bad), 4 a Beezy keg (Cooked), 5 a goblin (big break damage), 6 a shopping cart (stuns). Cooldown 2.", "pose": "skorn_throw", "ph": 1.05, "kind": "throw", "power": 10, "cd": 2, "timed": true, "downbad": 0.4 },
 			"ult": { "name": "FULL CRASH OUT", "desc": "Rolls TWO dice. 7 damage per pip and strips their buffs. Doubles do something extra.", "pose": "skorn_crashout", "ph": 1.0, "kind": "fullcrash" },
 		},
-		"learn": { 3: { "name": "Bussy Mist", "desc": "Hits them with the Bussy Mist. 16 damage, and they're so shook their next turn comes later. Cooldown 2. (Learned at Level 3)", "pose": "skorn_slap", "ph": 0.85, "kind": "hit", "power": 16, "cd": 2, "fx": "slap", "timed": true, "delay": 0.6 } },   # names: Asar 11/25 · desc DRAFT
+		"learn": { 3: { "name": "Bussy Mist", "desc": "Hits them with the Bussy Mist. 16 damage, and they're so shook their next turn comes later. Cooldown 2. (Learned at Level 3)", "pose": "skorn_bussy_mist", "ph": 0.82, "kind": "hit", "power": 16, "cd": 2, "fx": "slap", "timed": true, "delay": 0.6 } },   # names: Asar 11/25 · desc DRAFT · Bussy Mist pose: Asar's picture 12/02
 	},
 	"lykor": {
 		"name": "Lykor", "hp": 70, "spd": 12, "hp_label": "Aura", "meter_label": "Aura Farming",

@@ -157,10 +157,7 @@ const RIDE_ARRIVE := [
 	{ "who": "charis", "line": "Keys are in it. Scratch it and I'll know." }, # DRAFT (the car's theirs to drive now)
 ]
 const SLOT_TALK := [
-	{ "who": "charis", "line": "Don't talk to me. I'm in the zone." }, # DRAFT
-]
-const SLOT_TALK_SWAPPED := [
-	{ "who": "charis", "mood": "happy", "line": "I'm UP. I'm so up right now." }, # DRAFT (after he switches looks)
+	{ "who": "charis", "mood": "happy", "line": "Ayy we won big boys." }, # Asar
 ]
 
 # ---- Pull Up (combat) + the car

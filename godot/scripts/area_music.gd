@@ -56,6 +56,8 @@ func _process(delta: float) -> void:
 	match state:
 		"full": target = maxf(SILENT, volume_db + gain_db)
 		"ducked": target = maxf(SILENT, duck_db + gain_db)
+	if get_meta("car_quiet", false):   # (Asar 12/02) driving with the stereo off: the area song sits lower
+		target = maxf(SILENT, target - 6.0)
 	if get_meta("radio_duck", false):   # the F80's car stereo is playing (car_drive.gd)
 		target = SILENT
 	# the song starts the first time it's wanted (so it begins at the top when free roam opens), then never stops

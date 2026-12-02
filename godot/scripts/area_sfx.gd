@@ -43,6 +43,8 @@ func _fighting() -> bool:
 func _process(d: float) -> void:
 	if lv == null or Game.title_mode or lv.leader == null:
 		return
+	if lv.car_drive and lv.car_drive.driving:   # (Asar 12/02) in the F80: no bush rustles or random birds/gusts
+		return
 	_wait -= d
 	if _wait <= 0.0:
 		var s := _which()

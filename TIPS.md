@@ -44,6 +44,8 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
   `"voice": "none"` until it has its own take; the dialogue map then shows it as "no mp3".
 
 ## Godot gotchas
+- [asar] Anything the party sits inside (the F80) needs `set_meta("no_fade", true)` on its root, or level.gd's wall fade sees it between the camera and the leader and fades it.
+- [asar] Keying a green-screen photo where the subject has dark/greenish parts (Skorn's pants, the Bussy Mist smoke): build a solid silhouette (non-green pixels, close + flood-fill holes) and only key softly outside it, or the dark clothes go see-through.
 - [asar] A level that overrides `current_interactables()` (camp.gd) must still add `LostPages.interactable(self)` etc., or lore pages there can't be picked up.
 - [asar] Walking units across the trail creek: route them over the bridge with waypoints (`trail.gd _walk_route`); the creek's static boxes at x ±9 stop a straight `walk_to`, and the unit just times out.
 - [ebain] `Bestiary.ENTRIES[].match` is positional: `[name, tex, ai]`. An alternate spelling goes in a separate entry or the name check, never in slot 2 (it's compared to the enemy's `tex`).

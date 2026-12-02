@@ -56,7 +56,12 @@ func _setup() -> void:
 		Game.flags["car_pos"] = Vector3.INF
 	if str(Game.flags.get("car_area", "mart")) != here:
 		return
-	await _wait_free()
+	# (Asar 12/02) driving in: the car is there from the first frame (it used to wait out the area's opening
+	# dialogue, so the trio walked around on foot until it ended). A parked car still waits for a free moment.
+	if Game.flag("inCar"):
+		await _wait_leader()
+	else:
+		await _wait_free()
 	if not is_inside_tree() or not is_instance_valid(lv) or lv.leader == null:
 		return
 	var p: Vector3 = Game.flags.get("car_pos", Vector3.INF)
@@ -85,6 +90,14 @@ func _wait_free() -> void:
 			return
 		await tree.create_timer(0.3).timeout
 
+func _wait_leader() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	await tree.process_frame
+	while is_inside_tree() and is_instance_valid(lv) and lv.leader == null:
+		await tree.process_frame
+
 func _side() -> Vector3:
 	var r: Vector3 = lv.cam.global_transform.basis.x
 	r.y = 0.0
@@ -93,6 +106,7 @@ func _side() -> Vector3:
 func _spawn(p: Vector3, yaw: float) -> void:
 	car = Node3D.new()
 	car.name = "CharisF80"
+	car.set_meta("no_fade", true)   # (Asar 12/02) the wall fade made the car see-through: the leader is inside it
 	lv.add_child(car)
 	car.global_position = Vector3(p.x, lv.mound_y(p), p.z)
 	_yaw = yaw
@@ -159,10 +173,13 @@ func enter(carry := false) -> void:
 			Game.remove_meta("car_radio")
 		_startup_t = 5.6   # the startup clip (crank, flare, settle) plays out unless you drive off
 		_rev_cd = 2.2
-		lv.play_sound("f80_engine_start", -4.0)
+		lv.play_sound("f80_engine_start", -11.0)   # (Asar 12/02) was -4: too much on top of the music
 	if not Game.flag("f80Drove"):
 		Game.set_flag("f80Drove")
 		lv.show_toast(F80.FS.CAR_GET_IN + "  [E] get out · [R] stereo · hold Run to floor it", 3.5)
+	_stereo_box_show(true)
+	for n in lv.find_children("*", "AreaMusic", true, false):
+		n.set_meta("car_quiet", true)
 
 func exit() -> void:
 	if not driving:
@@ -196,6 +213,9 @@ func exit() -> void:
 	engine = null
 	idle = null
 	_radio_stop()
+	_stereo_box_show(false)
+	for n in lv.find_children("*", "AreaMusic", true, false):
+		n.set_meta("car_quiet", false)
 	_park_save()
 
 # Switching characters while driving (Ebain 11/30: you phased through the map): the riders have no collision, so the
@@ -238,6 +258,7 @@ func _park_save() -> void:
 func _process(delta: float) -> void:
 	if Game.changing or not is_instance_valid(lv) or not is_instance_valid(lv.leader):
 		return
+	_stereo_box_tick(delta)
 	if driving and is_instance_valid(radio):   # driving into the next area keeps the song going from here (11/28)
 		Game.set_meta("car_radio", [radio_song, radio.get_playback_position()])
 	if not driving or car == null or not is_instance_valid(car):
@@ -328,6 +349,7 @@ func _radio_play(id: String) -> void:
 	radio.play()
 	radio_song = id
 	_duck_area_music(true)
+	_stereo_box_refresh()
 
 func _radio_stop() -> void:
 	if Game.has_meta("car_radio"):
@@ -337,6 +359,7 @@ func _radio_stop() -> void:
 	radio = null
 	radio_song = ""
 	_duck_area_music(false)
+	_stereo_box_refresh()
 
 func _duck_area_music(on: bool) -> void:
 	for n in lv.find_children("*", "AreaMusic", true, false):
@@ -344,3 +367,85 @@ func _duck_area_music(on: bool) -> void:
 
 func is_radio_on() -> bool:
 	return is_instance_valid(radio)
+
+
+# ---------------------------------------------------------------- the stereo box (Asar 12/02, idea #1)
+# While you drive, a little car-stereo panel sits bottom-left so you can tell there's music: "Off · [R] play music",
+# or the song that's on with bouncing level bars. Hidden during dialogue/menus.
+var _box: PanelContainer
+var _box_song: Label
+var _box_hint: Label
+var _box_bars: Array = []
+var _box_t := 0.0
+
+func _stereo_box_show(on: bool) -> void:
+	if on and _box == null and is_instance_valid(lv) and lv.get("hud"):
+		_box = PanelContainer.new()
+		_box.name = "CarStereoBox"
+		_box.add_theme_stylebox_override("panel", UITheme.panel(0.82))
+		_box.anchor_top = 1.0
+		_box.anchor_bottom = 1.0
+		_box.offset_left = 20
+		_box.offset_bottom = -40
+		_box.offset_top = -40
+		_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		_box.add_child(row)
+		var bars := HBoxContainer.new()   # 4 level bars: flat when off, bouncing when a song plays
+		bars.add_theme_constant_override("separation", 3)
+		bars.custom_minimum_size = Vector2(26, 30)
+		bars.alignment = BoxContainer.ALIGNMENT_CENTER
+		for i in 4:
+			var b := ColorRect.new()
+			b.color = Color("#ff9a3c")
+			b.custom_minimum_size = Vector2(4, 4)
+			b.size_flags_vertical = Control.SIZE_SHRINK_END
+			bars.add_child(b)
+			_box_bars.append(b)
+		row.add_child(bars)
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 0)
+		row.add_child(col)
+		var head := UITheme.lbl("F80 STEREO", 13, Color("#ff9a3c"), UITheme.head_font())
+		col.add_child(head)
+		_box_song = UITheme.lbl("", 17, "text")
+		col.add_child(_box_song)
+		_box_hint = UITheme.lbl("", 13, Color(1, 1, 1, 0.7))
+		col.add_child(_box_hint)
+		lv.hud.add_child(_box)
+		_stereo_box_refresh()
+		UITheme.fade_in(_box)
+	elif not on and _box != null:
+		if is_instance_valid(_box):
+			_box.queue_free()
+		_box = null
+		_box_bars.clear()
+
+func _stereo_box_refresh() -> void:
+	if _box == null or not is_instance_valid(_box):
+		return
+	var key := Keybinds.key_name(Keybinds.key_of("radio"))
+	if is_radio_on():
+		var title := radio_song
+		for s in LibraryUI.SONGS:
+			if s["id"] == radio_song:
+				title = s["title"]
+		_box_song.text = title
+		_box_hint.text = "[%s] / X  change song" % key
+	else:
+		_box_song.text = "Off"
+		_box_hint.text = "[%s] / X  play music" % key
+
+func _stereo_box_tick(delta: float) -> void:
+	if _box == null or not is_instance_valid(_box):
+		return
+	_box.visible = driving and not lv.busy and not lv.dialogue.active
+	_box_t += delta
+	var on := is_radio_on()
+	for i in _box_bars.size():
+		var h := 4.0
+		if on:
+			h = 6.0 + 20.0 * absf(sin(_box_t * (5.0 + i * 1.7) + i * 1.3)) * (0.55 + 0.45 * absf(sin(_box_t * 1.9 + i)))
+		(_box_bars[i] as ColorRect).custom_minimum_size.y = lerpf((_box_bars[i] as ColorRect).custom_minimum_size.y, h, clampf(delta * 14.0, 0.0, 1.0))
