@@ -14,11 +14,15 @@ const FLAT := 0.0      # terrain height inside the play space (= the collision f
 # [merged tree, height in metres on the hills, how often]. An area loads only the kinds it uses (tree_kinds +
 # card_trees), as mesh assets 0..n-1 in that order, then the grass blades (ids must stay contiguous).
 # Poly Haven CC0 (real textures, assets/models/trees/ph/): quiver trees + searsia scrub: the Pass.
-const TREES := [["silver_birch", 8.8, 2], ["olive_tree", 8.2, 1], ["scots_pine", 9.6, 3], ["norway_spruce", 9.6, 3], ["dead_quiver_trunk", 5.2, 1],
+# (Ebain 12/01, better trees) broadleaf_a/b, spruce_gen, pine_gen, fir_young: grown by tools/make_trees.gd (Poly Haven bark +
+# real-leaf / painted-needle cards, ~1-10k tris) in place of the old Innerscene models (plain colour swatches, ~20k tris).
+const TREES := [["broadleaf_a", 8.0, 2], ["broadleaf_b", 9.0, 2], ["pine_gen", 10.5, 3], ["spruce_gen", 10.0, 3], ["fir_young", 5.0, 2],
+	["dead_quiver_trunk", 5.2, 1],
+	["silver_birch", 8.8, 2], ["olive_tree", 8.2, 1], ["scots_pine", 9.6, 3], ["norway_spruce", 9.6, 3],
 	["quiver_tree_01", 6.5, 3], ["quiver_tree_02", 5.0, 3], ["searsia_lucida", 3.2, 2]]
 # 3D rocks on the hills (Poly Haven CC0, assets/models/<id>/): [model, how often, smallest m, biggest m] (rocks + mounds, Ebain 12/01)
 const ROCKS := [["boulder_01", 3, 0.8, 3.2], ["rock_07", 2, 0.5, 2.4], ["rock_09", 1, 0.4, 1.6]]
-const FOREST := ["silver_birch", "olive_tree", "scots_pine", "norway_spruce", "dead_quiver_trunk"]
+const FOREST := ["broadleaf_a", "broadleaf_b", "pine_gen", "spruce_gen", "fir_young", "dead_quiver_trunk"]
 const DEFAULT := {
 	"margin": 6.0,          # flat strip past the walkable edge before the slope starts
 	"rise": 14.0,           # how high the hills get
@@ -32,7 +36,7 @@ const DEFAULT := {
 	"auto_slope": 1.2,      # lower = rock shows on gentler slopes
 	"grass": 1.1,           # grass blades per square metre on the grass (0 = none)
 	"dirt_tint": Color(0.95, 0.85, 0.72),
-	"card_trees": ["norway_spruce", "scots_pine", "norway_spruce", "olive_tree", "scots_pine", "silver_birch"],   # what tree cards turn into
+	"card_trees": ["spruce_gen", "pine_gen", "spruce_gen", "broadleaf_a", "fir_young", "broadleaf_b"],   # what tree cards turn into
 	"valleys": [],          # extra valleys: [[Vector2 from, Vector2 to], ...]
 	"rocks": 70,            # 3D rocks on the slopes + along the foot of the hills (0 = none)
 	"mounds": 4,            # gentle walkable mounds inside the play space, only where nothing stands (0 = none)
