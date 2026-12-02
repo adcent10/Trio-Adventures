@@ -1017,6 +1017,7 @@ func _leave() -> void:
 		focus_override = null
 	objective("Head east toward the Giant's Pass.", EXIT_POS)
 	Game.set_flag("martDone")
+	F80.after_mart(self)   # (Ebain 12/02) Dulbers pulled you in over Charis's keys: they're by the door now
 
 # ---------------------------------------------------------------- coming back later (Game.travel / saves)
 # Dulbers is gone (escaped, beaten or vanished) in every ending, so the shop is just empty and you can walk in.
@@ -1605,6 +1606,22 @@ func _tour_talk(id: String, picks: Array) -> void:
 	if guard >= 400:
 		print("F80 TOUR BUG: stuck talking to ", id)
 
+# Click through whatever dialogue is running (or starts) until it's over; choices take the next index from `picks`.
+func _tour_click(picks: Array) -> void:
+	var guard := 0
+	while (busy or dialogue.active) and guard < 900:
+		guard += 1
+		await wait(0.25)
+		if not dialogue._choices.is_empty():
+			var k: int = picks.pop_front() if not picks.is_empty() else 0
+			if k < 0:
+				k = dialogue._choices.size() - 1
+			dialogue._picked.emit(mini(k, dialogue._choices.size() - 1))
+		elif dialogue.active:
+			dialogue._next.emit()
+	if guard >= 900:
+		print("F80 TOUR BUG: stuck in a dialogue")
+
 # Walk to `to` for real (move_and_collide, walls count) and return the id E would use when you stop.
 func _tour_walk(to: Vector3) -> String:
 	leader.frozen = true
@@ -1697,12 +1714,23 @@ func _f80_tour() -> void:
 		await wait(0.25)
 	print("F80 TOUR hunt end: waiting=", hunt.waiting_keys if hunt else null, " dulbers=", hunt.dulbers_mode if hunt else null)
 	await shot("f80_05_keys")
-	if hunt and hunt.dulbers_mode:
-		var did := await _tour_walk(F80.DULBERS_SPOT + Vector3(0, 0, 1.0))
-		print("F80 TOUR walked to Dulbers: E = ", did)
-		ok = ok and did == "f80_dulbers"
-		await _tour_talk("f80_dulbers", [0])
-		ok = ok and not inside
+	if hunt and hunt.dulbers_mode:   # (12/02) before the Mart scene: Dulbers pops out on his own and pulls you in
+		Game.dev_autowin = true
+		var picks := [0] + ([int(OS.get_environment("MART_CHOICE"))] if OS.get_environment("MART_CHOICE") != "" else [])
+		var g2 := 0
+		while not dialogue.active and g2 < 40:
+			g2 += 1
+			await wait(0.25)
+		print("F80 TOUR Dulbers popped out on his own: ", dialogue.active, " met=", Game.flag("dulbersMet"))
+		ok = ok and dialogue.active and Game.flag("dulbersMet")
+		await _tour_click(picks)
+		print("F80 TOUR after the Mart scene: martDone=", Game.flag("martDone"), " keysMart=", Game.flag("f80KeysMart"), " inside=", inside)
+		ok = ok and Game.flag("martDone") and Game.flag("f80KeysMart") and not inside
+		await shot("f80_05b_keys_door")
+		var kd := await _tour_walk(F80.KEYS_DOOR_SPOT + Vector3(0.3, 0, 1.2))
+		print("F80 TOUR walked to the keys by the door: E = ", kd)
+		ok = ok and kd == "f80_keys"
+		await _tour_talk("f80_keys", [])
 	else:
 		var kid := await _tour_walk(F80.CAT_PATH[-1])
 		print("F80 TOUR walked to the keys: E = ", kid)

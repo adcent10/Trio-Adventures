@@ -61,7 +61,7 @@ func _init(fight: String, o: Dictionary = {}) -> void:
 		rng.seed = o["seed"]
 	else:
 		rng.randomize()
-	diff = D.DIFFICULTY[clampi(o.get("difficulty", 1), 0, 2)]
+	diff = D.DIFFICULTY[clampi(o.get("difficulty", 1), 0, D.DIFFICULTY.size() - 1)]
 	level = o.get("level", 1)
 	lvl = 1.0 + 0.1 * (level - 1)
 	var oi: Dictionary = o.get("inv", {})
@@ -558,6 +558,13 @@ func party_act(m: Dictionary, a: Dictionary, o: Dictionary = {}) -> Array:
 			return talk(m, a["talk"])
 		"help":
 			return help_up(m, a["target"])
+		"bd_heal":   # Braindead HEAL button: everyone gets 40% back, Downed get up
+			ev.append({ "t": "say", "text": "%s hands out snacks. Everybody feels better." % m["name"], "sound": "sparkle", "ms": 1100 }) # DRAFT
+			for p in party:
+				if p.get("dead", false):
+					continue
+				ev += _heal_member(m, p, int(round(p["max_hp"] * D.BRAINDEAD_HEAL)), "")
+			return ev
 		"pullup":
 			return pull_up(m, o.get("timing", ""))
 
@@ -929,7 +936,7 @@ func damage_enemy(m: Dictionary, e: Dictionary, base: float, o: Dictionary = {})
 	var weak := ""     # "weak" / "resist" (11/26 damage types)
 	var dist := false  # this hit cashed in a Distracted
 	if not o.get("raw", false):
-		dmg *= lvl * (1.25 if hype > 0 else 1.0) * o.get("crit", 1.0)   # (HYPED was ×1.5 before 11/26; it doubles break damage now)
+		dmg *= lvl * (1.25 if hype > 0 else 1.0) * o.get("crit", 1.0) * diff.get("out", 1.0)   # Braindead: ×3   # (HYPED was ×1.5 before 11/26; it doubles break damage now)
 		var dtype: String = "" if m.is_empty() else o.get("dtype", D.DTYPE.get(m.get("id", ""), ""))
 		var W: Dictionary = D.WEAKNESS.get(e.get("ai", ""), {})
 		if dtype != "" and W.get("weak", "") == dtype:
@@ -1587,6 +1594,8 @@ func hurt(p: Dictionary, dmg: int, block: String, aoe: bool) -> Array:
 		if p["st"]["wrapped"] <= 0:
 			p["st"].erase("wrapped")
 		ev.append({ "t": "say", "text": "The bubble wrap soaks %d.%s" % [ab, "" if p["st"].has("wrapped") else " *pop pop pop*"], "sound": "sparkle", "ms": 700 }) # DRAFT
+	if diff.get("braindead", false):   # Braindead: you can't lose
+		dmg = mini(dmg, maxi(0, p["hp"] - 1))
 	p["hp"] = maxi(0, p["hp"] - dmg)
 	stats["dmg_taken"] += dmg
 	ev.append({ "t": "hurt", "u": p, "amt": dmg, "hp": p["hp"], "block": block, "quick": aoe })

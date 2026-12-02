@@ -38,6 +38,8 @@ var dialogue: Dialogue
 var cam: Camera3D
 var cam_target := Vector3.ZERO
 var focus_override = null
+var cam_shot = null              # (12/02 cam_fx.gd) { "pos", "look", "snap" }: a set camera shot instead of following
+var _shot_look := Vector3.ZERO
 var yaw := 0.0
 var target_yaw := 0.0
 var zoom := 8.0
@@ -155,6 +157,7 @@ func _ready() -> void:
 		Game.pending_resume = {}
 		Game.area_entered(self)
 		await _recap()
+		await CamFX.arrival(self)   # (12/02) first time here this save: a slow sweep with the area's name
 		_begin()
 
 # "Previously on Trio Adventures" (recap.gd, Ebain 11/27): once, after Continue/Load from the title.
@@ -222,6 +225,13 @@ func _title_mode() -> void:
 	fade_in(1.8)
 
 func do_action(n: String) -> void:
+	if n.begins_with("cam_zoom:"):   # (12/02) the awkward zoom (cam_fx.gd)
+		await CamFX.zoom(self, n.get_slice(":", 1))
+		return
+	if n.begins_with("cam_cut:"):   # (12/02) cutaway gag (cam_fx.gd)
+		await CamFX.cut(self, n.get_slice(":", 1))
+		return
+	cam_shot = null   # an action (someone walks, poofs, a fight…) plays on the normal camera, not a talk shot
 	if n == "lost_page":   # lost_pages.gd (any area)
 		await LostPages.pickup(self)
 		return
@@ -1396,6 +1406,15 @@ func _update_camera(delta: float) -> void:
 		ca.dof_blur_far_transition = 16.0
 		ca.dof_blur_amount = 0.07
 		cam.attributes = ca
+	if cam_shot != null:   # camera cut (cam_fx.gd): over-the-shoulder, awkward zoom, cutaway, arrival sweep
+		var k := 1.0 if cam_shot.get("snap", false) else clampf(delta * 5.0, 0.0, 1.0)
+		cam.global_position = cam.global_position.lerp(cam_shot["pos"], k)
+		_shot_look = _shot_look.lerp(cam_shot["look"], k) if k < 1.0 else cam_shot["look"]
+		cam.look_at(_shot_look, Vector3.UP)
+		cam.h_offset = rng.randf_range(-1, 1) * shake * 0.25 if shake > 0.0 else 0.0
+		cam.v_offset = rng.randf_range(-1, 1) * shake * 0.25 if shake > 0.0 else 0.0
+		shake = maxf(0.0, shake - delta)
+		return
 	var focus: Vector3 = focus_override if focus_override != null else leader.global_position
 	cam_target = cam_target.lerp(focus, clamp(delta * 4.0, 0.0, 1.0))
 	var off := Vector3(0, zoom * cam_height, zoom).rotated(Vector3.UP, yaw)
@@ -1473,6 +1492,7 @@ func run_dialogue(steps: Array) -> void:
 		await DevMode.run(self, steps)   # F1 test mode: skip / filter lines
 	else:
 		await dialogue.run(steps, self)
+	CamFX.end_dialogue(self)
 	freeze_all(false)
 	busy = false
 	interact_cooldown = 0.3
@@ -2173,6 +2193,7 @@ func map_rect() -> Rect2:
 func map_buildings() -> Array: return []   # [{ "pos": Vector3, "name": String }]
 func map_skip(_u: Unit) -> bool: return false   # npcs the maps shouldn't draw as a white dot (pass: the giant is a star)
 func map_extra() -> Array: return []       # [{ "pos": Vector3, "kind": "giant"/..., "name": String }]
+func on_line(s: Dictionary) -> void: CamFX.line(self, s)   # (12/02) dialogue.gd, before each line: over-the-shoulder
 func map_place() -> String: return ""       # e.g. "Chief's Hut" while inside it (the maps show that instead)
 func map_place_door() -> Vector3: return Vector3.INF   # that building's door (the M map shows the party there)
 

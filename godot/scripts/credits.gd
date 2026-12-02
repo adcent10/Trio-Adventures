@@ -257,7 +257,7 @@ func _stats() -> Array:
 		rows.append(["Achievements", "%d / %d" % [Game.ach.count(), Game.ach.LIST.size()]])
 	rows.append(["Outcomes found", "%d / %d" % [Game.outcomes_found(), Game.outcomes_total()]])
 	rows.append(["Complete", "%d%%" % Game.completion_pct()])
-	rows.append(["Difficulty", ["Chill", "Normal", "Crashout"][clampi(Game.difficulty, 0, 2)]])
+	rows.append(["Difficulty", ["Chill", "Normal", "Crashout", "Braindead"][clampi(Game.difficulty, 0, 3)]])
 	return rows
 
 func _show_card(c: Dictionary) -> void:

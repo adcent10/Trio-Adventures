@@ -13,6 +13,7 @@ class_name F80
 extends RefCounted
 
 const FS = preload("res://scripts/f80_script.gd")
+const MS = preload("res://scripts/mart_script.gd")
 const QUEST := "charis_f80"
 const TITLE := "Stage 0: Shiny Lawn Ornament"   # Ebain
 const CAR_POS := Vector3(11.8, 0, -10.6)          # CharisProps.CAR_POS (the driveway)
@@ -24,6 +25,7 @@ const SHELF := Vector3(335.8, 0, -3.3)             # the collector shelf (HOUSE 
 const CAT_PATH := [Vector3(10.4, 0, -8.6), Vector3(6.2, 0, -7.6), Vector3(1.9, 0, -7.4), Vector3(-6.0, 0, -7.6)]
 const CAT_STOPS := { 1: "dumpster", 2: "lamp" }    # path index → bubble
 const DULBERS_SPOT := Vector3(-2.9, 0, -9.6)       # Mart door (mart.gd DOOR_OUT + a step out)
+const KEYS_DOOR_SPOT := Vector3(-1.9, 0, -8.9)     # where the keys lie after the Mart scene (Ebain 12/02)
 
 # Key items (Tab → bag) while the quest is on
 const ITEMS := {
@@ -108,11 +110,50 @@ static func interactables(lv: Node) -> Array:
 			steps = FS.CHATTER
 		list.append({ "id": "f80_charis", "label": "Charis", "verb": "Talk to", "node": lv.charis, "h": 2.1, "r": 2.4, "major": true, "steps": steps })
 	if hunt and hunt.get("waiting_keys"):
-		if hunt.get("dulbers_mode"):
-			list.append({ "id": "f80_dulbers", "label": "Dulbers Frint", "verb": "Talk to", "node": lv.dulbers, "h": 1.8, "r": 2.4, "major": true, "steps": FS.DULBERS_KEYS })
-		else:
+		if not hunt.get("dulbers_mode"):   # (Dulbers mode starts on its own: F80Hunt._arrive_end)
 			list.append({ "id": "f80_keys", "label": "Charis's keys", "verb": "Take", "pos": CAT_PATH[-1] + Vector3(0.5, 0, 0.3), "h": 0.8, "r": 1.8, "major": true, "steps": FS.KEYS_FOUND })
+	if keys_by_door():
+		list.append({ "id": "f80_keys", "label": "Charis's keys", "verb": "Take", "pos": KEYS_DOOR_SPOT, "h": 0.8, "r": 1.8, "major": true, "steps": FS.KEYS_BY_DOOR })
 	return list
+
+# The whole pop-out: his intro, his usual Mart-door flavor lines (the Giant line + the forehead/Skorn-god extras),
+# "Ayy, these yours?", the choice, the pull-in, then the real Mart scene.
+static func dulbers_keys_steps() -> Array:
+	var extras: Array = MS.DULBERS_OUT.filter(func(st): return not st.has("do") and str(st.get("line", "")) != "Hey guys, it's your boy Dulbers Frint!")
+	var pop: Array = FS.DULBERS_KEYS
+	return pop.slice(0, 4) + extras + pop.slice(4) + [{ "do": "go_inside" }, { "do": "enter_shop" }] + MS.SHOP
+
+# (Ebain 12/02) Dulbers pulled you into the Mart over the keys: after the scene (any ending) they're by the door.
+static func keys_by_door() -> bool:
+	return Game.flag("f80KeysMart") and Game.flag("martDone") and not Game.flag("f80Keys")
+
+# Called by mart.gd _leave(): the Mart scene just ended. Drop the keys by the door, Morgana sits next to them.
+static func after_mart(lv: Node) -> void:
+	if not keys_by_door():
+		return
+	_door_keys(lv).visible = true
+	var cat := _cat(lv)
+	cat.global_position = KEYS_DOOR_SPOT + Vector3(0.7, 0.0, 0.2)
+	cat.rotation.y = PI * 0.5
+	cat.visible = true
+	_ground(lv, cat)
+	lv.objective("Grab Charis's keys by the door.", KEYS_DOOR_SPOT)
+
+# the key fob lying by the Mart door (made on first use)
+static func _door_keys(lv: Node) -> Sprite3D:
+	if lv.has_meta("f80_door_keys") and is_instance_valid(lv.get_meta("f80_door_keys")):
+		return lv.get_meta("f80_door_keys")
+	var s := Sprite3D.new()
+	var kt := "res://assets/items/f80_keys.png"
+	if ResourceLoader.exists(kt):
+		s.texture = load(kt)
+		s.pixel_size = 0.22 / maxf(1.0, float(s.texture.get_height()))
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lv.add_child(s)
+	s.global_position = KEYS_DOOR_SPOT + Vector3(0, 0.14, 0)
+	s.visible = false
+	lv.set_meta("f80_door_keys", s)
+	return s
 
 # The house door: locked (Ebain's line) until the quest has started.
 static func door_steps() -> Array:
@@ -127,7 +168,9 @@ static func place_charis(lv: Node) -> void:
 	else:
 		c.visible = false   # (inside the house: you never see him there now, he's outside or at Rat Hawk)
 		c.global_position = Vector3(400, -50, 0)
-	if Game.flag("f80Fixed") and not Game.flag("f80Keys"):
+	if keys_by_door():
+		after_mart(lv)
+	elif Game.flag("f80Fixed") and not Game.flag("f80Keys") and not Game.flag("f80KeysMart"):
 		_start_hunt(lv, false)
 	refresh_note()
 
@@ -235,6 +278,8 @@ static func action(lv: Node, n: String) -> void:
 			var fob := _cat_keys(lv)
 			if fob:
 				fob.visible = false
+			if lv.has_meta("f80_door_keys") and is_instance_valid(lv.get_meta("f80_door_keys")):
+				lv.get_meta("f80_door_keys").visible = false
 			lv.play_sound("f80_keys", -2.0)
 			lv.show_toast("%s: Charis's keys" % TITLE, 2.4)
 			var hunt: Node = lv.get_meta("f80_hunt") if lv.has_meta("f80_hunt") else null
@@ -242,32 +287,17 @@ static func action(lv: Node, n: String) -> void:
 				hunt.set("waiting_keys", false)
 			refresh_note()
 			lv.objective("Bring Charis his keys.", CHARIS_SPOT)
-		"f80_dulbers_pull_in":
-			await lv.fade_out(0.4)
-			lv.inside = true
-			lv.place_party(Vector3(300, 0, 1.4), Vector3(0, 0, -1))
-			lv.dulbers.global_position = Vector3(300, 0, -2.0)
-			lv.dulbers.visible = true
-			lv.zoom = 8.5
-			lv.cam_height = 0.38
-			lv.cam_look_h = 1.8
-			lv.cam_target = lv.leader.global_position
-			lv.fade_in(0.4)
-			await lv.wait(0.4)
-		"f80_dulbers_let_out":
-			await lv.fade_out(0.4)
-			lv.inside = false
-			lv.dulbers.visible = false
-			lv.place_party(Vector3(-1.5, 0, -6.0), Vector3(0, 0, 1))
-			lv.zoom = 11.0
-			lv.cam_height = 0.3
-			lv.cam_look_h = 2.6
-			lv.cam_target = lv.leader.global_position
-			lv.fade_in(0.4)
+		"f80_cam_door":   # (Ebain 12/02) cut to the Mart door for Dulbers' pop-out
+			lv.focus_override = DULBERS_SPOT + Vector3(1.2, 0, 1.6)
+			lv.cam_target = lv.focus_override
+		"f80_keys_to_mart":   # he pulls you in: the hunt is over, the real Mart scene runs next (f80.gd hunt)
+			Game.set_flag("f80KeysMart")
 			var hunt: Node = lv.get_meta("f80_hunt") if lv.has_meta("f80_hunt") else null
 			if hunt:
 				hunt.queue_free()
 				lv.remove_meta("f80_hunt")
+			lv.focus_override = null
+			refresh_note()
 		"f80_ride":
 			await _ride(lv)
 
@@ -311,27 +341,37 @@ static func _start_hunt(lv: Node, fresh: bool) -> void:
 	var h := F80Hunt.new()
 	h.lv = lv
 	h.cat = _cat(lv)
-	h.dulbers_mode = not Game.flag("dulbersDead") and Game.flag("martDone")   # before the Mart scene you haven't met Dulbers: Morgana keeps the keys
+	h.dulbers_mode = not Game.flag("martDone") and not Game.flag("dulbersDead")   # (Ebain 12/02) only BEFORE the Mart scene: Dulbers pops out and pulls you in. After it (fought / ran off) Morgana keeps the keys
 	lv.add_child(h)
 	lv.set_meta("f80_hunt", h)
 	if not fresh:
 		h.cat.global_position = CAT_PATH[0]
+		_ground(lv, h.cat)
 		h.cat.visible = true
 	lv.objective("Follow Morgana (Bahgoots).", CAT_PATH[0])
 
 static func _cat(lv: Node) -> Node3D:
 	if lv.has_meta("f80_cat") and is_instance_valid(lv.get_meta("f80_cat")):
 		return lv.get_meta("f80_cat")
-	var cat: Node3D = CharisProps._model(lv, CharisProps.CAT, 0.42, Vector3(400, -50, 0), 0.0, true)
-	if cat == null:   # no cat model: a little box so the hunt still works
-		cat = Node3D.new()
-		lv.add_child(cat)
+	# (12/02) a holder at his feet + the model inside it as "Body". Before, the model's own feet-on-floor lift was
+	# thrown away every frame (position.y = 0.02), so he walked half under the street. The hunt animates "Body".
+	var cat := Node3D.new()
+	cat.name = "Morgana"
+	lv.add_child(cat)
+	cat.global_position = Vector3(400, -50, 0)
+	var body: Node3D = CharisProps._model(cat, CharisProps.CAT, 0.42, Vector3.ZERO, 0.0, true, true)
+	if body == null:   # no cat model: a little box so the hunt still works
+		body = Node3D.new()
+		cat.add_child(body)
 		var mi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(0.25, 0.3, 0.5)
 		mi.mesh = bm
 		mi.position.y = 0.15
-		cat.add_child(mi)
+		body.add_child(mi)
+	body.name = "Body"
+	body.set_meta("rest_pos", body.position)
+	body.set_meta("rest_scale", body.scale)
 	var tag := Label3D.new()
 	tag.text = "Morgana (Bahgoots)"
 	tag.font_size = 26
@@ -340,7 +380,7 @@ static func _cat(lv: Node) -> Node3D:
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.modulate = Color("#ffcf9a")
 	tag.no_depth_test = true
-	tag.position = Vector3(0, 0.75 / maxf(cat.scale.y, 0.001), 0)
+	tag.position = Vector3(0, 0.75, 0)
 	cat.add_child(tag)
 	# (Asar 12/02) Charis's real M3 key fob (the item picture) in Morgana's mouth while he runs
 	var keys := Sprite3D.new()
@@ -348,14 +388,25 @@ static func _cat(lv: Node) -> Node3D:
 	var kt := "res://assets/items/f80_keys.png"
 	if ResourceLoader.exists(kt):
 		keys.texture = load(kt)
-		keys.pixel_size = 0.16 / maxf(1.0, float(keys.texture.get_height())) / maxf(cat.scale.y, 0.001)
+		keys.pixel_size = 0.16 / maxf(1.0, float(keys.texture.get_height()))
 	keys.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	keys.position = Vector3(0, 0.28 / maxf(cat.scale.y, 0.001), 0.22 / maxf(cat.scale.z, 0.001))
+	keys.position = Vector3(0, 0.28, 0.22)
 	keys.visible = not Game.flag("f80Keys")
 	cat.add_child(keys)
 	cat.visible = false
 	lv.set_meta("f80_cat", cat)
 	return cat
+
+# Height of the walkable ground under p (world collision, layer 1), or p.y if nothing's there.
+static func ground_y(lv: Node, p: Vector3) -> float:
+	var space: PhysicsDirectSpaceState3D = lv.get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, p.y + 2.5, p.z), Vector3(p.x, p.y - 4.0, p.z), 1)
+	var hit := space.intersect_ray(q)
+	return float(hit["position"].y) if not hit.is_empty() else p.y
+
+# Put a node's feet on the ground where it stands.
+static func _ground(lv: Node, n: Node3D) -> void:
+	n.global_position.y = ground_y(lv, Vector3(n.global_position.x, 0.0, n.global_position.z))
 
 # the key fob Morgana carries (null if he has none)
 static func _cat_keys(lv: Node) -> Sprite3D:
@@ -474,8 +525,16 @@ class F80Hunt extends Node:
 	var _wait_said := false
 	var _stop_said := {}
 
+	var _speed := 0.0             # eases in and out instead of snapping to full speed
+	var _hold := 0.0              # sitting at a stop (seconds left)
+	var _sit := 0.0               # 0 standing … 1 sitting (blended)
+	var _phase := 0.0             # trot cycle
+
 	func _process(delta: float) -> void:
-		if lv == null or cat == null or lv.busy or waiting_keys:
+		if lv == null or cat == null:
+			return
+		if lv.busy or waiting_keys:
+			_animate(delta, false)
 			return
 		if i >= F80.CAT_PATH.size():
 			_arrive_end()
@@ -485,50 +544,77 @@ class F80Hunt extends Node:
 			target = F80.DULBERS_SPOT + Vector3(0.9, 0, 0.4)
 		var lead: Vector3 = lv.leader.global_position
 		var close := lead.distance_to(cat.global_position) < 6.5
+		if _hold > 0.0:
+			_hold -= delta
+			_animate(delta, false)
+			return
 		if not close:
 			if not _wait_said and lead.distance_to(cat.global_position) > 10.0:
 				_wait_said = true
 				F80.bubble(lv, "lykor", F80.FS.CAT_WAIT["line"])
 				lv.play_sound("f80_meow", -6.0)
+			_animate(delta, false)
 			return
 		_wait_said = false
 		var flat := Vector3(cat.global_position.x, 0, cat.global_position.z)
 		var to := target - flat
 		if to.length() < 0.15:
-			cat.global_position = Vector3(target.x, 0.02, target.z)
+			cat.global_position = Vector3(target.x, cat.global_position.y, target.z)
+			F80._ground(lv, cat)
 			if CAT_STOPS_HAS(i) and not _stop_said.has(i):
 				_stop_said[i] = true
 				var st: Dictionary = F80.FS.STOP_DUMPSTER if F80.CAT_STOPS[i] == "dumpster" else F80.FS.STOP_LAMP
 				F80.bubble(lv, st["who"], st["line"])
 				lv.play_sound("f80_meow", -5.0)
-				_pause(2.2)
+				_hold = 2.2
+				_speed = 0.0
 			i += 1
 			lv.objective("Follow Morgana (Bahgoots).", F80.CAT_PATH[mini(i, F80.CAT_PATH.size() - 1)])
 			return
-		var step: float = minf(to.length(), 3.2 * delta)
-		cat.global_position = Vector3(flat.x, 0.02, flat.z) + to.normalized() * step
-		cat.rotation.y = atan2(to.x, to.z) - PI / 2.0
-		cat.position.y = 0.02 + absf(sin(lv.t * 14.0)) * 0.04   # little trot
+		# ease in, slow down for the last metre
+		var want := 3.2 * clampf(to.length() / 1.0, 0.35, 1.0)
+		_speed = move_toward(_speed, want, 6.0 * delta)
+		var step: float = minf(to.length(), _speed * delta)
+		var np := flat + to.normalized() * step
+		cat.global_position = Vector3(np.x, F80.ground_y(lv, Vector3(np.x, cat.global_position.y, np.z)), np.z)
+		cat.rotation.y = lerp_angle(cat.rotation.y, atan2(to.x, to.z) - PI / 2.0, minf(1.0, 10.0 * delta))
+		_animate(delta, true)
+
+	# Trot (bob, waddle, lean) while he moves; sit down and turn to look back at you while he waits.
+	func _animate(delta: float, moving: bool) -> void:
+		var body: Node3D = cat.get_node_or_null("Body")
+		if body == null:
+			return
+		var rp: Vector3 = body.get_meta("rest_pos", Vector3.ZERO)
+		var rs: Vector3 = body.get_meta("rest_scale", Vector3.ONE)
+		_sit = move_toward(_sit, 0.0 if moving else 1.0, (5.0 if moving else 2.5) * delta)
+		if moving:
+			_phase += delta * (6.0 + _speed * 3.5)
+		var amt := clampf(_speed / 3.2, 0.0, 1.0) * (1.0 - _sit)
+		body.position = rp + Vector3(0, absf(sin(_phase)) * 0.035 * amt - 0.03 * _sit, 0)
+		body.rotation = Vector3(sin(_phase) * 0.07 * amt, 0, -0.06 * amt + 0.12 * _sit)   # waddle + lean in, hips down when sitting
+		body.scale = rs * Vector3(1.0 + 0.03 * _sit, 1.0 - 0.1 * _sit, 1.0)
+		if not moving and _sit > 0.6 and lv.leader:   # look back at whoever's following
+			var d: Vector3 = lv.leader.global_position - cat.global_position
+			if Vector2(d.x, d.z).length() > 0.6:
+				cat.rotation.y = lerp_angle(cat.rotation.y, atan2(d.x, d.z) - PI / 2.0, minf(1.0, 2.5 * delta))
+
+	func _dulbers_pop() -> void:
+		while lv.busy or lv.dialogue.active:
+			await get_tree().create_timer(0.2).timeout
+		await lv.run_dialogue(F80.dulbers_keys_steps())
 
 	func CAT_STOPS_HAS(k: int) -> bool:
 		return F80.CAT_STOPS.has(k)
 
-	func _pause(secs: float) -> void:
-		set_process(false)
-		await get_tree().create_timer(secs).timeout
-		set_process(true)
-
 	func _arrive_end() -> void:
 		waiting_keys = true
 		lv.play_sound("f80_keys", -3.0)
-		if dulbers_mode:   # Dulbers is alive: Morgana drops them at his feet
+		if dulbers_mode:   # (Ebain 12/02) Dulbers pops out of the Mart on his own and pulls you into the real Mart scene
 			var fob := F80._cat_keys(lv)
 			if fob:
 				fob.visible = false
-			lv.dulbers.global_position = F80.DULBERS_SPOT
-			lv.dulbers.visible = true
-			lv.hop(lv.dulbers, 0.4)
-			lv.char_label(lv.dulbers, "Dulbers Frint (Has The Keys)", 3.5, 1.7)   # DRAFT
-			lv.objective("Get the keys from Dulbers.", F80.DULBERS_SPOT)
+			lv.objective("")
+			_dulbers_pop()
 		else:
 			lv.objective("Take Charis's keys.", F80.CAT_PATH[-1])

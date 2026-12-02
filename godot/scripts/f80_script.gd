@@ -27,6 +27,7 @@ const INTRO_HUB := [
 		] },
 		{ "text": "Is it Stage 2?", "steps": [ # DRAFT (choice text)
 			{ "who": "charis", "line": "It WAS Stage 2. Right now it's Stage Zero. It's a lawn ornament." }, # DRAFT
+			{ "do": "cam_zoom:charis" },   # (12/02) camera: DRAFT placement
 		] },
 		{ "text": "Can we come inside?", "steps": [ # DRAFT (choice text)
 			{ "who": "charis", "line": "No. Absolutely not. Not while my baby's like this." }, # DRAFT
@@ -41,6 +42,7 @@ const INTRO_HUB := [
 # ---- E on the car before you've met Charis
 const CAR_LOOK := [
 	{ "who": "xylo", "mood": "happy", "line": "Dat bih compy" }, # Ebain
+	{ "do": "cam_zoom:xylo" },   # (12/02) camera: DRAFT placement
 	{ "do": "f80_charis_out" },
 	{ "who": "charis", "mood": "angry", "line": "Hey, who are you guys? Don't touch my M3. I paid $50K for that shit. What the fuck is we doin?" }, # Ebain
 	{ "do": "f80_met" },
@@ -115,6 +117,7 @@ const FIX_AFTER := [
 	{ "who": "charis", "mood": "happy", "line": "Y'all had said Rat Hawk?" }, # Ebain (his hype line, exact wording)
 	{ "who": "charis", "line": "...Where my keys?" }, # DRAFT
 	{ "do": "f80_cat_jingle" },
+	{ "do": "cam_cut:morgana" },   # (12/02) camera: DRAFT placement
 	{ "who": "lykor", "line": "Bro, the cat got the keys." }, # DRAFT
 	{ "do": "f80_keys_start" },
 ]
@@ -127,21 +130,26 @@ const KEYS_FOUND := [   # Dulbers dead: Morgana sits proud next to the keys
 	{ "who": "narrator", "line": "Morgana sits next to the keys. He looks very proud of himself." }, # DRAFT
 	{ "do": "f80_take_keys" },
 ]
-const DULBERS_KEYS := [   # Dulbers alive: Morgana drops them at his feet, and he won't let you leave without hearing him out
-	{ "who": "dulbers", "line": "Ayy, these yours? Hold on, hold on. Before I give these back, let me talk to y'all real quick." }, # DRAFT
+# Dulbers alive and you HAVEN'T done the Mart scene yet (Ebain 12/02): Morgana runs to the Mart door, Dulbers pops out
+# on his own (camera on the door), begs, every choice ends with him pulling you in, and the real Mart scene plays
+# (f80.gd adds `enter_shop` + MartScript.SHOP after this). The keys are left by the door after any ending.
+const DULBERS_KEYS := [
+	{ "do": "f80_cam_door" },
+	{ "do": "dulbers_appears" },
+	{ "who": "dulbers", "mood": "grin", "line": "Hey guys, it's your boy Dulbers Frint!" }, # Ebain
+	{ "do": "cam_cut:morgana" },   # (12/02) camera: DRAFT placement
+	{ "who": "dulbers", "line": "Ayy, these yours? Hold on, hold on. Before I give these back, let me talk to y'all real quick." }, # DRAFT (Ebain 12/02: keep)
 	{ "choice": [
 		{ "text": "Just give us the keys.", "steps": [] }, # DRAFT (choice text)
 		{ "text": "Nah, we good.", "steps": [] }, # DRAFT (choice text)
 		{ "text": "...Fine.", "steps": [] }, # DRAFT (choice text)
 	] },
-	{ "who": "dulbers", "line": "Come on, come on, wait, come in really quick." }, # Ebain (from his description: every choice ends here, confirm the wording)
-	{ "do": "f80_dulbers_pull_in" },
-	{ "who": "dulbers", "line": "So. Metocy. Let me tell y'all about some metocy." }, # DRAFT (Ebain writes the metocy talk)
-	{ "who": "dulbers", "line": "It's not what you think. It's better. It's metocy." }, # DRAFT
-	{ "who": "xylo", "line": "Can we have the keys now." }, # DRAFT
-	{ "who": "dulbers", "line": "Aight, aight. Here. Tell your boy I said wassup." }, # DRAFT
+	{ "who": "dulbers", "line": "Come on, come on, wait, come in really quick." }, # Ebain
+	{ "do": "f80_keys_to_mart" },
+]
+const KEYS_BY_DOOR := [   # after the Mart scene (any ending): the keys are on the ground by the door
+	{ "who": "narrator", "line": "Charis's keys are on the ground by the door. Morgana is guarding them. Badly." }, # DRAFT
 	{ "do": "f80_take_keys" },
-	{ "do": "f80_dulbers_let_out" },
 ]
 const KEYS_BACK := [   # back at the car with the keys
 	{ "who": "charis", "mood": "happy", "line": "MY KEYS. Ight, load up. We going to Rat Hawk." }, # DRAFT

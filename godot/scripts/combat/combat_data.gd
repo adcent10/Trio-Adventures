@@ -460,7 +460,11 @@ const DIFFICULTY := [
 	{ "name": "Chill", "label": "Chill (on some chill shi)", "dmg": 0.75, "hp": 0.9, "window": 1.45 },
 	{ "name": "Normal", "label": "Normal", "dmg": 1.15, "hp": 1.1, "window": 1.0 },   # 11/26: was 1.0 / 1.0 (fights were too easy)
 	{ "name": "Crashout", "label": "Crashout (on some hard shi)", "dmg": 1.45, "hp": 1.2, "window": 0.75 },   # was 1.25 / 1.1
+	# (Ebain 12/02) Braindead: a 3rd grader can play it. One big ATTACK (each character's first ability), Pull Up and
+	# HEAL; no timing presses (always perfect), no items/targeting, can't lose (HP never drops below 1).
+	{ "name": "Braindead", "label": "Braindead", "dmg": 0.35, "hp": 0.6, "window": 3.0, "braindead": true, "out": 3.0 },
 ]
+const BRAINDEAD_HEAL := 0.4   # HEAL button: every teammate gets 40% of their max HP back (and Downed ones get up)
 
 
 # Bosses keep up when you out-level them (Ebain 11/24: leveling got easier, bosses must stay powerful).
