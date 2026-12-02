@@ -73,7 +73,7 @@ Tick items here (`[x]`) as they land and log them in COLLAB.md as usual.
 ### D. Words and credits
 - [x] ~~**DRAFT review:**~~ *Ebain 11/30: not needed for 1.0.* (was: list every `# DRAFT` line (dialogue map tool, `tools/dialogue_map`) for Ebain to approve,
   rewrite, or cut. Approved lines get his tag; voice any that change.
-- [ ] **Credits:** apply Ebain's 11/27 attribution answers (HANDOFF §5 "End credits"), add the TV episodes, music,
+- [x] **Credits:** (12/02: roll rewritten from Ebain's answers, Credits & licenses screen added; still DRAFT until he and Asar approve; Dulbmeethus clip file + Rat King voice credit open)  apply Ebain's 11/27 attribution answers (HANDOFF §5 "End credits"), add the TV episodes, music,
   CC-BY sound credits (HANDOFF lineup bullet + `assets/models/trees/SOURCES.md`), "Made with" tools, and **ask Ebain
   for Special Thanks**. Remove `# DRAFT` from the roll once approved.
 

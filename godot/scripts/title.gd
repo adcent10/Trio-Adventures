@@ -185,6 +185,8 @@ func _open_menu() -> void:
 		{ "text": "Achievements  (%d/%d)" % [Game.ach.count(), Achievements.LIST.size()], "pick": func():
 			await _sub_ach() },
 		{ "text": "Settings", "pick": func(): await _sub(MenuUI.open_settings(ui)) },
+		{ "text": "Credits & licenses", "pick": func(): await _sub_lic(),
+		  "note": "Everyone who made this, and every outside source the game uses." },
 		{ "text": "Quit", "pick": func(): get_tree().quit() },
 	]
 	menu = MenuUI.open(ui, "", rows, { "w": 420, "anchor_x": 0.2, "anchor_y": 0.66 - 0.09 * maxi(0, rows.size() - 7),   # (more rows: sit higher, clear of the Outcomes line) "dim": false, "panel_alpha": 0.82,
@@ -209,6 +211,14 @@ func _sub_lib() -> void:
 	menu.visible = false
 	var lib := LibraryUI.open(ui, music)
 	await lib.closed
+	if is_instance_valid(menu):
+		menu.visible = true
+		menu.refresh()
+
+func _sub_lic() -> void:
+	menu.visible = false
+	var li := LicensesUI.open(ui)
+	await li.closed
 	if is_instance_valid(menu):
 		menu.visible = true
 		menu.refresh()
@@ -259,6 +269,10 @@ func _shot_tour() -> void:
 		await lv.shot("t_06_theme_%d" % th)
 		dp.close()
 	Game.ui_theme = 0
+	var li := LicensesUI.open(ui)
+	await get_tree().create_timer(0.6).timeout
+	await lv.shot("t_06b_licenses")
+	li.close()
 	for pg in [VoiceLinesUI.open(ui), ScrapbookUI.open(ui)]:
 		await get_tree().create_timer(0.6).timeout
 		await lv.shot("t_07_" + pg.get_script().get_global_name().to_lower())

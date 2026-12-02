@@ -13,6 +13,7 @@ const DIR := "res://assets/voices/"
 # Asar's 37 goblin/Chief recordings were removed on 2026-11-21 (Ebain's call: every voice will be AI-generated).
 # Narrator, Lykor and Xylo: Asar's own recordings (2026-11-22). Their lines without a recording were removed (his call).
 const LINES := {
+	"Y\u2019all could hear me doe? I had said\u2026": "dulbmeethus/credits_post.mp3",   # after the credits roll (credits.gd); file still to record
 	"Caelid. Night. The night before the greatest quest of their lives.": "narrator/caelid_night_the_night_before",
 	"Chudmoor. Night. The night before the greatest quest of their lives.": "narrator/caelid_night_the_night_before",   # old "Caelid" take until the 11/30 intro batch is imported
 	"The quest for the metocy.": "narrator/the_quest_for",
