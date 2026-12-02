@@ -9,6 +9,7 @@ assistant (docs hygiene + light tasks; see "Grok's lane" in CLAUDE.md).
 ## Board
 
 ### In progress (heads-up, one line per task: `- [who] what you're doing`. Add it before you start, delete it when done. Not a lock.)
+- [asar] Mattias: Asar's own voice takes (34 lines) replace the cloned voice
 - [ebain] Better 3D trees (real bark + leaf textures, game-weight)
 
 ### Up next (unclaimed — grab one by moving it up and adding your name)
