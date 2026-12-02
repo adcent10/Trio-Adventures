@@ -15,7 +15,7 @@ const INTRO := [
 
 const ARRIVE := [
 	{ "who": "xylo", "mood": "vision", "line": "There. I can feel it. The metocy is near." },
-	{ "if_not": "skornKing", "steps": [{ "who": "skorn", "mood": "confused", "line": "Bruh, it's a store, mud. You feel a store?" }] },   # DRAFT reword of Ebain's line (11/24, he approved)
+	{ "if_not": "skornKing", "steps": [{ "who": "skorn", "mood": "confused", "line": "Bruh, it's a store, mud. You feel a store?" }, { "do": "cam_zoom:xylo" }] },   # (12/02) camera: DRAFT placement   # DRAFT reword of Ebain's line (11/24, he approved)
 	{ "if": "skornKing", "steps": [{ "who": "lykor", "line": "It's weird without Skorn. …Peaceful, but weird." }] },
 ]
 # Dulbers only pops out once you go for the door (Ebain 11/24), not as soon as you walk up the street.
@@ -105,6 +105,7 @@ const SHOP := [
 			{ "who": "lykor", "mood": "smug", "line": "Dulbmeethus fw my ahh, I ain't trippin' bout him." }, # Ebain
 			{ "do": "kicked_out" },
 			{ "who": "skorn", "mood": "angry", "line": "Bro really just kicked us out of a store." },
+			{ "do": "cam_zoom:skorn" },   # (12/02) camera: DRAFT placement
 			{ "who": "xylo", "mood": "unimpressed", "line": "And we still do not know where the metocy is." },
 			{ "do": "show_pass_sign" },
 			{ "who": "skorn", "mood": "confused", "line": "…Aight, that's lowkey convenient." },

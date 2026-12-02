@@ -1005,12 +1005,23 @@ func _intro() -> void:
 	if cinematic:
 		_sting("sting_boss")   # 11/27 sound batch 4: boss intro hit
 		var boss: Unit = nodes[b.enemies[0]["key"]]
-		var keep := lv.zoom
-		lv.focus_override = boss.global_position
-		lv.zoom = keep * 0.55
+		# (Ebain 12/02) boss intro: a low-angle hero shot looking up at the boss, then the title card
+		var bh: float = boss.height_m
+		var face := boss.global_position + Vector3(0, bh * 0.8, 0)
+		var out_dir: Vector3 = lv.cam.global_position - boss.global_position
+		out_dir.y = 0.0
+		out_dir = out_dir.normalized() if out_dir.length() > 0.1 else -fwd
+		var low := boss.global_position + out_dir * maxf(2.6, bh * 1.5) + Vector3(0, 0.35, 0)
+		if not CamFX.clear(lv, face, low):
+			low = boss.global_position + out_dir * 1.6 + Vector3(0, 0.4, 0)
+		var high := low + Vector3(0, bh * 0.25, 0)
+		lv.cam_shot = { "pos": low, "look": face, "snap": true }
+		var tw := create_tween()   # a slow crane up while the card's on screen
+		tw.tween_method(func(k: float): lv.cam_shot = { "pos": low.lerp(high, k), "look": face, "snap": true }, 0.0, 1.0, 2.2)
 		await _banner(fdef["title"], RED, 2.0)
+		tw.kill()
+		lv.cam_shot = null
 		lv.focus_override = home_focus
-		lv.zoom = keep
 	else:
 		await _banner(fdef["title"], Color("#ffcf4a"), 1.2)
 	_say("Fight! %s" % ("(Story fight — no running.)" if fdef.get("story", false) else "(You can Talk or Run.)"))
@@ -1086,6 +1097,8 @@ func _choose(u: Dictionary) -> Dictionary:
 	if auto_play:
 		await lv.wait(0.4)
 		return _auto_action(u)
+	if b.diff.get("braindead", false):
+		return await _choose_braindead(u)
 	while true:
 		var opts := []
 		var mv: Dictionary = u["moves"]
@@ -1171,6 +1184,26 @@ func _choose(u: Dictionary) -> Dictionary:
 			sfx("select")
 			return act
 	return {}
+
+# Braindead (Ebain 12/02): three big buttons, no targeting. ATTACK = the character's first ability on the weakest enemy.
+func _choose_braindead(u: Dictionary) -> Dictionary:
+	var mv: Dictionary = u["moves"]
+	var opts := [{ "text": "ATTACK!  (%s)" % mv["main"]["name"], "desc": "Hit the bad guy. Hard.", "v": "main", "hot": true }] # DRAFT (desc)
+	if b.can_pullup():
+		opts.append({ "text": "PULL UP!  (Charis)", "desc": "Charis drives his car into ALL the bad guys. Once per fight.", "v": "pullup", "hot": true }) # DRAFT (desc)
+	opts.append({ "text": "HEAL", "desc": "Everybody gets better.", "v": "heal" }) # DRAFT (desc)
+	var pick = await _menu("%s's turn" % u["name"], opts, false)
+	sfx("select")
+	match pick:
+		"pullup":
+			return { "type": "pullup" }
+		"heal":
+			return { "type": "bd_heal" }
+	var foes := b.alive(b.enemies)
+	var t: Dictionary = foes[0]
+	for f in foes:
+		if f["hp"] < t["hp"]: t = f
+	return { "type": "move", "slot": "main", "target": t }
 
 # Damage preview line for the target picker (11/26): "~18-30 damage · WEAK SPOT · +12 break (40 to BREAK)"
 func _est_text(u: Dictionary, move: Dictionary, t: Dictionary) -> String:
@@ -2011,8 +2044,21 @@ func _pullup_run() -> String:
 		sfx("whoosh", 0.6)
 	lv.play_sound("f80_horn", -4.0)
 	var tw := create_tween()
-	tw.tween_property(car, "global_position", mid, 0.85)
+	tw.tween_property(car, "global_position", mid, 1.35)
 	_ram_watch(car, mid, dir, ram)   # smashes whatever's in the lane as the nose reaches it (runs alongside)
+	# (Ebain 12/02) cut to the F80 tearing in: low by the lane, tracking the car, then back for the timing ring
+	var side := dir.cross(Vector3.UP).normalized()
+	var cam_at := mid - dir * 7.0 + side * 3.2 + Vector3(0, 0.6, 0)
+	if CamFX.clear(lv, mid + Vector3(0, 1, 0), cam_at):
+		var t := 0.0
+		while t < 0.5:
+			lv.cam_shot = { "pos": cam_at, "look": car.global_position + Vector3(0, 0.8, 0), "snap": true }
+			await get_tree().process_frame
+			t += get_process_delta_time()
+		lv.cam_shot = null
+		await get_tree().process_frame
+	else:
+		await lv.wait(0.5)
 	var grade: String = await _timed(nodes[es[es.size() / 2]["key"]], "attack")
 	lv.play_sound("f80_crash", 0.0)
 	lv.shake = 1.0
@@ -2581,13 +2627,13 @@ func _timed_inner(n: Unit, kind: String) -> String:
 	var tip := lv._label("HIT!" if kind == "attack" else "BLOCK!", Vector2.ZERO, 20, ring.col, 6)
 	tip.position = p + Vector2(-30, -200)
 	root.add_child(tip)
-	var win: float = D.DIFFICULTY[Game.difficulty]["window"]
+	var win: float = b.diff["window"]
 	var dur := 0.85 * (1.15 if kind == "block" else 1.0)
 	var tt := 0.0
 	var result := ""
 	var pressed := false
 	var auto_at := -1.0
-	if auto_play:
+	if auto_play or b.diff.get("braindead", false):   # Braindead: no timing presses, always perfect
 		auto_at = dur
 	elif Game.timed_auto:
 		auto_at = dur * randf_range(0.93, 1.0)

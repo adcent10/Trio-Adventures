@@ -507,7 +507,7 @@ static func _settings_gameplay(parent: Node) -> MenuUI:
 		{ "text": "Camera turn speed", "value": func(): return _pct(Game.cam_speed),
 		  "change": func(d): Game.cam_speed = clampf(snappedf(Game.cam_speed + d * 0.2, 0.2), 0.4, 2.0); _changed() },
 		{ "text": "Combat difficulty", "value": func(): return CombatD.DIFFICULTY[Game.difficulty]["label"],
-		  "change": func(d): Game.difficulty = (Game.difficulty + d + 3) % 3; _changed() },
+		  "change": func(d): Game.difficulty = (Game.difficulty + d + CombatD.DIFFICULTY.size()) % CombatD.DIFFICULTY.size(); _changed() },   # 4th = Braindead (Ebain 12/02)
 		{ "text": "Timed hits", "value": func(): return "AUTO" if Game.timed_auto else "MANUAL",
 		  "change": func(_d): Game.timed_auto = not Game.timed_auto; _changed(),
 		  "note": "MANUAL: press E when the ring lines up. AUTO: hits and blocks land on their own." },

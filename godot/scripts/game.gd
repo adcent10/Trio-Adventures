@@ -39,7 +39,7 @@ var dev_autowin := false          # fights are skipped and count as won
 var dev_dulbmeethus := false      # Dulbmeethus' lightning (and his cutscene) happens in every fight
 
 # settings
-var difficulty := 1               # 0 Chill · 1 Normal · 2 Crashout
+var difficulty := 1               # 0 Chill · 1 Normal · 2 Crashout · 3 Braindead (combat_data DIFFICULTY)
 var timed_auto := false           # timed hits/blocks resolve on their own
 var battle_speed := 0             # Settings → Gameplay → Battle speed, index into BATTLE_SPEED (Ebain 11/24)
 const BATTLE_SPEED := [["Normal", 1.0], ["Fast", 0.65], ["Very fast", 0.4]]   # [label, pause/animation multiplier]

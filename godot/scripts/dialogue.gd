@@ -337,6 +337,8 @@ func _run_steps(steps: Array, ctx: Node) -> void:
 			# Backspace replays the previous line, but only if that step is also a plain line: going back over an
 			# action (camera, fight, item...) or a choice would run it twice, so it's not allowed.
 			_back_ok = i > 0 and _is_line(steps[i - 1])
+			if ctx != null and ctx.has_method("on_line"):   # (12/02) camera cuts (cam_fx.gd)
+				ctx.on_line(s)
 			await say(s)
 			_back_ok = false
 			if _back_req:
