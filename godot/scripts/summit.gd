@@ -75,7 +75,7 @@ func _configure() -> void:
 	terrain_hills = true
 	terrain_style = { "rect": Rect2(-14.0, -62.0, 28.0, 126.0), "margin": 0.5, "shape": summit_height, "min_h": -100.0, "extent": 256,
 		"mounds": 0, "snow": Vector2(12.0, 22.0), "projection": true, "auto_slope": 0.4, "grass": 0.0,
-		"tree_kinds": ["dead_quiver_trunk", "scots_pine"], "card_trees": ["scots_pine", "dead_quiver_trunk"], "trees": 30, "max_h": 10.0,
+		"tree_kinds": ["dead_quiver_trunk", "fir_young", "pine_gen"], "card_trees": ["pine_gen", "dead_quiver_trunk"], "trees": 30, "max_h": 10.0,
 		"rocks": 50, "grass_tint": Color(0.62, 0.66, 0.7), "rock_tint": Color(0.66, 0.7, 0.82), "dirt_tint": Color(0.7, 0.7, 0.78),
 		"dirt_rects": [Rect2(-19.0, -92.0, 38.0, 160.0)], "seed": 23 }
 	subtitle = "Scene 5 — The Summit Path"

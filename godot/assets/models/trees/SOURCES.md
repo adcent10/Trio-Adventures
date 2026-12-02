@@ -26,3 +26,15 @@ MERGE_MAX=25000). Only the 1k textures are in git; re-download the `_1k.gltf` + 
 
 Tried and dropped: Pine Tree 01 (949 MB geometry) and Fir Tree 01 (478 MB) are film assets; Island Trees 01/02 and Tree
 Small 02 lose most of their leaves when simplified to a game budget.
+
+## Generated trees (12/01, ebain) — `gen/` textures + `merged/<name>.scn`
+`broadleaf_a`, `broadleaf_b`, `spruce_gen`, `pine_gen`, `fir_young` are grown by `tools/make_trees.gd` (bark tubes +
+alpha leaf cards, 4 LODs, ~1–11k tris at LOD0). They replace the Innerscene trees on every Terrain3D area (FOREST,
+card trees); the Innerscene `.glb`s stay for `hills.gd`.
+
+| File | What | Source | License |
+|---|---|---|---|
+| `gen/bark_brown_02_*_1k.jpg` | broadleaf bark | [Poly Haven — Bark Brown 02](https://polyhaven.com/a/bark_brown_02) | CC0 |
+| `gen/pine_bark_*_1k.jpg` | conifer bark | [Poly Haven — Pine Bark](https://polyhaven.com/a/pine_bark) | CC0 |
+| `gen/leaf_card_broad.png` | leafy sprig card: leaves cut out of Poly Haven's Island Tree 03 leaf texture, arranged on drawn twigs | [Poly Haven — Island Tree 03](https://polyhaven.com/a/island_tree_03) | CC0 |
+| `gen/leaf_card_needle.png` | fir spray card, drawn (Python, made for the game) | — | ours |
