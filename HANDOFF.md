@@ -257,7 +257,7 @@ too stupid if it's played straight. **Lykor is pronounced LIE-core** (spell it "
 - Catchphrases: "Aight. Bet." (the giant waking up) · "Y'all could hear me doe?" (Dulbmeethus) · "hey guys its your boy
   dulbers frint" · "You had called?" (Mattias).
 - **"Dat bih fire mud"** and **"Y'all could get lost?"**: what you tell the goblin band to keep them playing or send them away (Ebain, notes.md).
-- **Fentocy:** a deadly pill (not midtocy). Dulbers takes it thinking it's midtocy and dies.
+- **Fentocy:** a deadly pill (not midtocy). Dulbers takes it thinking it's midtocy and dies. **Looks like (Ebain 12/02):** the 3D metocy pill covered in white sprinkles (`summit.gd fentocy_pill()`). Before Skorn tosses it there's a cinematic moment: letterbox bars, a slow orbit close-up of the pill turning in a cold light with sparkles + a sting (`_fentocy`). Test: `SUMMIT_TOUR=fentocy` on summit.tscn (prints `FENTOCY dulbersDead=true`).
 - **OD:** over the top, crazy ("Damn that was OD to get here", "That's OD"). **Deadahh:** dead-ass, for real.
 - **Da crib:** home (Mattias's castle: "Welcome to da crib folk"). **Geeking:** high, tripping ("geeking off that midtocy").
 - **"Good boy."**: Dulbers, when the trio swears loyalty to Dulbmeethus. **"Bad."**: the troll answer, also Mattias's
