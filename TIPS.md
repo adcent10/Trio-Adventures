@@ -596,4 +596,6 @@ fix or delete it and say so in the COLLAB Log. Anyone can edit any line here; no
 - [ebain] **Launching a unit into the air:** setting `velocity.y` from outside doesn't work (unit.gd resets it to -0.5 every physics frame while `is_on_floor()`, which is still true on the frame you set it). Set `unit.set_meta("kick_vy", v)` instead; unit.gd applies it once. (12/02, Boolage speedway)
 - [ebain] **`lv.hud` doesn't exist yet during `_build_level`** (level.gd builds the UI after). Make HUD labels there and add them to `lv.hud` later (first `_process`). (12/02)
 - [ebain] **`wood_sign()` takes the board's centre height in `pos.y`** (everyone uses ~1.2). Passing y 0 leaves the board half in the ground (Boolage's WHERE TO? sign did, fixed 12/02). (12/02)
+- [ebain] **`voice_lines.gd` LINES beats `voice_index.gd`.** A hand-added stand-in (like the old "Caelid. Night." take mapped to the "Chudmoor" line) keeps playing after the real clone is imported until you delete that LINES entry. (12/02)
+- [ebain] **Video subtitles + voices:** `VideoCutscene` stops the previous line's voice when the next subtitle starts, so each window must be at least as long as its recording, or he cuts himself off. Measure the takes (`ffprobe`) and time the windows to them. (12/02)
 
