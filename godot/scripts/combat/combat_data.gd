@@ -551,18 +551,19 @@ const BANTER := {
 # Very rare mid-fight surprises (max once per fight).
 # The old tiny pool: 1.5% on each enemy turn. "chance" is what the Chaos Event toast shows.
 const CHAOS := [   # (Ebain 12/02: only the beezy goblin stays; the job-hunt goblin, Dulbmeethus from the smoke, Mattias and the rock are cut)
-	{ "id": "beezy", "name": "Goblin Sprint", "chance": 0.015, "portrait": "goblin", "title": "A random goblin sprints through…", "not_in": ["goblins", "goblin_patrol"] }, # DRAFT (name)
+	{ "id": "beezy", "name": "Goblin Sprint", "chance": 0.015, "portrait": "goblin", "title": "A random goblin sprints through…", "who": "narrator", "line": "A random goblin sprints through…", "not_in": ["goblins", "goblin_patrol"] }, # DRAFT (name)
 ]
 
 # Chaos Events rolled ONCE per fight, in this order, at most one (handoff 12/02). It goes off on the 2nd enemy turn.
 # CHAOS=<id> forces one (tests). Effects: battle.gd _chaos_fight(); pictures/UI: battle_view.gd _chaos_fx().
 const CHAOS_FIGHT := [
-	{ "id": "metocy_rain", "name": "Metocy Rain", "chance": 0.07, "title": "It's raining metocy, folk!" }, # DRAFT (line)
-	{ "id": "haggle_sale", "name": "Haggle's Flash Sale", "chance": 0.025, "title": "Haggle: FLASH SALE! No haggling!" }, # DRAFT (line)
-	{ "id": "chief_keg", "name": "Chief Bogdrinker's Stray Keg", "chance": 0.02, "title": "Chief Bogdrinker: Free beezy for everybody, folk!" }, # DRAFT (line)
-	{ "id": "goblin_pickpocket", "name": "Unemployed Goblin Pickpocket", "chance": 0.02, "title": "Goblin: Hella bad for J-O-B, folk. I need this." }, # DRAFT (line)
-	{ "id": "deloye_float", "name": "Deloye Floats Through", "chance": 0.015, "title": "Deloye: My fault, mud. Carry on." }, # DRAFT (line)
-	{ "id": "johns_orb", "name": "John's Orb Flickers", "chance": 0.005, "title": "Xylo: Wait... did John's orb just blink?!" }, # DRAFT (line)
+	# "who" + "line" = the voiced line (Ebain 12/02: voice them; battle_view plays it), "title" = what's on screen.
+	{ "id": "metocy_rain", "name": "Metocy Rain", "chance": 0.07, "title": "It's raining metocy, folk!", "who": "narrator", "line": "It's raining metocy, folk!" }, # DRAFT (line)
+	{ "id": "haggle_sale", "name": "Haggle's Flash Sale", "chance": 0.025, "title": "Haggle: FLASH SALE! No haggling!", "who": "goblin", "line": "FLASH SALE! No haggling!" }, # DRAFT (line)
+	{ "id": "chief_keg", "name": "Chief Bogdrinker's Stray Keg", "chance": 0.02, "title": "Chief Bogdrinker: Free beezy for everybody, folk!", "who": "chief", "line": "Free beezy for everybody, folk!" }, # DRAFT (line)
+	{ "id": "goblin_pickpocket", "name": "Unemployed Goblin Pickpocket", "chance": 0.02, "title": "Goblin: Hella bad for J-O-B, folk. I need this.", "who": "goblin", "line": "Hella bad for J-O-B, folk. I need this." }, # DRAFT (line)
+	{ "id": "deloye_float", "name": "Deloye Floats Through", "chance": 0.015, "title": "Deloye: My fault, mud. Carry on.", "who": "deloye", "line": "My fault, mud. Carry on." }, # DRAFT (line)
+	{ "id": "johns_orb", "name": "John's Orb Flickers", "chance": 0.005, "title": "Xylo: Wait... did John's orb just blink?!", "who": "xylo", "line": "Wait... did John's orb just blink?!" }, # DRAFT (line)
 ]
 const CHAOS_KEG_HEAL := 25
 

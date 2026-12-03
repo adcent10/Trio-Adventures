@@ -3,60 +3,167 @@
   "who": "narrator",
   "line": "Long ago, this land was called Caelid.",
   "src": "godot/scripts/camp_script.gd",
-  "tag": "Ebain-approved 11/30"
+  "tag": "Ebain-approved 11/30",
+  "ref": "lines/narrator/long_ago_this_land_was_called_caelid.wav",
+  "ref_from": [
+   "narrator/caelid_night_the_night_before.mp3"
+  ]
  },
  {
   "who": "narrator",
   "line": "A scorched, untamed realm of ash and fire.",
   "src": "godot/scripts/camp_script.gd",
-  "tag": "Ebain-approved 11/30"
+  "tag": "Ebain-approved 11/30",
+  "ref": "lines/narrator/a_scorched_untamed_realm_of_ash_and_fire.wav",
+  "ref_from": [
+   "The goblins seat Lykor on a throne made of spoons, bones, and one (1) wagon wheel."
+  ]
  },
  {
   "who": "narrator",
   "line": "Then, slowly, civilization took root... and spread into the wilds.",
   "src": "godot/scripts/camp_script.gd",
-  "tag": "Ebain-approved 11/30"
+  "tag": "Ebain-approved 11/30",
+  "ref": "lines/narrator/then_slowly_civilization_took_root_and_spread_in.wav",
+  "ref_from": [
+   "The mountain pass. Hot. Ashy. And OD as a mufucka."
+  ]
  },
  {
   "who": "narrator",
   "line": "Caelid was gone. In its place rose a new realm... Chudmoor.",
   "src": "godot/scripts/camp_script.gd",
-  "tag": "Ebain-approved 11/30"
+  "tag": "Ebain-approved 11/30",
+  "ref": "lines/narrator/caelid_was_gone_in_its_place_rose_a_new_realm_ch.wav",
+  "ref_from": [
+   "narrator/caelid_night_the_night_before.mp3"
+  ]
  },
  {
   "who": "narrator",
   "line": "Three travelers set out in search of one thing.",
   "src": "godot/scripts/camp_script.gd",
-  "tag": "Ebain-approved 11/30"
+  "tag": "Ebain-approved 11/30",
+  "ref": "lines/narrator/three_travelers_set_out_in_search_of_one_thing.wav",
+  "ref_from": [
+   "How does Lykor get out of this?",
+   "Lykor passes out."
+  ]
  },
  {
   "who": "narrator",
   "line": "The metocy.",
   "src": "godot/scripts/camp_script.gd",
-  "tag": "Ebain-approved 11/30"
+  "tag": "Ebain-approved 11/30",
+  "ref": "lines/narrator/the_metocy.wav",
+  "ref_from": [
+   "The quest for the metocy.",
+   "The trio takes the metocy."
+  ]
  },
  {
   "who": "narrator",
   "line": "Chudmoor. Night. The night before the greatest quest of their lives.",
   "src": "godot/scripts/camp_script.gd",
-  "tag": "Ebain-approved 11/30"
+  "tag": "Ebain-approved 11/30",
+  "ref": "lines/narrator/chudmoor_night_the_night_before_the_greatest_que.wav",
+  "ref_from": [
+   "narrator/caelid_night_the_night_before.mp3"
+  ]
+ },
+ {
+  "who": "narrator",
+  "line": "A random goblin sprints through…",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (name) (added 12/02)",
+  "ref": "lines/narrator/a_random_goblin_sprints_through.wav",
+  "ref_from": [
+   "East of the goblin village…",
+   "Skorn Diddy Slaps the nearest goblin."
+  ]
+ },
+ {
+  "who": "narrator",
+  "line": "It's raining metocy, folk!",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (line) (added 12/02)",
+  "ref": "lines/narrator/it_s_raining_metocy_folk.wav",
+  "ref_from": [
+   "The quest for the metocy.",
+   "The trio takes the metocy."
+  ]
+ },
+ {
+  "who": "goblin",
+  "line": "FLASH SALE! No haggling!",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (line) (added 12/02)",
+  "ref": "lines/goblin/flash_sale_no_haggling.wav",
+  "ref_from": [
+   "Welcome to Haggle's! Everything's for sale. No haggling. It's ironic.",
+   "No… my liver… it's never lost… it's crying…"
+  ]
+ },
+ {
+  "who": "chief",
+  "line": "Free beezy for everybody, folk!",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (line) (added 12/02)",
+  "ref": "lines/chief/free_beezy_for_everybody_folk.wav",
+  "ref_from": [
+   "Here go some beezy, folk. Take it for the road.",
+   "For all yo metocy needs."
+  ]
+ },
+ {
+  "who": "goblin",
+  "line": "Hella bad for J-O-B, folk. I need this.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (line) (added 12/02)",
+  "ref": "lines/goblin/hella_bad_for_j_o_b_folk_i_need_this.wav",
+  "ref_from": [
+   "goblins_asar/i_need_this_job.mp3",
+   "Here go some beezy, folk. Take it for the road."
+  ]
+ },
+ {
+  "who": "deloye",
+  "line": "My fault, mud. Carry on.",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (line) (added 12/02)"
+ },
+ {
+  "who": "xylo",
+  "line": "Wait... did John's orb just blink?!",
+  "src": "godot/scripts/combat/combat_data.gd",
+  "tag": "DRAFT (line) (added 12/02)"
  },
  {
   "who": "narrator",
   "line": "Charis's keys are on the ground by the door. Morgana is guarding them. Badly.",
   "src": "godot/scripts/f80_script.gd",
-  "tag": "DRAFT (added 12/02: the last robot lines)"
+  "tag": "DRAFT (added 12/02)",
+  "ref": "lines/narrator/charis_s_keys_are_on_the_ground_by_the_door_morg.wav",
+  "ref_from": [
+   "Diddy Chud Giant smiles in his sleep… and rolls over. The path is clear."
+  ]
+ },
+ {
+  "who": "charis",
+  "line": "Get the keys first folk!",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain (12/02: just a prompt + his voice, no dialogue) (added 12/02)"
  },
  {
   "who": "charis",
   "line": "See you at Rat Hawk folk!",
   "src": "godot/scripts/f80_script.gd",
-  "tag": "Ebain (added 12/02: the last robot lines)"
+  "tag": "Ebain (added 12/02)"
  },
  {
   "who": "charis",
   "line": "Ayy we won big boys.",
   "src": "godot/scripts/f80_script.gd",
-  "tag": "Asar (added 12/02: the last robot lines)"
+  "tag": "Asar (added 12/02)"
  }
 ]

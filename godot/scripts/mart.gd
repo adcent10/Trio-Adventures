@@ -1711,7 +1711,7 @@ func _f80_tour() -> void:
 	await wait(0.4)
 	await _tour_talk("f80_charis", [])
 	print("F80 TOUR no keys yet: fixed=", Game.flag("f80Fixed"), " hunt=", has_meta("f80_hunt"), " toast=", toast.text)
-	ok = ok and not Game.flag("f80Fixed") and has_meta("f80_hunt") and toast.text == "Get the keys first!"
+	ok = ok and not Game.flag("f80Fixed") and has_meta("f80_hunt") and toast.text == F80.FS.KEYS_FIRST["line"]
 	await shot("f80_04_keys_first")
 	# follow Morgana: stay close to him until he stops at the end
 	var hunt: Node = get_meta("f80_hunt") if has_meta("f80_hunt") else null
