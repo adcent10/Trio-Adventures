@@ -2066,6 +2066,8 @@ func open_pause_menu() -> void:
 		{ "text": "Save Game", "pick": func(): await _pause_sub(MenuUI.open_slots(hud, "save", self)) },
 		{ "text": "Load Game", "pick": func(): await _pause_sub(MenuUI.open_slots(hud, "load", self)),
 		  "enabled": func(): return Game.latest_slot() != "" },
+		{ "text": "Unstuck", "pick": func(): _unstuck(),
+		  "note": "Clears stuck movement and resets your party to a clear spot." },
 		{ "text": "Settings", "pick": func(): await _pause_sub(MenuUI.open_settings(hud)) },
 		{ "text": "Combat Tutorial", "pick": func(): await _pause_sub(CombatTutorial.show_over(hud)),
 		  "note": "How fights work: timed hits, blocking, combos, weak spots, the break bar, death saves, grades." },
@@ -2105,6 +2107,8 @@ func _boolage_pause() -> void:
 			Game.travel(Boolage.SCENE, area_key(), leader.id),
 		  "note": "The campfire, the TV and the boombox. The F80 comes with you if you're in it." })
 	rows += [
+		{ "text": "Unstuck", "pick": func(): _unstuck(),
+		  "note": "Clears stuck movement and resets your party to a clear spot." },
 		{ "text": "Settings", "pick": func(): await _pause_sub(MenuUI.open_settings(hud)) },
 		{ "text": "Library", "pick": func(): await _pause_sub(LibraryUI.open(hud)) },
 		{ "text": "Main Menu", "pick": func():   # (Ebain 12/02: was "Leave Boolage Mode")
@@ -2129,6 +2133,41 @@ func _pause_sub(m: Node) -> void:   # a MenuUI, or anything with a `closed` sign
 	if is_instance_valid(pause_menu):
 		pause_menu.visible = true
 		pause_menu.refresh()
+
+func _unstuck() -> void:   # Esc → Unstuck (Ebain 12/03): clear stuck goals/sitting/driving and warp back to a safe spot
+	if pause_menu:
+		pause_menu.close()
+	await get_tree().process_frame
+	if car_drive and car_drive.driving:
+		car_drive.exit()
+	var was_leader := leader
+	for u in party:
+		if u.has_meta("goal"):
+			u.remove_meta("goal")
+		if u.has_meta("goal_speed"):
+			u.remove_meta("goal_speed")
+		if u.has_meta("sitting"):
+			u.remove_meta("sitting")
+	auto_dir = Vector3.ZERO
+	walk_mult = 1.0
+	focus_override = null
+	if not bounds_exempt() and map_place() == "" and leader != null:
+		var wake: Vector3 = checkpoint if checkpoint != null else (party_start[0] if not party_start.is_empty() else leader.global_position)
+		wake.y = maxf(wake.y, maxf(mound_y(wake), hill_lift(wake)))
+		place_party(wake, Vector3(0, 0, -1))
+		if was_leader and party.has(was_leader) and was_leader != leader:
+			var p0: Vector3 = leader.global_position
+			leader.global_position = was_leader.global_position
+			was_leader.global_position = p0
+			set_leader(was_leader)
+	elif leader != null:
+		leader.global_position.y = maxf(leader.global_position.y, maxf(mound_y(leader.global_position), hill_lift(leader.global_position))) + 0.08
+	if leader != null:
+		cam_target = leader.global_position
+		_update_camera(1.0)
+	busy = false
+	freeze_all(false)
+	show_toast("Unstuck! Moved to a clear spot.", 2.0)
 
 # ---- Tab: inventory (gear, bag, gold, quests): see inventory_ui.gd
 func party_ids_for_menu() -> Array:
