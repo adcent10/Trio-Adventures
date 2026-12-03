@@ -1,0 +1,37 @@
+[
+ {
+  "who": "troll",
+  "line": "Aight bet",
+  "src": "godot/scripts/trail_script.gd",
+  "tag": "Asar",
+  "ref": "lines/troll/aight_bet.wav",
+  "ref_from": [
+   "Bet dat.",
+   "Aight, so if you could keep walking doe, over there, on some east shit. As far as I know, that's the best metocy a goblin like me could get his hands on."
+  ]
+ },
+ {
+  "who": "charis",
+  "line": "On some type shit",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain"
+ },
+ {
+  "who": "charis",
+  "line": "Bro can you believe I paid $700 for that?",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "charis",
+  "line": "BRO!! Them's my anime girls.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ },
+ {
+  "who": "charis",
+  "line": "yoo.. don't open that mud.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "Asar"
+ }
+]
