@@ -33,5 +33,11 @@
   "line": "yoo.. don't open that mud.",
   "src": "godot/scripts/ruins_script.gd",
   "tag": "Asar"
+ },
+ {
+  "who": "xylo",
+  "line": "I did not see ts coming. Ts was not in the Deloye Lore scripture.",
+  "src": "godot/scripts/camp_script.gd",
+  "tag": "Ebain (redo 12/02: say ts as T S)"
  }
 ]

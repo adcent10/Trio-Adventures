@@ -382,6 +382,7 @@ PRONUNCIATIONS = {
     # Charis's F80 questline (11/28)
     "Bahgoots": "Bah-goots", "Sakhir": "Sah-keer", "F80": "F eighty", "M3": "M three", "$50K": "fifty K", "compy": "com-pee",
     "Ight": "ah right", "wassup": "wuh sup",
+    "ts": "tee ess",   # Ebain 12/02: "ts" (= this) is spelled out, T S
 }
 
 
