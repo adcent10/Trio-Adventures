@@ -1932,6 +1932,13 @@ func _goblin_party() -> void:
 	fade_in(0.8)
 	show_toast("Meanwhile, back at the Goblin Village…", 3.0)   # DRAFT
 	await wait(9.0)
+	# (Ebain 12/02) ~10 s of the goblin song, then it fades out so the credits song plays alone (it used to keep
+	# looping under the whole credits roll)
+	var fo := create_tween()
+	fo.tween_property(song, "volume_db", -60.0, 1.5)
+	await fo.finished
+	song.stop()
+	song.queue_free()
 
 func _build_party_set() -> void:
 	var c := PARTY_POS
