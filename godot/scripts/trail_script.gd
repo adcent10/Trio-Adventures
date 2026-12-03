@@ -8,7 +8,7 @@ const TROLL_MEET := [
 	{ "who": "troll", "name": TROLL, "portrait": "troll", "line": "Y'all had said i could get some bussy?" }, # Asar
 	{ "choice": [
 		{ "text": "It's good", "outcome": "troll_good", "steps": [ # Asar
-			{ "who": "troll", "name": TROLL, "portrait": "troll", "line": "Aight bet", "voice": "none" }, # Asar (not the giant's "Aight. Bet." take)
+			{ "who": "troll", "name": TROLL, "portrait": "troll", "line": "Aight bet", "voice": "troll/troll_clone_aight_bet.ogg" }, # Asar (his own take, 12/02; not the giant's "Aight. Bet.")
 			{ "do": "troll_walk" },   # (Asar 11/28) the troll + Xylo start walking to the hut, and the lines play while they walk
 			{ "who": "lykor", "line": "I always knew you were on that type timing" }, # Ebain
 			{ "who": "xylo", "line": "Shut up Lykor" }, # Ebain

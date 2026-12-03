@@ -66,7 +66,7 @@ const CHATTER_HUB := [
 			{ "who": "charis", "line": "That's Morgana. Bahgoots. He's the only one who understands me right now." }, # DRAFT
 		] },
 		{ "text": "Carbon roof though…", "leader": "lykor", "steps": [ # DRAFT (choice text)
-			{ "who": "charis", "line": "On some type shit", "voice": "none" }, # Ebain (voice none: voices match by text, so it would borrow Lykor's take)
+			{ "who": "charis", "line": "On some type shit", "voice": "charis/charis_clone_on_some_type_shit.ogg" }, # Ebain (his own take, 12/02: voices match by text, so it would borrow Lykor's)
 		] },
 		{ "text": "(Deloye Lore) Inspect the engine", "leader": "xylo", "steps": [ # DRAFT (choice text)
 			{ "who": "xylo", "line": "Deloye Lore, chapter 80, section M3. The crank hub. It slips." }, # DRAFT (Ebain fills in the chapter numbers)
