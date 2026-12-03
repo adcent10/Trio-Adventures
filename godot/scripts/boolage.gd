@@ -1,6 +1,6 @@
 # Boolage Mode (Ebain 11/28): the chill sandbox. A title-screen button, unlocked once any run has finished Charis's
 # F80 questline. You start at "the spot": a cozy campfire clearing at night (fire + crickets ASMR, string lights,
-# fireflies, a couch, the trio hanging out) with a TV that plays every video cutscene you've seen in a save, and the
+# fireflies, a couch, the trio hanging out) with a TV (12/02: the same CaveTV as the casino: every channel, remote, guide; story cutscenes are in Library → Videos), and the
 # F80 parked by the road. Drive it anywhere in Chudmoor you've opened up (the car stereo has every song you've heard).
 #
 # Rules while Game.boolage is on: no fights (Level.fight returns "fled", patrols don't spawn), no saves, no playtime,
@@ -370,8 +370,9 @@ func _level_interactables() -> Array:
 
 func _on_action(n: String) -> void:
 	match n:
-		"tv":
-			await _tv_menu()
+		"tv":   # (Ebain 12/02) the same TV as the casino: CaveTV, every channel, remote, guide
+			await CaveTV.watch(self)
+			interact_cooldown = 0.3
 		"drive_to":
 			await _drive_menu()
 		"boombox":
