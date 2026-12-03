@@ -141,6 +141,7 @@ const KEYS_BY_DOOR := [   # after the Mart scene (any ending): the keys are on t
 	{ "who": "narrator", "line": "Charis's keys are on the ground by the door. Morgana is guarding them. Badly." }, # DRAFT
 	{ "do": "f80_take_keys" },
 ]
+const KEYS_FIRST := { "who": "charis", "line": "Get the keys first folk!" } # Ebain (12/02: just a prompt + his voice, no dialogue)
 const CHARIS_LEAVES := [   # the first time you get out of the F80 after the fix video (f80.gd charis_leaves)
 	{ "who": "charis", "mood": "happy", "line": "See you at Rat Hawk folk!" }, # Ebain
 ]

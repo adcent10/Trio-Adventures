@@ -251,7 +251,8 @@ static func action(lv: Node, n: String) -> void:
 			if Game.flag("f80Fixed"):
 				steps = [{ "who": "charis", "line": "Bro. Get my keys back from that cat." }] # DRAFT
 			elif Game.flag("f80Hub") and not Game.flag("f80Keys"):   # (Ebain 12/02) no dialogue: just the prompt
-				lv.show_toast("Get the keys first!", 2.6) # Ebain
+				lv.show_toast(FS.KEYS_FIRST["line"], 2.6)
+				VoiceLines.read_aloud(lv, FS.KEYS_FIRST["line"])   # Charis says it (no dialogue box)
 				lv.objective("Get Charis's keys from Morgana.", _cat(lv).global_position if _cat(lv).visible else CAT_PATH[0])
 				steps = []
 			elif Game.flag("f80Hub"):

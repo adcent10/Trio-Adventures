@@ -1847,6 +1847,8 @@ func _event(ev: Dictionary) -> void:
 			var c: Dictionary = ev["c"]
 			flash(0.5, Color(0.8, 0.6, 1.0))
 			_say(c["title"])
+			if c.has("line"):   # (12/02) the event's voiced line, once it's recorded
+				VoiceLines.read_aloud(self, c["line"])
 			await _chaos_ui(c)   # (12/02) first time: the explainer; after that the middle-right toast
 			await _chaos_fx(c["id"])
 			await _banner("DULBMEETHUS" if c["id"] == "dulbmeethus_bolt" else "CHAOS EVENT", PURPLE, 1.6)
