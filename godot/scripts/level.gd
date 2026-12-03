@@ -2107,8 +2107,8 @@ func _boolage_pause() -> void:
 	rows += [
 		{ "text": "Settings", "pick": func(): await _pause_sub(MenuUI.open_settings(hud)) },
 		{ "text": "Library", "pick": func(): await _pause_sub(LibraryUI.open(hud)) },
-		{ "text": "Leave Boolage Mode", "pick": func():
-			if await MenuUI.confirm(hud, "Head back to the title screen?", "Leave", "Stay"):
+		{ "text": "Main Menu", "pick": func():   # (Ebain 12/02: was "Leave Boolage Mode")
+			if await MenuUI.confirm(hud, "Leave Boolage Mode and go back to the main menu?", "Main Menu", "Stay"):
 				Boolage.leave() },
 		{ "text": "Quit Game", "pick": func():
 			if await MenuUI.confirm(hud, "Quit the game?", "Quit", "Stay"):
