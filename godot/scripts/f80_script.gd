@@ -125,6 +125,7 @@ const KEYS_FOUND := [   # Dulbers dead: Morgana sits proud next to the keys
 const DULBERS_KEYS := [
 	{ "do": "f80_cam_door" },
 	{ "do": "dulbers_appears" },
+	{ "do": "cam_vlog:dulbers" },   # (Ebain 12/02) YouTube vlogger selfie-stick angle
 	{ "who": "dulbers", "mood": "grin", "line": "Hey guys, it's your boy Dulbers Frint!" }, # Ebain
 	{ "do": "cam_cut:morgana" },   # (12/02) camera: DRAFT placement
 	{ "who": "dulbers", "line": "Ayy, these yours? Hold on, hold on. Before I give these back, let me talk to y'all real quick." }, # DRAFT (Ebain 12/02: keep)

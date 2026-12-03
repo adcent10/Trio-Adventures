@@ -1255,6 +1255,17 @@ func _on_action(n: String) -> void:
 		"deloye_faces":
 			spin_speed = 0.0
 			await wait(0.6)
+		"deloye_bad_stop":   # (Ebain 12/02) "Bad.": he's twirling away, then STOPS dead, facing you, quick zoom
+			dialogue.hide_box()
+			spin_speed = 4.0
+			await wait(0.9)
+			spin_speed = 0.0
+			spin = round(spin / TAU) * TAU   # snapped to the front, no easing
+			deloye.set_meta("face_h", DELOYE_H * 0.85)
+			play_sound("sfx_vinyl_rewind", -6.0)
+			CamFX.shot(self, "snap", "deloye")
+			await wait(0.35)
+			dialogue.show_box()
 		"give_joint":
 			play_sound("sfx_grab", -6.0)
 			await wait(0.4)

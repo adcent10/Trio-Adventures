@@ -1612,6 +1612,13 @@ func _fentocy() -> void:
 	tw.tween_property(p, "rotation:x", p.rotation.x + 8.0, 0.6)
 	await tw.finished
 	p.queue_free()
+	# (Ebain 12/02) punch in tight on his smug face as he takes it…
+	var dface := dulbers.global_position + Vector3(0, dulbers.height_m * 0.82, 0)
+	var dout: Vector3 = cam.global_position - dface
+	dout.y = 0.0
+	dout = dout.normalized() if dout.length() > 0.1 else Vector3.BACK
+	var drop_shot := { "pos": dface + dout * 0.85 + Vector3(0, 0.05, 0), "look": dface, "snap": true }
+	cam_shot = drop_shot
 	play_sound("sfx_chug_loop", -8.0, 1.6)   # (gulp)
 	await wait(0.7)
 	var sp := dulbers.sprite
@@ -1623,6 +1630,13 @@ func _fentocy() -> void:
 	sp.rotation.z = 0.0
 	knock(dulbers, 90.0, 0.4)
 	shake = 0.2
+	# …then tilt straight down to the dirt the second he drops
+	var dirt := dulbers.global_position + dout * 0.3
+	var tilt := create_tween()
+	var aim := func(k: float) -> void:
+		if is_same(cam_shot, drop_shot):
+			drop_shot["look"] = dface.lerp(dirt, k)
+	tilt.tween_method(aim, 0.0, 1.0, 0.35).set_ease(Tween.EASE_IN)
 	await wait(1.4)
 	_poof_at(dulbers.global_position + Vector3(0, 0.5, 0), Color(0.6, 0.4, 0.9))
 	play_sound("sfx_pop", -4.0, 0.7)
@@ -1631,6 +1645,8 @@ func _fentocy() -> void:
 	unknock(dulbers)
 	Game.set_flag("dulbersDead")
 	await wait(0.6)
+	if is_same(cam_shot, drop_shot):
+		cam_shot = null
 	dialogue.show_box()
 
 func _mattias_arrives() -> void:
@@ -2151,6 +2167,7 @@ func _shot_tour() -> void:
 		await shot("fentocy_1_closeup")
 		while dulbers.visible:
 			await wait(0.2)
+		await wait(1.0)
 		print("FENTOCY dulbersDead=", Game.flag("dulbersDead"), " cam back=", cam_shot == null)
 		get_tree().quit()
 		return

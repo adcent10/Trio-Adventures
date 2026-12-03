@@ -71,6 +71,7 @@ const PASS := [
 			{ "do": "gift" },    # Ebain 11/25: A and B both get the Neuralink
 		] },
 		{ "text": "Bad.", "steps": [ # Ebain
+			{ "do": "deloye_bad_stop" },   # (Ebain 12/02) carefree twirl → dead stop facing the lens + quick zoom
 			{ "who": "deloye", "line": "Aight. Im not trippin i got da plug on the way" }, # Ebain
 			{ "do": "keep_joint" },
 		] },

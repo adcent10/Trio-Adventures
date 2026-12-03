@@ -231,6 +231,9 @@ func do_action(n: String) -> void:
 	if n.begins_with("cam_cut:"):   # (12/02) cutaway gag (cam_fx.gd)
 		await CamFX.cut(self, n.get_slice(":", 1))
 		return
+	if n.begins_with("cam_") and ":" in n:   # (12/02) cam_vlog / cam_face / cam_soap / cam_dutch (cam_fx.gd), held over the next line(s)
+		CamFX.shot(self, n.get_slice(":", 0).trim_prefix("cam_"), n.get_slice(":", 1))
+		return
 	cam_shot = null   # an action (someone walks, poofs, a fight…) plays on the normal camera, not a talk shot
 	if n == "lost_page":   # lost_pages.gd (any area)
 		await LostPages.pickup(self)
@@ -1411,6 +1414,8 @@ func _update_camera(delta: float) -> void:
 		cam.global_position = cam.global_position.lerp(cam_shot["pos"], k)
 		_shot_look = _shot_look.lerp(cam_shot["look"], k) if k < 1.0 else cam_shot["look"]
 		cam.look_at(_shot_look, Vector3.UP)
+		if cam_shot.get("roll", 0.0) != 0.0:   # Dutch tilt (cam_fx.gd)
+			cam.rotate_object_local(Vector3(0, 0, 1), float(cam_shot["roll"]))
 		cam.h_offset = rng.randf_range(-1, 1) * shake * 0.25 if shake > 0.0 else 0.0
 		cam.v_offset = rng.randf_range(-1, 1) * shake * 0.25 if shake > 0.0 else 0.0
 		shake = maxf(0.0, shake - delta)

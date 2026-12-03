@@ -142,7 +142,7 @@ static func interactables(lv: Node) -> Array:
 static func dulbers_keys_steps() -> Array:
 	var extras: Array = MS.DULBERS_OUT.filter(func(st): return not st.has("do") and str(st.get("line", "")) != "Hey guys, it's your boy Dulbers Frint!")
 	var pop: Array = FS.DULBERS_KEYS
-	return pop.slice(0, 4) + extras + pop.slice(4) + [{ "do": "go_inside" }, { "do": "enter_shop" }] + MS.SHOP
+	return pop.slice(0, 5) + extras + pop.slice(5) + [{ "do": "go_inside" }, { "do": "enter_shop" }] + MS.SHOP
 
 # (Ebain 12/02) Dulbers pulled you into the Mart over the keys: after the scene (any ending) they're by the door.
 static func keys_by_door() -> bool:

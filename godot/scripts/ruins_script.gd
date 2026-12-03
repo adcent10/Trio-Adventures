@@ -140,6 +140,7 @@ const COLONY := [
 	{ "who": "skorn", "mood": "confused", "line": "We had fell in a hole mud." }, # Asar
 	{ "who": "rat_king", "line": "Yo dumbahh fell for the chest shi, aint you?" }, # Asar
 	{ "who": "skorn", "mood": "unimpressed", "line": "I don't wanna talk about it." }, # Asar
+	{ "do": "cam_soap:rat_trader" },   # (Ebain 12/02) slow soap-opera zoom
 	{ "who": "rat_trader", "line": "Yall had said pull up n buy some shi? I got a wife and kidz I need to feed." }, # Asar
 	{ "who": "rat_king", "line": "Silence Scrounge. Strangers.. you stand in my Kingdom. Explain yourselves." }, # Asar (11/28)
 	{ "choice": [

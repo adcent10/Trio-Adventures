@@ -711,10 +711,12 @@ func _on_action(n: String) -> void:
 			ui_sfx.play()
 			await wait(0.6)
 		"skorn_bursts_in":
+			whoosh_sfx.play()
+			var ws: Dictionary = await CamFX.whip(self, DOOR_IN + Vector3(0, 1.3, 0))   # (Ebain 12/02) whip-pan hard to the entrance
 			var sk := add_to_party("skorn", DOOR_IN)
 			shake = 0.3
-			whoosh_sfx.play()
 			char_label(sk, "Skorn (Former King)", 3.0)
+			CamFX.track(self, ws, sk)   # follows him in, and holds for "THEY HAD KICKED ME OUT."
 			await walk_to(sk, INT + Vector3(2.4, 0, 1.6), 1.5, 2.5)
 		"take_it":
 			await _pills_to(party.map(func(u): return u))
@@ -766,6 +768,10 @@ func _on_action(n: String) -> void:
 			await _kicked_out()
 		"show_pass_sign":
 			_show_pass_sign()
+		"pass_sign_pan":   # (Ebain 12/02) kicked out: hold on the shut door, then a slow deadpan pan to the sign that was right there
+			_show_pass_sign(false)
+			await CamFX.pan(self, DOOR_OUT + Vector3(0, 1.4, 0), Vector3(6.5, 1.3, -2.6), 1.2, 2.2)
+			await wait(0.6)
 			await wait(0.8)
 		"xylo_lore":
 			await _xylo_lore()
@@ -945,10 +951,11 @@ func _kicked_out() -> void:
 	fade_in(0.5)
 	await wait(0.6)
 
-func _show_pass_sign() -> void:
+func _show_pass_sign(poof := true) -> void:
 	# same wooden post sign as the rest (Ebain 11/24), not the old card + floating text
 	pass_sign = wood_sign("sign_mart_pass", "GIANT'S PASS  →", Vector3(6.5, 1.25, -2.6), 0.0, 1.7, 0.5, true)
-	_poof(Vector3(6.5, 0, -2.6))
+	if poof:
+		_poof(Vector3(6.5, 0, -2.6))
 	focus_override = Vector3(3.5, 0, -4.0)
 
 func _xylo_lore() -> void:
@@ -1469,6 +1476,8 @@ func _house_out() -> void:
 
 # ---------------------------------------------------------------- automated screenshots (MART_CHOICE=0..4)
 func _shot_tour() -> void:
+	for f in OS.get_environment("MART_FLAGS").split(",", false):   # (12/02) e.g. MART_FLAGS=skornKing
+		Game.set_flag(f)
 	if OS.get_environment("MART_TOUR") == "f80":   # just the questline: skip straight to free roam after the Mart scene
 		fade.color.a = 0.0
 		busy = false
