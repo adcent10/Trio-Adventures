@@ -578,7 +578,7 @@ func _begin() -> void:
 	if not shots_mode or shots_at != "":
 		if shots_at != "":
 			_intro_shots(shots_at)
-		var cover := await VideoCutscene.play(self, INTRO_VIDEO, Color.BLACK, 30.0, CampScript.INTRO_SUBS)   # nothing headless
+		var cover := await VideoCutscene.play(self, INTRO_VIDEO, Color.BLACK, 33.0, CampScript.INTRO_SUBS)   # nothing headless
 		if cover:
 			cover.queue_free()   # the level's fade is black behind it
 		if shots_at != "":

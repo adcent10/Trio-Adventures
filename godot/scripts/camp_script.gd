@@ -172,11 +172,14 @@ const MATTIAS := [
 # New Game intro (camp.gd _begin, over intro_caelid.ogv = Ebain's 2 Flow Studio clips, 25 s): [from s, to s, line].
 # Ebain approved this serious script 11/30 (BRAINSTORM "From Caelid to Chudmoor"). Narrator voice: voice batch
 # tools/voice_batches/2026-11-30_intro; until it's imported the lines show as subtitles only.
+# (12/02) retimed to the voices: each window = its recording + a beat, so nothing gets cut off. The video's land
+# section (0-15.9 s) is slowed ×1.33 so the lines fit: lava 0-6 s, the green land 6-21.2 s, the trio from 21.2 s
+# (the cut lands right after "...Chudmoor."), the campfire at the end. The pauses inside the takes were tightened.
 const INTRO_SUBS := [
-	[0.3, 2.4, "Long ago, this land was called Caelid."], # Ebain
-	[2.5, 4.5, "A scorched, untamed realm of ash and fire."], # Ebain
-	[4.6, 7.9, "Then, slowly, civilization took root... and spread into the wilds."], # Ebain
-	[8.4, 13.2, "Caelid was gone. In its place rose a new realm... Chudmoor."], # Ebain
-	[15.8, 20.6, "Three travelers set out in search of one thing."], # Ebain
-	[22.4, 24.6, "The metocy."], # Ebain
+	[0.3, 4.2, "Long ago, this land was called Caelid."], # Ebain
+	[4.3, 7.4, "A scorched, untamed realm of ash and fire."], # Ebain
+	[7.5, 13.9, "Then, slowly, civilization took root... and spread into the wilds."], # Ebain
+	[14.1, 20.9, "Caelid was gone. In its place rose a new realm... Chudmoor."], # Ebain
+	[21.6, 24.8, "Three travelers set out in search of one thing."], # Ebain
+	[27.2, 29.9, "The metocy."], # Ebain
 ]

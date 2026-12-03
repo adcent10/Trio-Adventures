@@ -15,7 +15,6 @@ const DIR := "res://assets/voices/"
 const LINES := {
 	"Y\u2019all could hear me doe? I had said\u2026": "dulbmeethus/credits_post.mp3",   # after the credits roll (credits.gd); file still to record
 	"Caelid. Night. The night before the greatest quest of their lives.": "narrator/caelid_night_the_night_before",
-	"Chudmoor. Night. The night before the greatest quest of their lives.": "narrator/caelid_night_the_night_before",   # old "Caelid" take until the 11/30 intro batch is imported
 	"The quest for the metocy.": "narrator/the_quest_for",
 	"(WASD to walk, E to interact. Get the fire going.)": "narrator/wasd_to_walk",
 	"Skorn got: Important-Looking Paper.": "narrator/skorngotimportant",
