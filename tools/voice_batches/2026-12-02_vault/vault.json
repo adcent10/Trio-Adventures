@@ -1,0 +1,110 @@
+[
+ {
+  "who": "narrator",
+  "line": "Inside: a big gold key shaped like a wedge of cheese. The tag says \"ROYAL CHEESE VAULT. DO NOT LOSE.\"",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/narrator/inside_a_big_gold_key_shaped_like_a_wedge_of_che.wav",
+  "ref_from": [
+   "The goblins seat Lykor on a throne made of spoons, bones, and one (1) wagon wheel."
+  ]
+ },
+ {
+  "who": "xylo",
+  "line": "The Royal Cheese Vault. Rat Hawk Casino. The Deloye Lore mentioned this.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT"
+ },
+ {
+  "who": "skorn",
+  "line": "Bro it did not.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/bro_it_did_not.wav",
+  "ref_from": [
+   "skorn/skorn_that_tickled_it_did_not_tickle.ogg"
+  ]
+ },
+ {
+  "who": "narrator",
+  "line": "The Royal Cheese Vault. Locked tight. The keyhole is shaped like a wedge of cheese.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/narrator/the_royal_cheese_vault_locked_tight_the_keyhole.wav",
+  "ref_from": [
+   "East of the goblin village…",
+   "The goblins seat Lykor on a throne made of spoons, bones, and one (1) wagon wheel."
+  ]
+ },
+ {
+  "who": "narrator",
+  "line": "The key turns. Something big clears its throat behind you.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/narrator/the_key_turns_something_big_clears_its_throat_be.wav",
+  "ref_from": [
+   "(Explore the camp. Q switches who you control. Tab opens your inventory.)"
+  ]
+ },
+ {
+  "who": "rat",
+  "line": "Nobody touches the King's cheese.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "rat_mouse.wav"
+ },
+ {
+  "who": "lykor",
+  "line": "Bet. We touching it.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/lykor/bet_we_touching_it.wav",
+  "ref_from": [
+   "Bet. We leave at sunrise. And nobody touch NUN."
+  ]
+ },
+ {
+  "who": "narrator",
+  "line": "The Vault Guardian tosses the trio back onto the carpet. The key's still in the lock. Try again any time.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/narrator/the_vault_guardian_tosses_the_trio_back_onto_the.wav",
+  "ref_from": [
+   "The trio takes the metocy.",
+   "The trio makes it across. Diddy Chud never wakes up."
+  ]
+ },
+ {
+  "who": "narrator",
+  "line": "The vault swings open. Cheese. Chips. More cheese. A ring on a velvet pillow.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/narrator/the_vault_swings_open_cheese_chips_more_cheese_a.wav",
+  "ref_from": [
+   "The goblins seat Lykor on a throne made of spoons, bones, and one (1) wagon wheel."
+  ]
+ },
+ {
+  "who": "skorn",
+  "line": "We rich, folk.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/skorn/we_rich_folk.wav",
+  "ref_from": [
+   "Do it LOOK like we got a light?",
+   "So how we getting past this big mf?",
+   "Man, it's about cold as a motherfucker. We could get the fire going, though."
+  ]
+ },
+ {
+  "who": "narrator",
+  "line": "The vault's empty now. Y'all took everything. Even the smell.",
+  "src": "godot/scripts/ruins_script.gd",
+  "tag": "DRAFT",
+  "ref": "lines/narrator/the_vault_s_empty_now_y_all_took_everything_even.wav",
+  "ref_from": [
+   "The next morning…",
+   "The quest for the metocy."
+  ]
+ }
+]

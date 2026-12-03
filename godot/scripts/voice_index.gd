@@ -8,7 +8,9 @@ const LINES := {
 	"bethagglesgottheproductthetoolidontknowsomebodybiganduglywithachestfullofjunk": "charis/charis_clone_bet_haggle_s_got_the_product_the_tool_i_don_t_kn.ogg",  # Bet. Haggle's got the product. The tool, I don't know. Somebody big and ugly with a chest full of junk.
 	"betletsshakeonitmud": "charis/charis_clone_bet_let_s_shake_on_it_mud.ogg",  # Bet. Let's shake on it, mud.
 	"bro": "charis/charis_clone_bro.ogg",  # BRO.
+	"brocanyoubelieveipaid700forthat": "charis/charis_clone_bro_can_you_believe_i_paid_700_for_that.ogg",  # Bro can you believe I paid $700 for that?
 	"brogetmykeysbackfromthatcat": "charis/charis_clone_bro_get_my_keys_back_from_that_cat.ogg",  # Bro. Get my keys back from that cat.
+	"brothemsmyanimegirls": "charis/charis_clone_bro_them_s_my_anime_girls.ogg",  # BRO!! Them's my anime girls.
 	"crankhubitsaknownthingdontworryaboutititwontstart": "charis/charis_clone_crank_hub_it_s_a_known_thing_don_t_worry_about_i.ogg",  # Crank hub. It's a known thing, don't worry about it. It won't start.
 	"deadahhsaylessfolkimparkedoutfrontanyway": "charis/charis_clone_deadahh_say_less_folk_i_m_parked_out_front_anywa.ogg",  # Deadahh? Say less, folk. I'm parked out front anyway.
 	"dontlookatitseriouslydontlookatit": "charis/charis_clone_don_t_look_at_it_seriously_don_t_look_at_it.ogg",  # Don't look at it. Seriously, don't look at it.
@@ -41,6 +43,7 @@ const LINES := {
 	"yallhadsaidrathawk": "charis/charis_clone_y_all_had_said_rat_hawk.ogg",  # Y'all had said Rat Hawk?
 	"yeahkeepwalking": "charis/charis_clone_yeah_keep_walking.ogg",  # Yeah. Keep walking.
 	"yowhatsgoodsharksonemilliongoldfortenpercentofmetocyjuiceiblendedbeezywithrealbluemetocydatbihcompy": "charis/charis_clone_yo_what_s_good_sharks_one_million_gold_for_ten_p.ogg",  # Yo, what's good sharks. One million gold for ten percent of... Metocy Juice. I blended Beezy with real blue metocy. Dat bih compy.
+	"yoodontopenthatmud": "charis/charis_clone_yoo_don_t_open_that_mud.ogg",  # yoo.. don't open that mud.
 	"youagainwhat": "charis/charis_clone_you_again_what.ogg",  # You again. What.
 	"freebeezyforeverybodyfolk": "chief/chief_clone_free_beezy_for_everybody_folk.ogg",  # Free beezy for everybody, folk!
 	"aightimnottrippinigotdaplugontheway": "deloye/deloye_clone_aight_im_not_trippin_i_got_da_plug_on_the_way.ogg",  # Aight. Im not trippin i got da plug on the way
