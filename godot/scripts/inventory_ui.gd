@@ -548,6 +548,8 @@ func _bag_items() -> Array:
 		out.append({ "id": "midtocy", "kind": "key", "name": "Midtocy", "desc": "The fake metocy. Skorn swears it's fine. It is not fine.", "count": 1 })
 	if Game.flag("luckySpoonFound") and Game.quest_state("lucky_spoon") == "active":
 		out.append({ "id": "lucky_spoon", "kind": "key", "name": "Grubnik's Lucky Spoon", "desc": "Covered in patrol grease. Grubnik misses it.", "count": 1 })
+	if Game.flag("vaultKey") and not Game.flag("vaultDone"):   # (Ebain 12/02) from the chest in the Hills
+		out.append({ "id": "vault_key", "kind": "key", "name": "Royal Cheese Vault Key", "desc": "A big gold key shaped like a wedge of cheese. Opens the vault in Rat Hawk Casino.", "count": 1 }) # DRAFT (desc)
 	for it in F80.bag_items():   # Charis's questline parts (Ebain 11/28)
 		out.append({ "id": it["id"], "kind": "key", "name": it["name"], "desc": it["desc"], "count": 1 })
 	return out

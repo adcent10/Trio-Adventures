@@ -94,6 +94,10 @@ const ENTRIES := [
 	  "tag": "(Undefeated) (Big Back)",
 	  "text": "The Fight Club champion. Undefeated, mostly because nobody can get around him.",
 	  "cite": "Rat Hawk Fight Club program, main event" },   # DRAFT (Asar 11/29)
+	{ "id": "vault_guardian", "name": "Vault Guardian", "match": ["Vault Guardian"], "tex": "casino_staff_bouncer", "group": "The Rat Cave",
+	  "tag": "(Has Never Blinked)",
+	  "text": "Guards the Royal Cheese Vault. Has stood in front of that door since the casino opened. Nobody has asked him to move. Until now.",
+	  "cite": "Deloye Lore Vol. 516, sec. Cheese Security" },   # DRAFT (Ebain 12/02)
 	{ "id": "bouncer_rat", "name": "Bouncer Rat", "match": ["Bouncer Rat"], "tex": "casino_staff_bouncer", "group": "The Rat Cave",
 	  "tag": "(Security) (No Outside Cheese)",
 	  "text": "Rat Hawk Casino security. Arms crossed since birth. Will fight you over one cracker, and has.",

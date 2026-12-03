@@ -370,3 +370,32 @@ const CHARIS_BIN := "The Recycle Bin is empty.\n\nCharis has never thrown anythi
 const CHARIS_AGAIN := [
 	{ "who": "charis", "line": "Still here. Still don't touch nothing." }, # DRAFT
 ]
+
+# ---- The Royal Cheese Vault (Ebain 12/02): key in a chest on a trail in the Hills (off the Ruins), guarded fight. All DRAFT.
+const HILLS_CHEST := [
+	{ "who": "narrator", "line": "Inside: a big gold key shaped like a wedge of cheese. The tag says \"ROYAL CHEESE VAULT. DO NOT LOSE.\"" }, # DRAFT
+	{ "do": "hills_take_key" },
+	{ "who": "xylo", "line": "The Royal Cheese Vault. Rat Hawk Casino. The Deloye Lore mentioned this." }, # DRAFT
+	{ "who": "skorn", "line": "Bro it did not." }, # DRAFT
+]
+const VAULT_LOCKED := [
+	{ "who": "narrator", "line": "The Royal Cheese Vault. Locked tight. The keyhole is shaped like a wedge of cheese." }, # DRAFT
+]
+const VAULT_OPEN := [
+	{ "who": "narrator", "line": "The key turns. Something big clears its throat behind you." }, # DRAFT
+	{ "who": "rat", "name": "Vault Guardian", "portrait": "casino_staff_bouncer", "line": "Nobody touches the King's cheese." }, # DRAFT
+	{ "who": "lykor", "line": "Bet. We touching it." }, # DRAFT
+	{ "do": "vault_fight" },
+]
+const VAULT_LOST := [
+	{ "who": "narrator", "line": "The Vault Guardian tosses the trio back onto the carpet. The key's still in the lock. Try again any time." }, # DRAFT
+]
+const VAULT_WON := [
+	{ "do": "vault_open" },
+	{ "who": "narrator", "line": "The vault swings open. Cheese. Chips. More cheese. A ring on a velvet pillow." }, # DRAFT
+	{ "who": "skorn", "line": "We rich, folk." }, # DRAFT
+	{ "do": "vault_loot" },
+]
+const VAULT_EMPTY := [
+	{ "who": "narrator", "line": "The vault's empty now. Y'all took everything. Even the smell." }, # DRAFT
+]

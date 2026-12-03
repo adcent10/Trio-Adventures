@@ -9,6 +9,7 @@ const RS = preload("res://scripts/ruins_script.gd")
 const START := Vector3(0, 0, 15)
 const CHEST := Vector3(0, 0, -2.0)
 const TUNNEL := Vector3(-10.5, 0, -12.5)
+const HILLS_EXIT := Vector3(14.2, 0, 5.0)   # (Ebain 12/02) a trail east out of the ruins into the Hills (the vault key)
 # searchable spots: [kind, position, gold, item]
 const LOOT := [
 	["urn", Vector3(-9.0, 0, 3.0), 12, "beer"],
@@ -32,7 +33,7 @@ func _configure() -> void:
 	light_dir = Vector3(-0.5, 0.45, -0.7)
 	clear_center = Vector2(0, -2)
 	clear_radius = 10.0
-	path_pts = PackedVector2Array([Vector2(0, 22), Vector2(1, 12), Vector2(0, 4)])
+	path_pts = PackedVector2Array([Vector2(0, 22), Vector2(1, 12), Vector2(0, 4), Vector2(6, 4.5), Vector2(15, 5)])   # (12/02) + the trail east to the Hills
 	path_width = 1.6
 	bounds = Rect2(-15, -17, 30, 38)
 	terrain_hills = true   # (1.0) Terrain3D ground + 3D trees (terrain_hills.gd)
@@ -316,12 +317,40 @@ func _resume(r: Dictionary) -> void:
 	if r.get("from", "") == "cave":
 		await run_dialogue(RS.BACK_FROM_CAVE)
 
+func _level_process(_delta: float) -> void:
+	_hills_exit_check()
+
+# (Ebain 12/02) second way out: east into the Hills (back_exit is the Mart road)
+var _hills_sign: Label3D
+func _hills_exit_check() -> void:
+	if busy or Game.changing or Game.title_mode or leader == null or stage != "walk":
+		return
+	if _hills_sign == null:
+		wood_sign("sign_ruins_hills", "THE HILLS  →", HILLS_EXIT + Vector3(-1.5, 1.25, -2.2), -PI / 2, 1.6, 0.5, true)   # DRAFT
+		_hills_sign = Label3D.new()
+		_hills_sign.text = "To the Hills"
+		_hills_sign.font_size = 40
+		_hills_sign.pixel_size = 0.0055
+		_hills_sign.outline_size = 10
+		_hills_sign.font = UITheme.row_font()
+		_hills_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_hills_sign.modulate = Color("#ffdf8a")
+		add_child(_hills_sign)
+		_hills_sign.global_position = HILLS_EXIT + Vector3(0, 1.6, 0)
+	if Vector2(leader.global_position.x - HILLS_EXIT.x, leader.global_position.z - HILLS_EXIT.z).length() < 2.2:
+		busy = true
+		freeze_all(true)
+		await fade_out(0.6)
+		Game.travel("res://hills.tscn", area_key(), leader.id)
+
 func back_exit() -> Dictionary:
 	if stage == "walk":
 		return { "pos": Vector3(0, 0, 19.5), "r": 2.4, "scene": "res://mart.tscn", "name": "The Metocy Mart" }
 	return {}
 
 func arrival(from: String) -> Array:
+	if from == "hills":
+		return [HILLS_EXIT + Vector3(-3.0, 0, 0), Vector3(-1, 0, 0)]
 	if from == "cave":
 		return [TUNNEL + Vector3(0, 0, 3.0), Vector3(0, 0, 1)]
 	return [START, Vector3(0, 0, -1)]

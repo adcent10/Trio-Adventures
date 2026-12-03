@@ -207,6 +207,7 @@ const GEAR := {
 	"thimble_helm": { "slot": "helmet", "name": "Thimble Helm", "desc": "A rat's helmet. On you it's more of a hat. +2 armor, +1 speed.", "armor": 2, "spd": 1 }, # DRAFT
 	"toothpick_spear": { "slot": "weapon", "name": "Cocktail Olive Sword", "desc": "A frilly cocktail toothpick. The olive stays on. +15% damage.", "power": 0.15 }, # DRAFT
 	"bottlecap_mail": { "slot": "armor", "name": "Bottle-Cap Mail", "desc": "Forty bottle caps and a dream. +4 armor and +10 max HP.", "armor": 4, "hp": 10 }, # DRAFT
+	"cheese_ring": { "slot": "trinket", "name": "Royal Cheese Ring", "desc": "From the Royal Cheese Vault. Smells like power. +12% damage.", "power": 0.12 }, # DRAFT (Ebain 12/02)
 	"championship_belt": { "slot": "trinket", "name": "Rat Hawk Fight Club Championship Belt", "desc": "Way too big. +12% crit chance (hits do double), +5% damage.", "crit": 0.12, "power": 0.05 }, # Asar 11/29 (crit) · desc DRAFT
 	"lucky_crumb": { "slot": "trinket", "name": "Half-Eaten Casino Cracker", "desc": "Somebody's lucky cracker. Half of it. +10% meter gain.", "meter": 1.1 }, # DRAFT
 	# the secret Deloye Lore library (DELOYE_PLAN.md): Deloye's gift to Xylo. Ebain picked the name + the first two perks;
@@ -389,6 +390,16 @@ const FIGHTS := {
 		"title": "Fight Club · The Main Event", "party": ["skorn", "lykor", "xylo"], "xp": 160, "story": true, "boss": true, "lvl": 4,
 		"enemies": [
 			{ "name": "Rat (Big Back), The Champ", "tag": "(Undefeated)", "gold": 0, "hp": 900, "spd": 9, "tex": "casino_fighter_big_back", "portrait": "casino_fighter_big_back", "h": 1.6, "ai": "fighter", "moves": [["Big Back Body Slam", 30, "{e} body-slams {t}. The ring bends."], ["Belly Bump", 22, "{e} bumps {t} with the belly of a champion."], ["Champion's Roar", 18, "{e} roars. The crowd roars. Everybody's ears bleed.", true]], "boss": true },
+		],
+	},
+	# ---- The Royal Cheese Vault (Ebain 12/02): the key from the Hills chest opens it, the Vault Guardian + 2 bouncers jump you
+	"vault_guard": {
+		"title": "The Royal Cheese Vault", "party": ["skorn", "lykor", "xylo"], "xp": 180, "story": true, "boss": true, "lvl": 4,
+		"loot": "cheese_ring",
+		"enemies": [
+			{ "name": "Vault Guardian", "tag": "(Has Never Blinked)", "gold": 150, "hp": 520, "spd": 8, "tex": "casino_staff_bouncer", "portrait": "casino_staff_bouncer", "h": 1.5, "ai": "fighter", "moves": [["Vault Door Slam", 26, "{e} slams {t} like a vault door."], ["Cheese Wheel Toss", 20, "{e} rolls a whole wheel of cheese into {t}."], ["Lockdown", 14, "{e} locks eyes with {t}. {t} feels audited.", true]], "boss": true }, # DRAFT (name, tag, moves)
+			{ "name": "Bouncer Rat", "tag": "(Vault Shift)", "gold": 20, "hp": 140, "spd": 10, "tex": "casino_staff_bouncer", "portrait": "casino_staff_bouncer", "h": 1.1, "ai": "fighter", "moves": [["Cheap Shot", 12, "{e} cheap-shots {t}."], ["Shove", 9, "{e} shoves {t} into a cheese crate."]] },
+			{ "name": "Bouncer Rat", "tag": "(Vault Shift)", "gold": 20, "hp": 140, "spd": 10, "tex": "casino_staff_bouncer", "portrait": "casino_staff_bouncer", "h": 1.1, "ai": "fighter", "moves": [["Cheap Shot", 12, "{e} cheap-shots {t}."], ["Shove", 9, "{e} shoves {t} into a cheese crate."]] },
 		],
 	},
 	# ---- Fight Club 1v1 Solo (Batch 4, 11/30): one of the trio takes the Possum's spot in the bracket, every match 1v1.
