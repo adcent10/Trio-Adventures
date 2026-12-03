@@ -1024,6 +1024,7 @@ func _flush_tour() -> void:
 		get_tree().quit()
 		return
 	for a in LostPages.AREAS:
+		Game.set_flag("lostpage_" + a)
 		Game.unlock("lostpage_" + a)
 	Game.set_flag("villageOpen")
 	fade.color.a = 0.0

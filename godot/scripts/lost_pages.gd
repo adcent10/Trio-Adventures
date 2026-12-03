@@ -1,7 +1,7 @@
 # The 5 Lost Deloye Lore Pages (DELOYE_PLAN.md, the secret Deloye Lore library). One per area, tucked somewhere odd.
-# No map dot, no objective, the prompt only shows up close (1.5 m). Found pages are saved in Game.progress
-# ("lostpage_<area>", across playthroughs, NOT part of the 100 completion points). All 5 → the village outhouse gets
-# a flush handle (village.gd) → deloye_library.tscn.
+# No map dot, no objective, the prompt only shows up close (1.5 m). Found pages are saved per run in Game.flags
+# ("lostpage_<area>", reset on New Game, plus Game.unlock() for the Deloye Lore Specialist achievement, NOT part of
+# the 100 completion points). All 5 in a run → the village outhouse gets a flush handle (village.gd) → deloye_library.tscn.
 # Level calls spawn() in _ready, interactable() in current_interactables(), process() every frame, and routes the
 # "lost_page" action here (level.gd do_action).
 class_name LostPages
@@ -40,7 +40,7 @@ static func _g():
 	return Engine.get_main_loop().root.get_node("Game")
 
 static func found(area: String) -> bool:
-	return _g().progress.has("lostpage_" + area)
+	return _g().flag("lostpage_" + area)
 
 static func count() -> int:
 	var n := 0
@@ -139,7 +139,8 @@ static func pickup(lv) -> void:
 	var node = lv.get_meta("lost_page") if lv.has_meta("lost_page") else null
 	if a == "" or node == null:
 		return
-	_g().unlock("lostpage_" + a)
+	_g().set_flag("lostpage_" + a)   # per run: New Game requires finding all 5 again
+	_g().unlock("lostpage_" + a)     # keeps the Deloye Lore Specialist achievement working
 	var tw: Tween = node.create_tween().set_parallel(true)
 	tw.tween_property(node, "position:y", node.position.y + 0.8, 0.5)
 	tw.tween_property(node, "scale", Vector3.ONE * 0.05, 0.5)
