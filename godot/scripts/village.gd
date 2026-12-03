@@ -353,6 +353,11 @@ func _ambush() -> void:
 	objective("Follow Chief Bogdrinker to the throne.", THRONE_POS)
 
 func _on_action(n: String) -> void:
+	if n.begins_with("gob_cam:"):   # (12/03) gob_cam:<kind>:<i> = CamFX held shot on goblin i (they share the id "goblin")
+		var p := n.split(":")
+		var gi: int = clampi(int(p[2]), 0, goblins.size() - 1)
+		CamFX.shot_node(self, p[1], goblins[gi])
+		return
 	match n:
 		"goblins_appear":
 			await _goblins_appear()
@@ -363,6 +368,26 @@ func _on_action(n: String) -> void:
 				hop(g, 0.25)
 			char_label(leader, "Lykor (The Mogging Elf)", 3.0)
 			await wait(0.6)
+		"wake_chief":   # (Ebain 12/03) everyone heads to the Chief's Hut, one goblin runs ahead and bangs on the door
+			await _wake_chief()
+		"chief_out":
+			var door: Vector3 = VB.BUILDINGS["chief"]["door"]
+			chief.global_position = door + Vector3(0, 0, -0.6)
+			chief.visible = true
+			chief.frozen = false
+			play_sound("sfx_door", -4.0)
+			await walk_to(chief, door + Vector3(0, 0, 1.4), 0.6, 2.5)
+			chief.set_view("front")
+			char_label(chief, "Chief Bogdrinker", 3.0, 2.0)
+			focus_override = (door + HUT_FRONT) * 0.5 + Vector3(0, 0, 1.0)
+			await wait(0.2)
+		"chief_sees":   # he clocks Lykor: a hop and a few steps closer
+			if shots_mode:
+				await shot("v_02b_chief_hut")
+			hop(chief, 0.35)
+			await wait(0.3)
+			await walk_to(chief, leader.global_position + Vector3(0.5, 0, -1.8), 1.2, 2.0)
+			chief.frozen = true
 		"chief_appears":
 			chief.global_position = leader.global_position + Vector3(0.6, 0, -6.0)
 			chief.visible = true
@@ -466,6 +491,42 @@ func _poof(p: Vector3) -> void:
 	add_child(f)
 	f.emitting = true
 	get_tree().create_timer(1.5).timeout.connect(f.queue_free)
+
+# (Ebain 12/03) The walk to the Chief's Hut after "somebody go wake up the Chief" (auto cutscene)
+const HUT_FRONT := Vector3(-4.6, 0, -6.6)   # where the trio stop, a few steps in front of the hut door
+func _wake_chief() -> void:
+	var door: Vector3 = VB.BUILDINGS["chief"]["door"]
+	var runner: Unit = goblins[4] if goblins.size() > 4 else goblins[0]
+	var stand: Texture2D = load("res://assets/characters/goblin.png")
+	for g in goblins:
+		g.set_pose(stand, rng.randf_range(1.1, 1.3))
+	freeze_all(false)   # (dialogue freezes everyone; this walk is part of the scene)
+	focus_override = null   # the camera follows Lykor up the path
+	_route(runner, door + Vector3(0.4, 0, 0.9), 2.2)
+	for i in goblins.size():
+		if goblins[i] != runner:
+			_route(goblins[i], HUT_FRONT + Vector3(-3.0 + i * 1.2, 0, 2.4 + (i % 2) * 0.7), 1.0)
+	var spots := [HUT_FRONT, HUT_FRONT + Vector3(1.4, 0, 0.6), HUT_FRONT + Vector3(-1.4, 0, 0.7)]
+	for i in party.size():
+		if i > 0:
+			_route(party[i], spots[mini(i, spots.size() - 1)], 1.0)   # round the campfire logs
+	await _route(leader, spots[0], 1.0)
+	focus_override = (door + HUT_FRONT) * 0.5
+	await wait(0.4)
+	for u in party:
+		u.frozen = true
+	for k in 3:   # BANG BANG BANG
+		play_sound("sfx_door", -2.0, 0.7)
+		hop(runner, 0.15)
+		shake = 0.08
+		await wait(0.35)
+	show_toast("*BANG BANG BANG*", 1.4)
+	if shots_mode:
+		print("VILLAGE hut walk: leader at ", leader.global_position.snapped(Vector3.ONE * 0.1), " (", leader.global_position.distance_to(HUT_FRONT), " m from the spot)")
+		await shot("v_02a_knock")
+	await walk_to(runner, door + Vector3(1.6, 0, 1.6), 1.4, 1.5)   # out of the doorway
+	await wait(0.6)
+	freeze_all(true)
 
 func _goblins_appear() -> void:
 	var c := leader.global_position
@@ -1042,13 +1103,14 @@ func _shot_tour() -> void:
 	await advance(1)
 	await wait(1.2)
 	await shot("v_02_ambush")
-	await advance(4)
-	await wait(1.0)
-	await shot("v_03_kneel")
-	await advance(4)
-	await wait(2.4)
-	await shot("v_04_chief")
-	await advance(6)
+	# (12/03) click through the whole ambush (the hut walk + the Chief coming out take their own time)
+	var g := 0
+	while (dialogue.active or busy) and g < 400:
+		g += 1
+		await wait(0.5)
+		if dialogue.active:
+			dialogue._next.emit()
+	print("VILLAGE ambush done: chief at ", chief.global_position.snapped(Vector3.ONE * 0.1))
 	await wait(3.0)
 	place_party(THRONE_POS + Vector3(0, 0, 3.0), Vector3(0, 0, -1))
 	await wait(1.5)

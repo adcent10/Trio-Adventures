@@ -9,17 +9,34 @@ const INTRO := [
 	{ "who": "narrator", "line": "(You're playing as Lykor now. Folk, head into that village over there.)" },
 ]
 
+# (Ebain 12/03) Goblin village voice update: each goblin line gets its own camera on a different goblin (they're
+# separate goblins), then one runs to wake the Chief: everyone walks to the Chief's Hut (auto cutscene), he comes out
+# mid-yawn, clocks Lykor, and the prophecy carries on from there. gob_cam:<kind>:<goblin #> = CamFX held shot.
 const AMBUSH := [
 	{ "who": "xylo", "mood": "vision", "line": "Wait a second… sum don't feel right, folk." }, # Ebain
 	{ "do": "goblins_appear" },
-	{ "who": "goblin", "line": "…" },
+	{ "do": "gob_cam:face:0" },
+	{ "who": "goblin", "line": "Freeze! Empty your pockets, folk—wait. Hold on." }, # DRAFT
+	{ "do": "gob_cam:soap:3" },
+	{ "who": "goblin", "line": "On dulbmeethus... peep that jawline." }, # DRAFT
+	{ "do": "cam_cut:lykor" },   # …the jawline in question
+	{ "do": "gob_cam:dutch:1" },
 	{ "who": "goblin", "line": "Yay.. you are allowed to mog that hard, right? Cool dude, that's fucking fair." }, # Ebain
 	{ "who": "goblins", "line": "THE MOGGING ELF!!" }, # Ebain
 	{ "do": "goblins_kneel" },
+	{ "do": "cam_low:lykor" },
 	{ "who": "lykor", "mood": "flattered", "line": "Hell yup… this looksmaxxin shit payin off." }, # Ebain
+	{ "do": "cam_face:skorn" },
 	{ "who": "skorn", "mood": "angry", "line": "Hell nah. Why they ain't bowing to ME? I'm the one with armor." },
 	{ "who": "xylo", "mood": "unimpressed", "line": "Prophecies be weird like that." },
-	{ "do": "chief_appears" },
+	{ "do": "gob_cam:face:4" },
+	{ "who": "goblin", "line": "Forget robbing them, somebody go wake up the Chief. The Mogging Elf pulled up." }, # DRAFT
+	{ "do": "wake_chief" },
+	{ "do": "chief_out" },
+	{ "who": "chief", "line": "Alright, alright, what's all the yelling? I was mid-nap, folk." }, # DRAFT
+	{ "do": "chief_sees" },
+	{ "do": "cam_snap:chief" },
+	{ "who": "chief", "line": "Oh my god.. Is that you?" }, # Ebain
 	{ "who": "chief", "line": "For a thousand years we have waited for the Mogging Elf. Golden hair. Pointy ears. Smells like expensive conditioner." },
 	{ "who": "lykor", "mood": "smug", "line": "Aight, if I'm y'all's god or whatever, then answer me this: where the metocy at?" },
 	{ "who": "chief", "line": "*gasp* The Mogging Elf seeks the metocy… We know where it is." },

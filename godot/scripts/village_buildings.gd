@@ -710,7 +710,13 @@ func on_action(n: String) -> void:
 			if not Game.flag("skornAway") and not Game.flag("crystalBallSeen"):
 				Game.set_flag("crystalBallSeen")
 				steps.append({ "who": "skorn", "mood": "confused", "line": "Bro it's just a mirror ball." }) # DRAFT
-			steps.append({ "who": "goblin", "name": R.WUZZLE, "line": "The glass swirls… %s" % R.FORTUNES[randi() % R.FORTUNES.size()] }) # DRAFT
+			if not Game.flag("orbHint"):   # (Ebain 12/03) the first look: the lost pages + the outhouse hint (voiced)
+				Game.set_flag("orbHint")
+				var first: Dictionary = R.ORB_FIRST.duplicate()
+				first["name"] = R.WUZZLE
+				steps.append(first)
+			else:   # after that a fortune, as its own line so its recording (if any) matches
+				steps.append({ "who": "goblin", "name": R.WUZZLE, "line": R.FORTUNES[randi() % R.FORTUNES.size()] }) # DRAFT
 			await run_lines(steps)
 		"lore_off":
 			await run_lines(R.LORE_OFF)

@@ -26,7 +26,7 @@ const QUESTS := {
 # (1. Chief's Hut: closed, its dialogue was removed 2026-11-22, Asar)
 # ================================================================ 2. UNEMPLOYMENT OFFICE & BAR
 const SLUDGE_FIRST := [
-	{ "who": "goblin", "name": SLUDGE, "line": "Welcome to the Unemployment Office & Bar. Fill out a form, have a drink. Or have a drink, forget the form." }, # DRAFT
+	{ "who": "goblin", "name": SLUDGE, "line": "Welcome to the Unemployment Office & Bar, mud. Nobody wants to work anymore—it's hella bad for J-O-B. Half these fools just blew their last gold at Rat Hawk anyway." }, # DRAFT (voiced 12/03)
 	{ "if_not": "skornKing", "steps": [{ "if_not": "lykorDethroned", "steps": [
 		{ "who": "goblin", "name": SLUDGE, "line": "Oh. OH. It's the king. Your coronation party ran a tab, your majesty." }, # DRAFT
 	] }] },
@@ -174,7 +174,9 @@ const FORTUNES := [
 	"The purple one will burn something important. Again.",
 	"You will find great treasure. It will be a spoon. Everything here is a spoon.",
 	"A voice will call to you. It will say \"You had called?\" You did not call.",
+	"The Chief's big cousin is sleeping in the Pass again. Tell him to lay off the Chipotle.", # DRAFT (voiced 12/03)
 ]
+const ORB_FIRST := { "who": "goblin", "line": "Whoa… the orb is showing me something, folk. Five lost pages scattered across Chudmoor… and a suspiciously powerful flush in the outhouse." } # DRAFT (voiced 12/03: the first look in the orb)
 const CRYSTAL_BALL := [
 	{ "do": "crystal_ball" },
 ]
