@@ -349,6 +349,8 @@ func _begin() -> void:
 func _ambush() -> void:
 	focus_override = leader.global_position + Vector3(0, 0, -2.5)
 	await run_dialogue(VS.AMBUSH)
+	for u in party:
+		_clear_goal(u)
 	focus_override = null
 	objective("Follow Chief Bogdrinker to the throne.", THRONE_POS)
 
@@ -526,6 +528,8 @@ func _wake_chief() -> void:
 		await shot("v_02a_knock")
 	await walk_to(runner, door + Vector3(1.6, 0, 1.6), 1.4, 1.5)   # out of the doorway
 	await wait(0.6)
+	for u in party + goblins:
+		_clear_goal(u)
 	freeze_all(true)
 
 func _goblins_appear() -> void:
@@ -544,6 +548,14 @@ func _goblins_appear() -> void:
 		char_label(goblins[i], "Goblin " + GOBLIN_TAGS[i], 3.0, 1.6)
 	await wait(0.4)
 
+func _clear_goal(u: Unit) -> void:
+	if not is_instance_valid(u):
+		return
+	if u.has_meta("goal"):
+		u.remove_meta("goal")
+	if u.has_meta("goal_speed"):
+		u.remove_meta("goal_speed")
+
 # Walk to the throne without going through the campfire logs: units starting east of the logs' west end
 # go round them first (Asar 11/25: the chief and a goblin got stuck on a log). Gives up if the scene moves on.
 const ROUND_LOGS := Vector3(1.8, 0, 6.2)
@@ -554,6 +566,7 @@ func _route(u: Unit, dest: Vector3, speed: float) -> void:
 	pts.append(dest)
 	for p in pts:
 		if stage != "ambushed" or not is_instance_valid(u):
+			_clear_goal(u)
 			return
 		u.set_meta("goal", p)
 		u.set_meta("goal_speed", speed)
@@ -565,11 +578,14 @@ func _route(u: Unit, dest: Vector3, speed: float) -> void:
 				break
 			await get_tree().process_frame
 			t += get_process_delta_time()
+	_clear_goal(u)
 
 func _to_throne() -> void:
 	stage = "throne"
 	objective("")
 	await fade_out(0.4)
+	for u in party:
+		_clear_goal(u)
 	leader.global_position = SEAT_POS
 	leader.set_view("front")
 	leader.set_meta("sitting", SIT_ON_THRONE)   # 3D Lykor sits on the throne (Char3D)
