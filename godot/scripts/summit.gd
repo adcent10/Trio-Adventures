@@ -994,7 +994,8 @@ func _begin() -> void:
 	await wait(1.6)
 	await run_dialogue(_fill(SS.ARRIVE))
 	tw.kill()
-	if not hymn_heard():   # (Ebain 12/01) the hymn's music video, once (HymnMusical: also marks the hymn heard)
+	if not Game.flag("hymnHeard"):   # (Ebain 12/01) the hymn's music video, once per playthrough. (12/02 fix: it checked
+		# hymn_heard(), which is also true from the Library unlock of ANY earlier run, so it never played again)
 		var mv := HymnMusical.new()
 		add_child(mv)
 		await mv.run(self)

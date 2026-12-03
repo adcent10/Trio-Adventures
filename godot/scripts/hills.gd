@@ -6,7 +6,12 @@ extends Level
 # a pond in the hollow, a lookout on the big hill, trees and rocks set on the ground height.
 # If the add-on ever fails to load, the area falls back to the normal flat ground so nothing breaks.
 
-const EXIT_POS := Vector3(0, 0, -30)          # back up to the camp (north edge)
+const EXIT_POS := Vector3(0, 0, -30)          # back to the Old Ruins (north edge; 12/02: was the camp)
+const RS = preload("res://scripts/ruins_script.gd")
+# (Ebain 12/02) the Hills are part of the Ruins now: a side trail off the main path winds west to a chest with the
+# Royal Cheese Vault key (Rat Hawk Casino). Flags: vaultKey (taken), vaultDone (cave: the vault's been opened).
+const KEY_TRAIL := [Vector2(-5, -12), Vector2(-12, -11), Vector2(-18, -6.5), Vector2(-24, -5.5), Vector2(-29, -2.5)]
+const KEY_CHEST := Vector3(-30.5, 0, -1.6)
 const POND := Vector3(-17, 0, 14)             # the hollow with the pond
 const LOOKOUT := Vector3(19, 0, 20)           # the big hill
 const REGION := 256                           # one 256 m Terrain3D region centred on the origin
@@ -26,7 +31,7 @@ func _configure() -> void:
 	night = false
 	light_dir = Vector3(0.55, 0.42, 0.6)
 	use_ground = not ClassDB.class_exists("Terrain3D")   # flat ground only if the add-on is missing
-	subtitle = "The Hills (test area)"
+	subtitle = "The Hills"
 	party_ids = ["skorn", "lykor", "xylo"]
 	leader_id = "skorn"
 	zoom = 10.0
@@ -63,7 +68,7 @@ func height_at(x: float, z: float) -> float:
 	var edge := maxf(maxf(-46.0 - x, x - 46.0), maxf(-38.0 - z, z - 42.0))
 	h += smoothstep(-8.0, 6.0, edge) * 14.0
 	# soften the path into the slope and flatten the arrival spot
-	var d := _seg_dist(p, PATH)
+	var d := minf(_seg_dist(p, PATH), _seg_dist(p, KEY_TRAIL))
 	h = lerpf(h, h * 0.75 + 0.3, 1.0 - smoothstep(1.0, 4.0, d))
 	h = lerpf(h, h * 0.35, 1.0 - smoothstep(3.0, 10.0, p.distance_to(Vector2(EXIT_POS.x, EXIT_POS.z))))   # gentle, not a pit
 	return h
@@ -119,7 +124,7 @@ func _build_terrain() -> void:
 			img.set_pixel(ix, iz, Color(height_at(ix - half, iz - half), 0, 0, 1))
 	terrain.data.import_images([img, null, null], Vector3(-half, 0, -half), 0.0, 1.0)
 	# the gravel path: texture 2, auto shader off along it
-	for pts in [PATH, POND_PATH]:
+	for pts in [PATH, POND_PATH, KEY_TRAIL]:
 		for i in pts.size() - 1:
 			var a: Vector2 = pts[i]
 			var b: Vector2 = pts[i + 1]
@@ -154,7 +159,7 @@ func _build_terrain() -> void:
 	gr.seed = 77
 	for k in 9000:
 		var p := Vector3(gr.randf_range(-40, 40), 0, gr.randf_range(-32, 36))
-		if _seg_dist(Vector2(p.x, p.z), PATH) < 1.6 or _seg_dist(Vector2(p.x, p.z), POND_PATH) < 1.6 or Vector2(p.x - POND.x, p.z - POND.z).length() < 6.5:
+		if _seg_dist(Vector2(p.x, p.z), PATH) < 1.6 or _seg_dist(Vector2(p.x, p.z), POND_PATH) < 1.6 or _seg_dist(Vector2(p.x, p.z), KEY_TRAIL) < 1.6 or Vector2(p.x - POND.x, p.z - POND.z).length() < 6.5:
 			continue
 		var nrm: Vector3 = terrain.data.get_normal(p)
 		if is_nan(nrm.y) or nrm.y < 0.86:
@@ -213,7 +218,7 @@ func _build_dressing() -> void:
 		tries += 1
 		var p := Vector3(r.randf_range(-44, 44), 0, r.randf_range(-36, 40))
 		var pp := Vector2(p.x, p.z)
-		if _seg_dist(pp, PATH) < 3.0 or _seg_dist(pp, POND_PATH) < 3.0 or pp.distance_to(Vector2(POND.x, POND.z)) < 8.0:
+		if _seg_dist(pp, PATH) < 3.0 or _seg_dist(pp, POND_PATH) < 3.0 or _seg_dist(pp, KEY_TRAIL) < 3.0 or pp.distance_to(Vector2(KEY_CHEST.x, KEY_CHEST.z)) < 4.0 or pp.distance_to(Vector2(POND.x, POND.z)) < 8.0:
 			continue
 		if pp.distance_to(Vector2(LOOKOUT.x, LOOKOUT.z)) < 6.0 or pp.distance_to(Vector2(EXIT_POS.x, EXIT_POS.z)) < 6.0:
 			continue
@@ -238,7 +243,7 @@ func _build_dressing() -> void:
 		terrain.instancer.add_transforms(id, arr)
 	for k in 28:
 		var p := Vector3(r.randf_range(-40, 40), 0, r.randf_range(-32, 36))
-		if _seg_dist(Vector2(p.x, p.z), PATH) < 2.2:
+		if _seg_dist(Vector2(p.x, p.z), PATH) < 2.2 or _seg_dist(Vector2(p.x, p.z), KEY_TRAIL) < 2.2 or Vector2(p.x - KEY_CHEST.x, p.z - KEY_CHEST.z).length() < 3.0:
 			continue
 		if k % 2 == 0:
 			card("bush_%d" % (r.randi() % 3 + 1), r.randf_range(1.2, 2.0), on_ground(p), r.randf() < 0.5, true)
@@ -249,7 +254,20 @@ func _build_dressing() -> void:
 	Models.place(self, "painted_wooden_bench", top + Vector3(0, 0, 1.6), PI, 1.0, true)
 	Models.place(self, "Lantern_01", top + Vector3(1.6, 0, 1.4), 0.0, 0.9)
 	wood_sign("sign_hills_lookout", "LOOKOUT", top + Vector3(-1.8, 1.2, 0.8), 0.2, 1.4, 0.45, true)
-	wood_sign("sign_hills_test", "THE HILLS\n(TEST AREA)", on_ground(EXIT_POS + Vector3(2.6, 0, 3.0), 1.25), -0.2, 1.7, 0.6, true)
+	wood_sign("sign_hills_test", "THE HILLS", on_ground(EXIT_POS + Vector3(2.6, 0, 3.0), 1.25), -0.2, 1.7, 0.5, true)
+	# (Ebain 12/02) the key trail: a little sign where it leaves the path, lanterns along it, the chest at the end
+	wood_sign("sign_hills_trail", "←  ???", on_ground(Vector3(-6.5, 0, -14.2), 1.25), 0.3, 1.2, 0.45, true)   # DRAFT
+	for lp in [Vector2(-14, -9.0), Vector2(-22, -3.6)]:
+		Models.place(self, "Lantern_01", on_ground(Vector3(lp.x, 0, lp.y)), 0.0, 0.8)
+	chest_node = Models.place(self, "treasure_chest", on_ground(KEY_CHEST), 0.9, 0.7)
+	if not Game.flag("vaultKey"):
+		chest_glow = OmniLight3D.new()
+		chest_glow.light_color = Color(1.0, 0.85, 0.4)
+		chest_glow.light_energy = 1.2
+		chest_glow.omni_range = 4.0
+		add_child(chest_glow)
+		chest_glow.global_position = on_ground(KEY_CHEST, 1.2)
+	Util.static_box(self, on_ground(KEY_CHEST, 0.4), Vector3(1.0, 0.8, 0.7), 0.9)
 
 func _after_build() -> void:
 	if terrain and cam:
@@ -261,11 +279,28 @@ func place_party(p: Vector3, facing := Vector3(0, 0, 1)) -> void:
 	for u in party:
 		u.global_position = on_ground(u.global_position, 0.3)
 
-func arrival(from: String) -> Array:
+func arrival(_from: String) -> Array:
 	return [EXIT_POS + Vector3(0, 0, 4.5), Vector3(0, 0, 1)]
 
 func back_exit() -> Dictionary:
-	return { "pos": EXIT_POS, "r": 2.2, "scene": "res://main.tscn", "name": "Camp" }
+	return { "pos": EXIT_POS, "r": 2.2, "scene": "res://ruins.tscn", "name": "the Old Ruins" }
+
+var chest_node: Node3D
+var chest_glow: OmniLight3D
+
+func _level_interactables() -> Array:
+	if Game.flag("vaultKey"):
+		return []
+	return [{ "id": "key_chest", "label": "the chest", "verb": "Open", "pos": on_ground(KEY_CHEST), "h": 1.1, "r": 1.9, "steps": RS.HILLS_CHEST }]
+
+func _on_action(n: String) -> void:
+	if n == "hills_take_key":
+		Game.set_flag("vaultKey")
+		play_sound("f80_keys", -2.0)
+		show_toast("Got: Royal Cheese Vault Key (Tab). The vault's in Rat Hawk Casino.", 3.0) # DRAFT
+		if chest_glow:
+			chest_glow.queue_free()
+			chest_glow = null
 
 func can_resume() -> bool:
 	return true
@@ -276,6 +311,17 @@ func _shot_tour() -> void:
 	busy = false
 	await wait(1.5)
 	await shot("hills_01_arrive")
+	# (12/02) the key trail: walk to the chest, open it
+	place_party(KEY_CHEST + Vector3(1.6, 0, -0.6), Vector3(-1, 0, 0))
+	await wait(0.8)
+	await shot("hills_05_key_chest")
+	var kc := current_interactables().filter(func(i): return i["id"] == "key_chest")
+	if not kc.is_empty():
+		start(kc[0])
+		for k in 10:
+			await wait(0.5)
+			if dialogue.active: dialogue._next.emit()
+	print("HILLS key=", Game.flag("vaultKey"))
 	for spot in [["hills_02_pond", POND + Vector3(5, 0, -6)], ["hills_03_path", Vector3(-3, 0, 0)], ["hills_04_lookout", LOOKOUT + Vector3(-3, 0, -5)]]:
 		place_party(spot[1], Vector3(0, 0, 1))
 		cam_target = leader.global_position
@@ -286,5 +332,5 @@ func _shot_tour() -> void:
 		for i in TREES.size():
 			var ma = terrain.assets.get_mesh_asset(i + 1)
 			if ma: trees += ma.get_instance_count()
-	print("HILLS TOUR: ALL OK trees=", trees, " terrain=", terrain != null, " leader_y=%.2f ground=%.2f" % [leader.global_position.y, ground_y(leader.global_position)])
+	print("HILLS TOUR: ", "ALL OK" if Game.flag("vaultKey") else "FAILED (no key)", " trees=", trees, " terrain=", terrain != null, " leader_y=%.2f ground=%.2f" % [leader.global_position.y, ground_y(leader.global_position)])
 	get_tree().quit()

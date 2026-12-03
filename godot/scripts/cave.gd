@@ -29,6 +29,9 @@ const KING_MEET := Vector3(0, 0, -41.5)       # (Asar 11/28) the King + guards w
 const KING_FLOOR := KING_MEET                 #   fight there, then walk back up the stairs to the throne
 const STAIRS_Z := -45.0                       # the balcony stairs run from here (floor) up to BALCONY_Z
 const CAGE := Vector3(19.4, 0, -57.2)         # the cash-out Cage: top-right corner (Asar 11/28)
+const VAULT_DOOR := Vector3(21.9, 1.15, -59.4)   # CAGE.x + 2.5, CZ_BACK + 0.6 (the Royal Cheese Vault, Ebain 12/02)
+var vault_door: Node3D
+var vault_wheel: Node3D
 const CAGE_H := 3.8                           # the Cage booth model's height (Ebain's WanGP model)
 const STALL := Vector3(13.2, 0, -57.4)        # Scrounge's shop, next to the Cage, flush with the back wall (Asar 11/29)
 const CRACKER_POS := Vector3(3.6, 0, -43.6)   # the Cracker Rat, by the King's stairs
@@ -1102,11 +1105,16 @@ func _build_casino() -> void:
 	# the Royal Cheese Vault door, on the back wall inside the Cage (opens in step 6)
 	var vd := Models.cylinder(self, Vector3(0, 0, 0), 0.95, 0.95, 0.25, _gold, 32)
 	vd.rotation.x = PI / 2
-	vd.position = Vector3(CAGE.x + 2.5, 1.15, CZ_BACK + 0.6)   # (moved out from behind the Cage model)
+	vd.position = VAULT_DOOR   # (moved out from behind the Cage model)
 	vd.name = "VaultDoor"
+	vault_door = vd
+	if Game.flag("vaultDone"):
+		vd.rotation.y = -1.6   # swung open
 	var wheel := Models.cylinder(self, Vector3(0, 0, 0), 0.32, 0.32, 0.12, Util.mat(Color(0.25, 0.22, 0.2)), 16)
 	wheel.rotation.x = PI / 2
 	wheel.position = Vector3(CAGE.x + 2.5, 1.15, CZ_BACK + 0.77)
+	vault_wheel = wheel
+	wheel.visible = not Game.flag("vaultDone")
 	_prop("CheeseBox_01", CAGE + Vector3(-2.0, 0, -0.2), 0.3, 0.45)
 	_prop("CheeseBox_01", CAGE + Vector3(-2.3, 0.45, -0.3), 1.1, 0.45)
 	_clight(CAGE + Vector3(0, 2.1, 1.8), Color(1.0, 0.82, 0.5), 1.6, 6.0, 5.0)
@@ -2427,6 +2435,10 @@ func _level_interactables() -> Array:
 			list.append({ "id": "tv", "label": "Cave Cable TV", "verb": "Watch", "node": tvn, "h": 1.0, "r": 2.6, "steps": [{ "do": "tv_watch" }] })   # DRAFT (label)
 		if charis_slot:
 			list.append(F80.casino_interactable(charis_slot))
+		# (Ebain 12/02) the Royal Cheese Vault: the key from the Hills chest, a guarded fight, the loot
+		var vsteps: Array = RS.VAULT_EMPTY if Game.flag("vaultDone") else (RS.VAULT_OPEN if Game.flag("vaultKey") else RS.VAULT_LOCKED)
+		list.append({ "id": "vault", "label": "the Royal Cheese Vault", "verb": "Look at" if not Game.flag("vaultKey") else ("Open" if not Game.flag("vaultDone") else "Look in"),
+			"pos": VAULT_DOOR + Vector3(0, -1.15, 1.2), "h": 2.3, "r": 2.2, "steps": vsteps })
 		list.append({ "id": "tunnel_out", "label": "the tunnel up", "verb": "Climb", "pos": TUNNEL_OUT, "h": 2.4, "r": 2.0, "steps": RS.TUNNEL_OUT })
 		# the Fight Club arena (Asar 11/29): through the doorway in the east wall, and back out
 		list.append({ "id": "arena_door", "label": "the Fight Club", "verb": "Go in", "pos": ARENA_DOOR + Vector3(-1.6, 0, 0), "h": 3.0, "r": 2.4, "steps": [{ "do": "arena_in" }] })
@@ -2528,6 +2540,27 @@ func _on_action(n: String) -> void:
 		await _check_solved()
 		return
 	match n:
+		"vault_fight":   # (Ebain 12/02)
+			var res := await fight("vault_guard", { "lose_ends": true })
+			await run_nested(RS.VAULT_WON if res == "win" else RS.VAULT_LOST)
+		"vault_open":
+			if vault_wheel:
+				var tw := create_tween()
+				tw.tween_property(vault_wheel, "rotation:z", vault_wheel.rotation.z + TAU * 1.5, 1.0)
+				await tw.finished
+				vault_wheel.visible = false
+			play_sound("f80_clank", -2.0)
+			if vault_door:
+				var t2 := create_tween()
+				t2.tween_property(vault_door, "rotation:y", -1.6, 1.4).set_trans(Tween.TRANS_SINE)
+			shake = 0.25
+			await wait(1.0)
+		"vault_loot":
+			Game.set_flag("vaultDone")
+			Game.add_chips(1500)
+			Game.add_gold(250)
+			show_toast("Royal Cheese Vault: +1,500 chips, +250 gold, Royal Cheese Ring", 3.5) # DRAFT (amounts)
+			play_sound("sfx_coins", -4.0)
 		"hint_switch_spoon", "hint_switch_book", "hint_switch_bowl":
 			show_toast("Only %s can push this one. (Q switches who you control)" % OWNER_NAME[OWNER[n.substr(12)]], 2.4)
 		"read_carving":
@@ -3380,6 +3413,26 @@ func _casino_views() -> void:
 		for u in g["units"]: u.visible = false
 	stage = "walk"
 	busy = false
+	if OS.get_environment("CASINO_VIEW") == "vault":   # (12/02) the Royal Cheese Vault: locked, then with the key (autowin)
+		place_party(VAULT_DOOR + Vector3(0, -1.15, 1.6), Vector3(0, 0, -1))
+		await wait(1.0)
+		var near := _nearest_interactable()
+		print("VAULT nearest=", near.get("id", ""), " verb=", near.get("verb", ""))
+		var ok: bool = near.get("id", "") == "vault"
+		Game.set_flag("vaultKey")
+		Game.dev_autowin = true
+		var chips0 := Game.chips
+		start(current_interactables().filter(func(i): return i["id"] == "vault")[0])
+		for k in 40:
+			await wait(0.4)
+			if dialogue.active: dialogue._next.emit()
+			if Game.flag("vaultDone") and not busy: break
+		print("VAULT done=", Game.flag("vaultDone"), " chips +", Game.chips - chips0, " ring in bag=", Game.gear_in_bag().has("cheese_ring"))
+		ok = ok and Game.flag("vaultDone") and Game.chips - chips0 == 1500
+		print("VAULT TOUR: ", "ALL OK" if ok else "FAILED")
+		await shot("vault_open")
+		get_tree().quit()
+		return
 	if OS.get_environment("CASINO_VIEW") == "cage":   # Batch 4: the Cashier inside the Cage, reachable from the window
 		place_party(CAGE + Vector3(0, 0, 1.3), Vector3(0, 0, -1))
 		await wait(1.5)
