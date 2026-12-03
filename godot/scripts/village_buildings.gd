@@ -697,7 +697,7 @@ func on_action(n: String) -> void:
 			Game.finish_quest("lucky_spoon")
 			Game.give_gear("weighted_d6")
 			reward(30, "Got: Weighted d6 (Crash Out can't roll a 1)")
-			lv.objective("Head east to the Metocy Mart.", Vector3(30, 0, -2))   # village EXIT_POS
+			lv.objective("Head east to the Metocy Mart.", lv.EXIT_POS)
 			await lv.wait(0.6)
 		# ---- Shaman
 		"start_lore_off":
