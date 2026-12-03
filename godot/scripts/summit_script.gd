@@ -43,6 +43,7 @@ const AMBUSH := [
 	{ "choice": [
 		{ "text": "Apologize and swear loyalty to Dulbmeethus", "outcome": "ambush_apologize", "steps": [ # DRAFT label
 			{ "who": "skorn", "mood": "confused", "line": "Aight, aight. My fault, Dulbers. We fw Dulbmeethus. On everything." }, # DRAFT
+			{ "do": "cam_low:dulbers" },   # (Ebain 12/02) slow low-angle zoom: he's looking down on you
 			{ "who": "dulbers", "mood": "grin", "line": "Good boy." }, # Ebain
 			{ "do": "dulbers_leaves" },
 		] },

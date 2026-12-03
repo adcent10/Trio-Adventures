@@ -22,6 +22,9 @@ static func enabled(lv: Node) -> bool:
 static func unit(lv: Node, id: String) -> Node3D:
 	if id == "":
 		return null
+	var prop = lv.get(id)   # an area's own node (mart.gd "pill", deloye_library.gd "deloye")
+	if prop is Node3D and not (prop is Unit) and is_instance_valid(prop) and prop.visible:
+		return prop
 	for u in lv.party + lv.npcs:
 		if is_instance_valid(u) and u.id == id and u.visible:
 			return u
@@ -38,7 +41,11 @@ static func _height(n: Node3D) -> float:
 	return float(h) if h != null else 0.5
 
 static func head(n: Node3D) -> Vector3:
-	return n.global_position + Vector3(0, _height(n) * 0.85, 0)
+	if n is Unit:
+		return n.global_position + Vector3(0, _height(n) * 0.85, 0)
+	if n.has_meta("face_h"):
+		return n.global_position + Vector3(0, float(n.get_meta("face_h")), 0)
+	return n.global_position
 
 # Is the straight line from a to b clear of walls (and Terrain3D hills)?
 static func clear(lv: Node, a: Vector3, b: Vector3) -> bool:
@@ -51,7 +58,14 @@ static func clear(lv: Node, a: Vector3, b: Vector3) -> bool:
 
 # ---- over-the-shoulder
 static func line(lv: Node, s: Dictionary) -> void:
-	if not enabled(lv) or lv.get("focus_override") != null or lv.get("in_fight_cam") == true:
+	if not enabled(lv):
+		return
+	if lv.cam_shot != null and lv.cam_shot.has("hold"):   # a held shot (cam_vlog etc.) owns its line(s), then lets go
+		if int(lv.cam_shot["hold"]) > 0:
+			lv.cam_shot["hold"] = int(lv.cam_shot["hold"]) - 1
+			return
+		lv.cam_shot = null
+	if lv.get("focus_override") != null or lv.get("in_fight_cam") == true:
 		return
 	var who: String = s.get("who", "narrator")
 	if who == "narrator":
@@ -95,6 +109,103 @@ static func end_dialogue(lv: Node) -> void:
 	lv.cam_shot = null
 	if lv.has_meta("ots_npc"):
 		lv.remove_meta("ots_npc")
+
+# ---- held shots (Ebain 12/02): `{ "do": "cam_<kind>:<id>" }` right before a line; the shot stays for `hold` lines
+#   vlog  = Dulbers' YouTube selfie-stick angle (close, above, a little tilted)
+#   face  = hard cut, straight-on close-up (Skorn's deadpan "That's insane")
+#   soap  = slow over-dramatic soap-opera push-in on a face (Scrounge's wife and kidz)
+#   dutch = Dutch tilt + slow zoom (the midtocy reveal), holds 2 lines
+#   snap  = a quick zoom-in on a face (Deloye's "Bad." stop)
+static func shot(lv: Node, kind: String, id: String) -> void:
+	var u := unit(lv, id)
+	if u == null or not enabled(lv) or lv.cam == null:
+		return
+	var face := head(u)
+	var out: Vector3 = lv.cam.global_position - face
+	out.y = 0.0
+	out = out.normalized() if out.length() > 0.1 else Vector3.BACK
+	var side := out.cross(Vector3.UP).normalized()
+	match kind:
+		"vlog":
+			var pos := face + out * 0.95 + Vector3(0, 0.5, 0) + side * 0.18
+			if not clear(lv, face, pos):
+				pos = face + out * 0.6 + Vector3(0, 0.35, 0)
+			lv.cam_shot = { "pos": pos, "look": face, "snap": true, "roll": -0.1, "hold": 1 }
+		"face":
+			var pos := face + out * 1.05 + Vector3(0, 0.04, 0)
+			if not clear(lv, face, pos):
+				pos = face + out * 0.7
+			lv.cam_shot = { "pos": pos, "look": face, "snap": true, "hold": 1 }
+		"soap":
+			push(lv, face, 3.2, 0.75, 0.0, 1)
+		"dutch":
+			push(lv, face, 3.0, 0.9, 0.38, 2)
+		"snap":
+			push(lv, face, 0.25, 1.3, 0.0, 1)
+		"low":   # low-angle, slow, so he's looking down on you (Dulbers' "Good boy.")
+			var feet := u.global_position
+			var low := feet + out * 1.6 + Vector3(0, 0.22, 0)
+			if not clear(lv, face, low):
+				low = feet + out * 1.0 + Vector3(0, 0.3, 0)
+			push(lv, face, 2.6, 0.0, 0.0, 1, low)
+
+# A push-in from wherever the camera is to `end_d` metres from `face`, tilting to `roll`. Runs on its own (not awaited)
+# and lets go as soon as something else takes the camera.
+static func push(lv: Node, face: Vector3, dur: float, end_d: float, roll: float, hold: int, end_pos := Vector3.INF) -> void:
+	var from: Vector3 = lv.cam.global_position
+	var end := face + (from - face).normalized() * end_d
+	if end_pos.is_finite():
+		end = end_pos
+	elif not clear(lv, face, end):
+		end = face.lerp(from, 0.5)
+	var s := { "pos": from, "look": face, "snap": true, "roll": 0.0, "hold": hold }
+	lv.cam_shot = s
+	var t := 0.0
+	while t < dur and is_same(lv.cam_shot, s):
+		var k := smoothstep(0.0, 1.0, t / dur)
+		s["pos"] = from.lerp(end, k)
+		s["roll"] = roll * k
+		await lv.get_tree().process_frame
+		t += lv.get_process_delta_time()
+	if is_same(lv.cam_shot, s):
+		s["pos"] = end
+		s["roll"] = roll
+
+# ---- a whip-pan: the camera stays put and snaps its look to `at` (with a little motion tilt). Returns the held shot
+# so the caller can keep aiming it (track()).
+static func whip(lv: Node, at: Vector3, secs := 0.16, hold := 1) -> Dictionary:
+	var look0: Vector3 = lv.cam.global_position + (-lv.cam.global_transform.basis.z) * 6.0
+	var s := { "pos": lv.cam.global_position, "look": look0, "snap": true, "roll": 0.0, "hold": hold }
+	lv.cam_shot = s
+	var t := 0.0
+	while t < secs and is_same(lv.cam_shot, s):
+		var k := t / secs
+		s["look"] = look0.lerp(at, k * k)
+		s["roll"] = sin(k * PI) * 0.12
+		await lv.get_tree().process_frame
+		t += lv.get_process_delta_time()
+	s["look"] = at
+	s["roll"] = 0.0
+	return s
+
+# keep a held shot looking at a node while it moves (stops when something else takes the camera)
+static func track(lv: Node, s: Dictionary, n: Node3D) -> void:
+	while is_same(lv.cam_shot, s) and is_instance_valid(n):
+		s["look"] = (s["look"] as Vector3).lerp(head(n), 0.25)
+		await lv.get_tree().process_frame
+
+# ---- a slow pan: the camera stays put and turns from looking at `a` (held `hold_a` s) to `b` over `secs`
+static func pan(lv: Node, a: Vector3, b: Vector3, hold_a: float, secs: float, hold := 1) -> void:
+	var s := { "pos": lv.cam.global_position, "look": a, "snap": true, "hold": hold }
+	lv.cam_shot = s
+	await lv.wait(hold_a)
+	var t := 0.0
+	while t < secs and is_same(lv.cam_shot, s):
+		s["look"] = a.lerp(b, smoothstep(0.0, 1.0, t / secs))
+		await lv.get_tree().process_frame
+		t += lv.get_process_delta_time()
+	if is_same(lv.cam_shot, s):
+		s["look"] = b
 
 # ---- the awkward zoom: slow push-in on a face, a beat of silence, back
 static func zoom(lv: Node, id: String) -> void:

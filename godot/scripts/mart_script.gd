@@ -21,6 +21,7 @@ const ARRIVE := [
 # Dulbers only pops out once you go for the door (Ebain 11/24), not as soon as you walk up the street.
 const DULBERS_OUT := [
 	{ "do": "dulbers_appears" },
+	{ "do": "cam_vlog:dulbers" },   # (Ebain 12/02) YouTube vlogger selfie-stick angle
 	{ "who": "dulbers", "mood": "grin", "line": "Hey guys, it's your boy Dulbers Frint!" },
 	{ "who": "dulbers", "mood": "grin", "line": "Y'all could pull up before the Diddy Chud Giant smells you?" }, # Ebain
 	{ "if": "foreheadLoser", "steps": [
@@ -40,6 +41,7 @@ const DULBERS_WAITING := [
 # Reveal + demon fight (A and B)
 const REVEAL_AND_FIGHT := [
 	{ "do": "reveal_midtocy" },
+	{ "do": "cam_dutch:pill" },   # (Ebain 12/02) Dutch tilt + slow zoom on the soggy purple pill, over the next 2 lines
 	{ "who": "dulbers", "mood": "grin", "line": "Heh… yeah, so that's actually midtocy. Off-brand. Similar vibes doe." },
 	{ "who": "skorn", "mood": "angry", "line": "YOU LACED US WITH MIDTOCY?!" },
 	{ "who": "dulbers", "mood": "grin", "line": "…And now that you know…" },
@@ -107,7 +109,7 @@ const SHOP := [
 			{ "who": "skorn", "mood": "angry", "line": "Bro really just kicked us out of a store." },
 			{ "do": "cam_zoom:skorn" },   # (12/02) camera: DRAFT placement
 			{ "who": "xylo", "mood": "unimpressed", "line": "And we still do not know where the metocy is." },
-			{ "do": "show_pass_sign" },
+			{ "do": "pass_sign_pan" },   # (Ebain 12/02) no poof: it was there the whole time
 			{ "who": "skorn", "mood": "confused", "line": "…Aight, that's lowkey convenient." },
 			{ "who": "dulbers", "line": "*muffled, from inside* You'll regret this, trio…" },
 			{ "do": "leave" },
