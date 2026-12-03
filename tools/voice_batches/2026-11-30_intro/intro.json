@@ -40,5 +40,23 @@
   "line": "Chudmoor. Night. The night before the greatest quest of their lives.",
   "src": "godot/scripts/camp_script.gd",
   "tag": "Ebain-approved 11/30"
+ },
+ {
+  "who": "narrator",
+  "line": "Charis's keys are on the ground by the door. Morgana is guarding them. Badly.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "DRAFT (added 12/02: the last robot lines)"
+ },
+ {
+  "who": "charis",
+  "line": "See you at Rat Hawk folk!",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Ebain (added 12/02: the last robot lines)"
+ },
+ {
+  "who": "charis",
+  "line": "Ayy we won big boys.",
+  "src": "godot/scripts/f80_script.gd",
+  "tag": "Asar (added 12/02: the last robot lines)"
  }
 ]
