@@ -12,7 +12,7 @@ const THRONE_POS := Vector3(0, 0, -9)
 const SEAT_POS := Vector3(0, 0, -8.2)
 const SIT_ON_THRONE := Vector3(-0.24, 0.31, -0.41)   # 3D body offset from SEAT_POS so a sitting Lykor/Skorn lands on the chair: the Chair_Sit_Idle_M clip puts the hips 0.65 up, 0.39 back, 0.24 right of the feet; seat top is y 0.92 (Asar 11/25)
 const FIRE_POS := Vector3(6.5, 0, 2.5)
-const EXIT_POS := Vector3(30, 0, -2)
+const EXIT_POS := Vector3(55, 0, -2)   # (Ebain 12/02) was x 30, right past Haggle's: now a fenced road through the woods first
 const GOBLIN_TAGS := ["(Unemployed)", "(Also Unemployed)", "(Between Jobs)", "(Laid Off)", "(Freelance)", "(Looking for Work)"]
 
 # "enter" → "ambushed" (follow the chief) → "throne" (scene) → "after" (free roam, exit east) → "end"
@@ -43,7 +43,7 @@ func _configure() -> void:
 	light_dir = Vector3(0.4, 0.75, 0.35)
 	clear_center = Vector2(0, -2)
 	clear_radius = 11.0
-	path_pts = PackedVector2Array([Vector2(0, 34), Vector2(0.8, 24), Vector2(-0.6, 16), Vector2(0, 8), Vector2(10, -1), Vector2(20, -2.5), Vector2(32, -2)])
+	path_pts = PackedVector2Array([Vector2(0, 34), Vector2(0.8, 24), Vector2(-0.6, 16), Vector2(0, 8), Vector2(10, -1), Vector2(20, -2.5), Vector2(31, -2), Vector2(39, -0.4), Vector2(47, -2.8), Vector2(57, -2)])
 	path_width = 1.9
 	subtitle = "Scene 2 — Goblin Village (later that morning)"
 	party_ids = ["lykor", "xylo", "skorn"]
@@ -51,7 +51,7 @@ func _configure() -> void:
 	if not Game.title_mode:
 		Game.set_flag("skornAway", Game.flag("skornKing") and not Game.flag("martDone"))   # who's around to talk (village_rooms_script)
 		Game.set_flag("campDone")   # reaching the village means camp is finished (also fixes older saves)
-	bounds = Rect2(-21, -22, 57, 55)   # x -21..36 (exit east at x = 30), z -22..33 (entrance road at z = 27-29)
+	bounds = Rect2(-21, -22, 81, 55)   # x -21..60 (exit east at x = 55, past the fenced Mart road), z -22..33 (entrance road at z = 27-29)
 	terrain_hills = true   # (1.0) Terrain3D hills + 3D forest round the area (terrain_hills.gd)
 	leader_id = "lykor"
 	switch_enabled = false
@@ -65,6 +65,7 @@ func _build_level() -> void:
 	_build_fire()
 	add_glow(FIRE_POS, Color(1.0, 0.75, 0.5), 6.0, func(): return fire_light.light_energy / 2.0)
 	_build_forest()
+	_build_mart_road()   # (Ebain 12/02)
 	vb = VB.new()
 	vb.lv = self
 	add_child(vb)
@@ -113,6 +114,69 @@ func _on_path(p: Vector3, w := 3.4) -> bool:
 		if (p - a - ab * h).length() < w:
 			return true
 	return false
+
+# (Ebain 12/02) The road east from Haggle's to the Metocy Mart: ~25 m of established dirt road through the woods,
+# a split-rail fence both sides (with collision), lanterns, and signs at each end, so you don't wander into the Mart.
+const MART_ROAD_FROM := 31
+func _build_mart_road() -> void:
+	var wood := Models.mat("weathered_planks", 1.0, Color(0.85, 0.72, 0.55))
+	var pts: Array = []
+	for i in path_pts.size():
+		if path_pts[i].x >= MART_ROAD_FROM - 0.5:
+			pts.append(Vector3(path_pts[i].x, 0, path_pts[i].y))
+	var post_m := BoxMesh.new()
+	post_m.size = Vector3(0.16, 1.15, 0.16)
+	var rail_m := BoxMesh.new()
+	for side in [-1.0, 1.0]:
+		for i in pts.size() - 1:
+			var a: Vector3 = pts[i]
+			var b: Vector3 = pts[i + 1]
+			var d: Vector3 = b - a
+			var n: Vector3 = Vector3(-d.z, 0, d.x).normalized() * float(side) * 2.5
+			var a2: Vector3 = a + n
+			var b2: Vector3 = b + n
+			if i == pts.size() - 2:
+				b2 -= d.normalized() * 2.5   # stop short of the exit
+			var seg: Vector3 = b2 - a2
+			var yaw := atan2(seg.x, seg.z)
+			var k := maxi(1, int(ceil(seg.length() / 2.6)))
+			for j in k + 1:
+				Util.add_mesh(self, post_m, wood, a2 + seg * (float(j) / k) + Vector3(0, 0.57, 0), Vector3(0, yaw, 0))
+			rail_m.size = Vector3(0.07, 0.1, seg.length())
+			for h in [0.45, 0.9]:
+				Util.add_mesh(self, rail_m, wood, (a2 + b2) * 0.5 + Vector3(0, h, 0), Vector3(0, yaw, 0))
+			Util.static_box(self, (a2 + b2) * 0.5 + Vector3(0, 0.6, 0), Vector3(0.3, 1.2, seg.length()), yaw)
+	# lanterns on posts every ~9 m, alternating sides
+	var lamp := Util.mat(Color(1.0, 0.8, 0.45))
+	lamp.emission_enabled = true
+	lamp.emission = Color(1.0, 0.75, 0.4)
+	lamp.emission_energy_multiplier = 2.0
+	var pole := BoxMesh.new()
+	pole.size = Vector3(0.12, 2.2, 0.12)
+	var box := BoxMesh.new()
+	box.size = Vector3(0.24, 0.3, 0.24)
+	var flip := 1.0
+	for x in [35.0, 43.0, 51.0]:
+		var p := Vector3(x, 0, _road_z(x) + 2.9 * flip)
+		Util.add_mesh(self, pole, wood, p + Vector3(0, 1.1, 0))
+		Util.add_mesh(self, box, lamp, p + Vector3(0, 2.3, 0))
+		var o := OmniLight3D.new()
+		o.light_color = Color(1.0, 0.8, 0.5)
+		o.light_energy = 0.8
+		o.omni_range = 6.0
+		add_child(o)
+		o.global_position = p + Vector3(0, 2.2, 0)
+		flip = -flip
+	wood_sign("sign_road_mart", "METOCY MART  →", Vector3(32.5, 1.25, _road_z(32.5) - 3.2), 0.0, 1.9, 0.5, true)   # DRAFT
+	wood_sign("sign_road_village", "←  GOBLIN VILLAGE", Vector3(52.5, 1.25, _road_z(52.5) + 3.2), PI, 1.9, 0.5, true)   # DRAFT
+
+func _road_z(x: float) -> float:   # the road's z at this x (along path_pts)
+	for i in path_pts.size() - 1:
+		var a := path_pts[i]
+		var b := path_pts[i + 1]
+		if x >= a.x and x <= b.x and b.x > a.x:
+			return lerpf(a.y, b.y, (x - a.x) / (b.x - a.x))
+	return -2.0
 
 func _build_forest() -> void:
 	var placed := 0
@@ -946,7 +1010,7 @@ func arrival(from: String) -> Array:
 	if from == "camp" or from == "trail":
 		return [Vector3(0, 0, 25.0), Vector3(0, 0, -1)]
 	if from == "mart":
-		return [EXIT_POS + Vector3(-1.5, 0, 4.5), Vector3(-1, 0, 0)]   # outside the exit trigger, clear of the Goblin Patrol's spot (21, -1.5)
+		return [EXIT_POS + Vector3(-5.0, 0, 0), Vector3(-1, 0, 0)]   # on the road, outside the exit trigger (12/02: the fenced road)
 	return super.arrival(from)
 
 # ---------------------------------------------------------------- automated screenshots

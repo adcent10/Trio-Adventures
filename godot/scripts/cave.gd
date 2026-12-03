@@ -9,7 +9,7 @@
 #   can only be pushed by one of the trio (Asar 11/27): the BIG one by Skorn, the BOOK one by Xylo, the LOTION one
 #   by Lykor (internal keys: "spoon" = big, "bowl" = lotion, kept so old saves work). Only Lykor fits through the
 #   crack to the side room whose lever drops the rubble in front of the lotion boulder; only Xylo can read the
-#   painting, which brings back the plates' worn-off symbols (the door won't open until it's read). A rope resets.
+#   painting, which brings back the plates' worn-off symbols (12/02, Ebain: the door opens anyway once all three are on their plates). A rope resets.
 # Flags: caveEntered, caveLoot0..1, sealsRead, sealsLever, sealsSolved,
 #   ratsDone ("fight"/"cracker"/"trade"/"lore"/"mog"; "king" from old saves), ratPet (the mog outcome: a tiny rat
 #   follows the party everywhere, level.gd spawn_pet).
@@ -2704,11 +2704,11 @@ func _poof(p: Vector3) -> void:
 func _check_solved() -> void:
 	if not all_on_plates():
 		return
-	if Game.flag("sealsRead"):
-		await _solved()
-	elif not not_read_said:
-		not_read_said = true
-		await run_nested(RS.NOT_READ)
+	if not Game.flag("sealsRead"):   # (Ebain 12/02) all three on their plates opens it even if nobody read the carving
+		Game.set_flag("sealsRead")
+		for k in plate_marks:
+			plate_marks[k].visible = true
+	await _solved()
 
 func _solved() -> void:
 	if Game.flag("sealsSolved"):
@@ -3266,9 +3266,10 @@ func _shot_tour() -> void:
 	place_party(PZ + Vector3(0, 0, 5.2), Vector3(0, 0, -1))
 	await wait(1.2)
 	await shot("c_03_puzzle")
-	# Xylo reads the carving
-	_tour_lead("xylo", CARVING + Vector3(1.2, 0, 0))
-	await _tour_use("carving", 3)
+	# Xylo reads the carving (SEALS_NOREAD=1: skip it; the door must open anyway, Ebain 12/02)
+	if OS.get_environment("SEALS_NOREAD") == "":
+		_tour_lead("xylo", CARVING + Vector3(1.2, 0, 0))
+		await _tour_use("carving", 3)
 	print("CAVE read=", Game.flag("sealsRead"))
 	# Lykor through the crack, lever
 	_tour_lead("lykor", CRACK + Vector3(-0.9, 0, 0))
