@@ -117,7 +117,9 @@ static func end_dialogue(lv: Node) -> void:
 #   dutch = Dutch tilt + slow zoom (the midtocy reveal), holds 2 lines
 #   snap  = a quick zoom-in on a face (Deloye's "Bad." stop)
 static func shot(lv: Node, kind: String, id: String) -> void:
-	var u := unit(lv, id)
+	shot_node(lv, kind, unit(lv, id))
+
+static func shot_node(lv: Node, kind: String, u: Node3D) -> void:
 	if u == null or not enabled(lv) or lv.cam == null:
 		return
 	var face := head(u)

@@ -643,4 +643,12 @@ const LINES := {
 	"wonderwhatkindofancientlorewecanfindhere": "xylo/xylo_clone_wonder_what_kind_of_ancient_lore_we_can_find_her.ogg",  # Wonder what kind of ancient lore we can find here.
 	"yesthedepthofthisloreistoodeepforonehumantobeabletolearnoringestitall": "xylo/xylo_clone_yes_the_depth_of_this_lore_is_too_deep_for_one_h.ogg",  # Yes. The depth of this lore is too deep for one human to be able to learn or ingest it all
 	"yonibblessimplequestionwhatdoesthealmightydeloyesmokeon": "xylo/xylo_clone_yo_nibbles_simple_question_what_does_the_almight.ogg",  # Yo nibbles, simple question. What does the almighty Deloye smoke on?
+	"freezeemptyyourpocketsfolkwaitholdon": "goblin/gv_ambush_01.ogg",  # Freeze! Empty your pockets, folk—wait. Hold on.
+	"ondulbmeethuspeepthatjawline": "goblin/gv_ambush_02.ogg",  # On dulbmeethus... peep that jawline.
+	"forgetrobbingthemsomebodygowakeupthechiefthemoggingelfpulledup": "goblin/gv_ambush_03.ogg",  # Forget robbing them, somebody go wake up the Chief. The Mogging Elf pulled up.
+	"alrightalrightwhatsalltheyellingiwasmidnapfolk": "chief/gv_chief_wakeup.ogg",  # Alright, alright, what's all the yelling? I was mid-nap, folk.
+	"ohmygodisthatyou": "chief/gv_chief_recognize.ogg",  # Oh my god.. Is that you?
+	"welcometotheunemploymentofficebarmudnobodywantstoworkanymoreitshellabadforjobhalfthesefoolsjustblewtheirlastgoldatrathawkanyway": "goblin/gv_sludge_opener.ogg",  # Welcome to the Unemployment Office & Bar, mud. Nobody wants to work anymore—it's hella bad for J-O-B. Half these fools just blew their last gold at Rat Hawk anyway.
+	"whoatheorbisshowingmesomethingfolkfivelostpagesscatteredacrosschudmoorandasuspiciouslypowerfulflushintheouthouse": "goblin/gv_wuzzle_orb.ogg",  # Whoa… the orb is showing me something, folk. Five lost pages scattered across Chudmoor… and a suspiciously powerful flush in the outhouse.
+	"thechiefsbigcousinissleepinginthepassagaintellhimtolayoffthechipotle": "goblin/gv_wuzzle_fortune_pass.ogg",  # The Chief's big cousin is sleeping in the Pass again. Tell him to lay off the Chipotle.
 }
